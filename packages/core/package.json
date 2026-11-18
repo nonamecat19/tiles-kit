@@ -1,0 +1,40 @@
+{
+  "name": "@tiles-kit/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./pure": {
+      "types": "./dist/types/pure.d.ts",
+      "default": "./dist/pure.js"
+    },
+    "./css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/core.css"
+    },
+    "./iife": "./dist/tiles-kit.iife.js",
+    "./worklet": {
+      "types": "./dist/types/worklet.d.ts",
+      "default": "./dist/worklet.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build && vite build --mode iife && vite build --mode worklet && tsc -p tsconfig.build.json && node scripts/css.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.pure.json",
+    "test": "vitest run",
+    "test:dist": "node --test test/dist.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
