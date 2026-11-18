@@ -1,0 +1,14 @@
+/* Табло: перекидні пластини вокзального табло. Прості блоки, шарнір посередині, рух каскадом */
+[data-theme="flaps"]{--kl-nest:plain;--kl-gap:6px;--kl-r:9px;--kl-corner:round;--kl-stiff:700;--kl-damp:1;--kl-stretch:0;--kl-stagger:46;--kl-travel:fold;--kl-ring:1px;--ground:#C5C9C8;--ink0:#111314;--hot:#FFCF2E;--onhot:#1A1400;--pick:#111314;--num:"Fira Sans Condensed",sans-serif;--txt:"Fira Sans","Segoe UI",sans-serif;--nw:500;--ls:-.03em;--tr-r:4px;--sw-r:5px;--bar-r:2px;font-size:16px;
+ --pin:var(--ground);--split:radial-gradient(circle at 0 50%,var(--pin) 0 5px,transparent 5.500px),radial-gradient(circle at 100% 50%,var(--pin) 0 5px,transparent 5.500px),linear-gradient(transparent calc(50% - 1px),rgba(0,0,0,.75) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(rgba(255,255,255,.07),rgba(0,0,0,.16) 50%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0))}
+[data-theme="flaps"] [data-tile]{--rim:linear-gradient(rgba(255,255,255,.3),rgba(0,0,0,.2));--shadow:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+[data-theme="flaps"] [data-tone="a"]{--body:var(--split),#1B1D1E;--ink:#F6F6F1;--on:#1B1D1E}
+[data-theme="flaps"] [data-tone="b"]{--body:var(--split),#FFCF2E;--ink:#1A1400;--on:#FFE48A}
+[data-theme="flaps"] [data-tone="c"]{--body:linear-gradient(#F7F7F3,#E9EAE5);--ink:#111314;--mu:#4C5152;--on:#fff;--hot:#111314;--onhot:#FFCF2E}
+[data-theme="flaps"] [data-tone="d"]{--body:linear-gradient(#383C3E,#2D3032);--ink:#F6F6F1;--mu:#C6CACA}
+[data-theme="flaps"][data-mode="dark"]{--ground:#000;--ink0:#F6F6F1;--pick:#FFCF2E}
+[data-theme="flaps"][data-mode="dark"] [data-tone="c"]{--body:var(--split),#1B1D1E;--ink:#F6F6F1;--mu:#C6CACA;--on:#1B1D1E;--hot:#FFCF2E;--onhot:#1A1400}
+/* Шарнір мають лише великі темні пластини: на решті він перетинав би текст */
+[data-theme="flaps"] [data-tone="b"]{--body:linear-gradient(#FFD84F,#FAC71C)}
+[data-theme="flaps"] [data-slot][data-tone="a"]{--body:linear-gradient(#2A2D2E,#1B1D1E)}
+[data-theme="flaps"][data-mode="dark"] [data-tone="c"]{--body:linear-gradient(#232627,#191B1C)}

@@ -1,0 +1,14 @@
+/* Клавіші: високі ковпачки з бічною стінкою; натиснутий блок справді опускається */
+[data-theme="keys"]{--kl-nest:plain;--kl-gap:14px;--kl-r:20px;--kl-corner:squircle;--kl-stiff:460;--kl-damp:.72;--kl-stretch:0;--kl-stagger:12;--kl-ring:2px;--ground:#AEB9B5;--ink0:#1B2422;--hot:#F27A56;--onhot:#2B0A00;--pick:#1B2422;--num:"Nunito",sans-serif;--txt:"Nunito","Segoe UI",sans-serif;--nw:700;--ls:-.05em;--sw-r:12px;--bar-r:10px;--tr:22px;--tr-r:11px;--tw:48px;--thh:40px;--tb-r:12px;--tb:linear-gradient(#FDFCF8,#E4E1D7);--tb-s:0 5px 0 #B9B5A8,0 8px 6px rgba(0,0,0,.3);--tx:0;--track:#8B9793;font-size:17px;font-weight:700}
+[data-theme="keys"] .rg{height:50px}[data-theme="keys"] .rg::-webkit-slider-thumb{margin-top:-12px}
+[data-theme="keys"] [data-tile]{--rim:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.12) 55%,rgba(255,255,255,.3));--shadow:drop-shadow(0 4px 0 var(--side)) drop-shadow(0 4px 0 var(--side)) drop-shadow(0 5px 4px rgba(20,34,30,.32));transition:translate .09s,opacity .3s}
+[data-theme="keys"] [data-tile]:has(button[data-in]:active){translate:0 6px;--shadow:drop-shadow(0 2px 0 var(--side)) drop-shadow(0 1px 2px rgba(20,34,30,.4))}
+[data-theme="keys"] [data-tone="a"]{--side:#1C2322;--body:radial-gradient(110% 120% at 50% 0,#4C5755,#384240);--ink:#F4F5F0;--on:#384240}
+[data-theme="keys"] [data-tone="b"]{--side:#B4472A;--body:radial-gradient(110% 120% at 50% 0,#FF9A78,#F27A56);--ink:#2B0A00;--on:#FF9A78}
+[data-theme="keys"] [data-tone="c"]{--side:#BDB9AC;--body:radial-gradient(110% 120% at 50% 0,#FDFCF8,#EFECE2);--ink:#1B2422;--mu:#55605C;--on:#FDFCF8}
+[data-theme="keys"] [data-tone="d"]{--side:#7F958B;--body:radial-gradient(110% 120% at 50% 0,#CFDDD5,#B5C8BE);--ink:#16211D;--mu:#33443D}
+[data-theme="keys"][data-mode="dark"]{--ground:#141817;--ink0:#F1F3EE;--pick:#FF9A78;--track:#0C0F0E;--tb:linear-gradient(#5B6764,#424C4A);--tb-s:0 5px 0 #262D2C,0 8px 6px rgba(0,0,0,.5)}
+[data-theme="keys"][data-mode="dark"] [data-tile]{--rim:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.03) 55%,rgba(255,255,255,.1))}
+[data-theme="keys"][data-mode="dark"] [data-tone="a"]{--side:#A8A598;--body:radial-gradient(110% 120% at 50% 0,#FBFAF5,#E6E3D8);--ink:#1B2422;--on:#FBFAF5}
+[data-theme="keys"][data-mode="dark"] [data-tone="c"]{--side:#1A1F1E;--body:radial-gradient(110% 120% at 50% 0,#3E4745,#2F3735);--ink:#F1F3EE;--mu:#B7C1BC;--on:#2F3735}
+[data-theme="keys"][data-mode="dark"] [data-tone="d"]{--side:#293A33;--body:radial-gradient(110% 120% at 50% 0,#56705F,#435A4D);--ink:#F4F7F3;--mu:#D3DFD8}

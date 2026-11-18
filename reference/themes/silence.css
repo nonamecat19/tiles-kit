@@ -1,0 +1,12 @@
+/* Тиша: прості блоки без тіней і обідків. Один чорний, один сигнальний колір */
+[data-theme="silence"]{--kl-nest:plain;--kl-gap:10px;--kl-r:32px;--kl-corner:squircle;--kl-stiff:240;--kl-damp:.95;--kl-stretch:.35;--kl-stagger:10;--pad:24px;--ground:#FFFFFF;--ink0:#0E0E0E;--hot:#FF4B1F;--onhot:#fff;--pick:#0E0E0E;--num:"Onest",sans-serif;--txt:"Onest","Segoe UI",sans-serif;--nw:400;--ls:-.075em;--nk:.94;--tr:8px;--tr-r:4px;--tw:28px;--thh:28px;--tb-r:14px;--tb:#0E0E0E;--tx:0;--sw-r:22px;--bar-r:12px;font-size:16px}
+[data-theme="silence"] .rg{height:44px}[data-theme="silence"] .rg::-webkit-slider-thumb{margin-top:-10px}
+[data-theme="silence"] [data-tone="a"]{--body:#0E0E0E;--ink:#fff;--on:#0E0E0E}
+[data-theme="silence"] [data-tone="b"]{--body:#E2E2DF;--ink:#0E0E0E;--on:#fff}
+[data-theme="silence"] [data-tone="c"]{--body:#F4F4F2;--ink:#0E0E0E;--mu:#5F5F5B}
+[data-theme="silence"] [data-tone="d"]{--body:#ECECE9;--ink:#0E0E0E;--mu:#5A5A56}
+[data-theme="silence"][data-mode="dark"]{--ground:#000;--ink0:#fff;--pick:#fff;--tb:#fff}
+[data-theme="silence"][data-mode="dark"] [data-tone="a"]{--body:#F4F4F2;--ink:#0E0E0E;--on:#F4F4F2}
+[data-theme="silence"][data-mode="dark"] [data-tone="b"]{--body:#333331;--ink:#fff;--on:#0E0E0E}
+[data-theme="silence"][data-mode="dark"] [data-tone="c"]{--body:#141413;--ink:#fff;--mu:#A5A5A0}
+[data-theme="silence"][data-mode="dark"] [data-tone="d"]{--body:#1F1F1D;--ink:#fff;--mu:#B0B0AA}
