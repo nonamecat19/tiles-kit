@@ -1,0 +1,104 @@
+import { expect, test } from 'vitest';
+import { advance, offset, outline, pack, parseCuts, parseSize, spring } from '../src/pure';
+import type { Item } from '../src/pure';
+import { LAYOUTS, check, plainSizes, random } from './helpers';
+
+const DEMO: [id: string, size: string, cut?: string, slot?: string][] = [
+  ['clock', '6x3', 'br:2x1'], ['date', '2x1', '', 'clock'], ['mail', '2x3', 'br:1x1'], ['new', '1x1', '', 'mail'],
+  ['sky', '4x3'], ['music', '5x2', 'br:1x1'], ['play', '1x1', '', 'music'], ['cpu', '3x2'], ['tasks', '4x3', 'br:1x1'],
+  ['add', '1x1', '', 'tasks'], ['theme', '3x2'], ['build', '5x3'], ['vol', '4x2'], ['edit', '3x1'],
+];
+const demo = (cols: number): Item[] =>
+  DEMO.map(([id, size, cut, slot]) => {
+    const [w, h] = parseSize(size, cols);
+    return { id, w, h, cut: parseCuts(cut), slot };
+  });
+
+for (const layout of LAYOUTS) {
+  for (const cols of [4, 6, 8, 12, 16]) {
+    test(`${layout} ${cols}: no overlap`, () => {
+      const items = demo(cols);
+      check(pack(items, cols, { layout, rows: 4 }), items);
+    });
+  }
+}
+
+for (const cols of [4, 6, 8, 12]) {
+  test(`fill ${cols}`, () => {
+    const items = demo(cols);
+    check(pack(items, cols, { fill: true }), items);
+  });
+}
+
+test('12 cols fills 8 rows exactly', () => {
+  const items = demo(12);
+  const board = pack(items, 12);
+  expect(check(board, items).size).toBe(96);
+  expect(board.rows).toBe(8);
+});
+
+test('areas derive cuts', () => {
+  const items = [{ id: 'a', area: 'a', w: 1, h: 1 }, { id: 'b', area: 'b', w: 1, h: 1 }];
+  const board = pack(items, 3, { layout: 'areas', areas: { 3: ['aaa', 'aab'] } });
+  expect(board.items[0]!.cut).toEqual({ br: [1, 1] });
+});
+
+test('concave arc is concentric with the neighbour', () => {
+  const c = offset(30, 10, 'round');
+  expect(c).toBe(40);
+  const d = outline({ W: 210, H: 210, r: { tl: 30, tr: 30, br: 0, bl: 30 }, mouth: 30, cut: { br: [110, 110, c] } });
+  expect(d).toMatch(/A40\.00 40\.00 0 0 0/);
+  expect(100 + c).toBe(110 + 30);
+});
+
+test('radii never exceed the edge', () => {
+  const d = outline({ W: 100, H: 20, r: { tl: 50, tr: 50, br: 50, bl: 50 } });
+  expect(d).not.toMatch(/NaN/);
+  expect(d).toMatch(/A10\.00/);
+});
+
+test('bevel keeps the perpendicular gap', () => {
+  const b = 30;
+  const g = 12;
+  expect((g * 2 + b - offset(b, g, 'bevel')) / Math.SQRT2).toBeCloseTo(g, 9);
+});
+
+test('spring settles on target', () => {
+  const s = spring(0);
+  s.to = 100;
+  let n = 0;
+  while (advance(s, 0.016, 180, 0.82) && n < 400) n++;
+  expect(s.x).toBe(100);
+  expect(n).toBeLessThan(90);
+});
+
+test('random walls never overlap', () => {
+  const R = random(7);
+  for (let k = 0; k < 1500; k++) {
+    const items: Item[] = [];
+    const n = 4 + R(12);
+    for (let i = 0; i < n; i++) {
+      const w = 1 + R(5);
+      const h = 1 + R(4);
+      const item: Item = { id: `t${i}`, w, h, cut: {} };
+      if (w > 1 && h > 1 && R(2)) {
+        item.cut = { [['tl', 'tr', 'br', 'bl'][R(4)]!]: [1 + R(w - 1), 1 + R(h - 1)] };
+        if (R(2)) items.push({ id: `s${i}`, w: 1, h: 1, cut: {}, slot: `t${i}` });
+      }
+      items.push(item);
+    }
+    const cols = 2 + R(11);
+    check(pack(items, cols, { layout: LAYOUTS[R(5)]!, rows: 3 + R(3), fill: !!R(2) }), items);
+  }
+});
+
+test('plain sizes fill every breakpoint', () => {
+  for (const cols of [4, 6, 8, 12]) {
+    const items = Object.entries(plainSizes()).map(([id, size]): Item => {
+      const [w, h] = parseSize(size, cols);
+      return { id, w, h };
+    });
+    const board = pack(items, cols);
+    expect(check(board, items).size, `cols ${cols}`).toBe(cols * board.rows);
+  }
+});
