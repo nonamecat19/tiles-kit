@@ -1,0 +1,39 @@
+@property --tk-gap{syntax:"<length>|<number>";inherits:true;initial-value:12px}
+@property --tk-r{syntax:"<length>|<number>";inherits:true;initial-value:24px}
+@property --tk-inset{syntax:"<length>|<number>";inherits:true;initial-value:12px}
+@property --tk-cell{syntax:"<length>|<number>";inherits:true;initial-value:0px}
+@property --tk-ring{syntax:"<length>|<number>";inherits:true;initial-value:1.5px}
+@property --tk-quant{syntax:"<length>|<number>";inherits:true;initial-value:0px}
+@property --tk-joint{syntax:"<length>|<number>|equal|gap";inherits:true;initial-value:equal}
+[data-wall]{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:var(--tk-gap);filter:var(--tk-wall-shadow,none)}
+[data-wall][data-ready]{display:block}
+[data-tile]{box-sizing:border-box;position:relative;isolation:isolate;min-width:0;color:var(--tk-ink,inherit);container-type:size;min-height:150px;--tk-r-in:max(0px,calc(var(--tk-R,0px) - var(--tk-pad,20px)))}
+[data-ready]>[data-tile]{position:absolute;left:0;top:0;min-height:0;will-change:transform;filter:var(--tk-shadow,none);transition:opacity .3s,color .35s,translate var(--tk-press-time,0s),filter var(--tk-press-time,0s)}
+[data-tile]::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--tk-path);background:var(--tk-body,none);-webkit-backdrop-filter:var(--tk-behind,none);backdrop-filter:var(--tk-behind,none);transition:background-color .35s}
+[data-tile][data-alt]::before{background:var(--tk-body-alt,var(--tk-body,none))}
+[data-tile]::after{content:"";position:absolute;inset:0;pointer-events:none;clip-path:var(--tk-ring-path);background:var(--tk-rim,none)}
+[data-in]{box-sizing:border-box;position:absolute;inset:0;padding:var(--tk-pad,20px);clip-path:var(--tk-path)}
+button[data-in]:active{transform:translateY(var(--tk-press-content,0px))}
+[data-ready]>[data-tile]:has(>button[data-in]:active){translate:0 var(--tk-press-tile,0px);filter:var(--tk-press-shadow,var(--tk-shadow,none))}
+[data-tile]:focus-visible,[data-tile]>[data-in]:focus-visible{outline:none}
+[data-wall]:not([data-ready])>[data-tile]:focus-within{outline:3px solid currentColor}
+[data-tile][data-mark]::after{background:currentColor}
+[data-in] :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+[data-tile][data-mat="glass"]{--tk-behind:blur(var(--tk-blur,14px)) saturate(1.7) brightness(1.08);--tk-body:rgba(255,255,255,.12);--tk-rim:radial-gradient(260px circle at var(--tk-px,30%) var(--tk-py,0%),rgba(255,255,255,.95),rgba(255,255,255,.22) 70%)}
+[data-tile][data-mat="frost"]{--tk-behind:blur(calc(var(--tk-blur,14px)*2.4)) saturate(1.3);--tk-body:rgba(255,255,255,.58);--tk-rim:rgba(255,255,255,.7)}
+[data-tile][data-mat="smoke"]{--tk-behind:blur(calc(var(--tk-blur,14px)*1.6)) saturate(1.4);--tk-body:rgba(8,12,18,.62);--tk-rim:rgba(255,255,255,.16)}
+[data-tile][data-mat="window"]{--tk-window:1;--tk-body:none;--tk-body-alt:none}
+[data-tile][data-mat="line"]{--tk-body:none;--tk-body-alt:none;--tk-rim:currentColor}
+[data-scene]{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+[data-scene="windows"]{clip-path:var(--tk-windows,path("M0 0Z"))}
+[data-depth]{transform:translate3d(calc(var(--tk-mx,0)*var(--d,0)*var(--tk-deep,1)*1px),calc((var(--tk-my,0)*var(--d,0)*.7 + var(--tk-sy,0)*var(--d,0)*.006)*var(--tk-deep,1)*1px),0);will-change:transform}
+[data-edit]>[data-tile]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+[data-edit][data-drag]>[data-tile]{cursor:grabbing}
+[data-edit]>[data-tile] [data-in]>*{pointer-events:none}
+[data-edit] [data-free],[data-edit] [data-free] *{pointer-events:auto!important}
+[data-edit]>[data-sel]{--tk-rim:var(--tk-pick,currentColor)}
+[data-edit]>[data-sel][data-mark]::after{background:var(--tk-pick,currentColor)}
+[data-grip]{position:absolute;left:0;top:0;z-index:7;width:36px;height:36px;box-sizing:border-box;border-radius:50%;background:var(--tk-pick,#111);border:10px solid transparent;background-clip:padding-box;cursor:nwse-resize;touch-action:none}
+[data-wall]:not([data-edit])>[data-grip]{display:none}
+[data-ready]>[data-away]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+@media (prefers-reduced-motion:reduce){[data-ready]>[data-tile],[data-tile]::before{transition:none}}
