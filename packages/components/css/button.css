@@ -1,0 +1,31 @@
+[data-tk="button"]{
+  --_paint:var(--tk-ink,var(--tk-ink0,CanvasText));
+  position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.55em;max-width:100%;padding:.4em calc(var(--_h)*.42);
+  background:var(--_paint);color:var(--tk-button-on,var(--tk-on,var(--tk-ground,Canvas)));text-align:center;text-decoration:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:translate var(--tk-press-time,0s),filter var(--tk-press-time,0s),background-color .15s;
+}
+[data-tk="button"]:is(a){min-height:var(--_h)}
+[data-tk="button"][data-tone]{background:var(--tk-body);color:var(--tk-ink);filter:var(--tk-shadow,none)}
+[data-tk="button"][data-tone]::after{content:"";position:absolute;inset:0;z-index:1;padding:var(--tk-ring,1.5px);border-radius:inherit;corner-shape:inherit;background:var(--tk-rim,none);pointer-events:none;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+[data-tk="button"][data-look="hot"]{background:var(--tk-hot);color:var(--tk-button-onhot,var(--tk-onhot))}
+[data-tk="button"]:is([data-look="soft"],[data-look="line"],[data-look="plain"]){background:none;color:inherit}
+[data-tk="button"][data-look="soft"]{background:var(--tk-tint,color-mix(in srgb,currentColor 5%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
+[data-tk="button"][data-look="line"]{box-shadow:inset 0 0 0 max(1.5px,var(--tk-ring,1.5px)) currentColor}
+[data-tk="button"]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;corner-shape:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
+@media (hover:hover){[data-tk="button"]:not(:disabled,[aria-disabled="true"],[aria-busy="true"]):hover::before{opacity:.08}}
+[data-tk="button"]:not(:disabled,[aria-disabled="true"],[aria-busy="true"]):active{translate:0 max(1px,var(--tk-press-tile,0px),var(--tk-press-content,0px))}
+[data-tk="button"][data-tone]:not(:disabled,[aria-disabled="true"],[aria-busy="true"]):active{filter:var(--tk-press-shadow,var(--tk-shadow,none))}
+[data-tk="button"]:not(:disabled,[aria-disabled="true"],[aria-busy="true"]):active::before{opacity:.14}
+[data-tk="button"]:is([data-look="soft"],[data-look="line"],[data-look="plain"])[aria-pressed="true"]{background:var(--_paint);color:var(--tk-button-on,var(--tk-on,var(--tk-ground,Canvas)));box-shadow:none}
+[data-tk="button"][data-tone][aria-pressed="true"],[data-tk="button"][data-look="hot"][aria-pressed="true"],[data-tk="button"]:not([data-look],[data-tone])[aria-pressed="true"]{box-shadow:inset 0 0 0 3px currentColor}
+[data-tk="button"]:focus-visible{outline:3px solid currentColor;outline-offset:-6px}
+[data-tk="button"]:is(:disabled,[aria-disabled="true"]){opacity:.45;cursor:not-allowed}
+[data-tk="button"][aria-busy="true"]{cursor:progress}
+[data-tk="button"][aria-busy="true"]>*{opacity:.35}
+[data-tk="button"][aria-busy="true"]::before{inset:auto 0 0;height:4px;z-index:1;border-radius:2px;opacity:1;background:linear-gradient(currentColor 0 0) 0/35% 100% no-repeat;animation:tk-busy 1.1s ease-in-out infinite alternate}
+@keyframes tk-busy{to{background-position:100% 0}}
+[data-tk="button"][data-wide]{display:flex;width:100%}
+[data-tk="button"][data-icon]{width:var(--_h);padding:0;flex:none}
+[data-tk="button"] svg{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){[data-tk="button"],[data-tk="button"]::before{transition:none}[data-tk="button"][aria-busy="true"]::before{animation-duration:4s}}
+@media (forced-colors:active){[data-tk="button"]{border:1px solid}}
