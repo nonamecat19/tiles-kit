@@ -1,0 +1,35 @@
+{
+  "name": "@tiles-kit/components",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/components.css"
+    },
+    "./iife": "./dist/tiles-kit-components.iife.js"
+  },
+  "scripts": {
+    "build": "vite build && vite build --mode iife && tsc -p tsconfig.build.json && node scripts/css.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tiles-kit/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@tiles-kit/themes": "workspace:*",
+    "playwright-core": "^1.66.1"
+  }
+}
