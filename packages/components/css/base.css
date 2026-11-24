@@ -1,0 +1,7 @@
+[data-tk="button"],[data-tk="input"],[data-part="box"]{
+  --_r:var(--tk-button-r,min(22px,var(--tk-r-in,max(0px,calc(var(--tk-r,24px) - var(--tk-pad,20px))))));
+  --_h:44px;
+  box-sizing:border-box;margin:0;min-height:var(--_h);border:0;border-radius:var(--_r);corner-shape:var(--tk-corner,round);font:inherit;line-height:1.2;letter-spacing:inherit;
+}
+[data-tk="button"][data-scale="s"],[data-tk="input"][data-scale="s"],[data-part="box"][data-scale="s"]{--_h:36px;font-size:.88em}
+[data-tk="button"][data-scale="l"],[data-tk="input"][data-scale="l"],[data-part="box"][data-scale="l"]{--_h:56px;font-size:1.12em}
