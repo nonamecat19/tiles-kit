@@ -1,0 +1,70 @@
+@property --tk-progress{syntax:"<number>";inherits:true;initial-value:0}
+[data-tk="measure"]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45em 12px;align-items:baseline;min-width:0;text-align:start}
+[data-tk="measure"]>label,[data-tk="measure"]>[data-part="label"]{font-size:.9em;overflow-wrap:anywhere}
+[data-tk="measure"]>[data-part="value"]{grid-column:2;font-size:.9em;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:2px;background:var(--tk-plate,none);box-shadow:0 0 0 .2em var(--tk-plate)}
+[data-tk="measure"]>:is(progress,meter,[data-part="hint"]){grid-column:1/-1}
+[data-tk="progress"],[data-tk="meter"]{
+  --_h:14px;--_to:right;--_from:left;
+  --_line:color-mix(in srgb,currentColor 80%,transparent);--_gap:var(--tk-button-on,var(--tk-on,var(--tk-ground,Canvas)));
+  appearance:none;box-sizing:border-box;display:block;width:100%;min-width:0;height:var(--_h);margin:0;padding:0;border:0;overflow:hidden;color:inherit;
+  border-radius:min(var(--tk-track-r,var(--tk-r-in,max(0px,calc(var(--tk-r,24px) - var(--tk-pad,20px))))),calc(var(--_h)/2));corner-shape:var(--tk-corner,round);
+  background:var(--tk-track,color-mix(in srgb,currentColor 16%,transparent));outline:1.5px solid var(--_line);outline-offset:-1px;
+}
+[dir="rtl"] :is([data-tk="progress"],[data-tk="meter"]){--_to:left;--_from:right}
+[data-tk="progress"][data-scale="s"],[data-tk="meter"][data-scale="s"]{--_h:8px}
+[data-tk="progress"][data-scale="l"],[data-tk="meter"][data-scale="l"]{--_h:24px}
+[data-tk="progress"]::-webkit-progress-inner-element{display:block;width:100%;height:100%}
+[data-tk="meter"]::-webkit-meter-inner-element{display:grid;grid-template-rows:100%;width:100%;height:100%}
+[data-tk="progress"]::-webkit-progress-bar{display:block;height:100%;border:0;border-radius:0;background:none}
+[data-tk="meter"]::-webkit-meter-bar{display:block;grid-row:1/2;align-self:stretch;height:100%;border:0;border-radius:0;background:none}
+[data-tk="progress"]::-webkit-progress-value{height:100%;border-radius:0;background:linear-gradient(currentColor 0 0) 0 0/100% 2px no-repeat,linear-gradient(currentColor 0 0) 0 100%/100% 2px no-repeat,linear-gradient(to var(--_to),var(--tk-hot,currentColor) calc(100% - 3px),currentColor 0 calc(100% - 1px),var(--_gap) 0);transition:inline-size .4s ease-out}
+[data-tk="progress"]::-moz-progress-bar{height:100%;border:0;border-radius:0;background:linear-gradient(currentColor 0 0) 0 0/100% 2px no-repeat,linear-gradient(currentColor 0 0) 0 100%/100% 2px no-repeat,linear-gradient(to var(--_to),var(--tk-hot,currentColor) calc(100% - 3px),currentColor 0 calc(100% - 1px),var(--_gap) 0)}
+[data-tk="meter"]::-webkit-meter-optimum-value{height:100%;border-radius:0;background:linear-gradient(currentColor 0 0) 0 0/100% 2px no-repeat,linear-gradient(currentColor 0 0) 0 100%/100% 2px no-repeat,linear-gradient(to var(--_to),var(--tk-hot,currentColor) calc(100% - 3px),currentColor 0 calc(100% - 1px),var(--_gap) 0);transition:inline-size .4s ease-out}
+[data-tk="meter"]::-webkit-meter-suboptimum-value{height:100%;border-radius:0;background:linear-gradient(currentColor 0 0) 0 0/100% 2px no-repeat,linear-gradient(currentColor 0 0) 0 100%/100% 2px no-repeat,linear-gradient(to var(--_to),var(--tk-hot,currentColor) calc(100% - 3px),currentColor 0 calc(100% - 1px),var(--_gap) 0);transition:inline-size .4s ease-out}
+[data-tk="meter"]::-webkit-meter-even-less-good-value{height:100%;border-radius:0;background:linear-gradient(currentColor 0 0) 0 0/100% 2px no-repeat,linear-gradient(currentColor 0 0) 0 100%/100% 2px no-repeat,linear-gradient(to var(--_to),var(--tk-hot,currentColor) calc(100% - 3px),currentColor 0 calc(100% - 1px),var(--_gap) 0);transition:inline-size .4s ease-out}
+[data-tk="meter"]::-moz-meter-bar{height:100%;border:0;border-radius:0;background:linear-gradient(currentColor 0 0) 0 0/100% 2px no-repeat,linear-gradient(currentColor 0 0) 0 100%/100% 2px no-repeat,linear-gradient(to var(--_to),var(--tk-hot,currentColor) calc(100% - 3px),currentColor 0 calc(100% - 1px),var(--_gap) 0)}
+[data-tk="progress"][style*="--tk-progress"]{
+  --_w:calc(var(--tk-progress)*100%);transition:--tk-progress .4s ease-out;
+  background:linear-gradient(currentColor 0 0) var(--_from) 0 top 0/var(--_w) 2px no-repeat,linear-gradient(currentColor 0 0) var(--_from) 0 bottom 0/var(--_w) 2px no-repeat,linear-gradient(to var(--_to),var(--tk-hot,currentColor) calc(100% - 3px),currentColor 0 calc(100% - 1px),var(--_gap) 0) var(--_from) 0 top 0/var(--_w) 100% no-repeat,var(--tk-track,color-mix(in srgb,currentColor 16%,transparent));
+}
+[data-tk="progress"][style*="--tk-progress"]::-webkit-progress-value{background:none;transition:none}
+[data-tk="progress"][style*="--tk-progress"]::-moz-progress-bar{background:none}
+[data-tk="progress"]:indeterminate{
+  background:linear-gradient(90deg,var(--_gap) 1px,currentColor 0 3px,var(--tk-hot,currentColor) 0 calc(100% - 3px),currentColor 0 calc(100% - 1px),var(--_gap) 0) 0 0/35% 100% no-repeat,var(--tk-track,color-mix(in srgb,currentColor 16%,transparent));
+  animation:tk-seek 1.3s ease-in-out infinite alternate;
+}
+[data-tk="progress"]:indeterminate::-webkit-progress-value{background:none}
+[data-tk="progress"]:indeterminate::-moz-progress-bar{background:none}
+@keyframes tk-seek{from{background-position:0 0,0 0}to{background-position:100% 0,0 0}}
+[data-tk="ring"]{
+  --_d:88px;--_b:14px;--_arc:calc(var(--tk-progress)*1turn);
+  --_line:color-mix(in srgb,currentColor 80%,transparent);--_gap:var(--tk-button-on,var(--tk-on,var(--tk-ground,Canvas)));
+  position:relative;isolation:isolate;box-sizing:border-box;display:inline-grid;place-items:center;flex:none;width:var(--_d);height:var(--_d);padding:calc(var(--_b) + 4px);border-radius:50%;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;transition:--tk-progress .4s ease-out;
+}
+[data-tk="ring"][data-scale="s"]{--_d:56px;--_b:8px;font-size:.75em}
+[data-tk="ring"][data-scale="l"]{--_d:148px;--_b:22px;font-size:1.6em}
+[data-tk="ring"]::before,[data-tk="ring"]::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%}
+[data-tk="ring"]::before{
+  background:radial-gradient(closest-side,transparent calc(100% - var(--_b)),var(--_line) 0 calc(100% - var(--_b) + 1.5px),transparent 0 calc(100% - 1.5px),var(--_line) 0),var(--tk-track,color-mix(in srgb,currentColor 16%,transparent));
+  mask:radial-gradient(closest-side,transparent calc(100% - var(--_b) - .5px),#000 calc(100% - var(--_b)));
+}
+[data-tk="ring"]::after{
+  background:radial-gradient(closest-side,transparent calc(100% - var(--_b) + 2px),transparent 0 calc(100% - 2px),currentColor 0),radial-gradient(closest-side,currentColor calc(100% - var(--_b) + 2px),transparent 0),conic-gradient(currentColor 3deg,transparent 0 calc(var(--_arc) - 4deg),currentColor 0 calc(var(--_arc) - 1deg),var(--_gap) 0),linear-gradient(var(--tk-hot,currentColor) 0 0);
+  mask:conic-gradient(#000 var(--_arc),transparent 0),radial-gradient(closest-side,transparent calc(100% - var(--_b) - .5px),#000 calc(100% - var(--_b)));mask-composite:intersect;
+}
+[data-tk="ring"]:not([aria-valuenow]){--_arc:.3turn}
+[data-tk="ring"]:not([aria-valuenow])::after{animation:tk-turn 1.3s linear infinite}
+@keyframes tk-turn{to{rotate:1turn}}
+@media (prefers-reduced-motion:reduce){
+  [data-tk="progress"],[data-tk="progress"][style*="--tk-progress"],[data-tk="ring"]{transition:none}
+  [data-tk="progress"]::-webkit-progress-value{transition:none}
+  [data-tk="meter"]::-webkit-meter-optimum-value{transition:none}
+  [data-tk="meter"]::-webkit-meter-suboptimum-value{transition:none}
+  [data-tk="meter"]::-webkit-meter-even-less-good-value{transition:none}
+  [data-tk="progress"]:indeterminate{animation:none;background:repeating-linear-gradient(90deg,currentColor 0 2px,var(--tk-hot,currentColor) 0 12px,currentColor 0 14px,transparent 0 26px),var(--tk-track,color-mix(in srgb,currentColor 16%,transparent))}
+  [data-tk="ring"]:not([aria-valuenow])::after{animation:none;mask:repeating-conic-gradient(#000 0 20deg,transparent 0 40deg),radial-gradient(closest-side,transparent calc(100% - var(--_b) - .5px),#000 calc(100% - var(--_b)));mask-composite:intersect}
+}
+@media (forced-colors:active){
+  [data-tk="progress"],[data-tk="meter"],[data-tk="ring"]::before,[data-tk="ring"]::after{forced-color-adjust:none}
+  [data-tk="progress"],[data-tk="meter"],[data-tk="ring"]{--tk-track:Canvas;--_gap:Canvas;--tk-hot:Highlight;color:CanvasText}
+}
