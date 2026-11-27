@@ -1,0 +1,72 @@
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import type { Browser } from 'playwright-core';
+import { BROWSERS, launch, open } from './browser.helpers';
+
+const HTML = `<form id="f"><div data-tk="field" id="mail"><label>Email</label><input data-tk="input" type="email" required name="mail"><p data-part="hint">For receipts</p></div>
+<div data-tk="field" id="pass"><label>Password</label><span data-part="box"><input data-tk="input" type="password" minlength="8"><button type="button" data-tk="button" data-look="plain" data-part="reveal">Show</button></span></div>
+<button data-tk="button">Send</button></form>`;
+const state = `(() => { const i = document.querySelector('#mail input'); const e = document.querySelector('#mail [data-part=error]'); return [i.getAttribute('aria-invalid'), e.textContent !== '', getComputedStyle(e).display, i.getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).dataset.part).join()]; })()`;
+
+describe.each(BROWSERS)('field in %s', (name) => {
+  let browser: Browser;
+  beforeAll(async () => {
+    browser = await launch(name);
+  }, 60000);
+  afterAll(() => browser.close());
+
+  test.concurrent('says what is wrong after leaving, not while typing, and clears itself', async () => {
+    const page = await open(browser, HTML);
+    await page.evaluate(`window.before = document.getElementById('mail').innerHTML; window.f = UI.field(document.getElementById('mail'))`);
+    await page.getByLabel('Email').fill('ann');
+    expect(await page.evaluate(state)).toEqual([null, false, 'none', 'hint']);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(state)).toEqual(['true', true, 'block', 'hint,error']);
+    await page.getByLabel('Email').fill('ann@example.com');
+    expect(await page.evaluate(state)).toEqual([null, false, 'none', 'hint']);
+    await page.evaluate(`f.setError('Already taken')`);
+    expect(await page.evaluate(`[document.querySelector('#mail [data-part=error]').textContent, document.querySelector('#mail input').validity.valid]`)).toEqual(['Already taken', false]);
+    await page.getByLabel('Email').press('End');
+    await page.keyboard.type('x');
+    expect(await page.evaluate(state)).toEqual([null, false, 'none', 'hint']);
+    await page.evaluate(`f.destroy()`);
+    expect(await page.evaluate(`document.getElementById('mail').innerHTML.replace(/ id="tk-field[^"]*"/g, '') === before`)).toBe(true);
+    await page.close();
+  });
+
+  test.concurrent('submitting an empty form moves focus to the first problem, reset forgets it', async () => {
+    const page = await open(browser, HTML);
+    await page.evaluate(`document.querySelectorAll('[data-tk=field]').forEach((e) => UI.field(e))`);
+    await page.getByText('Send').click();
+    expect(await page.evaluate(`document.activeElement.name`)).toBe('mail');
+    expect(((await page.evaluate(state)) as unknown[])[0]).toBe('true');
+    await page.evaluate(`document.getElementById('f').reset()`);
+    expect(((await page.evaluate(state)) as unknown[])[0]).toBe(null);
+    await page.close();
+  });
+
+  test.concurrent('a select is checked like an input', async () => {
+    const page = await open(browser, `<form id="f"><div data-tk="field" id="s"><label>Room</label><select data-tk="select" required><option value="">Choose</option><option>Hall</option></select></div></form>`);
+    await page.evaluate(`window.f = UI.field(document.getElementById('s')); void 0`);
+    expect(await page.evaluate(`[f.check(), document.querySelector('select').getAttribute('aria-invalid'), getComputedStyle(document.querySelector('[data-part=error]')).display]`)).toEqual([false, 'true', 'block']);
+    await page.getByLabel('Room').selectOption('Hall');
+    expect(await page.evaluate(`document.querySelector('select').getAttribute('aria-invalid')`)).toBe(null);
+    await page.close();
+  });
+
+  test.concurrent('a read-only input takes the text color of what is behind it', async () => {
+    const page = await open(browser, `<input id="alone" data-tk="input" readonly value="a"><span data-part="box"><input id="boxed" data-tk="input" readonly value="a"></span>`, { theme: 'device' });
+    const got = (await page.evaluate(`[document.getElementById('root'), document.getElementById('alone'), document.querySelector('[data-part=box]'), document.getElementById('boxed')].map((e) => getComputedStyle(e).color)`)) as string[];
+    expect(got[1]).toBe(got[0]);
+    expect(got[3]).toBe(got[2]);
+    expect(got[3]).not.toBe(got[0]);
+    await page.close();
+  });
+
+  test.concurrent('the password can be shown', async () => {
+    const page = await open(browser, HTML);
+    await page.evaluate(`UI.field(document.getElementById('pass'))`);
+    await page.getByText('Show').click();
+    expect(await page.evaluate(`[document.querySelector('#pass input').type, document.querySelector('#pass button').getAttribute('aria-pressed')]`)).toEqual(['text', 'true']);
+    await page.close();
+  });
+});
