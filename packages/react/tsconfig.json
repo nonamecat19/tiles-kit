@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "paths": {
+      "@tiles-kit/core": ["../core/src/index.ts"],
+      "@tiles-kit/core/pure": ["../core/src/pure.ts"],
+      "@tiles-kit/components": ["../components/src/index.ts"],
+      "@tiles-kit/themes": ["../themes/src/index.ts"]
+    }
+  },
+  "include": ["src", "test", "vite.config.ts"]
+}
