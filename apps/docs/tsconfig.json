@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@tiles-kit/core": ["../../packages/core/src/index.ts"],
+      "@tiles-kit/core/pure": ["../../packages/core/src/pure.ts"],
+      "@tiles-kit/components": ["../../packages/components/src/index.ts"],
+      "@tiles-kit/react": ["../../packages/react/src/index.ts"],
+      "@tiles-kit/themes": ["../../packages/themes/src/index.ts"]
+    }
+  },
+  "include": ["src", "stories", "test", ".storybook/*", "vitest.config.ts"]
+}
