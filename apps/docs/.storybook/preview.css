@@ -1,0 +1,40 @@
+.tk-story {
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  background: var(--tk-ground);
+  color: var(--tk-ink0);
+  font-family: var(--tk-font);
+  font-size: var(--tk-font-size);
+  font-weight: var(--tk-font-weight);
+}
+.tk-story[data-surface='none'] {
+  background: none;
+}
+.tk-story[data-surface='lab'] {
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  font: 400 15px/1.5 var(--lab-font);
+}
+.tk-story[data-pad] {
+  padding: clamp(16px, 3vw, 40px);
+}
+.tk-story[data-view='story'] {
+  min-height: 100vh;
+}
+.sbdocs .sbdocs-preview {
+  overflow: hidden;
+}
+.sbdocs table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.sbdocs .sbdocs-content table:not(.docblock-argstable) tr:nth-of-type(2n) {
+  background-color: color-mix(in srgb, currentColor 5%, transparent);
+}
+.sbdocs p > code,
+.sbdocs li > code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
