@@ -1,0 +1,57 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './springs.stories.ts';
+
+<Meta of={Stories} />
+
+# Springs
+
+Each edge of a tile has its own spring. A spring remembers its position `x`, velocity `v` and target `to`. The target can change in the middle of a motion, and the tile turns without a jerk because the velocity is kept.
+
+## Try it
+
+<Canvas of={Stories.Lab} sourceState="none" />
+
+<Controls of={Stories.Lab} />
+
+## Formula
+
+`acceleration = k × (to − x) − 2 × damp × √k × v`
+
+Here `k = stiff × s.k`. The number `s.k` is changed by `lead()`, described below.
+
+- `damp` below 1: the edge overshoots the target and comes back.
+- `damp` equal to 1: the edge reaches the target as fast as it can without overshooting.
+- `damp` above 1: the motion is longer and does not overshoot.
+
+`advance()` splits the time into steps no longer than 1/240 of a second. When less than 0.08 px is left to the target and the velocity is below 2 px/s, the spring lands exactly on the target. The function then returns `false`.
+
+## Stretch
+
+`lead(a, b, stretch)` prepares a pair of opposite edges. The edge that goes first gets more stiffness, the trailing one gets less:
+
+- leading: `1 + stretch × 1.3`
+- trailing: `1 − stretch × 0.5`
+
+So a moving tile stretches out and returns to its size at the end. If the edges move in opposite directions, or the distance is 2 px or less, both have `k = 1`.
+
+## Signatures
+
+```ts
+function spring(x: number): Spring;
+function advance(s: Spring, dt: number, stiff: number, damp: number): boolean;
+function lead(a: Spring, b: Spring, stretch: number): void;
+```
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `s` | `{ x, v, to, k }` | Spring state. `advance()` changes it in place |
+| `dt` | `number` | Time since the previous frame in seconds |
+| `stiff` | `number` | Stiffness |
+| `damp` | `number` | Damping |
+| `stretch` | `number` | Stretch from 0 to 1 |
+
+Call `lead()` once after the target changes, and `advance()` on every frame.
+
+## Code
+
+<Canvas of={Stories.Code} sourceState="none" />
