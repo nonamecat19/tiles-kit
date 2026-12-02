@@ -1,0 +1,61 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './radii.stories.ts';
+
+<Meta of={Stories} />
+
+# Radii
+
+A tile has four different radii. All of them are derived from one number, `R`.
+
+## Try it
+
+<Canvas of={Stories.Lab} sourceState="none" />
+
+<Controls of={Stories.Lab} />
+
+## Joint
+
+`jointRadius()` gives the radius of a corner that touches a neighbor. The outer corners of the wall always have `R`.
+
+| `joint` | Result |
+| --- | --- |
+| `'equal'` | `R` |
+| `'gap'` | `min(R, gap)` |
+| number | `min(R, number)` |
+
+The concave corner of a cut is computed from the joint radius: `offset(joint, gap, corner)`. See the "Outline" page for details.
+
+## Guest tile
+
+`seatRadius()` is for `nest: 'inset'`, where a tile lies on top of its host.
+
+| `seat` | Result |
+| --- | --- |
+| `'concentric'` | `max(R − inset, min(R, 6))` |
+| `'round'` | half of the shorter side |
+
+While `R − inset` is at least 6, the corners of the host and the guest share a center. Beyond that the radius does not drop below 6 px, so that the corner does not become sharp. If `R` itself is less than 6, `R` is used.
+
+## Content
+
+The same rule applies to a block inside a tile: `max(0, R − padding)`. The core has no separate function for it. On a wall this number is available in CSS as `--tk-r-in`.
+
+## Signatures
+
+```ts
+function jointRadius(R: number, gap: number, joint: Joint): number;
+function seatRadius(R: number, inset: number, seat: Seat, W: number, H: number): number;
+```
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `R` | `number` | Radius of the outer corner |
+| `gap` | `number` | Seam width |
+| `joint` | `'equal' \| 'gap' \| number` | Rule for the joint |
+| `inset` | `number` | Inset of the guest tile |
+| `seat` | `'concentric' \| 'round'` | Rule for the guest tile |
+| `W`, `H` | `number` | Size of the guest tile |
+
+## Code
+
+<Canvas of={Stories.Code} sourceState="none" />
