@@ -1,0 +1,76 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './layouts.stories.ts';
+
+<Meta of={Stories} />
+
+# Layouts
+
+`pack()` takes a list of tiles and a number of columns and returns the place of each tile in cells. There are no pixels at this stage.
+
+## Try it
+
+The numbers on a tile and in empty cells are the `x, y` coordinates. The fields in the table use the same notation as the `data-*` attributes in markup.
+
+<Canvas of={Stories.Lab} sourceState="none" />
+
+<Controls of={Stories.Lab} />
+
+## Six layouts
+
+| `layout` | Rule | List order |
+| --- | --- | --- |
+| `dense` | First free spot from the top | May change on screen |
+| `flow` | Next spot after the previous tile | Kept |
+| `columns` | Spot where the columns are shortest | May change on screen |
+| `rows` | Rows of equal height with no holes across the width | Kept |
+| `areas` | A plan made of letters | Has no effect |
+| `rail` | Fixed rows, the wall grows to the right | May change on screen |
+
+After placement, `fill: true` stretches tiles right and then down while there are free cells. A tile with a cut on that side is not stretched.
+
+## Cuts and guest tiles
+
+`data-cut="br:2x1"` removes a 2 by 1 rectangle from the bottom right corner. A tile with `data-slot="sound"` takes the first free cut of the "sound" tile and gets its size. If there are no cuts, it becomes a regular tile.
+
+A cut cannot take the full width or height of a tile: `pack()` shrinks it. If two cuts overlap, the first one stays.
+
+## Plans for areas
+
+A plan is written as rows separated by `|`, and variants for different numbers of columns are separated by `;`. The largest variant that does not exceed `cols` applies. An area must be a rectangle, optionally with corners missing. Otherwise `pack()` throws an error. The lab shows it below the wall.
+
+Tiles that have no area end up in `board.missing`.
+
+## Size notation
+
+`parseSize('6x3 4:4x2', cols)` reads a size from left to right. An entry without a number before a colon always applies. The entry `4:4x2` applies when there are 4 columns or fewer. Of those that fit, the entry with the lowest limit is used.
+
+<Canvas of={Stories.Size} sourceState="none" />
+
+## Signatures
+
+```ts
+function pack(items: readonly Item[], cols: number, options?: PackOptions): Board;
+function parseSize(text: string | null | undefined, cols: number): [w: number, h: number];
+function parseCuts(text: string | null | undefined): Cuts;
+function parseAreas(text: string): Record<number, string[]>;
+```
+
+| `PackOptions` field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `layout` | `LayoutName` | `'dense'` | Layout |
+| `fill` | `boolean` | `false` | Stretch tiles into free cells |
+| `rows` | `number` | `4` | Rows for `rail` |
+| `areas` | `Record<number, string[]>` | none | Plans for `areas` |
+
+| `Board` field | Type | Description |
+| --- | --- | --- |
+| `cols`, `rows` | `number` | Grid size |
+| `items` | `Placed[]` | Placed tiles: `id`, `x`, `y`, `w`, `h`, `cut`, `host` |
+| `missing` | `string[]` | Tiles that were not placed |
+| `at(x, y)` | `string \| undefined` | Which tile takes the cell |
+
+`layouts.dense(items, cols)` and its siblings do the same with the layout already chosen.
+
+## Code
+
+<Canvas of={Stories.Code} sourceState="none" />
