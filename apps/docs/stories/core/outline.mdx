@@ -1,0 +1,59 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './outline.stories.ts';
+
+<Meta of={Stories} />
+
+# Outline
+
+`outline()` returns a string for the `d` attribute of a `path` element or for `clip-path: path()`. The function does not read the DOM. The same string works for SVG, canvas and a native app.
+
+## Try it
+
+Change the size, the cut, the seam and the corner style. The orange ticks show the distance from the neighbor to the tile. The page itself measures it on the finished outlines.
+
+<Canvas of={Stories.Lab} sourceState="none" />
+
+<Controls of={Stories.Lab} />
+
+## Why the radii differ
+
+The neighbor in the cut has a convex corner with radius `r`. The corner of the tile opposite it is concave. For the seam to have a constant width, both arcs must share a center. The concave radius is then larger by the seam width:
+
+`concave radius = r + gap`
+
+If both tiles use the same `r`, the seam gets wider at the turn. The right small drawing shows this.
+
+Each corner style has its own rule.
+
+| `corner` | Corner length `offset(r, gap)` | How the seam holds |
+| --- | --- | --- |
+| `round` | `r + gap` | Two arcs with a shared center |
+| `bevel` | `r + gap × (2 − √2)` | Two parallel bevels |
+| `squircle` | `r + gap` | The concave corner is built as a parallel curve. This needs the seam width as the fourth number of the cut |
+
+## Signatures
+
+```ts
+function outline(spec: OutlineSpec): string;
+function offset(r: number, gap: number, corner?: CornerStyle): number;
+```
+
+| `OutlineSpec` field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `W`, `H` | `number` | required | Tile size in pixels |
+| `r` | `Record<Corner, number>` | required | Radius of each corner: `tl`, `tr`, `br`, `bl` |
+| `cut` | `Partial<Record<Corner, [w, h, leg, seam?]>>` | `{}` | Cuts in the corners: width, height, concave radius, seam |
+| `mouth` | `number` | `0` | Radius of the two convex corners at the ends of a cut |
+| `corner` | `'round' \| 'squircle' \| 'bevel'` | `'round'` | Corner style |
+| `inset` | `number` | `0` | Moves the outline inward. This is how the rim is built |
+| `x`, `y` | `number` | `0` | Offset of the whole outline |
+
+The width and height of a cut include the seam. If the neighbor is 140 wide and the seam is 12, the cut is 152 wide.
+
+When two corners do not fit on a side, `outline()` shrinks both in proportion.
+
+## Code
+
+The sample runs on the page. Edit it and press "Run" or Ctrl+Enter.
+
+<Canvas of={Stories.Code} sourceState="none" />
