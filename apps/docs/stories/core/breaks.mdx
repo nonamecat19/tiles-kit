@@ -1,0 +1,47 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './breaks.stories.ts';
+
+<Meta of={Stories} />
+
+# Breakpoints
+
+`columnsFor()` tells how many columns a wall of a given width has. It uses the width of the wall itself, not of the window. So a wall in a narrow side panel gets few columns even on a large screen.
+
+## Try it
+
+<Canvas of={Stories.Lab} sourceState="none" />
+
+<Controls of={Stories.Lab} />
+
+## Rule
+
+A key is the width from which its value applies. The largest key that does not exceed the wall width is used. If there is none, the value for key `0` is used. If that is missing too, there are 4 columns.
+
+| Wall width from, px | Columns |
+| --- | --- |
+| 0 | 4 |
+| 560 | 6 |
+| 740 | 8 |
+| 1000 | 12 |
+| 1500 | 16 |
+
+This is the default table, `BREAKS`. Pass your own table as the second argument. `parseBreaks('0:2 700:5')` reads it from text.
+
+When the number of columns changes, `parseSize` may pick another tile size. There is an example on the "Layouts" page.
+
+## Signatures
+
+```ts
+const BREAKS: Readonly<Record<number, number>>;
+function columnsFor(width: number, breaks?: Readonly<Record<number, number>>): number;
+function parseBreaks(text: string): Record<number, number>;
+```
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `width` | `number` | required | Wall width in pixels |
+| `breaks` | `Record<number, number>` | `BREAKS` | Width and number of columns |
+
+## Code
+
+<Canvas of={Stories.Code} sourceState="none" />
