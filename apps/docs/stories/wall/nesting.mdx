@@ -1,0 +1,57 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './nesting.stories.ts';
+
+<Meta of={Stories} />
+
+# Cuts and slots
+
+A host tile can give away cells in its corner. Another tile, the guest, takes that cut.
+
+## Cut and guest
+
+<Canvas of={Stories.Cut} />
+<Controls of={Stories.Cut} />
+
+- `data-cut="br:2x1"` cuts the bottom right corner of the host, 2 cells wide and 1 high.
+- `data-slot="host"` asks for a place for the guest in the tile with `data-tile="host"`.
+
+| Corner | Place |
+| --- | --- |
+| `tl` | top left |
+| `tr` | top right |
+| `br` | bottom right |
+| `bl` | bottom left |
+
+The guest gets the size of the cut. Its own `data-size` applies only when the guest stands separately.
+
+A cut is always smaller than the host by at least one cell on each side. The wall shrinks a larger cut. If two cuts do not fit together, the wall skips the second one.
+
+A cut without a guest stays a cut. Any tile that fits can take it.
+
+The host moves together with its guests. If you drag a guest in edit mode, the host moves.
+
+## Three nest modes
+
+The markup of all three walls is the same.
+
+<Canvas of={Stories.Modes} />
+<Controls of={Stories.Modes} />
+
+| `nest` | Host | Guest | Sizes |
+| --- | --- | --- | --- |
+| `cut` | with a cut | in the cut, separated by a seam | `data-size`, the guest size equals the cut |
+| `inset` | whole | on top of the host, `inset` away from its edge | `data-size`, the guest size comes from the cut |
+| `plain` | whole | a separate tile | `data-size-plain`, or `data-size` without it |
+
+`seat` sets the radius of the guest in `inset` mode:
+
+- `concentric`: the host radius minus `inset`, but not less than 6 px unless the wall radius itself is smaller. The distance between the corners comes out even.
+- `round`: half of the shorter side, that is, a circle or a capsule.
+
+For `plain` it is worth setting `data-size-plain`. Without it, sizes chosen for cuts often leave holes.
+
+## Several cuts
+
+A host can have up to four cuts. Guests take them in the order they have in the markup, and the cuts are used in the order they are written in `data-cut`. There is no place for the fifth guest here, so it stands separately.
+
+<Canvas of={Stories.Many} />
