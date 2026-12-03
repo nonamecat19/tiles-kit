@@ -1,0 +1,80 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './editing.stories.ts';
+
+<Meta of={Stories} />
+
+# Editing
+
+`edit(true)` lets the user reorder and resize tiles. `edit(false)` turns this mode off, `edit()` toggles it.
+
+<Canvas of={Stories.Edit} />
+<Controls of={Stories.Edit} />
+
+## Mouse and touch
+
+- Drag a tile. It starts to move after 4 px, so an accidental tremor does not shift it.
+- The tile under the pointer makes room. The next reorder is possible no sooner than 220 ms later.
+- The selected tile has a handle in its bottom right corner. The handle changes the size, up to 8 rows high and the full width of the wall.
+- To use your own handle, add an element with `data-grip` to the wall. Without one the wall makes its own.
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Moves between tiles |
+| `←` `↑` | The tile moves earlier |
+| `→` `↓` | The tile moves later |
+| `Shift` + `→` `←` | Wider, narrower |
+| `Shift` + `↓` `↑` | Taller, shorter |
+
+After a move, focus stays on the tile. A guest in a cut has no place of its own in the order: arrow keys on it move the host.
+
+## Buttons inside tiles
+
+In edit mode the wall does not let clicks through to the content. Otherwise a button would fire after a drag. If part of a tile must always work, give it `data-free`. A drag does not start from that part.
+
+In the example this is the "Music" tile.
+
+## Name and language
+
+`data-label` sets the tile name for screen readers. Without it the wall uses `aria-label`, and then `id`.
+
+The built-in texts are in English. To localize them or change the wording, pass your own in the `labels` option. You can pass only some of them. The example above uses this wording:
+
+```ts
+import type { Labels } from '@tiles-kit/core';
+
+const custom: Labels = {
+  tile: 'card',
+  hint: 'Press an arrow key to move this card. Press Shift with an arrow key to resize it.',
+  moved: (name, position, total) => `${name} is now card ${position} of ${total}`,
+  resized: (name, w, h) => `${name} is now ${w} wide and ${h} high`,
+  opened: (name) => `${name} fills the wall`,
+  closed: (name) => `${name} is back in place`,
+};
+
+wall(el, { labels: custom });
+```
+
+| Key | When it is read |
+| --- | --- |
+| `tile` | The role of a tile, in place of the word "group" |
+| `hint` | The description of each tile in edit mode |
+| `moved` | The tile took a new place |
+| `resized` | The tile changed size |
+| `opened`, `closed` | The tile expanded or collapsed |
+
+The wall announces changes through a hidden `aria-live="polite"` region. It exists only in edit mode.
+
+## Order in the DOM
+
+The wall moves the nodes in the DOM so that the `Tab` order matches what is visible. With a drag this happens once, when the tile is released.
+
+Before moving the nodes the wall sends `tk-order`. If a framework owns the nodes, call `preventDefault()`. The wall shows the new order but does not touch the nodes. The framework has to move them from its own state.
+
+<Canvas of={Stories.Framework} />
+<Controls of={Stories.Framework} />
+
+The wall notices by itself when the nodes are in place. If you do not move the nodes after `preventDefault()`, the `Tab` order will differ from the picture.
+
+The guides have ready samples: [React](?path=/docs/guides-react--docs), [Vue](?path=/docs/guides-vue--docs).
