@@ -1,0 +1,27 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './playground.stories.ts';
+
+<Meta of={Stories} />
+
+# Playground
+
+This is the demo wall with all settings. Change a value in the table under the wall: the wall gets a `set()` call with one new key and rebuilds in place.
+
+You can drag the strip to the right of the wall. This shows how the number of columns changes with the width.
+
+<Canvas of={Stories.Playground} sourceState="none" />
+<Controls of={Stories.Playground} />
+
+## What is shown under the wall
+
+- **Numbers** come from `info()`. The value of `r` can be smaller than the one you set: the radius does not exceed half a cell.
+- **The log** shows all five wall events. The [API](?path=/docs/wall-api--docs) page describes each of them.
+- **The code** does the same thing in four forms: a module, the global `TilesKit`, attributes, CSS variables. Only values that differ from the defaults are shown.
+
+The tiles of the demo wall have `data-area`, so the `areas` layout works too. Its plan is in the `areas` field.
+
+## Values from the theme
+
+In the first example all settings are passed through `set()`, so the theme changes only the colors and the font. Here `set()` sets nothing, and the theme defines the geometry and motion. Choose another theme in the Storybook toolbar at the top.
+
+<Canvas of={Stories.Themed} sourceState="none" />
