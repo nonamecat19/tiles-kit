@@ -1,0 +1,84 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './sizes.stories.ts';
+
+<Meta of={Stories} />
+
+# Sizes and breakpoints
+
+The wall divides its width into equal columns. A tile size is set in cells, not in pixels.
+
+The number of columns depends on the width of the wall itself, not of the window. A wall in a narrow sidebar has fewer columns than the same wall across the whole page.
+
+## Columns
+
+<Canvas of={Stories.Breaks} />
+<Controls of={Stories.Breaks} />
+
+Drag the strip on the right, or focus it and press the arrow keys.
+
+Default breakpoints:
+
+| Wall width, from | Columns |
+| --- | --- |
+| 0 px | 4 |
+| 560 px | 6 |
+| 740 px | 8 |
+| 1000 px | 12 |
+| 1500 px | 16 |
+
+Set your own breakpoints with the `breaks` option or the attribute. They replace the default ones completely.
+
+```ts
+wall(el, { breaks: { 0: 2, 480: 4, 900: 8 } });
+```
+
+```html
+<div data-wall data-breaks="0:2 480:4 900:8">…</div>
+```
+
+If no breakpoint matches the current width, the wall uses 4 columns. The `cols` option turns breakpoints off and sets a fixed number. It has no attribute: the wall writes `data-cols` itself.
+
+When the number of columns changes, the wall sends `tk-break` with the fields `from` and `to`.
+
+## data-size syntax
+
+`data-size` is one or more sizes separated by spaces. A size can have a limit in front of it.
+
+| Value | Meaning |
+| --- | --- |
+| `2x1` | width 2, height 1 |
+| `4:2x2` | 2×2 when there are 4 columns or fewer |
+| `4x2 6:3x2 4:2x2` | 2×2 up to 4 columns, 3×2 up to 6 columns, then 4×2 |
+
+The wall takes the smallest limit that fits. The order of the entries does not matter. A tile without `data-size` or with a mistake in it is 1×1. A tile wider than the wall is narrowed to the number of columns.
+
+<Canvas of={Stories.Size} />
+<Controls of={Stories.Size} />
+
+`data-size-plain` has the same syntax. Only the `nest: 'plain'` mode uses it, see [Cuts and slots](?path=/docs/wall-nesting--docs).
+
+If the user changed the size of a tile in edit mode, that size applies instead of `data-size` for any number of columns.
+
+## Cell proportions
+
+`aspect` is the cell height divided by its width. By default a cell is square.
+
+<Canvas of={Stories.Aspect} />
+<Controls of={Stories.Aspect} />
+
+## Size inside a tile
+
+Each tile is a container with `container-type: size`. The content can adapt to it through `cqw`, `cqh` and `@container`.
+
+```css
+.temperature {
+  font-size: min(40cqw, 50cqh);
+}
+@container (max-width: 160px) {
+  .details {
+    display: none;
+  }
+}
+```
+
+The wall also writes `--tk-w` and `--tk-h` on the tile: its width and height in cells.
