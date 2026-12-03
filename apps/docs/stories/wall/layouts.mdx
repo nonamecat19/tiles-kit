@@ -1,0 +1,76 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './layouts.stories.ts';
+
+<Meta of={Stories} />
+
+# Layouts
+
+The layout decides which cell each tile takes. The tile order comes from the markup, and after editing from the wall model.
+
+## One wall, six layouts
+
+Switch `layout`: the wall stays the same, so the tiles travel to their new places.
+
+<Canvas of={Stories.Layout} />
+<Controls of={Stories.Layout} />
+
+## All side by side
+
+<Canvas of={Stories.All} />
+<Controls of={Stories.All} />
+
+| `layout` | How it places tiles | When it fits |
+| --- | --- | --- |
+| `dense` | Each tile in the first free place from the top. A small tile can end up above the previous one | Dashboards where holes are a problem |
+| `flow` | The next tile goes only after the previous one | Order matters more than density |
+| `columns` | Where the columns are shortest. Tiles do not hide under an overhang | Feeds of cards with different heights |
+| `rows` | Collects a row, stretches it to the full width, the row shares one height | Even rows |
+| `areas` | By a plan made of letters | An exact layout |
+| `rail` | A fixed number of rows, the wall grows to the right | A horizontal rail |
+
+## fill
+
+`fill` stretches tiles over free cells: first to the right, then down. A tile grows only when the whole side is free, and it does not grow on the side of a cut. The setting has no effect for `rail`.
+
+In CSS and in the attribute, the values `0` and `false` turn `fill` off. Any other value turns it on.
+
+## A plan made of letters
+
+Each letter is a cell, a vertical bar separates rows, and a semicolon separates plans for different numbers of columns. `data-area` ties a tile to its letter.
+
+Change the plan in the field. The wall notices the new `data-areas` by itself.
+
+<Canvas of={Stories.Areas} />
+
+The same in JS:
+
+```ts
+wall(el, {
+  layout: 'areas',
+  areas: {
+    4: ['aabb', 'aabc', 'ddcc'],
+    6: ['aaabbb', 'aaabcc', 'dddccc'],
+  },
+});
+```
+
+Plan rules:
+
+- One cell is one character. You can mark an empty place with a character that no tile has, for example a dot.
+- The wall takes the plan with the largest number that does not exceed the number of columns. If there is none, it takes the smallest.
+- The number of columns in the wall equals the length of a plan row, even if the breakpoint gave another number.
+- All rows of a plan have the same length.
+- An area is a rectangle. Rectangles can be cut from its corners, and then the tile gets a cut.
+- A tile with no place in the plan is hidden. Its `id` is in `info().missing`.
+- `data-size`, `data-cut` and `data-slot` have no effect in this layout.
+
+If the plan is impossible, the wall sends `tk-error` and keeps the last valid layout. Press "Impossible area" to see this. Without a handler the error goes to the console as a warning. `preventDefault()` on the event removes the warning.
+
+## Horizontal rail
+
+`rail` has a fixed height: `rows` rows. `cell` sets the cell width, zero means 60 px. The wall sets its own `min-width`, so its parent has to scroll.
+
+<Canvas of={Stories.Rail} />
+<Controls of={Stories.Rail} />
+
+Give the scrolling container `tabindex="0"`, `role="region"` and a name so that it can be scrolled from the keyboard.
