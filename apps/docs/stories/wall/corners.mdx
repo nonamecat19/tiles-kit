@@ -1,0 +1,51 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './corners.stories.ts';
+
+<Meta of={Stories} />
+
+# Corners and seams
+
+The wall draws each tile as one outline. A corner at the edge of the wall or at an empty place has the radius `r`. A corner next to another tile has the radius set by `joint`.
+
+## Radius, seam and rim
+
+<Canvas of={Stories.Corners} />
+<Controls of={Stories.Corners} />
+
+| Setting | What it sets |
+| --- | --- |
+| `r` | Radius of the outer corners. Not larger than half of the shorter side of a cell |
+| `gap` | Distance between tiles, and also the width of the seam around a guest |
+| `corner` | Corner shape |
+| `joint` | Radius of the corners next to a neighbor |
+| `ring` | Rim thickness. `--tk-rim` sets the rim color, without it the rim is not visible |
+
+The concave corner of a cut is larger than the corner of the guest by the width of the seam. This keeps the seam equally wide on straight parts and on turns. The number is in `info().concave`.
+
+## Three corner styles
+
+<Canvas of={Stories.Styles} />
+<Controls of={Stories.Styles} />
+
+- `round`: a circular arc.
+- `squircle`: a curve whose curvature grows gradually.
+- `bevel`: a straight bevel. The wall calculates the seam around a bevel separately so that its width does not change.
+
+## Corners next to a seam
+
+<Canvas of={Stories.Joints} />
+<Controls of={Stories.Joints} />
+
+- `equal`: the same radius as `r`.
+- `gap`: the radius equals the width of the seam. The tiles read as parts of one block.
+- A number: the radius in pixels. It does not exceed `r` either.
+
+## Outline for the content
+
+The wall writes the tile shape to `--tk-path`. The core clips the tile body and the `[data-in]` element to it. For nested rounded corners there is `--tk-r-in`: the wall radius minus `--tk-pad`.
+
+```css
+.cover {
+  border-radius: var(--tk-r-in);
+}
+```
