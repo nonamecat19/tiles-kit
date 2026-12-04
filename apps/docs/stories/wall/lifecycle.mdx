@@ -1,0 +1,43 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './lifecycle.stories.ts';
+
+<Meta of={Stories} />
+
+# Lifecycle
+
+## Creating
+
+`wall(el, options)` places the tiles at once if the element already has a width. If it has no width yet, for example because the element is hidden, the wall waits and places the tiles when the width appears. Until then `info()` returns `null`.
+
+One element has one wall. A second `wall(el, options)` call returns the same wall and applies `options` like `set()`.
+
+Events during creation are sent before `wall()` returns. To get the first `tk-layout`, add the handler before the call. Or read `info()` after it.
+
+## Destroying
+
+`destroy()` stops motion, removes the handlers and restores the attributes and styles the wall changed. The nodes stay in their last order.
+
+<Canvas of={Stories.Destroy} />
+
+Call `destroy()` when the component leaves the page. After that you can create a new wall on the same element. Do not use the old variable any more: its `edit()`, `focus()` and `load()` do nothing.
+
+## refresh()
+
+The wall notices these changes by itself:
+
+- its own width and the width of its parent;
+- tiles that were added, removed or reordered;
+- `data-*` attributes of the wall and the tiles;
+- `data-theme` and `data-mode` on the closest ancestor with `data-theme`.
+
+The browser does not report a change of a CSS variable. Call `refresh()` after one.
+
+<Canvas of={Stories.Refresh} />
+
+The wall looks for the ancestor with `data-theme` on every rebuild, so you can create the wall before it is inserted into the document. If the attribute appears on an ancestor later, call `refresh()`. From then on the wall notices theme changes by itself.
+
+## Tiles come and go
+
+<Canvas of={Stories.Tiles} />
+
+A new tile appears in its place and the others move. Two identical `data-tile` values in one wall are an error: the wall sends `tk-error` and uses only the first of them.
