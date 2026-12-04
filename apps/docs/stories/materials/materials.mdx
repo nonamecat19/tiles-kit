@@ -1,0 +1,66 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './materials.stories.ts';
+
+<Meta of={Stories} />
+
+# Materials
+
+`data-mat` sets how a tile treats what is behind it. Materials do not depend on the theme and are defined in `@tiles-kit/core/css`.
+
+<Canvas of={Stories.Materials} />
+<Controls of={Stories.Materials} />
+
+| `data-mat` | Background | Blur | Rim |
+| --- | --- | --- | --- |
+| `glass` | white, 12% | `--tk-blur` | light, brighter near the pointer |
+| `frost` | white, 58% | `--tk-blur` × 2.4 | white, 70% |
+| `smoke` | dark, 62% | `--tk-blur` × 1.6 | white, 16% |
+| `line` | none | none | text color |
+| `window` | none, the shared scene shows through | none | same as in the theme |
+
+`--tk-blur` is inherited. You can set it on the wall or on a single tile.
+
+The wall does not change the text color to suit the material. Contrast depends on the background, so check it on the lightest and the darkest part of the scene.
+
+## One material
+
+Switch the material. With `window` you see a separate scene that only this wall has.
+
+<Canvas of={Stories.One} />
+<Controls of={Stories.One} />
+
+## What glass needs
+
+Glass blurs what is painted under it. So it needs a background in the same stacking context:
+
+- The container has `position: relative`.
+- `[data-scene]` is inside it, and the wall comes after the scene.
+- The ancestors of the wall have no `filter`, `opacity` or `mask`. These create a boundary that the blur cannot see past. The `--tk-wall-shadow` variable also adds a `filter` to the wall, and `--tk-shadow` adds one to the tile.
+
+## Windows
+
+A tile with `data-mat="window"` has no background. Through it you see the `data-scene="windows"` scene, which lies inside the wall. The wall clips the scene to the outlines of all windows, so they share one picture.
+
+<Canvas of={Stories.Windows} />
+
+The wall clips the scene on every frame, so the windows move together with the tiles.
+
+## Scene and depth
+
+`scene(el)` follows the pointer over the element and the page scroll. It writes `--tk-mx`, `--tk-my` and `--tk-sy` on the element. The core CSS shifts every `[data-depth]` by them.
+
+<Canvas of={Stories.Scene} />
+<Controls of={Stories.Scene} />
+
+- `--d` on a layer sets the largest horizontal shift in pixels. A negative number moves the layer against the pointer. The vertical shift is 0.7 of it.
+- `--tk-deep` multiplies the depth of all layers. Zero turns the shift off.
+- A layer has to extend past the edge of the scene by at least `--d`, otherwise its border shows. In this example the borders are visible on purpose.
+- With `prefers-reduced-motion: reduce` the scene does not move.
+
+`scene()` and `wall()` do not depend on each other. Call `destroy()` on both.
+
+## Rounded scene
+
+In Chromium you cannot combine `border-radius` with `overflow: hidden` on the parent of the wall if the wall has glass. The browser clips `backdrop-filter` incorrectly. The scene already has `overflow: hidden`, so round the scene itself.
+
+<Canvas of={Stories.Clip} />
