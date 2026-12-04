@@ -1,0 +1,57 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './focus.stories.ts';
+
+<Meta of={Stories} />
+
+# Expanding a tile
+
+`focus(id)` expands a tile to the whole wall. The other tiles disappear. `focus(null)` or `Escape` returns it to its place.
+
+<Canvas of={Stories.Focus} />
+
+## Rules
+
+- A second `focus()` call with the same `id` collapses the tile.
+- `focus()` with another `id` switches to the other tile at once.
+- An unknown `id` changes nothing.
+- The current tile is in the `focused` property, which is `null` when nothing is expanded.
+- The wall height does not change: the expanded tile takes the current size of the wall.
+- Tiles cannot be dragged while one is expanded.
+
+## Where keyboard focus goes
+
+| Where focus was | After expanding | After collapsing |
+| --- | --- | --- |
+| In the same tile | stays in place | stays in place |
+| In another tile | moves to the expanded tile | returns to where it was |
+| Outside the wall | stays in place | stays in place |
+
+If a button outside the wall expands the tile, move focus yourself:
+
+```ts
+button.addEventListener('click', () => {
+  stage.focus('news');
+  el.querySelector('[data-tile="news"] button')?.focus();
+});
+```
+
+`Escape` works when focus is in the wall or nowhere. If a handler inside the tile called `preventDefault()`, for example to close a menu, the wall ignores that `Escape`.
+
+## Styles
+
+The expanded tile has the `data-full` attribute, the others have `data-away`. Hidden tiles get `visibility: hidden`, so `Tab` skips them.
+
+```css
+[data-tile] .details {
+  display: none;
+}
+[data-tile][data-full] .details {
+  display: block;
+}
+```
+
+## Announcements
+
+The `opened` and `closed` texts are read only in edit mode, because the `aria-live` region exists only then. Outside that mode, tell the user yourself if needed.
+
+<Canvas of={Stories.Announce} />
