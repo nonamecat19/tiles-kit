@@ -1,0 +1,49 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './saving.stories.ts';
+
+<Meta of={Stories} />
+
+# Saving
+
+`save()` returns a plain object that can be turned into JSON. `load()` takes it back.
+
+<Canvas of={Stories.Json} />
+
+Reorder the tiles or change the text in the field and press "load(field)".
+
+## Format
+
+```ts
+interface Saved {
+  order: string[];
+  sizes: Record<string, readonly [w: number, h: number]>;
+}
+```
+
+- `order`: the `id` of every tile in the current order.
+- `sizes`: only the sizes the user changed. The rest come from `data-size`.
+
+## What load() does
+
+- Skips unknown `id` values. Tiles that are not in `order` go to the end.
+- Resets a missing field: `load({ order })` removes the changed sizes.
+- `load(null)` removes the changed sizes and restores the order the markup had when the wall was created.
+- If the order of the nodes changed, sends `tk-order`, as after a drag.
+
+The wall moves the nodes in the DOM, so after a reorder the markup no longer shows the original order. The wall remembers it. For a "Reset" button, call `load(null)`:
+
+```ts
+reset.addEventListener('click', () => stage.load(null));
+```
+
+To go back to another state, keep the result of `save()` and pass it to `load()`.
+
+## Writing to localStorage
+
+`tk-order` is not sent when only a size changed. So it is easier to listen to `tk-layout` and write the state while editing is on.
+
+<Canvas of={Stories.Storage} />
+
+Turn on editing, reorder the tiles and reload the page.
+
+`load()` does not check the shape of the data. If the state comes from a server or the user could have changed it, check it before the call.
