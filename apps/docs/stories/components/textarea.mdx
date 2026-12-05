@@ -1,0 +1,86 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './textarea.stories.ts';
+
+<Meta of={Stories} />
+
+# Textarea
+
+A native `<textarea>` with `data-tk="input"`. It looks like the input and works in the same `data-tk="field"` with a label, a hint and an error.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Height
+
+The field starts at `data-rows` lines, three by default, and grows with the text up to 12 lines. After that the text scrolls. One line is as high as an input.
+
+The browser does this by itself with the CSS property `field-sizing: content`. In browsers without it, `textarea()` measures the text and sets the height.
+
+<Canvas of={Stories.Growing} />
+
+- Set your own limit with plain CSS: `max-height`.
+- `field-sizing: fixed` turns growing off where the browser has this property.
+- A person can still drag the corner to change the height.
+- With `data-rows`, the native `rows` attribute is not needed.
+
+## textarea()
+
+Call it for the counter, and for growing in older browsers. Without JavaScript the textarea keeps its styles and its native rules.
+
+```ts
+import { field, textarea } from '@tiles-kit/components';
+import '@tiles-kit/components/css';
+
+const note = document.querySelector('#note');
+field(note.closest('[data-tk="field"]'));
+textarea(note);
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `max` | `maxlength` of the element | The limit for the counter |
+| `text(used, max)` | English text | Returns the counter text. `max` is `null` without a limit. Use it to translate the counter |
+
+| Method | Meaning |
+| --- | --- |
+| `update()` | Counts and measures again. Call it after you set `value` from code |
+| `destroy()` | Removes the behavior and restores the markup |
+
+## Counter
+
+Add an empty `<p data-part="count">` to the field. The visible number changes with every key. A screen reader hears it only after a pause of one second, so it does not interrupt typing.
+
+<Canvas of={Stories.Counter} />
+
+There are two kinds of limit:
+
+- **`maxlength`** stops the typing at the limit.
+- **`max` without `maxlength`** lets a person write more. The counter turns bold and underlined, and the form cannot be sent until the text is shorter. This is kinder to pasted text.
+
+Both count like the browser does, so most emoji count as two or more.
+
+## States
+
+<Canvas of={Stories.States} />
+
+A disabled textarea cannot be resized. A read-only one can, and its text can be selected.
+
+## Attributes
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| `data-tk` | `input` | Turns the styles on |
+| `data-rows` | `1` to `10` | The smallest height in lines, 3 by default |
+| `data-scale` | `s`, `l` | Smaller or larger text and spacing |
+| `data-part="count"` | on a `<p>` in the field | Place for the counter |
+| `aria-invalid` | `true` | The value has an error. `field()` sets it |
+
+## Theme variables
+
+| Variable | Meaning | Without it |
+| --- | --- | --- |
+| `--tk-field` | Body of the textarea | A quiet tint of the text color |
+| `--tk-field-ink` | Text, outline and scrollbar color | `--tk-ink` |
+| `--tk-field-shadow` | Shadow, usually an inner one | none |
+| `--tk-button-r` | Corner radius | Inner radius of the tile, at most 22 px |
+| `--tk-mu` | Color of the hint and the counter | The text color |
