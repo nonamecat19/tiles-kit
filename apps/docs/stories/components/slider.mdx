@@ -1,0 +1,93 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './slider.stories.ts';
+
+<Meta of={Stories} />
+
+# Slider
+
+A native `<input type="range">` with `data-tk="slider"`. The keyboard, touch, forms and screen readers work as in the browser. The track and the thumb come from the theme.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## slider()
+
+CSS cannot read the value of a range, so the filled part needs a small script:
+
+```ts
+import { slider } from '@tiles-kit/components';
+import '@tiles-kit/components/css';
+
+const volume = slider(document.querySelector('#volume'), {
+  format: (value) => `${value} %`,
+});
+```
+
+- It keeps the filled part and the text of `data-part="value"` in step with the value. This also works when your code sets `value`, `valueAsNumber`, `min`, `max` or `step`, calls `stepUp()`, or when the form is reset.
+- `format` sets the text of the value. Screen readers read the same text through `aria-valuetext`.
+- Inside `data-tk="field"` it links the label and the hint to the slider if you have not done it with `for` and `aria-describedby`.
+- The `<output>` gets `aria-live="off"`, because the slider already reads its value aloud.
+
+Without JavaScript the slider works, but the track has no filled part and the value text does not change.
+
+| Member | Meaning |
+| --- | --- |
+| `element` | The input |
+| `output` | The element with the value text, or `null` |
+| `update()` | Draws again, for example after `format` starts to give another text |
+| `destroy()` | Removes the behavior and restores the markup |
+
+The value text is looked for in this order: `data-part="value"` in the same field, then an `<output>` whose `for` names the slider.
+
+## Marks
+
+Put a `<datalist>` right after the slider and name it in `list`. Each option becomes a mark, its text is the caption. An option without text gives only a mark. With `slider()` the marks stand at their values. Without it they are spread evenly, which is right for even steps.
+
+<Canvas of={Stories.Marks} />
+
+## Sizes
+
+`data-scale` scales the track and the thumb of the theme. The pressable height is at least 36, 44 or 56 px.
+
+<Canvas of={Stories.Sizes} />
+
+## States
+
+<Canvas of={Stories.States} />
+
+The outline of the track, the edge of the thumb and the line at the end of the filled part use the text color. They stay visible in themes where the accent is close to the track.
+
+## Form reset
+
+<Canvas of={Stories.FormReset} />
+
+## In tiles
+
+<Canvas of={Stories.InTiles} />
+
+## Attributes
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| `data-tk` | `slider` | Turns the styles on |
+| `data-scale` | `s`, `l` | Smaller or larger than the default |
+| `data-part` | `value` | On an `<output>`: shows the value |
+| `min`, `max`, `step`, `value`, `list`, `disabled` | native | Work as in HTML |
+
+## Theme variables
+
+| Variable | Meaning |
+| --- | --- |
+| `--tk-track`, `--tk-track-h`, `--tk-track-r` | Paint, height and radius of the track |
+| `--tk-hot` | Filled part |
+| `--tk-plate` | Solid patch behind the value, for tiles with a pattern. None by default |
+| `--tk-range-h` | Height of the whole control |
+| `--tk-thumb` | Paint of the thumb. Without it: `--tk-button-onhot`, then `--tk-onhot` |
+| `--tk-thumb-w`, `--tk-thumb-h`, `--tk-thumb-r`, `--tk-thumb-shadow` | Size, radius and shadow of the thumb |
+| `--tk-thumb-x` | A negative number puts the thumb inside the filled part at this distance from its end |
+| `--tk-thumb-y` | Moves the thumb down, or up if negative |
+
+## Limits
+
+- There is no vertical slider.
+- In themes with the thumb inside the filled part, a press near an end of the track can land up to 12 px away from the pointer. Dragging and the keyboard reach both ends.
