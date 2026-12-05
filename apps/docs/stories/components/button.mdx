@@ -1,0 +1,50 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './button.stories.ts';
+
+<Meta of={Stories} />
+
+# Button
+
+A native `<button>` with `data-tk="button"`. It needs the stylesheet and no JavaScript. A link works too: `<a href="…" data-tk="button">`.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Two ways to color it
+
+**With `data-tone`** the button is painted like a small tile. The body, rim, shadow and the way it goes down when pressed come from the theme. Switch the theme in the toolbar: in Keys the button is a tall cap, in Masonry it is flat.
+
+<Canvas of={Stories.Tones} />
+
+**Without a tone** the button takes the text color of the place where it stands, on the page or in a tile. `data-look` sets how loud it is.
+
+<Canvas of={Stories.Looks} />
+
+## Sizes
+
+The default height is 44 px, a comfortable touch target. An icon button needs `data-icon` and an `aria-label`.
+
+<Canvas of={Stories.Sizes} />
+
+## States
+
+<Canvas of={Stories.States} />
+
+`aria-busy="true"` changes only the look. Block a second press in your own code. Wrap the text in a `<span>` so that it dims.
+
+## Corners
+
+The radius is `--tk-button-r` if the theme sets it. Otherwise it is the inner radius `max(0, R − padding)`, at most 22 px, so a button in the corner of a tile shares a center with that corner. The corner style follows `--tk-corner` through the CSS property `corner-shape`. Browsers without it draw a round corner.
+
+## Attributes
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| `data-tk` | `button` | Turns the styles on |
+| `data-tone` | `a`, `b`, `c`, `d` | Paints the button like a tile |
+| `data-look` | `hot`, `soft`, `line`, `plain` | Look without a tone, solid by default |
+| `data-scale` | `s`, `l` | 36 or 56 px instead of 44 |
+| `data-icon` | none | Square button for one icon |
+| `data-wide` | none | Full width |
+| `aria-pressed` | `true`, `false` | Toggle button |
+| `aria-busy` | `true` | The action is running |
