@@ -1,0 +1,58 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './input.stories.ts';
+
+<Meta of={Stories} />
+
+# Input
+
+A native `<input>` with `data-tk="input"` inside a `data-tk="field"` that holds the label, the hint and the error.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## field()
+
+The styles work without JavaScript. `field()` adds the behavior:
+
+```ts
+import { field } from '@tiles-kit/components';
+import '@tiles-kit/components/css';
+
+const email = field(document.querySelector('#email'), {
+  message: (control) => (control.validity.valueMissing ? 'Enter your email' : ''),
+});
+```
+
+- It links the label, hint and error to the input for screen readers.
+- It checks the value when focus leaves, not while a person is typing for the first time. After an error it checks on every change, so the error goes away at once.
+- It replaces the browser's bubble with text under the input. When a form is sent, focus moves to the first problem.
+- The rules are the native ones: `required`, `type`, `pattern`, `minlength` and others. An empty string from `message` leaves the browser's own text.
+
+| Method | Meaning |
+| --- | --- |
+| `check()` | Checks now, returns `true` if the value is valid |
+| `setError(text)` | Shows your own error, for example from a server. It goes away when the value changes |
+| `setError(null)` | Removes it |
+| `destroy()` | Removes the behavior and restores the attributes |
+
+## Parts around the input
+
+`data-part="box"` puts an icon, a fixed text or a button into the same outline. A button with `data-part="reveal"` shows the password.
+
+<Canvas of={Stories.Parts} />
+
+## States
+
+An error is shown by a thick outline, a mark and text. It does not rely on color, because the themes have no color for errors.
+
+<Canvas of={Stories.States} />
+
+## Theme variables
+
+| Variable | Meaning | Without it |
+| --- | --- | --- |
+| `--tk-field` | Body of the input | 7% of the text color |
+| `--tk-field-ink` | Text and outline color | `--tk-ink` |
+| `--tk-field-shadow` | Shadow, usually an inner one | none |
+
+Device sets all three: its input looks like a small screen. Keys sets only the shadow.
