@@ -1,0 +1,82 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './select.stories.ts';
+
+<Meta of={Stories} />
+
+# Select
+
+A native `<select>` with `data-tk="select"`. It needs the stylesheet and no JavaScript.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## The list
+
+In browsers with `appearance: base-select` the open list is painted like a tile of the theme: body, rim, shadow and corners. Other browsers show their own list. The closed select looks the same in both. The keyboard, forms and screen readers are native everywhere.
+
+The list opens above everything else on the page, so a tile does not cut it. It takes the colors of the place where the select stands: of its own tone, of the tile, or of the page. In tiles with a material such as glass it takes the page colors, so that the text stays readable.
+
+The options have the inner radius `max(0, R − padding)`, so their corners share a center with the corners of the list.
+
+## Tones
+
+With `data-tone` the select and its list are painted like a tile of this tone.
+
+<Canvas of={Stories.Tones} />
+
+## Options with an icon and a second line
+
+Put `<button><selectedcontent></selectedcontent></button>` first. The browser copies the chosen option into it. `data-part="note"` is a second line that shows only in the list. Browsers without `base-select` show plain text, so keep a space before the note.
+
+<Canvas of={Stories.Rich} />
+
+## In a box
+
+`data-part="box"` puts an icon or an input into the same outline.
+
+<Canvas of={Stories.Box} />
+
+## States
+
+<Canvas of={Stories.States} />
+
+`field()` works with a select too. It links the label, the hint and the error, and checks `required`.
+
+A placeholder is a first option with an empty value. Add `hidden` to it if it must not appear in the list. With `required` the form is not sent until a person chooses something else.
+
+## Long list
+
+The list is at most 420 px high and never taller than the free space. It scrolls inside, and a wide option wraps on a phone.
+
+<Canvas of={Stories.LongList} />
+
+## Several values
+
+`multiple` or `size` gives a list that is always open. For a few options, checkboxes are easier to use than a list with `multiple`.
+
+<Canvas of={Stories.Multiple} />
+
+## In tiles
+
+<Canvas of={Stories.InTiles} />
+
+## Attributes
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| `data-tk` | `select` | Turns the styles on |
+| `data-tone` | `a`, `b`, `c`, `d` | Paints the select and the list like a tile |
+| `data-scale` | `s`, `l` | 36 or 56 px instead of 44, for the options too |
+| `data-part` | `note` | Second line of an option |
+| `aria-invalid` | `true` | Thick outline, shows the `data-part="error"` of the field |
+| `multiple`, `size`, `required`, `disabled` | native | Work as in HTML |
+
+## Theme variables
+
+| Variable | Used for |
+| --- | --- |
+| `--tk-field`, `--tk-field-ink`, `--tk-field-shadow` | Closed select, the same as for an input |
+| `--tk-body`, `--tk-ink`, `--tk-rim`, `--tk-ring`, `--tk-shadow` | The list, and the closed select with `data-tone` |
+| `--tk-ground`, `--tk-ink0` | The list on the page, without a tone |
+| `--tk-r`, `--tk-corner` | Corners of the list |
+| `--tk-button-r` | Corners of the closed select |
