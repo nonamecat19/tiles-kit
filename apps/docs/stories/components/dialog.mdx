@@ -1,0 +1,56 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './dialog.stories.ts';
+
+<Meta of={Stories} />
+
+# Dialog
+
+A native `<dialog>` painted like a tile. It grows out of the button that opened it and goes back into it. The edges move on the same springs as the tiles, with `--tk-stiff`, `--tk-damp` and `--tk-stretch` from the theme.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Setup
+
+```html
+<button type="button" data-tk="button" commandfor="name" command="show-modal">Name the wall</button>
+
+<dialog id="name" data-tk="dialog" data-tone="c">
+  <form method="dialog" data-part="panel">
+    <h2 data-part="title">Name this wall</h2>
+    <p data-part="text">Anyone with the link sees this name.</p>
+    <div data-part="actions">
+      <button data-tk="button" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+```
+
+```ts
+import { dialog } from '@tiles-kit/components';
+import '@tiles-kit/components/css';
+
+const name = dialog(document.querySelector('#name'));
+name.element.addEventListener('close', () => console.log(name.element.returnValue));
+```
+
+In browsers that support `commandfor` and `command`, the dialog opens without JavaScript too, only without the motion. `dialog()` makes these attributes work in older browsers.
+
+## Behavior
+
+- The browser keeps focus inside, hides the rest of the page from screen readers and returns focus to the button.
+- `Escape`, a press outside and any button of a `method="dialog"` form close it. The value of the button becomes `returnValue`.
+- If there is no `aria-label` or `aria-labelledby`, the title names the dialog.
+- Content taller than the screen scrolls inside.
+- With reduced motion turned on in the system, the dialog opens and closes at once.
+- The dialog must be inside the element with `data-theme` to get its theme.
+
+## API
+
+| Member | Meaning |
+| --- | --- |
+| `dialog(el, { dismiss })` | Turns the behavior on. `dismiss: false` ignores a press outside |
+| `open(from?)` | Opens it, growing out of the element `from` |
+| `close(value?)` | Closes it with motion. The promise resolves when it is closed |
+| `isOpen` | `false` as soon as closing starts |
+| `destroy()` | Removes the behavior. An open dialog is closed |
