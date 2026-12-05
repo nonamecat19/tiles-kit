@@ -1,0 +1,81 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './checkbox.stories.ts';
+
+<Meta of={Stories} />
+
+# Checkbox
+
+A native `<input type="checkbox">` with `data-tk="checkbox"`. It needs the stylesheet and no JavaScript. Forms, reset, `required` and the keyboard work as in the browser. This page also covers radio buttons.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Row
+
+`<label data-tk="choice">` puts the box and its text in one row. The whole row reacts to a click and is at least 44 px high. The box stays next to the first line when the text wraps.
+
+Wrap the text in a `<span>`. A second `<span data-part="hint">` goes under it and is read as part of the name, so keep it short.
+
+A box without a row needs an `aria-label`. Its clickable area is never smaller than 24 px.
+
+## Group
+
+A `<fieldset data-tk="choices">` with a `<legend>` names the group. A group inside a group is indented.
+
+The dash means that only a part is on. HTML has no attribute for this state, so set it from code: `input.indeterminate = true`.
+
+<Canvas of={Stories.Group} />
+
+## Radio
+
+Use `type="radio"` with `data-tk="radio"` when only one answer is possible. The arrow keys move between the answers with the same `name`. Set one answer at the start if there is a sensible one.
+
+<Canvas of={Stories.Radio} />
+
+A checkbox is never fully round, even in themes with round check marks, so it does not look like a radio button.
+
+## Sizes
+
+`data-scale` on the row changes the text and the box. A box without a row takes `data-scale` itself.
+
+<Canvas of={Stories.Sizes} />
+
+## States
+
+<Canvas of={Stories.States} />
+
+The state is always shown by a mark, not only by a fill. In dark Device the checked and the empty box have the same fill, and the mark is what differs.
+
+## Errors
+
+A required box or radio group shows its error after a person tries to send the form. The outline becomes thick and `data-part="error"` in the group appears. This works through the CSS selector `:user-invalid`. For your own checks set `aria-invalid="true"`.
+
+<Canvas of={Stories.Required} />
+
+This example stops the browser's own message with `preventDefault()` on the `invalid` event. Without that line both messages appear. Link the error with `aria-describedby`.
+
+## Attributes
+
+| Attribute | On | Meaning |
+| --- | --- | --- |
+| `data-tk="checkbox"` | `<input type="checkbox">` | Turns the styles on |
+| `data-tk="radio"` | `<input type="radio">` | Turns the styles on |
+| `data-tk="choice"` | `<label>` | Row with a box and text |
+| `data-tk="choices"` | `<fieldset>` | Group with a legend and an error |
+| `data-scale` | row or box | `s` or `l`: 36 or 56 px instead of 44 |
+| `data-part="hint"` | in a row or a group | A quiet second line |
+| `data-part="error"` | in a group | Text of the error |
+| `aria-invalid` | box | `true` shows the error state |
+
+## Theme variables
+
+| Variable | Meaning | Without it |
+| --- | --- | --- |
+| `--tk-check` | Fill of an empty box | none |
+| `--tk-check-on` | Fill of a checked box | The text color |
+| `--tk-check-r` | Corner radius, if it is larger than the default one. At most 32% of the box | 40% of the button radius, at most 7 px |
+| `--tk-check-line` | Outline width, if it is over 2 px | 2 px |
+| `--tk-check-shadow` | Shadow, usually an inner one | none |
+| `--tk-stiff`, `--tk-damp` | Speed and bounce of the mark | The spring of the wall |
+
+The mark is dark or light, whichever reads better on the fill. `--tk-check-display` does not hide the box: it only affects the marks in the theme demos. Browsers without relative colors use the text color for the fill.
