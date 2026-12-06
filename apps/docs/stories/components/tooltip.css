@@ -1,0 +1,4 @@
+.tooltip-stage{display:grid;place-content:center;justify-items:center;min-height:220px}
+.tooltip-sides{grid-template-columns:auto auto;gap:16px}
+.tooltip-wall{max-width:520px}
+.tooltip-corner{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}

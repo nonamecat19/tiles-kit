@@ -1,0 +1,103 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './tooltip.stories.ts';
+
+<Meta of={Stories} />
+
+# Tooltip
+
+A short text next to a control. It appears after a moment under the pointer and at once with keyboard focus.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Setup
+
+```html
+<button type="button" data-tk="button" aria-describedby="share-tip">Share</button>
+<span id="share-tip" data-tk="tooltip" popover="manual">Copies a link to this wall</span>
+```
+
+```ts
+import { tooltip } from '@tiles-kit/components';
+import '@tiles-kit/components/css';
+
+document.querySelectorAll('[data-tk="tooltip"]').forEach((el) => tooltip(el));
+```
+
+The control is found by `aria-describedby` or `aria-labelledby`. A screen reader reads the text through these attributes, also without JavaScript. `popover="hint"` works as well.
+
+For an icon button the tooltip is the name, so use `aria-labelledby`:
+
+```html
+<button type="button" data-tk="button" data-icon aria-labelledby="add-tip"><svg>…</svg></button>
+<span id="add-tip" data-tk="tooltip" popover="manual">Add a tile</span>
+```
+
+If the markup has no such attribute, pass the control in `trigger`. Then `tooltip()` adds `aria-describedby`, or `aria-labelledby` with `label: true`.
+
+## Behavior
+
+- It stays open while the pointer is over the control or over the tooltip itself, so the text can be read with a screen magnifier and selected.
+- `Escape`, a press on the control and leaving it hide the tooltip. `Escape` does not close a dialog around it at the same time.
+- After one tooltip was open, the next one opens without a delay. Move along the toolbar to see it.
+
+<Canvas of={Stories.Toolbar} />
+
+## Touch
+
+A tooltip does not appear on touch, and a long press is left to the browser. Do not put anything in it that a person must know. Show such a text under the control, for example as a hint of a field.
+
+## Place
+
+It stands 8 px above the control. `data-side` asks for another side. If there is no room, it takes the opposite side, and it always stays 8 px away from the edges of the screen.
+
+<Canvas of={Stories.Sides} />
+
+The place is set by CSS anchor positioning. In browsers without it, and where the browser does not take the shift of a tile on the wall into account, `tooltip()` calculates the place itself.
+
+There is no arrow: it could not follow the control when the tooltip shifts at the edge of the screen, and it does not fit cut corners.
+
+## In tiles
+
+The tooltip is drawn in the top layer of the page. The outline of a tile does not cut it, and other tiles do not cover it.
+
+<Canvas of={Stories.InTiles} />
+
+## Colors
+
+Without a tone it takes the text color of the page for its body and the color of the page for its text and a thin edge. `data-tone` paints it like a tile.
+
+<Canvas of={Stories.Tones} />
+
+## API
+
+| Member | Meaning |
+| --- | --- |
+| `tooltip(el, { trigger, label, delay })` | Turns the behavior on. `delay` is 500 ms |
+| `trigger` | The control |
+| `isOpen` | Whether it is open |
+| `show()`, `hide()` | Open and close it from code |
+| `destroy()` | Restores the markup |
+
+## Attributes
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| `data-tk` | `tooltip` | Turns the styles on |
+| `popover` | `manual`, `hint` | Puts it into the top layer |
+| `data-side` | `bottom`, `start`, `end` | Side, top by default |
+| `data-tone` | `a`, `b`, `c`, `d` | Paints it like a tile |
+
+## Limits
+
+- A button with `disabled` gets no pointer events and no focus, so its tooltip never opens. Use `aria-disabled="true"` if the text explains why the button is off.
+- The tooltip holds text only. For links and buttons use a dialog.
+
+## Theme variables
+
+| Variable | Used for |
+| --- | --- |
+| `--tk-ink0`, `--tk-ground` | Body and text without a tone |
+| `--tk-body`, `--tk-ink`, `--tk-rim`, `--tk-ring`, `--tk-shadow` | Look with a tone |
+| `--tk-button-r`, `--tk-r`, `--tk-pad`, `--tk-corner` | Corners, at most 14 px |
+| `--tk-font`, `--tk-font-size`, `--tk-font-weight` | Text |
