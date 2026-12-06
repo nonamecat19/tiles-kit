@@ -1,0 +1,85 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './list.stories.ts';
+
+<Meta of={Stories} />
+
+# List
+
+A native `<ul>` or `<ol>` with `data-tk="list"`. It needs the stylesheet and no JavaScript.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## The row
+
+`data-part="row"` goes on the element that holds the content of the row.
+
+| The row is | Markup |
+| --- | --- |
+| text | `<li data-part="row">…</li>` |
+| a link | `<li><a data-part="row" href="…">…</a></li>` |
+| a button | `<li><button type="button" data-part="row">…</button></li>` |
+| a task | `<li><label data-part="row"><input type="checkbox" data-tk="checkbox">…</label></li>` |
+
+Inside, in this order: an icon or a checkbox, `data-part="body"` with a `name` and a `note`, and `data-part="end"` for a value.
+
+Keep `role="list"`. Safari does not call a list without markers a list.
+
+## Two actions in one row
+
+A button inside a link is not valid and does not work with a keyboard. Put the button next to the row, inside the same `<li>`.
+
+<Canvas of={Stories.Actions} />
+
+## Selected row
+
+Set `aria-current` on the link or the button: `page` for navigation, `true` for the rest. The row gets a bar at its start, bold text and a quiet fill. `aria-pressed="true"` looks the same.
+
+<Canvas of={Stories.Selection} />
+
+## Tasks
+
+The whole row is the label of the checkbox. CSS strikes the name through when the box is checked.
+
+<Canvas of={Stories.Tasks} />
+
+## Numbers
+
+An `<ol>` shows numbers when the row has no icon. `start` and `value` work. Here the list also has a tone.
+
+<Canvas of={Stories.Numbered} />
+
+## No rows
+
+Put `data-part="empty"` right after the list. It shows when the list has no `<li>`.
+
+<Canvas of={Stories.Empty} />
+
+## Corners
+
+The first and the last row follow the inner radius of the container, `max(0, R − padding)`. In a list with `data-tone` the padding is 6 px. In a tile the radius comes from the tile.
+
+## Limits
+
+Changing the order by dragging is not included.
+
+## Attributes
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| `data-tk` | `list` | Turns the styles on |
+| `data-look` | `plain`, `cards` | No lines or separate rows, lines by default |
+| `data-scale` | `s`, `l` | Rows from 36 or 56 px instead of 44 |
+| `data-tone` | `a`, `b`, `c`, `d` | Paints the list like a tile |
+| `data-truncate` | none | One line per text with an ellipsis, wraps by default |
+| `data-part` | `row`, `body`, `name`, `note`, `end`, `empty` | Parts |
+
+## Theme variables
+
+| Variable | Meaning |
+| --- | --- |
+| `--tk-r`, `--tk-corner` | Corners of the list and of the outer rows |
+| `--tk-button-r` | Corners of the other separate rows |
+| `--tk-tint` | Fill of separate rows and of the selected row |
+| `--tk-mu` | The second line |
+| `--tk-body`, `--tk-ink`, `--tk-rim`, `--tk-shadow` | A list with a tone |
