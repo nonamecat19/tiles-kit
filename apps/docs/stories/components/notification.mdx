@@ -1,0 +1,140 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './notification.stories.ts';
+
+<Meta of={Stories} />
+
+# Notification
+
+A message about something that has happened. It can stand in the page as plain markup, or appear in a corner of the screen from code.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## A stack in a corner
+
+```ts
+import { notifications } from '@tiles-kit/components';
+import '@tiles-kit/components/css';
+
+const stack = notifications({ place: 'bottom-end' });
+
+const removed = stack.show({
+  title: 'Tile removed',
+  text: 'The others closed the gap.',
+  actions: [{ text: 'Undo', onClick: () => restore() }],
+});
+
+removed.update({ title: 'Tile is back', actions: [] });
+removed.close();
+```
+
+The stack is added to the first element with `data-theme`, or to `root` if you pass it. It has to be inside a theme to get its variables. A second call with the same root and place returns the same stack.
+
+All strings are inserted as text. HTML in them is shown as it is written and never runs.
+
+## When it closes
+
+- By default a message stays for 8 seconds, longer if its text is long. `duration` sets the time in milliseconds, `0` keeps it until it is closed.
+- Time stops while the pointer is over the stack, while keyboard focus is in it and while the page is hidden.
+- A message with `actions` never closes by itself.
+- A press on an action closes the message. Call `event.preventDefault()` in `onClick` to keep it.
+
+## Queue
+
+Up to `max` messages are visible, 3 by default, and fewer on a low screen. The others wait and their time does not run. An urgent message does not wait. When one closes, its neighbors move to their new places on the springs of the theme.
+
+<Canvas of={Stories.Queue} />
+
+## Keyboard and screen readers
+
+- The stack is a landmark with the name from `label`. A screen reader lists it with the other parts of the page.
+- A new message is read without moving focus: politely, or at once with `urgent: true`. Use `urgent` only for something that needs an answer now.
+- `Escape` closes the message with focus. Focus goes to the next message, and after the last one back to where it was.
+- `stack.focus()` moves focus to the newest message. You can bind it to a key:
+
+```ts
+addEventListener('keydown', (event) => {
+  if (event.key === 'F8') stack.focus();
+});
+```
+
+## With a dialog
+
+A modal dialog blocks everything outside it. While one is open, the stack moves into it, so the messages are visible, read and can be used. When the dialog closes, the stack goes back.
+
+<Canvas of={Stories.WithDialog} />
+
+## In the page
+
+One message needs only markup and the stylesheet.
+
+```html
+<div data-tk="notification" data-tone="c" data-kind="warning">
+  <svg data-part="icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
+  <div data-part="content">
+    <p data-part="title"><span data-part="word">Warning: </span>Storage is almost full</p>
+    <p data-part="text">There is room for three more walls.</p>
+  </div>
+  <button type="button" data-part="close" data-tk="button" data-look="plain" data-scale="s" data-icon aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+  </button>
+</div>
+```
+
+<Canvas of={Stories.Inline} />
+
+With `data-tone` it is painted like a tile. Without a tone it has a thin outline and takes the colors of its place. The close button needs a line of your own code that removes the message. If a script adds the markup later, put it into an element with `role="status"` that is already on the page, or a screen reader stays silent.
+
+## Kinds
+
+A kind gives an icon of its own shape and a word for screen readers. It does not change the color, because the themes have no colors for success and error.
+
+<Canvas of={Stories.Kinds} />
+
+Pass `words` to translate them: `notifications({ words: { done: 'Fertig' }, label: 'Meldungen', closeLabel: 'Schließen' })`.
+
+## Tones
+
+<Canvas of={Stories.Tones} />
+
+## API
+
+| Option of `notifications()` | Default | Meaning |
+| --- | --- | --- |
+| `root` | first `[data-theme]` | Where the stack is added |
+| `place` | `bottom-end` | `top` or `bottom`, alone or with `-start` or `-end` |
+| `max` | `3` | How many are visible |
+| `duration` | by length | Time for all messages, in milliseconds |
+| `tone` | `c` | Tone for all messages |
+| `label` | `Notifications` | Name of the landmark |
+| `closeLabel` | `Close` | Name of the close button |
+| `words` | English words | Names of the kinds |
+
+| Member | Meaning |
+| --- | --- |
+| `show(message)` | Shows a message, returns `{ close, update }` |
+| `focus()` | Moves focus to the newest message |
+| `clear()` | Closes all, also the waiting ones |
+| `destroy()` | Removes the stack |
+
+| Field of a message | Meaning |
+| --- | --- |
+| `title` | Main text, required |
+| `text` | Second line |
+| `kind` | `info`, `done`, `warning`, `error` |
+| `tone` | `a`, `b`, `c`, `d` |
+| `actions` | A list of `{ text, onClick }` |
+| `duration` | Time in milliseconds, `0` for no limit |
+| `urgent` | Read at once and shown without waiting |
+| `onClose` | Runs when the message closes for any reason |
+
+## Theme variables
+
+| Variable | Used for |
+| --- | --- |
+| `--tk-body`, `--tk-ink`, `--tk-mu` | Colors with a tone |
+| `--tk-rim`, `--tk-ring`, `--tk-shadow` | Edge and shadow with a tone |
+| `--tk-tint` | Body without a tone |
+| `--tk-r`, `--tk-corner` | Corners with a tone, at most 28 px |
+| `--tk-button-r`, `--tk-r-in` | Corners without a tone |
+| `--tk-stiff`, `--tk-damp`, `--tk-quant` | Motion |
