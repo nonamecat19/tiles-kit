@@ -1,0 +1,131 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './tabs.stories.ts';
+
+<Meta of={Stories} />
+
+# Tabs
+
+One place, several panels, one visible at a time. The marker of the selected tab is a single element that moves between the tabs on the springs of the theme. Its front edge runs ahead of the back one, as the edges of the tiles do. The text and the corners are never scaled.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Setup
+
+```html
+<div data-tk="tabs" id="settings">
+  <nav data-part="list" aria-label="Wall settings">
+    <a data-part="tab" href="#size">Size</a>
+    <a data-part="tab" href="#color">Color</a>
+  </nav>
+  <section data-part="panel" id="size">
+    <h3 data-part="title">Size</h3>
+    <p>Four columns and three rows.</p>
+  </section>
+  <section data-part="panel" id="color">
+    <h3 data-part="title">Color</h3>
+    <p>Each tile takes one of four tones.</p>
+  </section>
+</div>
+```
+
+```ts
+import { tabs } from '@tiles-kit/components';
+import '@tiles-kit/components/css';
+
+const settings = tabs(document.querySelector('#settings'));
+settings.select('color');
+```
+
+`tabs()` adds the roles, the ids and the links between tabs and panels. A tab finds its panel by the `href` or `aria-controls`, or else by its position. The first tab that can be selected is open at the start. Put `data-selected` on a tab to open another one. If the address of the page ends with the id of a panel, that panel is open.
+
+## Without JavaScript
+
+All panels follow each other with their headings, and the links jump to them. After `tabs()` runs, the headings stay for screen readers only.
+
+<Canvas of={Stories.NoScript} />
+
+Tabs can be `<button>` elements as well. Buttons do nothing without a script, so the list is hidden when JavaScript is turned off in the browser.
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Goes to the selected tab, then to the panel |
+| `←` `→` | Previous or next tab, from the last one to the first |
+| `↑` `↓` | The same for a vertical list |
+| `Home` `End` | First or last tab |
+| `Enter` `Space` | Selects the focused tab with `manual: true` |
+
+Arrows select at once. Use `manual: true` if a panel takes long to load. Disabled tabs are skipped. In a right-to-left text the left and right arrows change places.
+
+## Looks and sizes
+
+The selected tab has a filled shape or a thick line, so it can be found without seeing color. The inner radius is the radius of the list minus its padding of 4 px.
+
+<Canvas of={Stories.Looks} />
+<Canvas of={Stories.Sizes} />
+
+## Vertical
+
+`data-vertical` puts the list beside the panel.
+
+<Canvas of={Stories.Vertical} />
+
+## Long lists
+
+A list that does not fit scrolls sideways. The selected tab is always brought into view together with a part of its neighbor. The page itself does not move.
+
+<Canvas of={Stories.Overflow} />
+
+## In a tile
+
+<Canvas of={Stories.InTile} />
+
+## Events
+
+`tk-change` comes before the change and bubbles. `event.detail` holds `id` and `from`, the ids of the next and the current panel. `preventDefault()` stops the change. `select()` sends no event, so a framework can stop the event, update its own state and call `select()`.
+
+<Canvas of={Stories.Guard} />
+
+## API
+
+| Member | Meaning |
+| --- | --- |
+| `tabs(el, { manual, onChange })` | Turns the behavior on. `onChange(id)` runs after a person selects a tab |
+| `selected` | The id of the open panel |
+| `select(id)` | Opens the panel with this id |
+| `destroy()` | Restores the markup |
+
+Call `destroy()` and then `tabs()` again after you add or remove tabs.
+
+## Attributes
+
+| Attribute | Where | Meaning |
+| --- | --- | --- |
+| `data-tk="tabs"` | Root | Turns the styles on |
+| `data-part="list"` | List | Holds the tabs. Needs an `aria-label` |
+| `data-part="tab"` | `<a>` or `<button>` | One tab |
+| `data-part="panel"` | Child of the root | One panel |
+| `data-part="title"` | Child of a panel | Heading, hidden from view when the tabs work |
+| `data-look="line"` | Root | A line instead of a filled marker |
+| `data-scale` | Root | `s` is 36 px, `l` is 56 px, the default is 44 px |
+| `data-vertical` | Root | The list stands beside the panels |
+| `data-selected` | Tab | Open at the start |
+| `disabled`, `aria-disabled="true"` | `<button>`, `<a>` | The tab cannot be selected |
+
+## Accessibility
+
+- A panel without anything to focus gets `tabindex="0"`, so the keyboard can reach and scroll it.
+- Closed panels are `hidden="until-found"`. Search on the page finds their text and opens them in browsers that support it.
+- With reduced motion turned on in the system, the marker jumps.
+
+## Theme variables
+
+| Variable | Used for |
+| --- | --- |
+| `--tk-ink`, `--tk-ink0` | Marker in a tile and on the page |
+| `--tk-button-on`, `--tk-on`, `--tk-ground` | Text on the marker, the first one that is set |
+| `--tk-tint` | Body of the list |
+| `--tk-button-r`, `--tk-r-in`, `--tk-corner` | Corners |
+| `--tk-stiff`, `--tk-damp`, `--tk-stretch`, `--tk-quant` | Motion of the marker |
