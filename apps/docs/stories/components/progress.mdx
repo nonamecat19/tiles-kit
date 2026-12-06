@@ -1,0 +1,88 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './progress.stories.ts';
+
+<Meta of={Stories} />
+
+# Progress
+
+A native `<progress>` with `data-tk="progress"`. The styles need no JavaScript.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## The row
+
+`data-tk="measure"` puts the label and the value above the bar. Connect the label with `for`. A `data-part="hint"` goes below.
+
+The accent color can be close to the track or equal to the tile, so color alone does not show the value. The filled part has a thicker outline and a line at its end, both in the text color.
+
+## progress()
+
+Change `value` yourself, or let the helper do it:
+
+```ts
+import { progress } from '@tiles-kit/components';
+
+const files = progress(document.querySelector('#files'), {
+  format: (value, max) => `${value} of ${max} files`,
+});
+files.set(20);
+files.set(null);
+```
+
+<Canvas of={Stories.Live} />
+
+It writes the value, the visible text and the text for screen readers. It also makes the change smooth in every browser. Without the helper the change is smooth in Chrome and Safari, and Firefox jumps.
+
+| Option | Type | Default |
+| --- | --- | --- |
+| `format` | `Intl.NumberFormatOptions` or `(value, max) => string` | whole percent |
+| `locale` | `string` | `lang` of the page |
+| `waiting` | `string` | no text while the end is not known |
+
+| Member | Meaning |
+| --- | --- |
+| `set(value, max?)` | A new value, `null` when the end is not known |
+| `value` | The current value or `null` |
+| `destroy()` | Restores the markup |
+
+The value text is not a live region, so a screen reader does not read each change. Announce the end of the work yourself, for example with a notification.
+
+## When the end is not known
+
+Leave out `value`. A part of the bar moves back and forth. With reduced motion nothing moves and the bar shows separate blocks, which do not look like a value.
+
+<Canvas of={Stories.Waiting} />
+
+## Sizes
+
+<Canvas of={Stories.Scales} />
+
+## Ring
+
+HTML has no round progress element, so the ring is an element with `role="progressbar"`, a label and the ARIA values. `--tk-progress` from 0 to 1 draws the arc. `progress()` keeps all of them in step.
+
+<Canvas of={Stories.Ring} />
+
+## Meter
+
+`<meter data-tk="meter">` shows an amount, such as used storage, and not work that is running. It looks the same. The `low`, `high` and `optimum` attributes do not change the look, because the themes have no colors for good and bad. Say it in text.
+
+<Canvas of={Stories.Meter} />
+
+## Attributes
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| `data-tk` | `progress`, `ring`, `meter`, `measure` | The bar, the ring, the meter, the row around them |
+| `data-scale` | `s`, `l` | Line 8 or 24 px instead of 14, ring 56 or 148 px instead of 88 |
+| `data-part` | `label`, `value`, `hint` | Parts of the row |
+
+## Theme variables
+
+| Variable | Meaning |
+| --- | --- |
+| `--tk-track` | The empty part |
+| `--tk-hot` | The filled part |
+| `--tk-track-r` | Radius, at most half of the height. Without it the inner radius of the tile |
+| `--tk-corner` | Corner style |
