@@ -1,0 +1,36 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+import layout from './samples/next/app/layout.tsx?raw';
+import page from './samples/next/app/page.tsx?raw';
+import board from './samples/next/app/Board.tsx?raw';
+
+<Meta title="Guides/Next.js" id="guides-next" />
+
+# Next.js
+
+`@tiles-kit/react` is marked `'use client'`, so a server component can use its components directly. A file of your own needs `'use client'` when it has state or passes functions such as `onOrder`.
+
+The sample was built with `next build` and opened through `next start` in Next.js 16 with the App Router. The server returns all tiles in the HTML, and the wall places them after the script loads.
+
+## Styles
+
+Import them in `app/layout.tsx` so that they arrive together with the HTML.
+
+<Source code={layout} language="tsx" />
+
+## Page
+
+<Source code={page} language="tsx" />
+
+## Board
+
+<Source code={board} language="tsx" />
+
+## What is visible before the script runs
+
+The server does not know the screen width, so it does not calculate the layout. Before `wall()` runs, the core styles show the wall as a CSS grid: tiles of the same width, in markup order. Then the wall puts them in place at once, without animation.
+
+The height of the wall changes at that moment, and the content below it can shift. If this is a problem, set `min-height` on the container.
+
+## Saved order
+
+There is no `localStorage` on the server. If the order is stored there, the first render has to match the server one, so apply the saved order in an effect. If the order is stored in a database or a cookie, read it in a server component and return the tiles in the right order from the start.
