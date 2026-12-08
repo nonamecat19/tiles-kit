@@ -1,0 +1,88 @@
+import { Canvas, Meta, Source } from '@storybook/addon-docs/blocks';
+import * as Stories from './react.stories.ts';
+import app from './samples/react/App.tsx?raw';
+import settings from './samples/react/Settings.tsx?raw';
+
+<Meta of={Stories} />
+
+# React
+
+`@tiles-kit/react` has a component for the wall and for each of the fourteen components. It needs React 19. The package is not on npm yet.
+
+The wall below runs in `StrictMode`. Reorder the tiles: React state keeps the order.
+
+<Canvas of={Stories.Strict} sourceState="none" />
+
+<Source code={app} language="tsx" />
+
+## Styles
+
+The package has no CSS of its own. Import the styles once, in the root file of the app, and put everything inside a `Theme`:
+
+```tsx
+import '@tiles-kit/core/css';
+import '@tiles-kit/components/css';
+import '@tiles-kit/themes/css/base.css';
+import '@tiles-kit/themes/css/masonry.css';
+import { Theme } from '@tiles-kit/react';
+
+const page = { minHeight: '100vh', background: 'var(--tk-ground)', color: 'var(--tk-ink0)', fontFamily: 'var(--tk-font)' };
+
+export const Root = () => (
+  <Theme name="masonry" mode="light" style={page}>
+    <App />
+  </Theme>
+);
+```
+
+`Theme` is a `<div>` with `data-theme` and `data-mode`. Any element with these attributes works too. It only sets the variables, so the background, the text color and the font of the page are up to you, as above. The font files are not included.
+
+## Components together
+
+<Canvas of={Stories.Overlays} sourceState="none" />
+
+<Source code={settings} language="tsx" />
+
+## What there is
+
+| Component | Main props |
+| --- | --- |
+| `Wall` | `options`, `editing`, `opened`, `onOrder`, `onOpened`, `onLayout`, `api` |
+| `Tile` | `id`, `size`, `sizePlain`, `tone`, `cut`, `slot`, `area`, `material`, `label` |
+| `Button` | `look`, `tone`, `scale`, `icon`, `busy`, `pressed` |
+| `Field` | `label`, `hint`, `error`, `message`, `id`, `api` |
+| `Input` | `before`, `after`, `reveal`, `tone`, `scale` |
+| `Textarea` | `count`, `max`, `rows`, `tone`, `scale` |
+| `Select` | `tone`, `scale` |
+| `Slider` | `value`, `min`, `max`, `format`, `marks`, `scale`, `api` |
+| `Checkbox`, `Radio`, `Switch` | `hint`, `scale`; `Checkbox` also has `indeterminate` |
+| `Choices` | `legend`, `hint`, `error`, `message` |
+| `Dialog`, `DialogClose` | `open`, `onClose`, `onSubmit`, `title`, `actions`, `tone`, `scale`, `dismiss`, `form`, `api` |
+| `Tooltip` | `text`, `label`, `side`, `tone`, `delay` |
+| `Notifications`, `useNotifications` | `place`, `max`, `duration`, `tone`, `label`, `closeLabel`, `words` |
+| `Tabs` | `items`, `label`, `selected`, `defaultSelected`, `onChange`, `manual`, `vertical`, `look`, `scale` |
+| `Progress`, `Ring` | `value`, `max`, `label`, `format`, `locale`, `waiting`, `scale` |
+| `List`, `ListRow`, `ListTask` | `look`, `scale`, `empty`; rows: `icon`, `note`, `end`, `href`, `onClick`, `current` |
+| `Bars` | `data`, `label` and the options of [bars()](?path=/docs/components-bars--docs) |
+
+Other props go to the native element, `ref` included. `api` is a ref to the object that the plain function returns, for calls such as `focus()` or `save()`.
+
+## Good to know
+
+**React moves the tiles.** `onOrder` gets the new order. Put it into the state and render the tiles in this order, each with a stable `key`. Without `onOrder` the wall moves the nodes itself. Then React must not change the list of tiles.
+
+**`opened` is the expanded tile.** `null` means none. `Escape` closes the tile and calls `onOpened(null)`.
+
+**A dialog follows `open`.** It asks to be closed through `onClose(value)`, so set the state there. The value comes from the button that closed it. `onSubmit` gets the native event: call `preventDefault()` to keep the dialog open.
+
+**`DialogClose` does not submit.** It closes the dialog even when required fields are empty.
+
+**An error from the server goes into `error`.** The text disappears when a person edits the field, so that the form can be sent again. If the next answer is the same error, it shows again.
+
+**Set `id` on `Field`, not on the slider or the input.** The label, the hint and the control get their ids from it.
+
+**`selected` makes the tabs controlled.** If the parent does not change it in `onChange`, the tab stays as it was.
+
+**Show notifications from events and effects.** `useNotifications()` works under `<Notifications>`. Titles and texts are strings, not elements.
+
+**Escape inside a dialog.** React handles events at the root of the page, later than the dialog does. `preventDefault()` in a React `onKeyDown` therefore does not stop the dialog from closing.
