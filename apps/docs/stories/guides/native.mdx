@@ -1,0 +1,44 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Expo and React Native" id="guides-native" />
+
+# Expo and React Native
+
+**Status: planned.** The `@tiles-kit/native` package does not exist yet. There is no ready wall for React Native to use today.
+
+| Part | Status |
+| --- | --- |
+| Layout, outlines, springs without the DOM: `@tiles-kit/core/pure` | available |
+| Motion build for worklets: `@tiles-kit/core/worklet` | the file builds, support is planned |
+| Themes as data: `resolveTheme()` from `@tiles-kit/themes` | available |
+| `@tiles-kit/native` components | planned |
+
+## What has been tested
+
+A trial app has run only on an Android emulator. It has not been tested on real devices or on iOS.
+
+## Why this is possible
+
+The wall engine does not touch the DOM. It takes the tile sizes and the width, and returns rectangles and outline strings in SVG format. The web wall only writes them to styles.
+
+```ts
+import { createModel, plan, resolveSettings } from '@tiles-kit/core/pure';
+
+const result = plan({
+  specs: [
+    { id: 'clock', size: '3x2' },
+    { id: 'mail', size: '1x1' },
+  ],
+  width: 360,
+  settings: resolveSettings({ gap: 10 }),
+  model: createModel(),
+});
+
+for (const target of result.targets) console.log(target.id, target.box);
+```
+
+There are live examples of these functions in the "Core" section.
+
+## What works only in a browser
+
+`wall()`, `scene()` and the CSS from this documentation. React Native has no DOM and no CSS variables, so other code has to draw the outlines there.
