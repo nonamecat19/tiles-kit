@@ -1,0 +1,94 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Sizes from '../wall/sizes.stories.ts';
+
+<Meta title="Guides/Quick start" id="guides-start" />
+
+# Quick start
+
+The packages `@tiles-kit/core` and `@tiles-kit/themes` are not published to npm yet. There is no license yet either. The samples below show imports that work now inside this repository.
+
+## 1. Build the packages
+
+From the root of the repository:
+
+```sh
+pnpm install
+pnpm build
+```
+
+In another package of the same workspace, add a `workspace:*` dependency:
+
+```json
+{
+  "dependencies": {
+    "@tiles-kit/core": "workspace:*",
+    "@tiles-kit/themes": "workspace:*"
+  }
+}
+```
+
+## 2. Write the markup
+
+```html
+<div data-theme="masonry" data-mode="light">
+  <main data-wall>
+    <div data-tile="clock" data-label="Clock" data-size="4x2" data-cut="br:1x1" data-tone="a">
+      <div data-in>14:05</div>
+    </div>
+    <div data-tile="alarm" data-label="Alarm" data-slot="clock" data-tone="b">
+      <button data-in type="button" aria-label="Add an alarm">+</button>
+    </div>
+    <div data-tile="mail" data-label="Mail" data-size="2x1" data-tone="c">
+      <div data-in>7 messages</div>
+    </div>
+  </main>
+</div>
+```
+
+- `data-wall` marks the wall, `data-tile` marks a tile. Tiles are direct children of the wall, and their `id` values do not repeat.
+- `data-in` marks the content. It fills the whole tile and is clipped to its outline.
+- `data-size` sets the width and height in cells.
+
+## 3. Add the styles and code
+
+```ts
+import { wall } from '@tiles-kit/core';
+import '@tiles-kit/core/css';
+import '@tiles-kit/themes/css/base.css';
+import '@tiles-kit/themes/css/masonry.css';
+
+const el = document.querySelector<HTMLElement>('[data-wall]')!;
+const stage = wall(el);
+```
+
+The core styles are required. Themes are not: without a theme, set at least `--tk-body` on the tiles.
+
+```css
+[data-tile] {
+  --tk-body: #b9c6bf;
+  --tk-ink: #10201a;
+}
+```
+
+## 4. Let the user reorder tiles
+
+```ts
+const button = document.querySelector<HTMLButtonElement>('#edit')!;
+
+button.addEventListener('click', () => {
+  stage.edit();
+  button.setAttribute('aria-pressed', String(stage.editing));
+});
+```
+
+## Result
+
+The wall counts columns from its own width. Change the width of the container:
+
+<Canvas of={Sizes.Breaks} sourceState="none" />
+
+## Next
+
+- The [playground](?path=/docs/wall-playground--docs) with all settings.
+- Setup: [HTML without a build](?path=/docs/guides-html--docs), [React](?path=/docs/guides-react--docs), [Next.js](?path=/docs/guides-next--docs), [Vue](?path=/docs/guides-vue--docs).
+- The wall [API](?path=/docs/wall-api--docs).
