@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wall</title>
+    <link rel="stylesheet" href="./core.css" />
+    <style>
+      body {
+        margin: 24px;
+        font: 16px/1.4 system-ui, sans-serif;
+      }
+      [data-wall] {
+        --tk-gap: 12px;
+        --tk-r: 24px;
+        --tk-ink: #10201a;
+      }
+      [data-tile] {
+        --tk-body: #b9c6bf;
+      }
+      [data-tile='clock'] {
+        --tk-body: #10201a;
+        --tk-ink: #f1f6f2;
+      }
+      button[data-in] {
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <button type="button" id="edit" aria-pressed="false">Edit wall</button>
+    <main data-wall>
+      <div data-tile="clock" data-label="Clock" data-size="4x2" data-cut="br:1x1"><div data-in>14:05</div></div>
+      <div data-tile="alarm" data-label="Alarm" data-slot="clock"><button data-in type="button">+</button></div>
+      <div data-tile="mail" data-label="Mail" data-size="2x1"><div data-in>7 messages</div></div>
+      <div data-tile="map" data-label="Map" data-size="2x1"><div data-in>Map</div></div>
+    </main>
+    <script src="./tiles-kit.iife.js"></script>
+    <script>
+      const el = document.querySelector('[data-wall]');
+      const stage = TilesKit.wall(el);
+      const edit = document.querySelector('#edit');
+
+      edit.addEventListener('click', () => {
+        stage.edit();
+        edit.setAttribute('aria-pressed', String(stage.editing));
+      });
+      el.addEventListener('tk-order', (event) => {
+        console.log(event.detail.order);
+      });
+    </script>
+  </body>
+</html>
