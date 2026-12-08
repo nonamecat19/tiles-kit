@@ -1,0 +1,28 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+import component from './samples/vue/TilesKitWall.vue?raw';
+import app from './samples/vue/App.vue?raw';
+
+<Meta title="Guides/Vue" id="guides-vue" />
+
+# Vue
+
+There is no separate package for Vue. Below is a component for Vue 3 that you can copy.
+
+The sample was built with Vite and run in Chromium: arrow keys reorder the tiles, focus stays on the tile, Vue keeps the order in the DOM.
+
+## Component
+
+<Source code={component} language="html" />
+
+## Usage
+
+<Source code={app} language="html" />
+
+## Why it is done this way
+
+- The wall is created in `onMounted`, when the element is already in the document, and destroyed in `onBeforeUnmount`.
+- The `tk-order` handler cancels moving the nodes and passes the order out. The parent has to update its list, otherwise the order in the DOM does not change.
+- When Vue moves a node, the browser can take focus away from it. So the component returns focus after `nextTick()`.
+- `:key` equals the `id` of the tile.
+
+This sample has not been run in Nuxt.
