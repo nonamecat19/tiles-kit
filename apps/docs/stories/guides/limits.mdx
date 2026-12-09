@@ -1,0 +1,58 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Limits and known issues" id="guides-limits" />
+
+# Limits and known issues
+
+## Project status
+
+- The packages are not published to npm, the version is `0.0.0`. The API may change.
+- There is no license yet.
+- The package `@tiles-kit/native` does not exist yet.
+
+## Browsers
+
+| Browser | Status |
+| --- | --- |
+| Chromium | The wall tests run in it |
+| Firefox | The wall tests run in it |
+| WebKit, Safari | Not tested: the development machine lacks the system libraries needed to run it |
+
+## Layout
+
+- There is no right-to-left writing.
+- `wall()` needs an element with a width. A hidden wall places its tiles when it gets a width.
+- The grid sets the tile height. A tile does not grow with its content: extra content is clipped to the outline.
+- A tile can have up to four cuts, one per corner. There cannot be a hole in the middle.
+- Tiles can only be direct children of the wall.
+- `rail` needs a parent that scrolls.
+- A size changed by the user is the same for all breakpoints.
+
+## Editing
+
+- A tile cannot be dragged from one wall to another.
+- A tile cannot be put in an arbitrary cell. The order changes, and the layout works out the place.
+- In the `areas` layout a reorder changes the order in the DOM but not the places: the plan sets them.
+- There is no event for a size change only. Listen to `tk-layout`.
+- There is no undo. Save the state with `save()` before a change.
+
+## States and themes
+
+- The wall does not notice a change of a CSS variable, `refresh()` is needed.
+- If the `data-theme` attribute appears on an ancestor after the wall was created, `refresh()` is needed.
+- After `destroy()` the nodes stay in the changed order.
+
+## Glass in Chromium
+
+`border-radius` together with `overflow: hidden` on the parent of the wall breaks the clipping of `backdrop-filter`. Round the scene, not the parent. [Example](?path=/docs/materials--docs).
+
+## Components
+
+- In browsers without `corner-shape` the components have round corners in every theme.
+- A dialog must be inside the element with `data-theme`, otherwise it gets no theme.
+
+## Accessibility
+
+- The wall has not been tested with real screen readers.
+- Two ready themes have muted text below 4.5:1: Pearl in dark mode on tone `a`, and Remote on guest tiles of tone `c`. Their pages in [Themes](?path=/story/themes-overview--overview) show the measured values.
+- Expanding a tile is announced only in edit mode.
