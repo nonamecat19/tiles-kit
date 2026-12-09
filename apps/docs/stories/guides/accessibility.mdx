@@ -1,0 +1,64 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Editing from '../wall/editing.stories.ts';
+
+<Meta title="Guides/Accessibility" id="guides-a11y" />
+
+# Accessibility
+
+The wall makes accessible what it adds itself: reordering, resizing, expanding. The content of the tiles is up to you.
+
+## Keyboard
+
+| Key | When | Action |
+| --- | --- | --- |
+| `Tab` | always | Follows the order of the tiles in the DOM. After a reorder it matches the order of the wall |
+| `←` `↑` | editing | Tile earlier |
+| `→` `↓` | editing | Tile later |
+| `Shift` + arrow keys | editing | Resize |
+| `Escape` | a tile is expanded | Collapse |
+
+Outside edit mode the tiles themselves do not get focus, only the buttons and links in them. In edit mode each tile gets `tabindex="0"`.
+
+<Canvas of={Editing.Edit} sourceState="none" />
+
+The `Tab` order follows the order of the tiles, not the rows on the screen. The `dense` layout can place a later tile higher. If this is a problem, use `flow`.
+
+## Screen readers
+
+In edit mode each tile gets:
+
+- `role="group"`, if it has no role of its own;
+- `aria-roledescription` with the text of `labels.tile`;
+- `aria-label` from `data-label`;
+- `aria-describedby` with a hint about the keys.
+
+Changes are announced through `aria-live="polite"`. Outside edit mode these attributes are absent.
+
+The built-in texts are in English. For a page in another language, pass [your own `labels`](?path=/docs/wall-editing--docs). Give every tile a `data-label`: without it a screen reader reads the `id`.
+
+The wall has not been tested with real screen readers. Only the attributes and texts have been checked.
+
+## Focus ring
+
+The core draws the ring along the outline of the tile, including the cut. It has the text color and is at least 4 px thick. The ring appears when the tile itself or `[data-in]` has focus, and only under the `:focus-visible` rules. Elements deeper inside have a regular `outline`.
+
+## Reduced motion
+
+With `prefers-reduced-motion: reduce` the tiles take their places at once, and tilt and parallax are off. [Example](?path=/docs/wall-motion--docs).
+
+## Contrast
+
+The core does not set text and background colors. The measured values for the ready themes are on the page of each theme, and the list of shortcomings is on the [Themes](?path=/story/themes-overview--overview) page. With transparent materials contrast depends on the scene and has not been checked automatically.
+
+If a state is shown only by color, add text or an icon.
+
+## Markup
+
+- Give the wall a tag and a name that fit its content: `<main>` or `<section aria-label="Dashboard">`.
+- Decorative scenes need `aria-hidden="true"`.
+- A button with only an icon needs an `aria-label`.
+- If the whole tile is a button, put `data-in` on the `<button>`. Then it works like a regular button.
+
+## Writing direction
+
+The wall does not support right-to-left writing. Columns are always counted from the left, and `→` always means "later".
