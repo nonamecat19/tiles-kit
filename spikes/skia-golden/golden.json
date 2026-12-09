@@ -1,0 +1,164 @@
+{
+  "solid": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.006,
+    "max": 37,
+    "over3": 0.041
+  },
+  "linear 165deg (porcelain c)": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.225,
+    "max": 2,
+    "over3": 0
+  },
+  "linear 170deg, 3 stops (porcelain a)": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.192,
+    "max": 2,
+    "over3": 0
+  },
+  "linear hard stops over solid (flaps split)": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.211,
+    "max": 37,
+    "over3": 0.039
+  },
+  "radial % ellipse (silicone a)": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.224,
+    "max": 29,
+    "over3": 0.036
+  },
+  "radial % 3 stops (remote slot c)": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.181,
+    "max": 32,
+    "over3": 0.037
+  },
+  "radial px circle, alpha": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.177,
+    "max": 11,
+    "over3": 0.015
+  },
+  "conic 210deg at 78% 112% (pearl a)": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.201,
+    "max": 9,
+    "over3": 0.013
+  },
+  "conic, live rotation 247.3deg": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.203,
+    "max": 8,
+    "over3": 0.011
+  },
+  "premultiplied: white to transparent": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.174,
+    "max": 2,
+    "over3": 0
+  },
+  "repeating + position/size + punch (tickets slot)": {
+    "recipe": "one drawRect per layer, Repeat linear",
+    "mean": 0.005,
+    "max": 35,
+    "over3": 0.037
+  },
+  "dot raster 5px (paper d)": {
+    "recipe": "picture shader, Repeat",
+    "mean": 0.009,
+    "max": 17,
+    "over3": 0.006
+  },
+  "drop-shadow 0 10 14 (pearl)": {
+    "recipe": "sigma = blur",
+    "mean": 0.136,
+    "max": 8,
+    "over3": 0.01
+  },
+  "drop-shadow x2 (porcelain)": {
+    "recipe": "sigma = blur",
+    "mean": 0.189,
+    "max": 8,
+    "over3": 0.009
+  },
+  "drop-shadow x3, zero blur (keys)": {
+    "recipe": "sigma = blur",
+    "mean": 0.075,
+    "max": 26,
+    "over3": 0.05
+  },
+  "one hard shadow for the wall (noon)": {
+    "recipe": "wall saveLayer with MakeDropShadow",
+    "mean": 0.237,
+    "max": 30,
+    "over3": 0.049
+  },
+  "evenodd rim 2px (pearl)": {
+    "recipe": "evenOdd path",
+    "mean": 0.007,
+    "max": 14,
+    "over3": 0.021
+  },
+  "oklch tone a": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.007,
+    "max": 48,
+    "over3": 0.043
+  },
+  "oklch tone b": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.007,
+    "max": 48,
+    "over3": 0.043
+  },
+  "oklch hot": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.005,
+    "max": 35,
+    "over3": 0.038
+  },
+  "oklch tone b, hue 40": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.004,
+    "max": 29,
+    "over3": 0.035
+  },
+  "oklch hot, hue 140": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.415,
+    "max": 44,
+    "over3": 0.042
+  },
+  "oklch hot, hue 264": {
+    "recipe": "clipPath + drawRect",
+    "mean": 0.005,
+    "max": 35,
+    "over3": 0.038
+  },
+  "glass: blur 14, saturate 1.7, brightness 1.08": {
+    "recipe": "scene picture shader over tile rect, Mirror, then blur",
+    "mean": 0.589,
+    "max": 51,
+    "over3": 0.666
+  },
+  "frost: blur 33.6, saturate 1.3": {
+    "recipe": "scene picture shader over tile rect, Mirror, then blur",
+    "mean": 0.311,
+    "max": 51,
+    "over3": 0.116
+  },
+  "smoke: blur 22.4, saturate 1.4": {
+    "recipe": "scene picture shader over tile rect, Mirror, then blur",
+    "mean": 0.284,
+    "max": 51,
+    "over3": 0.118
+  },
+  "shared window scene": {
+    "recipe": "clipPath of joined outlines + translate",
+    "mean": 0.052,
+    "max": 50,
+    "over3": 0.315
+  }
+}

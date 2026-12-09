@@ -1,0 +1,66 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@tiles-kit/core':
+        specifier: file:tiles-kit-core.tgz
+        version: file:tiles-kit-core.tgz
+      canvaskit-wasm:
+        specifier: 0.41.0
+        version: 0.41.0
+      culori:
+        specifier: ^4.0.2
+        version: 4.0.2
+      playwright-core:
+        specifier: ^1.66.1
+        version: 1.66.1
+      pngjs:
+        specifier: ^7.0.0
+        version: 7.0.0
+
+packages:
+
+  '@tiles-kit/core@file:tiles-kit-core.tgz':
+    resolution: {integrity: sha512-Z+qtrX/T13N4iG6E8cPbbNsV4xhuDpzcqDMy6P1ZMP1lJ8foyrjOlqRvgjSqkjY4Pk+lcEQeqovpjtEb6YfPFg==, tarball: file:tiles-kit-core.tgz}
+    version: 0.0.0
+
+  '@webgpu/types@0.1.21':
+    resolution: {integrity: sha512-pUrWq3V5PiSGFLeLxoGqReTZmiiXwY3jRkIG5sLLKjyqNxrwm/04b4nw7LSmGWJcKk59XOM/YRTUwOzo4MMlow==}
+
+  canvaskit-wasm@0.41.0:
+    resolution: {integrity: sha512-cnbL02NFB3yOYMF/MtxViZHgD1vh55Pvy+zR8q4JuFvyCPejZP3eClkt2GuZ0S7jOmGMCJXaHBasbMChbR9JZg==}
+
+  culori@4.0.2:
+    resolution: {integrity: sha512-1+BhOB8ahCn4O0cep0Sh2l9KCOfOdY+BXJnKMHFFzDEouSr/el18QwXEMRlOj9UY5nCeA8UN3a/82rUWRBeyBw==}
+    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
+
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  pngjs@7.0.0:
+    resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
+    engines: {node: '>=14.19.0'}
+
+snapshots:
+
+  '@tiles-kit/core@file:tiles-kit-core.tgz': {}
+
+  '@webgpu/types@0.1.21': {}
+
+  canvaskit-wasm@0.41.0:
+    dependencies:
+      '@webgpu/types': 0.1.21
+
+  culori@4.0.2: {}
+
+  playwright-core@1.66.1: {}
+
+  pngjs@7.0.0: {}

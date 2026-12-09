@@ -1,0 +1,16 @@
+{
+  "name": "skia-golden",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "golden": "node run.mjs",
+    "check": "node run.mjs --check"
+  },
+  "dependencies": {
+    "@tiles-kit/core": "file:tiles-kit-core.tgz",
+    "canvaskit-wasm": "0.41.0",
+    "culori": "^4.0.2",
+    "playwright-core": "^1.66.1",
+    "pngjs": "^7.0.0"
+  }
+}
