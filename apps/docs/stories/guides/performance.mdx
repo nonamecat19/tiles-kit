@@ -1,0 +1,59 @@
+import { Canvas, Meta, Source } from '@storybook/addon-docs/blocks';
+import * as Motion from '../wall/motion.stories.ts';
+import script from '../../test/perf.mjs?raw';
+
+<Meta title="Guides/Performance" id="guides-performance" />
+
+# Performance
+
+## What the wall does on every frame
+
+- Calculates the springs of all tiles with a step of 1/240 s.
+- Writes styles only on the tiles that changed: `transform`, `width`, `height` and the outline in `--tk-path`.
+- If there are windows, updates the shared outline `--tk-windows`.
+
+A change of width, height and outline makes the browser repaint the tile. So the cost of a frame depends on how many tiles move at the same time and on the content in them.
+
+When all springs have settled, the frame loop stops. The `wall.test.ts` test checks that there are no frames and no style changes after `tk-rest`.
+
+## Measurements
+
+A wall of 40 tiles, 12 columns, a 1280×900 window. The CPU is slowed down four times through CDP. 10 reorders, during which almost the whole wall moves.
+
+| Material | Median frame | p95 | Longest | Motion |
+| --- | --- | --- | --- | --- |
+| no material | 16.7 ms | 16.8 ms | 50.0 ms | 0.90 s |
+| `glass` | 33.3 ms | 50.1 ms | 116.6 ms | 1.05 s |
+| `frost` | 49.9 ms | 66.8 ms | 116.6 ms | 1.25 s |
+
+Measured on December 23, 2026 in headless Chromium 161 on an AMD Ryzen AI 7 PRO 350. The tiles have a plain background and one line of text. A headless browser may render without the graphics card, so the numbers for glass can be different on a screen. Phones were not measured.
+
+A 16.7 ms frame corresponds to 60 frames per second. So 40 simple tiles hold this rate, and 40 glass tiles under these conditions do not.
+
+You can repeat the measurement from `apps/docs`:
+
+```sh
+node test/perf.mjs
+node test/perf.mjs --tiles 80 --slow 6 --runs 20
+```
+
+<Source code={script} language="js" />
+
+## How to lower the cost of a frame
+
+- **Glass on a few tiles, not on all of them.** In the measurements `glass` doubled the median frame and `frost` tripled it.
+- **A smaller `--tk-blur`.** `frost` blurs 2.4 times wider than `glass`, and its frame in the measurements is longer.
+- **`stagger` spreads out the start.** Tiles start to move in turn, so the whole motion is longer, but fewer tiles set off in one frame.
+- **Heavy content.** A tile with a table or a chart recalculates its content when its width changes. `travel: 'fold'` suits it: over a long distance the tile folds instead of stretching.
+
+<Canvas of={Motion.Travel} sourceState="none" />
+
+## Rebuilding
+
+The layout is calculated once per change, not on every frame. Each `set()` recalculates it, so pass several changes in one call:
+
+```ts
+stage.set({ gap: 8, r: 20, layout: 'rows' });
+```
+
+While the window width changes, tiles take their places without springs as long as the number of columns stays the same.
