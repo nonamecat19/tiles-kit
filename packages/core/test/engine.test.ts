@@ -213,6 +213,48 @@ describe('motion', () => {
     expect(state.moving).toBe(true);
   });
 
+  test.each([
+    ['glide', { stagger: 14 }],
+    ['inset', { nest: 'inset', stagger: 14 }],
+    ['fold', { travel: 'fold' }],
+  ] as [string, Partial<Settings>][])('tiles in motion ride along with a wall that keeps resizing: %s', (_, own) => {
+    const s = resolveSettings(own);
+    const still = start(planOf(1152, s), s);
+    const riding = start(planOf(1152, s), s);
+    for (const state of [still, riding]) retarget(state, planOf(700, s), s);
+    const fixed = planOf(700, s).targets;
+    for (let i = 1; i <= 30; i++) {
+      const next = planOf(700 - i * 4, s);
+      expect(next.cols).toBe(6);
+      retarget(riding, next, s, false, 0, true);
+      step(still, 1 / 60, s);
+      step(riding, 1 / 60, s);
+      riding.tiles.forEach((tile, n) => {
+        const twin = still.tiles[n]!;
+        expect(tile.wait).toBe(twin.wait);
+        expect(tile.next === null).toBe(twin.next === null);
+        tile.e.forEach((e, k) => expect(Math.abs(e.x - next.targets[n]!.box[k]! - (twin.e[k]!.x - fixed[n]!.box[k]!))).toBeLessThan(0.1));
+      });
+    }
+    run(riding, s);
+    const goal = planOf(580, s).targets;
+    boxes(riding).forEach((b, n) => b.forEach((v, k) => expect(v).toBeCloseTo(goal[n]!.box[k]!, 6)));
+  });
+
+  test('a dragged tile stays under the pointer while the wall resizes', () => {
+    const s = resolveSettings();
+    const state = start(planOf(700, s), s);
+    pickUp(state, 'sky', 100, 100);
+    dragTo(state, 180, 160, 0);
+    const tile = state.tiles.find((t) => t.id === 'sky')!;
+    const to = tile.e.map((e) => e.to);
+    retarget(state, planOf(660, s), s, false, 0, true);
+    expect(tile.e.map((e) => e.to)).toEqual(to);
+    drop(state, s);
+    run(state, s);
+    expect(tile.e.map((e) => e.x)).toEqual(planOf(660, s).targets.find((t) => t.id === 'sky')!.box);
+  });
+
   test('fold shrinks, teleports and unfolds only far travellers', () => {
     const s = resolveSettings({ travel: 'fold' });
     const state = start(planOf(1152, s), s);
