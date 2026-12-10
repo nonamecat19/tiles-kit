@@ -42,6 +42,7 @@ In browsers that support `commandfor` and `command`, the dialog opens without Ja
 - `Escape`, a press outside and any button of a `method="dialog"` form close it. The value of the button becomes `returnValue`.
 - If there is no `aria-label` or `aria-labelledby`, the title names the dialog.
 - Content taller than the screen scrolls inside.
+- The button turns into the dialog: while the dialog is open, the button keeps its place on the page but is not drawn. With `open()` and no element, the dialog fades in where it stands.
 - With reduced motion turned on in the system, the dialog opens and closes at once.
 - The dialog must be inside the element with `data-theme` to get its theme.
 

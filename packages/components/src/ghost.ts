@@ -14,12 +14,12 @@ const sheet = (doc: Document) => {
   return el;
 };
 
-function surface(source: Element): HTMLElement {
+function surface(source: Element, pseudos: string[]): HTMLElement {
   const out = sheet(source.ownerDocument);
   const css = getComputedStyle(source);
   copy(css, out, PAINT);
   put(out, { color: css.color });
-  for (const pseudo of ['::before', '::after']) {
+  for (const pseudo of pseudos) {
     const layer = getComputedStyle(source, pseudo);
     const covers = /^["']{2}$/.test(layer.content) && layer.position === 'absolute' && layer.display !== 'none' && ['top', 'right', 'bottom', 'left'].every((side) => parseFloat(layer.getPropertyValue(side)) === 0);
     if (!covers) continue;
@@ -60,12 +60,12 @@ export function ghost(box: Element, source: Element | null): HTMLElement {
   put(out, { position: 'absolute', inset: '0', 'z-index': '0', 'border-radius': 'inherit', 'corner-shape': 'inherit', 'pointer-events': 'none' });
   const root = out.attachShadow({ mode: 'open' });
   if (source) {
-    const look = surface(source);
+    const look = surface(source, ['::before', '::after']);
     look.style.opacity = getComputedStyle(source).opacity;
     look.append(...text(source));
     root.append(look);
   }
-  const skin = surface(box);
+  const skin = surface(box, ['::before']);
   skin.style.opacity = 'var(--_skin)';
   root.append(skin);
   return out;

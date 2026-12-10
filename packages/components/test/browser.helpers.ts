@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright-core';
-import type { Browser, Page } from 'playwright-core';
+import type { Browser, LaunchOptions, Page } from 'playwright-core';
 import { build } from 'vite';
 import { baseCss, presets, themeToCss } from '@tiles-kit/themes';
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 export const BROWSERS = (process.env['TILES_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as ('chromium' | 'firefox' | 'webkit')[];
-export const launch = (name: (typeof BROWSERS)[number]): Promise<Browser> => ({ chromium, firefox, webkit })[name].launch();
+export const launch = (name: (typeof BROWSERS)[number], options: LaunchOptions = {}): Promise<Browser> => ({ chromium, firefox, webkit })[name].launch(options);
 
 let bundle: Promise<string> | undefined;
 const library = () =>

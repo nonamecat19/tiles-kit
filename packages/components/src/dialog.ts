@@ -15,6 +15,7 @@ export interface Dialog {
 }
 
 const dialogs = new WeakMap<HTMLDialogElement, Dialog>();
+const EDGE = 6;
 let count = 0;
 
 const ramp = (v: number, from: number, to: number) => Math.min(1, Math.max(0, (v - from) / (to - from)));
@@ -44,7 +45,6 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
   let running: Animation[] = [];
   let closing: Promise<void> | null = null;
   let named = false;
-  let gutter: string | null = null;
   let flight: HTMLElement | null = null;
   let hidden: Animation | null = null;
 
@@ -69,7 +69,14 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
     const from = visible(source) ? source : null;
     const rest = from ? shapeOf(from) : { left: full.left + 24, top: full.top + 24, right: full.right - 24, bottom: full.bottom - 24, radius: full.radius };
     const start = now ?? rest;
-    const frames = grow(start, showing ? full : rest, showing ? motion : { ...motion, stiff: motion.stiff * 2, damp: 1 });
+    const aim = showing ? full : rest;
+    const frames = grow(start, aim, showing ? motion : { ...motion, stiff: motion.stiff * 2, damp: 1 }).map((f) => ({
+      left: Math.max(f.left, Math.min(EDGE, start.left, aim.left)),
+      top: Math.max(f.top, Math.min(EDGE, start.top, aim.top)),
+      right: Math.min(f.right, Math.max(doc.documentElement.clientWidth - EDGE, start.right, aim.right)),
+      bottom: Math.min(f.bottom, Math.max(innerHeight - EDGE, start.bottom, aim.bottom)),
+      radius: f.radius,
+    }));
     const duration = ((frames.length - 1) * 1000) / 60;
     const timing: KeyframeAnimationOptions = { duration, fill: 'both' };
     const easing = motion.quant ? 'step-end' : 'linear';
@@ -81,6 +88,9 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
     flight = ghost(el, from);
     el.setAttribute('data-moving', '');
     el.append(flight);
+    const wide = full.right - full.left;
+    const high = full.bottom - full.top;
+    const fit = (f: { width: number; height: number }) => (scrolls ? Math.min(1, f.width / wide) : Math.min(1, (f.width / wide) * 1.02, (f.height / high) * 1.02));
     const move = el.animate(
       frames.map((f, i) => ({
         inset: 'auto',
@@ -92,6 +102,9 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
         borderRadius: `${f.radius}px`,
         '--_veil': String(ramp(parts[i]!.p, 0, 0.9)),
         '--_skin': String(ramp(parts[i]!.p, 0, 0.42)),
+        '--_see': String(ramp(parts[i]!.p, 0.45, 0.85)),
+        '--_high': `${scrolls ? Math.min(high, parts[i]!.height / fit(parts[i]!)) : high}px`,
+        '--_fit': fit(parts[i]!) < 1 ? String(fit(parts[i]!)) : 'none',
         '--_label': String(Math.min(1, parts[i]!.width / (rest.right - rest.left), parts[i]!.height / (rest.bottom - rest.top))),
         easing,
       })),
@@ -102,24 +115,8 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
     running.push(el.animate([{ filter: shadow ?? (showing ? bare : own) }, { filter: showing ? own : bare, offset: met / (parts.length - 1) }, { filter: showing ? own : bare }], timing));
     if (from) hidden = from.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'both' });
     if (panel) {
-      const wide = full.right - full.left;
-      const high = full.bottom - full.top;
-      running.push(
-        panel.animate(
-          parts.map((f) => ({
-            width: `${wide}px`,
-            height: `${high}px`,
-            left: `${(f.width - wide) / 2}px`,
-            top: `${(f.height - high) / 2}px`,
-            overflow: scrolls ? 'auto' : 'hidden',
-            borderRadius: `${full.radius}px`,
-            scale: String(Math.min(1, f.width / wide, f.height / high)),
-            opacity: ramp(f.p, 0.45, 0.85),
-            easing,
-          })),
-          timing,
-        ),
-      );
+      const held = { width: `${wide}px`, left: `calc(50% - ${wide / 2}px)`, overflow: scrolls ? 'auto' : 'hidden', borderRadius: `${full.radius}px` };
+      running.push(panel.animate([held, held], timing));
     }
     return move.finished.catch(() => undefined);
   };
@@ -164,10 +161,8 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
         }
       }
       const root = doc.documentElement;
-      if (innerWidth > root.clientWidth && gutter === null) {
-        gutter = root.style.scrollbarGutter;
-        root.style.scrollbarGutter = 'stable';
-      }
+      const bar = innerWidth - root.clientWidth;
+      if (bar > 0 && !getComputedStyle(root).scrollbarGutter?.includes('stable')) root.style.setProperty('--tk-scrollbar', `${bar}px`);
       el.showModal();
       if (calm()) return;
       settle(play(true));
@@ -239,11 +234,10 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
   }, { signal });
 
   const unlock = () => {
-    if (gutter === null) return;
     const root = doc.documentElement;
-    root.style.scrollbarGutter = gutter;
+    if (!root.style.getPropertyValue('--tk-scrollbar') || doc.querySelector('[data-tk="dialog"]:modal')) return;
+    root.style.removeProperty('--tk-scrollbar');
     if (root.getAttribute('style') === '') root.removeAttribute('style');
-    gutter = null;
   };
   el.addEventListener('close', () => {
     if (el.open) return;
