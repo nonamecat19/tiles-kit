@@ -90,14 +90,14 @@ export const Lab: StoryObj<Args> = {
       paint();
       return on;
     });
-    const aim = (jump = false) => {
+    const aim = (jump = false, ride = false) => {
       if (!width) return;
       current = plan({ specs: SPECS, width, settings, model, cols });
       const high = Math.max(1, current.height);
       surface.width = Math.round(width * devicePixelRatio);
       surface.height = Math.round(high * devicePixelRatio);
       surface.style.height = `${high}px`;
-      retarget(motion, current, settings, jump);
+      retarget(motion, current, settings, jump, 0, ride);
       sizes.set(JSON.stringify({ order: current.order, sizes: model.sizes, focused: model.focused }, null, 2));
       status.textContent = `Selected: ${model.selected ?? 'none'}. Order: ${current.order.join(', ')}.`;
       paint();
@@ -157,7 +157,7 @@ export const Lab: StoryObj<Args> = {
       if (!next || next === width) return;
       const first = !width;
       width = next;
-      aim(first);
+      aim(first, true);
     });
     size.observe(box);
     const colors = new MutationObserver(paint);

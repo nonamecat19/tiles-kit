@@ -18,7 +18,7 @@ The engine computes everything except the drawing: tile places, outlines, motion
 1. `resolveSettings()` completes your settings with the defaults.
 2. `createModel()` holds the user's choices: order, sizes, the expanded tile. The functions `reorder`, `resize` and `toggleFocus` return a new model.
 3. `plan()` turns the tile specs, the width and the model into targets in pixels.
-4. `retarget()` hands the targets to the springs. Tiles that already existed move from where they are now.
+4. `retarget()` hands the targets to the springs. Tiles that already existed move from where they are now. Pass `ride` as `true` when only the width changed: tiles keep up with the wall at once, and motion that has already started goes on.
 5. `step()` advances the motion by `dt` and returns `true` while it is running.
 6. `frames()` returns what has to be drawn.
 
@@ -45,7 +45,7 @@ Once `step()` has returned `false`, you do not need to ask for frames until the 
 function resolveSettings(partial?: Partial<Settings>): Settings;
 function plan(input: PlanInput): Plan;
 function createMotion(): MotionState;
-function retarget(state: MotionState, plan: Plan, motion: MotionSettings, jump?: boolean, shift?: number): void;
+function retarget(state: MotionState, plan: Plan, motion: MotionSettings, jump?: boolean, shift?: number, ride?: boolean): void;
 function step(state: MotionState, dt: number, motion: MotionSettings): boolean;
 function frames(state: MotionState, motion: MotionSettings): FrameSet;
 ```
