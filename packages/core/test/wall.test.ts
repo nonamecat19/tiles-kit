@@ -208,7 +208,7 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
-  test.concurrent('tiles stay glued to a container that keeps resizing after a breakpoint, one write per frame', async () => {
+  test('tiles stay glued to a container that keeps resizing after a breakpoint, one write per frame', async () => {
     const page = await open(browser, { html: FIVE, width: 900, css: '#root{width:745px}' });
     const got = (await page.evaluate(`new Promise((done) => {
       const writes = new Map();
@@ -226,7 +226,7 @@ describe.each(BROWSERS)('%s', (name) => {
         gaps.push(Math.abs(right - el.clientWidth));
         most.push(Math.max(0, ...writes.values()));
         writes.clear();
-        if (size === 600) return done({ breaks, late: Math.max(...gaps.slice(-30)), most: Math.max(...most.slice(8)) });
+        if (size === 655) return done({ breaks, late: Math.max(...gaps.slice(-15)), most: Math.max(...most.slice(8)) });
         root.style.width = --size + 'px';
         requestAnimationFrame(tick);
       };

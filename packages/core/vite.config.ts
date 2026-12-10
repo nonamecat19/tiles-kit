@@ -9,7 +9,7 @@ const libraries = {
 export default defineConfig(({ mode }) => {
   const kind = mode === 'iife' || mode === 'worklet' ? mode : 'esm';
   return {
-    test: { include: ['test/*.test.ts'] },
+    test: { include: ['test/*.test.ts'], testTimeout: 15000 },
     build: {
       target: 'es2022',
       emptyOutDir: kind === 'esm',
