@@ -208,6 +208,36 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test.concurrent('tiles stay glued to a container that keeps resizing after a breakpoint, one write per frame', async () => {
+    const page = await open(browser, { html: FIVE, width: 900, css: '#root{width:745px}' });
+    const got = (await page.evaluate(`new Promise((done) => {
+      const writes = new Map();
+      const set = CSSStyleDeclaration.prototype.setProperty;
+      CSSStyleDeclaration.prototype.setProperty = function (name, ...rest) {
+        if (name === 'width') writes.set(this, (writes.get(this) ?? 0) + 1);
+        return set.call(this, name, ...rest);
+      };
+      const tiles = [...el.querySelectorAll(':scope > [data-tile]')];
+      const breaks = [], gaps = [], most = [];
+      let size = 745;
+      el.addEventListener('tk-break', (e) => breaks.push([e.detail.from, e.detail.to]));
+      const tick = () => {
+        const right = Math.max(...tiles.map((t) => new DOMMatrix(t.style.transform).e + parseFloat(t.style.width)));
+        gaps.push(Math.abs(right - el.clientWidth));
+        most.push(Math.max(0, ...writes.values()));
+        writes.clear();
+        if (size === 600) return done({ breaks, late: Math.max(...gaps.slice(-30)), most: Math.max(...most.slice(8)) });
+        root.style.width = --size + 'px';
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    })`)) as { breaks: number[][]; late: number; most: number };
+    expect(got.breaks).toEqual([[8, 6]]);
+    expect(got.late).toBeLessThan(0.1);
+    expect(got.most).toBe(1);
+    await page.close();
+  });
+
   test.concurrent('reduced motion jumps straight to the target', async () => {
     const page = await open(browser, { html: FIVE, reducedMotion: 'reduce' });
     await page.evaluate(`wall.load({ order: ['b', 'a', 'c', 'd', 'e'] })`);
