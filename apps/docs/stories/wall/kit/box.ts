@@ -37,7 +37,8 @@ export function showSizes(el: HTMLElement): void {
       if (!inner) continue;
       let note = inner.querySelector(':scope > .wb-size');
       if (!note) inner.append((note = h('small', { class: 'wb-size' })));
-      note.textContent = `${item.w}×${item.h}`;
+      const text = `${item.w}×${item.h}`;
+      if (note.textContent !== text) note.textContent = text;
     }
   });
 }
