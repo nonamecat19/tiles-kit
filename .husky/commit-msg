@@ -1,0 +1,4 @@
+hooks="$(git config --global --type=path core.hooksPath || true)"
+if [ -n "$hooks" ] && [ -x "$hooks/commit-msg" ]; then
+  "$hooks/commit-msg" "$1"
+fi
