@@ -18,7 +18,7 @@ const config: StorybookConfig = {
         'Components',
         ['Three themes', 'All components', 'Button', 'Input', 'Textarea', 'Select', 'Checkbox', 'Switch', 'Slider', 'Dialog', 'Tabs', 'Tooltip', 'Notification', 'Progress', 'List', 'Bar chart'],
         'Themes',
-        ['Overview', 'Variables', 'Your own theme', 'Presets'],
+        ['Overview', 'Showcase', 'Variables', 'Your own theme', 'Presets'],
         'Constructor',
       ],
     },
