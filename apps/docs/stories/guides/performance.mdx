@@ -56,4 +56,4 @@ The layout is calculated once per change, not on every frame. Each `set()` recal
 stage.set({ gap: 8, r: 20, layout: 'rows' });
 ```
 
-While the window width changes, tiles take their places without springs as long as the number of columns stays the same.
+While the window width changes, tiles take their places without springs as long as the number of columns stays the same. When it changes, tiles move to their new places with springs and keep up with the wall edge on the way, even if the width goes on changing.
