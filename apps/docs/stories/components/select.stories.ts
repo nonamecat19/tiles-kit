@@ -20,11 +20,22 @@ interface Args {
 }
 
 const html = (a: Args) => {
-  const attributes = [a.tone !== 'none' && `data-tone="${a.tone}"`, a.scale !== 'm' && `data-scale="${a.scale}"`, a.required && 'required', a.invalid && 'aria-invalid="true"', (a.hint || a.invalid) && `aria-describedby="${[a.hint && 'room-hint', a.invalid && 'room-error'].filter(Boolean).join(' ')}"`, a.disabled && 'disabled'].filter(Boolean);
+  const attributes = [
+    a.tone !== 'none' && `data-tone="${a.tone}"`,
+    a.scale !== 'm' && `data-scale="${a.scale}"`,
+    a.required && 'required',
+    a.invalid && 'aria-invalid="true"',
+    (a.hint || a.invalid) &&
+      `aria-describedby="${[a.hint && 'room-hint', a.invalid && 'room-error'].filter(Boolean).join(' ')}"`,
+    a.disabled && 'disabled',
+  ].filter(Boolean);
   const inside = ['Kitchen', 'Hall', 'Bathroom'].map((x) => `<option>${x}</option>`);
   const outside = ['Garden', 'Porch'].map((x) => `<option>${x}</option>`);
   const options = a.groups
-    ? [`<optgroup label="Inside">\n      ${inside.join('\n      ')}\n    </optgroup>`, `<optgroup label="Outside">\n      ${outside.join('\n      ')}\n    </optgroup>`]
+    ? [
+        `<optgroup label="Inside">\n      ${inside.join('\n      ')}\n    </optgroup>`,
+        `<optgroup label="Outside">\n      ${outside.join('\n      ')}\n    </optgroup>`,
+      ]
     : [...inside, ...outside];
   return `<div data-tk="field">
   <label for="room">${a.label}</label>
@@ -42,24 +53,45 @@ const meta: Meta<Args> = {
 
 export default meta;
 
-const text = (description: string) => ({ control: 'text' as const, description, table: { category: 'Content', type: { summary: 'string' } } });
+const text = (description: string) => ({
+  control: 'text' as const,
+  description,
+  table: { category: 'Content', type: { summary: 'string' } },
+});
 const icon = (path: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 
 export const Playground: StoryObj<Args> = {
-  args: { label: 'Room', placeholder: 'Choose a room', hint: 'The wall hangs here', tone: 'none', scale: 'm', groups: true, required: false, invalid: false, disabled: false },
+  args: {
+    label: 'Room',
+    placeholder: 'Choose a room',
+    hint: 'The wall hangs here',
+    tone: 'none',
+    scale: 'm',
+    groups: true,
+    required: false,
+    invalid: false,
+    disabled: false,
+  },
   argTypes: {
     label: text('Label text. It is always visible.'),
     placeholder: text('Text of a first option with an empty value.'),
     hint: text('Help under the select.'),
     groups: flag('Content', 'Options in `<optgroup>`.', false),
-    tone: choice('Look', 'Paints the select and its list like a tile of this tone. Without it the select looks like an input.', ['none', 'a', 'b', 'c', 'd'], 'none'),
+    tone: choice(
+      'Look',
+      'Paints the select and its list like a tile of this tone. Without it the select looks like an input.',
+      ['none', 'a', 'b', 'c', 'd'],
+      'none',
+    ),
     scale: choice('Look', 'Height of the select and of each option: 36, 44 or 56 px.', ['s', 'm', 'l'], 'm'),
     required: flag('State', 'The native `required`. An option with an empty value does not count.', false),
     invalid: flag('State', '`aria-invalid` with an error text.', false),
     disabled: flag('State', 'The native `disabled`.', false),
   },
   render: (args) => `<div class="demo-narrow">${html(args)}</div>`,
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } } },
+  parameters: {
+    docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } },
+  },
   play: async ({ canvasElement, args }) => {
     if (args.disabled) return;
     const room = within(canvasElement).getByRole<HTMLSelectElement>('combobox', { name: args.label });
@@ -88,7 +120,8 @@ export const Rich: StoryObj = {
 };
 
 export const Tones: StoryObj = {
-  render: () => `<div class="demo-narrow">${['a', 'b', 'c', 'd'].map((t) => `<select data-tk="select" data-tone="${t}" aria-label="Room, tone ${t}"><option>Tone ${t}</option><option>Kitchen</option><option>Hall</option></select>`).join('\n')}</div>`,
+  render: () =>
+    `<div class="demo-narrow">${['a', 'b', 'c', 'd'].map((t) => `<select data-tk="select" data-tone="${t}" aria-label="Room, tone ${t}"><option>Tone ${t}</option><option>Kitchen</option><option>Hall</option></select>`).join('\n')}</div>`,
 };
 
 export const Box: StoryObj = {
@@ -109,11 +142,13 @@ export const States: StoryObj = {
 
 export const LongList: StoryObj = {
   name: 'Long list',
-  render: () => `<div class="demo-narrow"><div data-tk="field"><label for="hour">Time</label><select data-tk="select" id="hour">${Array.from({ length: 48 }, (_, i) => `<option${i === 18 ? ' selected' : ''}>${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}</option>`).join('')}</select></div></div>`,
+  render: () =>
+    `<div class="demo-narrow"><div data-tk="field"><label for="hour">Time</label><select data-tk="select" id="hour">${Array.from({ length: 48 }, (_, i) => `<option${i === 18 ? ' selected' : ''}>${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}</option>`).join('')}</select></div></div>`,
 };
 
 export const Multiple: StoryObj = {
-  render: () => `<div class="demo-narrow"><div data-tk="field"><label for="many">Rooms</label><select data-tk="select" id="many" multiple size="5"><option selected>Kitchen</option><option>Hall</option><option selected>Garden</option><option>Porch</option><option disabled>Attic</option></select></div></div>`,
+  render: () =>
+    `<div class="demo-narrow"><div data-tk="field"><label for="many">Rooms</label><select data-tk="select" id="many" multiple size="5"><option selected>Kitchen</option><option>Hall</option><option selected>Garden</option><option>Porch</option><option disabled>Attic</option></select></div></div>`,
 };
 
 export const InTiles: StoryObj = {
@@ -121,7 +156,10 @@ export const InTiles: StoryObj = {
   render: live(() => {
     const element = document.createElement('div');
     element.innerHTML = `<div data-wall>${['a', 'b', 'c', 'd']
-      .map((tone) => `<div data-tile="s${tone}" data-size="2x1" data-tone="${tone}"><div data-in class="select-room"><div data-tk="field"><label for="in-${tone}">Tone ${tone}</label><select data-tk="select" id="in-${tone}"><option>Kitchen</option><option>Hall</option><option>Garden</option></select></div></div></div>`)
+      .map(
+        (tone) =>
+          `<div data-tile="s${tone}" data-size="2x1" data-tone="${tone}"><div data-in class="select-room"><div data-tk="field"><label for="in-${tone}">Tone ${tone}</label><select data-tk="select" id="in-${tone}"><option>Kitchen</option><option>Hall</option><option>Garden</option></select></div></div></div>`,
+      )
       .join('')}</div>`;
     let one: Wall | undefined;
     const frame = requestAnimationFrame(() => {

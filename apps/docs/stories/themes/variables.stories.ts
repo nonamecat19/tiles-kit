@@ -2,7 +2,19 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 import { presets } from '@tiles-kit/themes';
 import type { Token } from '@tiles-kit/themes';
 import { choice, h, p, rich, table } from '../../src/demo/doc';
-import { CORE_TOKENS, GROUPS, customTokens, defaultOf, keep, page, pageCleanup, pageParameters, placements, storyLink, usedBy } from '../../src/demo';
+import {
+  CORE_TOKENS,
+  GROUPS,
+  customTokens,
+  defaultOf,
+  keep,
+  page,
+  pageCleanup,
+  pageParameters,
+  placements,
+  storyLink,
+  usedBy,
+} from '../../src/demo';
 import type { TokenInfo } from '../../src/demo';
 import { presetStory } from './theme-page';
 
@@ -24,9 +36,21 @@ function users(token: string): HTMLElement {
   const rows = found.flatMap((preset) =>
     placements(preset)
       .filter(({ vars }) => token in vars)
-      .map(({ where, dark, vars }) => h('li', {}, `${preset.label}, ${where}${dark ? ', dark' : ''}: `, h('code', {}, (vars as Record<string, string>)[token]!))),
+      .map(({ where, dark, vars }) =>
+        h(
+          'li',
+          {},
+          `${preset.label}, ${where}${dark ? ', dark' : ''}: `,
+          h('code', {}, (vars as Record<string, string>)[token]!),
+        ),
+      ),
   );
-  const summary = found.length === count ? 'all' : found.length > 4 ? `${found.length} of ${count}` : found.map((x) => x.label).join(', ');
+  const summary =
+    found.length === count
+      ? 'all'
+      : found.length > 4
+        ? `${found.length} of ${count}`
+        : found.map((x) => x.label).join(', ');
   return h('details', {}, h('summary', {}, summary), h('ul', {}, ...rows));
 }
 
@@ -48,13 +72,24 @@ export const Variables: StoryObj = {
           p(group.about),
           table(
             ['Variable', 'What it does', 'Value', 'Default', 'Themes that set it'],
-            entries.map(([token, info]) => [h('code', {}, token), rich(info.about), rich(info.unit), usual(token, info), users(token)]),
+            entries.map(([token, info]) => [
+              h('code', {}, token),
+              rich(info.about),
+              rich(info.unit),
+              usual(token, info),
+              users(token),
+            ]),
             group.title,
           ),
         );
       });
       const empty = h('p', { hidden: true, role: 'status' }, 'Nothing found.');
-      const search = h('input', { type: 'search', class: 'doc-input', 'aria-label': 'Search variables', placeholder: 'Name or description' });
+      const search = h('input', {
+        type: 'search',
+        class: 'doc-input',
+        'aria-label': 'Search variables',
+        placeholder: 'Name or description',
+      });
       let group = '';
       const filter = () => {
         const words = search.value.trim().toLowerCase();
@@ -62,7 +97,11 @@ export const Variables: StoryObj = {
         for (const section of sections) {
           let shown = 0;
           for (const row of section.querySelectorAll<HTMLElement>('tbody tr')) {
-            const cells = [...row.children].slice(0, 2).map((c) => c.textContent).join(' ').toLowerCase();
+            const cells = [...row.children]
+              .slice(0, 2)
+              .map((c) => c.textContent)
+              .join(' ')
+              .toLowerCase();
             row.hidden = !cells.includes(words);
             if (!row.hidden) shown++;
           }
@@ -72,32 +111,57 @@ export const Variables: StoryObj = {
         empty.hidden = left > 0;
       };
       search.addEventListener('input', filter);
-      const pick = choice('Group', [['', 'All'], ...GROUPS.map((g) => [g.id as string, g.title] as const)], '', (next) => {
-        group = next;
-        filter();
-      });
-      const custom = Object.values(presets).flatMap((preset) => customTokens(preset).map((name) => [name, preset] as const));
+      const pick = choice(
+        'Group',
+        [['', 'All'], ...GROUPS.map((g) => [g.id as string, g.title] as const)],
+        '',
+        (next) => {
+          group = next;
+          filter();
+        },
+      );
+      const custom = Object.values(presets).flatMap((preset) =>
+        customTokens(preset).map((name) => [name, preset] as const),
+      );
       return [
         h('h1', {}, 'Variables'),
-        p('All variables that themes understand. The tables are built from the data of the `@tiles-kit/themes` and `@tiles-kit/core` packages, so the values match the code.', 'doc-lead'),
-        p('The “Default” column shows what applies when a theme sets nothing. If it names another variable, that variable’s value is used.'),
+        p(
+          'All variables that themes understand. The tables are built from the data of the `@tiles-kit/themes` and `@tiles-kit/core` packages, so the values match the code.',
+          'doc-lead',
+        ),
+        p(
+          'The “Default” column shows what applies when a theme sets nothing. If it names another variable, that variable’s value is used.',
+        ),
         h('div', { class: 'doc-bar' }, h('div', { style: 'flex:1 1 240px;max-width:360px' }, search), pick.element),
         empty,
         ...sections,
         h('h2', {}, 'Variables of individual themes'),
-        p('A theme can have its own variables with the `--tk-` prefix. They work only inside that theme: other variables refer to them through `var()`.'),
+        p(
+          'A theme can have its own variables with the `--tk-` prefix. They work only inside that theme: other variables refer to them through `var()`.',
+        ),
         table(
           ['Variable', 'Theme', 'Where it is set'],
           custom.map(([name, preset]) => [
             h('code', {}, name),
             h('a', { href: storyLink(presetStory(preset.name)), target: '_top' }, preset.label ?? preset.name),
-            [...new Set(placements(preset).filter(({ vars }) => name in vars).map((x) => `${x.where}${x.dark ? ', dark' : ''}`))].join('; '),
+            [
+              ...new Set(
+                placements(preset)
+                  .filter(({ vars }) => name in vars)
+                  .map((x) => `${x.where}${x.dark ? ', dark' : ''}`),
+              ),
+            ].join('; '),
           ]),
           'Variables of individual themes',
         ),
         h('h2', {}, 'Variables written by the core'),
         p('You can read them in your CSS. Do not set them yourself: the core will overwrite them.'),
-        table(['Variable', 'Where', 'Meaning'], CORE_TOKENS.map(([name, where, about]) => [h('code', {}, name), where, rich(about)]), 'Core variables'),
+        table(
+          ['Variable', 'Where', 'Meaning'],
+          CORE_TOKENS.map(([name, where, about]) => [h('code', {}, name), where, rich(about)]),
+          'Core variables',
+        ),
       ];
-    })),
+    }),
+  ),
 };

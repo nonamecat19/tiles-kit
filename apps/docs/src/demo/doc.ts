@@ -4,14 +4,20 @@ import './doc.css';
 type Child = Node | string | number | null | undefined | false;
 type Props = Record<string, string | number | boolean | EventListener | undefined>;
 
-export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
+export function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  props: Props = {},
+  ...children: Child[]
+): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
   for (const [name, value] of Object.entries(props)) {
     if (value === undefined || value === false) continue;
     if (typeof value === 'function') el.addEventListener(name.slice(2).toLowerCase(), value);
     else el.setAttribute(name, value === true ? '' : String(value));
   }
-  for (const child of children) if (child !== null && child !== undefined && child !== false) el.append(child instanceof Node ? child : String(child));
+  for (const child of children)
+    if (child !== null && child !== undefined && child !== false)
+      el.append(child instanceof Node ? child : String(child));
   return el;
 }
 
@@ -24,7 +30,8 @@ export function rich(text: string): DocumentFragment {
 }
 
 export const p = (text: string, className?: string) => h('p', { class: className }, rich(text));
-export const list = (items: readonly string[], ordered = false) => h(ordered ? 'ol' : 'ul', {}, ...items.map((text) => h('li', {}, rich(text))));
+export const list = (items: readonly string[], ordered = false) =>
+  h(ordered ? 'ol' : 'ul', {}, ...items.map((text) => h('li', {}, rich(text))));
 export const note = (...texts: string[]) => h('div', { class: 'doc-note' }, ...texts.map((text) => p(text)));
 
 export function doc(mode: Mode, ...children: Child[]): HTMLElement {
@@ -65,7 +72,12 @@ export interface CodeBlock {
 export function codeBlock(text: string, label = 'Code'): CodeBlock {
   const code = h('code', {}, text);
   return {
-    element: h('div', { class: 'doc-code' }, h('pre', { tabindex: 0, role: 'region', 'aria-label': label }, code), copyButton(() => code.textContent ?? '')),
+    element: h(
+      'div',
+      { class: 'doc-code' },
+      h('pre', { tabindex: 0, role: 'region', 'aria-label': label }, code),
+      copyButton(() => code.textContent ?? ''),
+    ),
     set(next) {
       code.textContent = next;
     },
@@ -82,7 +94,13 @@ export function table(head: readonly string[], rows: readonly (readonly Child[])
       'table',
       { class: 'doc-table' },
       h('thead', {}, h('tr', {}, ...head.map((text) => h('th', { scope: 'col' }, text)))),
-      h('tbody', {}, ...rows.map((cells) => h('tr', {}, ...cells.map((cell, i) => (i ? h('td', {}, cell) : h('th', { scope: 'row' }, cell)))))),
+      h(
+        'tbody',
+        {},
+        ...rows.map((cells) =>
+          h('tr', {}, ...cells.map((cell, i) => (i ? h('td', {}, cell) : h('th', { scope: 'row' }, cell)))),
+        ),
+      ),
     ),
   );
 }
@@ -94,10 +112,20 @@ export interface Choice<T extends string> {
   set(value: T): void;
 }
 
-export function choice<T extends string>(legend: string, options: readonly (readonly [T, string])[], value: T, onPick: (value: T) => void): Choice<T> {
+export function choice<T extends string>(
+  legend: string,
+  options: readonly (readonly [T, string])[],
+  value: T,
+  onPick: (value: T) => void,
+): Choice<T> {
   const name = `doc-choice-${++groups}`;
   const inputs = options.map(([id]) => h('input', { type: 'radio', name, value: id, checked: id === value }));
-  const element = h('fieldset', { class: 'doc-choice' }, h('legend', {}, legend), ...options.map(([, text], i) => h('label', {}, inputs[i], h('span', {}, text))));
+  const element = h(
+    'fieldset',
+    { class: 'doc-choice' },
+    h('legend', {}, legend),
+    ...options.map(([, text], i) => h('label', {}, inputs[i], h('span', {}, text))),
+  );
   element.addEventListener('change', (event) => onPick((event.target as HTMLInputElement).value as T));
   return {
     element,

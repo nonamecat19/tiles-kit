@@ -48,7 +48,10 @@ const preview: Preview = {
           [768, 1024, 'Tablet', 'tablet'],
           [1280, 800, 'Laptop', 'desktop'],
           [1920, 1080, 'Desktop', 'desktop'],
-        ].map(([width, height, name, type]) => [`w${width}`, { name: `${name}, ${width}`, type, styles: { width: `${width}px`, height: `${height}px` } }]),
+        ].map(([width, height, name, type]) => [
+          `w${width}`,
+          { name: `${name}, ${width}`, type, styles: { width: `${width}px`, height: `${height}px` } },
+        ]),
       ),
     },
     docs: { container: Container, toc: { headingSelector: 'h2, h3', title: 'On this page' } },

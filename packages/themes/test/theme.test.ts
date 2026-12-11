@@ -42,7 +42,14 @@ test('hue drives the whole tone theme', () => {
 
 const own: Preset = {
   name: 'own',
-  vars: { '--tk-ground': '#fff', '--tk-ink0': '#111', '--tk-ink': '#111', '--tk-hot': 'red', '--tk-onhot': '#fff', '--tk-pick': '#111' },
+  vars: {
+    '--tk-ground': '#fff',
+    '--tk-ink0': '#111',
+    '--tk-ink': '#111',
+    '--tk-hot': 'red',
+    '--tk-onhot': '#fff',
+    '--tk-pick': '#111',
+  },
   tile: { '--tk-body': '#eee' },
 };
 

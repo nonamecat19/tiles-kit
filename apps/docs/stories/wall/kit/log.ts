@@ -29,14 +29,28 @@ export function eventLog(names: readonly EventName[] = EVENTS): EventLog {
     empty.hidden = false;
   };
   return {
-    element: h('div', { class: 'lab-code' }, h('div', { class: 'lab-code-head' }, h('span', {}, 'Events, newest first'), button('Clear', clear, true)), empty, list),
+    element: h(
+      'div',
+      { class: 'lab-code' },
+      h('div', { class: 'lab-code-head' }, h('span', {}, 'Events, newest first'), button('Clear', clear, true)),
+      empty,
+      list,
+    ),
     watch(el) {
       for (const name of names) {
         el.addEventListener(name, (event) => {
           if (name === 'tk-error') event.preventDefault();
           empty.hidden = true;
           const time = ((performance.now() - start) / 1000).toFixed(2);
-          list.prepend(h('li', { 'data-event': name }, h('time', {}, `${time} s`), h('b', {}, name), h('span', {}, summary(name, (event as CustomEvent).detail))));
+          list.prepend(
+            h(
+              'li',
+              { 'data-event': name },
+              h('time', {}, `${time} s`),
+              h('b', {}, name),
+              h('span', {}, summary(name, (event as CustomEvent).detail)),
+            ),
+          );
           while (list.children.length > KEEP) list.lastElementChild!.remove();
         });
       }

@@ -24,8 +24,19 @@ const meta: Meta<Args> = {
   argTypes: {
     stiff: range('Parameters', 'Stiffness. A larger number gives faster motion.', LIMITS.stiff, DEFAULTS.stiff),
     damp: range('Parameters', 'Damping. Below 1 it oscillates around the target.', LIMITS.damp, DEFAULTS.damp),
-    stretch: range('Parameters', 'Stretch: how much faster the leading edge is than the trailing one.', LIMITS.stretch, DEFAULTS.stretch),
-    distance: range('Parameters', 'Distance the tile travels. A negative number means moving left.', DISTANCE, undefined, 'px'),
+    stretch: range(
+      'Parameters',
+      'Stretch: how much faster the leading edge is than the trailing one.',
+      LIMITS.stretch,
+      DEFAULTS.stretch,
+    ),
+    distance: range(
+      'Parameters',
+      'Distance the tile travels. A negative number means moving left.',
+      DISTANCE,
+      undefined,
+      'px',
+    ),
   },
 };
 
@@ -71,8 +82,18 @@ export const Lab: StoryObj<Args> = {
     const state = { ...args };
     let run = simulate(state);
     let time = 0;
-    const track = canvas({ label: 'Tile moving to its target', width: 640, height: 130, caption: 'The dashed line shows the target.' });
-    const plot = canvas({ label: 'Position of the left and right edges over time', width: 640, height: 280, caption: 'Green line: left edge. Orange line: right edge. Time runs horizontally.' });
+    const track = canvas({
+      label: 'Tile moving to its target',
+      width: 640,
+      height: 130,
+      caption: 'The dashed line shows the target.',
+    });
+    const plot = canvas({
+      label: 'Position of the left and right edges over time',
+      width: 640,
+      height: 280,
+      caption: 'Green line: left edge. Orange line: right edge. Time runs horizontally.',
+    });
     const readout = facts();
     const call = codeBlock({ label: 'Call' });
     const tile = s('rect', { class: 'lab-tile', y: 25, height: 80, rx: 16 });
@@ -108,10 +129,39 @@ export const Lab: StoryObj<Args> = {
       paint();
     };
     const fields = {
-      stiff: slider({ label: 'Stiffness (stiff)', value: state.stiff, min: LIMITS.stiff[0], max: LIMITS.stiff[1], step: LIMITS.stiff[2], onInput: (value) => change({ stiff: value }) }),
-      damp: slider({ label: 'Damping (damp)', value: state.damp, min: LIMITS.damp[0], max: LIMITS.damp[1], step: LIMITS.damp[2], onInput: (value) => change({ damp: value }) }),
-      stretch: slider({ label: 'Stretch (stretch)', value: state.stretch, min: LIMITS.stretch[0], max: LIMITS.stretch[1], step: LIMITS.stretch[2], onInput: (value) => change({ stretch: value }) }),
-      distance: slider({ label: 'Distance', value: state.distance, min: DISTANCE[0], max: DISTANCE[1], step: DISTANCE[2], unit: 'px', onInput: (value) => change({ distance: value }) }),
+      stiff: slider({
+        label: 'Stiffness (stiff)',
+        value: state.stiff,
+        min: LIMITS.stiff[0],
+        max: LIMITS.stiff[1],
+        step: LIMITS.stiff[2],
+        onInput: (value) => change({ stiff: value }),
+      }),
+      damp: slider({
+        label: 'Damping (damp)',
+        value: state.damp,
+        min: LIMITS.damp[0],
+        max: LIMITS.damp[1],
+        step: LIMITS.damp[2],
+        onInput: (value) => change({ damp: value }),
+      }),
+      stretch: slider({
+        label: 'Stretch (stretch)',
+        value: state.stretch,
+        min: LIMITS.stretch[0],
+        max: LIMITS.stretch[1],
+        step: LIMITS.stretch[2],
+        onInput: (value) => change({ stretch: value }),
+      }),
+      distance: slider({
+        label: 'Distance',
+        value: state.distance,
+        min: DISTANCE[0],
+        max: DISTANCE[1],
+        step: DISTANCE[2],
+        unit: 'px',
+        onInput: (value) => change({ distance: value }),
+      }),
     };
 
     function paint() {
@@ -120,16 +170,28 @@ export const Lab: StoryObj<Args> = {
       run = simulate(state);
       time = run.settle;
       goal.setAttribute('x', String(left(Math.max(0, state.distance))));
-      const line = (values: number[]) => values.map((v, i) => `${i ? 'L' : 'M'}${round(tx(i * STEP))} ${round(ty(v))}`).join('');
+      const line = (values: number[]) =>
+        values.map((v, i) => `${i ? 'L' : 'M'}${round(tx(i * STEP))} ${round(ty(v))}`).join('');
       const end = run.left.length - 1;
       const marks = Array.from({ length: 5 }, (_, i) => (span() * i) / 4);
       chart.replaceChildren(
-        ...marks.flatMap((t, i) => [s('path', { class: 'lab-axis', d: `M${tx(t)} 20V240` }), s('text', { x: tx(t), y: 266, 'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle' }, `${round(t, 2)} s`)]),
+        ...marks.flatMap((t, i) => [
+          s('path', { class: 'lab-axis', d: `M${tx(t)} 20V240` }),
+          s(
+            'text',
+            { x: tx(t), y: 266, 'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle' },
+            `${round(t, 2)} s`,
+          ),
+        ]),
         s('path', { class: 'lab-dash', d: `M44 ${ty(run.left[end]!)}H624M44 ${ty(run.right[end]!)}H624` }),
         s('path', { class: 'lab-line', d: line(run.left) }),
         s('path', { class: 'lab-line-other', d: line(run.right) }),
       );
-      readout.set({ 'Time to settle': run.settle >= LIMIT - STEP * 2 ? `over ${LIMIT} s` : `${round(run.settle)} s`, 'Overshoot': `${round(run.over, 1)} px`, 'Largest width': `${round(run.widest, 1)} px` });
+      readout.set({
+        'Time to settle': run.settle >= LIMIT - STEP * 2 ? `over ${LIMIT} s` : `${round(run.settle)} s`,
+        Overshoot: `${round(run.over, 1)} px`,
+        'Largest width': `${round(run.widest, 1)} px`,
+      });
       const from = Math.max(0, -state.distance);
       call.set(`const left = spring(${from});
 const right = spring(${from + TILE});
@@ -149,7 +211,10 @@ while (moving) {
     return {
       element: lab({
         label: 'Springs',
-        controls: [...Object.values(fields).map((f) => f.element), h('div', { class: 'lab-row' }, button('Run the motion', play))],
+        controls: [
+          ...Object.values(fields).map((f) => f.element),
+          h('div', { class: 'lab-row' }, button('Run the motion', play)),
+        ],
         stage: [track.element, plot.element, readout.element],
         output: [call.element],
       }),

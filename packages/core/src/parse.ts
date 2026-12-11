@@ -17,7 +17,8 @@ export function parseSize(text: string | null | undefined, cols: number): Size {
 
 export function parseCuts(text: string | null | undefined): Cuts {
   const cuts: Cuts = {};
-  for (const m of (text ?? '').matchAll(/(tl|tr|br|bl):(\d+)x(\d+)/g)) cuts[m[1] as Corner] = [Number(m[2]), Number(m[3])];
+  for (const m of (text ?? '').matchAll(/(tl|tr|br|bl):(\d+)x(\d+)/g))
+    cuts[m[1] as Corner] = [Number(m[2]), Number(m[3])];
   return cuts;
 }
 

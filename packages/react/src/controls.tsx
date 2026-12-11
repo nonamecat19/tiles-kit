@@ -15,7 +15,17 @@ export interface ButtonProps extends ComponentProps<'button'> {
 }
 
 export const Button = ({ look, tone, scale, icon, busy, pressed, type = 'button', ...rest }: ButtonProps) => (
-  <button aria-busy={busy || undefined} aria-pressed={pressed} {...rest} type={type} data-tk="button" data-look={look} data-tone={tone} data-scale={scale} data-icon={icon ? '' : undefined} />
+  <button
+    aria-busy={busy || undefined}
+    aria-pressed={pressed}
+    {...rest}
+    type={type}
+    data-tk="button"
+    data-look={look}
+    data-tone={tone}
+    data-scale={scale}
+    data-icon={icon ? '' : undefined}
+  />
 );
 
 interface FieldIds {
@@ -119,7 +129,16 @@ export interface InputProps extends ComponentProps<'input'> {
   reveal?: ReactNode;
 }
 
-export function Input({ tone, scale, before, after, reveal, id, 'aria-describedby': describedBy, ...rest }: InputProps) {
+export function Input({
+  tone,
+  scale,
+  before,
+  after,
+  reveal,
+  id,
+  'aria-describedby': describedBy,
+  ...rest
+}: InputProps) {
   const { inField: _, ...ids } = useIds(id, describedBy);
   const boxed = before != null || after != null || reveal != null;
   const input = <input {...rest} {...ids} data-tk="input" data-tone={tone} data-scale={scale} />;
@@ -145,7 +164,17 @@ export interface TextareaProps extends ComponentProps<'textarea'> {
   count?: boolean | ((used: number, max: number | null) => string) | undefined;
 }
 
-export function Textarea({ tone, scale, max, count = false, rows, id, 'aria-describedby': describedBy, ref, ...rest }: TextareaProps) {
+export function Textarea({
+  tone,
+  scale,
+  max,
+  count = false,
+  rows,
+  id,
+  'aria-describedby': describedBy,
+  ref,
+  ...rest
+}: TextareaProps) {
   const { inField: _, ...ids } = useIds(id, describedBy);
   const [node, attach] = useNode<HTMLTextAreaElement>(ref);
   const latest = useLatest(count);
@@ -154,7 +183,8 @@ export function Textarea({ tone, scale, max, count = false, rows, id, 'aria-desc
   const worded = typeof count === 'function';
 
   useBrowserEffect(() => {
-    const text = (used: number, limit: number | null) => (latest.current as (used: number, max: number | null) => string)(used, limit);
+    const text = (used: number, limit: number | null) =>
+      (latest.current as (used: number, max: number | null) => string)(used, limit);
     const created = textarea(node.current!, { ...(max === undefined ? {} : { max }), ...(worded ? { text } : {}) });
     api.current = created;
     return () => {
@@ -167,7 +197,16 @@ export function Textarea({ tone, scale, max, count = false, rows, id, 'aria-desc
 
   return (
     <>
-      <textarea {...rest} {...ids} data-tk="input" data-tone={tone} data-scale={scale} data-rows={rows} rows={rows} ref={attach} />
+      <textarea
+        {...rest}
+        {...ids}
+        data-tk="input"
+        data-tone={tone}
+        data-scale={scale}
+        data-rows={rows}
+        rows={rows}
+        ref={attach}
+      />
       {counted && <p data-part="count" />}
     </>
   );
@@ -183,7 +222,10 @@ export function Select({ tone, scale, id, 'aria-describedby': describedBy, ...re
   return <select {...rest} {...ids} data-tk="select" data-tone={tone} data-scale={scale} />;
 }
 
-export interface SliderProps extends Omit<ComponentProps<'input'>, 'type' | 'list' | 'value' | 'defaultValue' | 'min' | 'max'> {
+export interface SliderProps extends Omit<
+  ComponentProps<'input'>,
+  'type' | 'list' | 'value' | 'defaultValue' | 'min' | 'max'
+> {
   value?: number | undefined;
   defaultValue?: number | undefined;
   min?: number | undefined;
@@ -194,7 +236,21 @@ export interface SliderProps extends Omit<ComponentProps<'input'>, 'type' | 'lis
   api?: Ref<SliderApi> | undefined;
 }
 
-export function Slider({ value, defaultValue, min = 0, max = 100, scale, format, marks, api: outer, id, 'aria-describedby': describedBy, style, ref, ...rest }: SliderProps) {
+export function Slider({
+  value,
+  defaultValue,
+  min = 0,
+  max = 100,
+  scale,
+  format,
+  marks,
+  api: outer,
+  id,
+  'aria-describedby': describedBy,
+  style,
+  ref,
+  ...rest
+}: SliderProps) {
   const own = useId();
   const { inField, ...ids } = useIds(id, describedBy);
   const [node, attach] = useNode<HTMLInputElement>(ref);
@@ -259,7 +315,11 @@ export interface CheckboxProps extends Omit<ComponentProps<'input'>, 'type'> {
 const InvalidContext = createContext(false);
 const useInvalid = (own: CheckboxProps['aria-invalid']) => own ?? (use(InvalidContext) || undefined);
 
-const row = (input: ReactNode, { children, hint, scale }: Pick<CheckboxProps, 'children' | 'hint' | 'scale'>, last = false) =>
+const row = (
+  input: ReactNode,
+  { children, hint, scale }: Pick<CheckboxProps, 'children' | 'hint' | 'scale'>,
+  last = false,
+) =>
   children == null ? (
     input
   ) : (
@@ -277,16 +337,27 @@ export function Checkbox({ scale, hint, indeterminate = false, children, ref, ..
     node.current!.indeterminate = indeterminate;
   }, [indeterminate, rest.checked]);
   const invalid = useInvalid(rest['aria-invalid']);
-  return row(<input {...rest} aria-invalid={invalid} type="checkbox" data-tk="checkbox" data-scale={scale} ref={attach} />, { children, hint, scale });
+  return row(
+    <input {...rest} aria-invalid={invalid} type="checkbox" data-tk="checkbox" data-scale={scale} ref={attach} />,
+    { children, hint, scale },
+  );
 }
 
 export function Radio({ scale, hint, children, indeterminate: _, ...rest }: CheckboxProps) {
   const invalid = useInvalid(rest['aria-invalid']);
-  return row(<input {...rest} aria-invalid={invalid} type="radio" data-tk="radio" data-scale={scale} />, { children, hint, scale });
+  return row(<input {...rest} aria-invalid={invalid} type="radio" data-tk="radio" data-scale={scale} />, {
+    children,
+    hint,
+    scale,
+  });
 }
 
 export const Switch = ({ scale, hint, children, indeterminate: _, ...rest }: CheckboxProps) =>
-  row(<input {...rest} type="checkbox" role="switch" data-tk="switch" data-scale={scale} />, { children, hint, scale }, true);
+  row(
+    <input {...rest} type="checkbox" role="switch" data-tk="switch" data-scale={scale} />,
+    { children, hint, scale },
+    true,
+  );
 
 export interface ChoicesProps extends ComponentProps<'fieldset'> {
   legend: ReactNode;
@@ -297,7 +368,9 @@ export interface ChoicesProps extends ComponentProps<'fieldset'> {
 
 export function Choices({ legend, hint, error, message, children, ...rest }: ChoicesProps) {
   const id = useId();
-  const described = [hint != null && `${id}-hint`, (error ?? message) != null && `${id}-error`].filter(Boolean).join(' ');
+  const described = [hint != null && `${id}-hint`, (error ?? message) != null && `${id}-error`]
+    .filter(Boolean)
+    .join(' ');
   return (
     <fieldset aria-describedby={described || undefined} {...rest} data-tk="choices">
       <legend>{legend}</legend>

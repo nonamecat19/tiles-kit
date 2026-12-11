@@ -29,9 +29,20 @@ export const factsOf = (info: WallInfo): Record<string, string | number> => ({
   missing: info.missing.join(', ') || 'none',
 });
 
-export function resizable(child: HTMLElement, { start = 100, min = 240 }: { start?: number; min?: number } = {}): HTMLElement {
+export function resizable(
+  child: HTMLElement,
+  { start = 100, min = 240 }: { start?: number; min?: number } = {},
+): HTMLElement {
   let percent = start;
-  const grip = h('div', { class: 'wk-handle', role: 'slider', tabindex: 0, 'aria-label': 'Container width', 'aria-orientation': 'horizontal', 'aria-valuemin': min, 'aria-valuenow': min });
+  const grip = h('div', {
+    class: 'wk-handle',
+    role: 'slider',
+    tabindex: 0,
+    'aria-label': 'Container width',
+    'aria-orientation': 'horizontal',
+    'aria-valuemin': min,
+    'aria-valuenow': min,
+  });
   const frame = h('div', { class: 'wk-resize' }, child, grip);
   const paint = () => {
     frame.style.width = `max(min(${min}px, 100%), ${percent}%)`;
@@ -71,7 +82,12 @@ export function announcements(frame: HTMLElement): { element: HTMLElement; stop(
   });
   observer.observe(frame, { childList: true, characterData: true, subtree: true });
   return {
-    element: h('div', { class: 'lab-code' }, h('div', { class: 'lab-code-head' }, h('span', {}, 'Text the wall passes to a screen reader')), text),
+    element: h(
+      'div',
+      { class: 'lab-code' },
+      h('div', { class: 'lab-code-head' }, h('span', {}, 'Text the wall passes to a screen reader')),
+      text,
+    ),
     stop: () => observer.disconnect(),
   };
 }

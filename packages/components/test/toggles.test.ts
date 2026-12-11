@@ -16,9 +16,12 @@ const HTML = `<form id="f">
   <label data-tk="choice"><input type="checkbox" role="switch" data-tk="switch" name="lock" disabled><span>Lock</span></label>
   <input type="checkbox" data-tk="checkbox" data-scale="s" aria-label="Small">
   <button>Send</button></form>`;
-const data = (page: Page) => page.evaluate(`[...new FormData(document.getElementById('f'))].map((x) => x.join('=')).join('&')`);
+const data = (page: Page) =>
+  page.evaluate(`[...new FormData(document.getElementById('f'))].map((x) => x.join('=')).join('&')`);
 const look = (page: Page, selector: string, part: string, property: string) =>
-  page.evaluate(`getComputedStyle(document.querySelector(${JSON.stringify(selector)}), ${JSON.stringify(part)}).getPropertyValue(${JSON.stringify(property)})`);
+  page.evaluate(
+    `getComputedStyle(document.querySelector(${JSON.stringify(selector)}), ${JSON.stringify(part)}).getPropertyValue(${JSON.stringify(property)})`,
+  );
 
 describe.each(BROWSERS)('checkbox, radio and switch in %s', (name) => {
   let browser: Browser;

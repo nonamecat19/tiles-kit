@@ -12,6 +12,8 @@ export const sample = (): string => {
 };
 
 export function start(root: HTMLElement): () => void {
-  const all: Progress[] = [...root.querySelectorAll<HTMLElement>('[data-tk="progress"],[data-tk="ring"]')].map((el) => progress(el, { waiting: 'Waiting' }));
+  const all: Progress[] = [...root.querySelectorAll<HTMLElement>('[data-tk="progress"],[data-tk="ring"]')].map((el) =>
+    progress(el, { waiting: 'Waiting' }),
+  );
   return () => all.forEach((one) => one.destroy());
 }

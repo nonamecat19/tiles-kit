@@ -14,12 +14,12 @@ A native `<ul>` or `<ol>` with `data-tk="list"`. It needs the stylesheet and no 
 
 `data-part="row"` goes on the element that holds the content of the row.
 
-| The row is | Markup |
-| --- | --- |
-| text | `<li data-part="row">…</li>` |
-| a link | `<li><a data-part="row" href="…">…</a></li>` |
-| a button | `<li><button type="button" data-part="row">…</button></li>` |
-| a task | `<li><label data-part="row"><input type="checkbox" data-tk="checkbox">…</label></li>` |
+| The row is | Markup                                                                                |
+| ---------- | ------------------------------------------------------------------------------------- |
+| text       | `<li data-part="row">…</li>`                                                          |
+| a link     | `<li><a data-part="row" href="…">…</a></li>`                                          |
+| a button   | `<li><button type="button" data-part="row">…</button></li>`                           |
+| a task     | `<li><label data-part="row"><input type="checkbox" data-tk="checkbox">…</label></li>` |
 
 Inside, in this order: an icon or a checkbox, `data-part="body"` with a `name` and a `note`, and `data-part="end"` for a value.
 
@@ -65,21 +65,21 @@ Changing the order by dragging is not included.
 
 ## Attributes
 
-| Attribute | Values | Meaning |
-| --- | --- | --- |
-| `data-tk` | `list` | Turns the styles on |
-| `data-look` | `plain`, `cards` | No lines or separate rows, lines by default |
-| `data-scale` | `s`, `l` | Rows from 36 or 56 px instead of 44 |
-| `data-tone` | `a`, `b`, `c`, `d` | Paints the list like a tile |
-| `data-truncate` | none | One line per text with an ellipsis, wraps by default |
-| `data-part` | `row`, `body`, `name`, `note`, `end`, `empty` | Parts |
+| Attribute       | Values                                        | Meaning                                              |
+| --------------- | --------------------------------------------- | ---------------------------------------------------- |
+| `data-tk`       | `list`                                        | Turns the styles on                                  |
+| `data-look`     | `plain`, `cards`                              | No lines or separate rows, lines by default          |
+| `data-scale`    | `s`, `l`                                      | Rows from 36 or 56 px instead of 44                  |
+| `data-tone`     | `a`, `b`, `c`, `d`                            | Paints the list like a tile                          |
+| `data-truncate` | none                                          | One line per text with an ellipsis, wraps by default |
+| `data-part`     | `row`, `body`, `name`, `note`, `end`, `empty` | Parts                                                |
 
 ## Theme variables
 
-| Variable | Meaning |
-| --- | --- |
-| `--tk-r`, `--tk-corner` | Corners of the list and of the outer rows |
-| `--tk-button-r` | Corners of the other separate rows |
-| `--tk-tint` | Fill of separate rows and of the selected row |
-| `--tk-mu` | The second line |
-| `--tk-body`, `--tk-ink`, `--tk-rim`, `--tk-shadow` | A list with a tone |
+| Variable                                           | Meaning                                       |
+| -------------------------------------------------- | --------------------------------------------- |
+| `--tk-r`, `--tk-corner`                            | Corners of the list and of the outer rows     |
+| `--tk-button-r`                                    | Corners of the other separate rows            |
+| `--tk-tint`                                        | Fill of separate rows and of the selected row |
+| `--tk-mu`                                          | The second line                               |
+| `--tk-body`, `--tk-ink`, `--tk-rim`, `--tk-shadow` | A list with a tone                            |

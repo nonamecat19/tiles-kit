@@ -41,7 +41,11 @@ interface Markup {
 const html = ({ id, look = 'solid', scale = 'm', vertical = false, disabled = false, count = 4 }: Markup) => {
   const pages = PAGES.slice(0, count);
   const slug = (title: string) => `${id}-${title.toLowerCase()}`;
-  const attributes = [look !== 'solid' && `data-look="${look}"`, scale !== 'm' && `data-scale="${scale}"`, vertical && 'data-vertical'].filter(Boolean);
+  const attributes = [
+    look !== 'solid' && `data-look="${look}"`,
+    scale !== 'm' && `data-scale="${scale}"`,
+    vertical && 'data-vertical',
+  ].filter(Boolean);
   return `<div data-tk="tabs"${attributes.map((x) => ` ${x}`).join('')}>
   <nav data-part="list" aria-label="Wall settings">
 ${pages.map(([title], i) => `    <a data-part="tab" href="#${slug(title)}"${disabled && i === 2 ? ' aria-disabled="true"' : ''}>${title}</a>`).join('\n')}
@@ -73,7 +77,11 @@ export const Playground: StoryObj<Args> = {
     look: choice('Look', 'A filled marker or a thick line.', ['solid', 'line'], 'solid'),
     scale: choice('Look', 'Height of a tab: 36, 44 or 56 px.', ['s', 'm', 'l'], 'm'),
     vertical: flag('Look', 'The list stands beside the panel.', false),
-    count: { description: 'Number of tabs. A list wider than its place scrolls.', control: { type: 'range', min: 2, max: 8, step: 1 }, table: { category: 'Content', type: { summary: 'number' } } },
+    count: {
+      description: 'Number of tabs. A list wider than its place scrolls.',
+      control: { type: 'range', min: 2, max: 8, step: 1 },
+      table: { category: 'Content', type: { summary: 'number' } },
+    },
     disabled: flag('State', 'The third tab cannot be selected.', false),
     manual: flag('Behavior', 'Arrows only move focus, Enter or Space selects.', false),
     onChange: { table: { disable: true } },
@@ -87,13 +95,27 @@ export const Playground: StoryObj<Args> = {
       const selected = api?.selected;
       api?.destroy();
       element.innerHTML = html({ id, ...now });
-      api = tabs(element.firstElementChild as HTMLElement, { manual: now.manual, onChange: (next) => now.onChange?.(next) });
+      api = tabs(element.firstElementChild as HTMLElement, {
+        manual: now.manual,
+        onChange: (next) => now.onChange?.(next),
+      });
       if (selected && element.querySelector(`#${selected}`)) api.select(selected);
     };
     paint(args);
-    return { element, update: (changed, all) => void (Object.keys(changed).length && paint(all)), destroy: () => api?.destroy() };
+    return {
+      element,
+      update: (changed, all) => void (Object.keys(changed).length && paint(all)),
+      destroy: () => api?.destroy(),
+    };
   }),
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html({ id: 'wall', ...context.args }), language: 'html' } } },
+  parameters: {
+    docs: {
+      source: {
+        transform: (_: string, context: { args: Args }) => html({ id: 'wall', ...context.args }),
+        language: 'html',
+      },
+    },
+  },
   play: async ({ canvasElement, args }) => {
     const view = within(canvasElement);
     const [first, second] = view.getAllByRole('tab');
@@ -119,7 +141,10 @@ export const Sizes: StoryObj = {
 };
 
 export const Vertical: StoryObj = {
-  render: mounted(() => `${html({ id: unique('side'), vertical: true, disabled: true })}${html({ id: unique('side'), vertical: true, look: 'line', count: 3 })}`),
+  render: mounted(
+    () =>
+      `${html({ id: unique('side'), vertical: true, disabled: true })}${html({ id: unique('side'), vertical: true, look: 'line', count: 3 })}`,
+  ),
 };
 
 export const Overflow: StoryObj = {
@@ -130,7 +155,11 @@ export const Overflow: StoryObj = {
     const all = within(canvasElement).getAllByRole('tab');
     all[0]!.focus();
     await userEvent.keyboard('{End}');
-    await waitFor(() => expect(all.at(-1)!.getBoundingClientRect().right).toBeLessThanOrEqual(list.getBoundingClientRect().right + 1), { timeout: 3000 });
+    await waitFor(
+      () =>
+        expect(all.at(-1)!.getBoundingClientRect().right).toBeLessThanOrEqual(list.getBoundingClientRect().right + 1),
+      { timeout: 3000 },
+    );
     await userEvent.keyboard('{Home}');
   },
 };

@@ -6,8 +6,11 @@ import { build } from 'vite';
 import { baseCss, presets, themeToCss } from '@tiles-kit/themes';
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
-export const BROWSERS = (process.env['TILES_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as ('chromium' | 'firefox' | 'webkit')[];
-export const launch = (name: (typeof BROWSERS)[number], options: LaunchOptions = {}): Promise<Browser> => ({ chromium, firefox, webkit })[name].launch(options);
+export const BROWSERS = (process.env['TILES_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
+  'chromium' | 'firefox' | 'webkit'
+)[];
+export const launch = (name: (typeof BROWSERS)[number], options: LaunchOptions = {}): Promise<Browser> =>
+  ({ chromium, firefox, webkit })[name].launch(options);
 
 let bundle: Promise<string> | undefined;
 const library = () =>
@@ -15,13 +18,26 @@ const library = () =>
     configFile: false,
     logLevel: 'silent',
     resolve: { alias: [{ find: '@tiles-kit/core/pure', replacement: path('../../core/src/pure.ts') }] },
-    build: { write: false, target: 'es2022', lib: { entry: path('../src/index.ts'), name: 'UI', formats: ['iife'], fileName: () => 'ui.js' } },
+    build: {
+      write: false,
+      target: 'es2022',
+      lib: { entry: path('../src/index.ts'), name: 'UI', formats: ['iife'], fileName: () => 'ui.js' },
+    },
   }).then((out) => ((Array.isArray(out) ? out[0] : out) as { output: { code: string }[] }).output[0]!.code));
 
 export const styles = () =>
-  readFileSync(path('../../core/css/core.css'), 'utf8') + baseCss() + Object.values(presets).map(themeToCss).join('') + readFileSync(path('../css/components.css'), 'utf8').replace(/@import '\.\/(.+?)';\n?/g, (_, name: string) => readFileSync(path(`../css/${name}`), 'utf8'));
+  readFileSync(path('../../core/css/core.css'), 'utf8') +
+  baseCss() +
+  Object.values(presets).map(themeToCss).join('') +
+  readFileSync(path('../css/components.css'), 'utf8').replace(/@import '\.\/(.+?)';\n?/g, (_, name: string) =>
+    readFileSync(path(`../css/${name}`), 'utf8'),
+  );
 
-export async function open(browser: Browser, html: string, options: { theme?: string; mode?: string; width?: number; reducedMotion?: 'reduce' | 'no-preference' } = {}): Promise<Page> {
+export async function open(
+  browser: Browser,
+  html: string,
+  options: { theme?: string; mode?: string; width?: number; reducedMotion?: 'reduce' | 'no-preference' } = {},
+): Promise<Page> {
   const { theme = 'masonry', mode = 'light', width = 900, reducedMotion = 'no-preference' } = options;
   const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion });
   await page.setContent(`<!doctype html><html lang="en"><title>t</title><style>${styles()}
@@ -33,9 +49,17 @@ export async function open(browser: Browser, html: string, options: { theme?: st
 
 export const PRESETS = Object.keys(presets).flatMap((theme) => ['light', 'dark'].map((mode) => [theme, mode] as const));
 
-export async function lowContrast(browser: Browser, html: string, theme: string, mode: string, least = 4.5): Promise<[string, number][]> {
+export async function lowContrast(
+  browser: Browser,
+  html: string,
+  theme: string,
+  mode: string,
+  least = 4.5,
+): Promise<[string, number][]> {
   const page = await open(browser, html, { theme, mode });
-  const spots = (await page.evaluate(`[...document.querySelectorAll('[data-text]')].map((e) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = getComputedStyle(e).color; c.fillRect(0, 0, 1, 1); const b = e.getBoundingClientRect(); return { name: e.dataset.text, ink: [...c.getImageData(0, 0, 1, 1).data], box: [b.left, b.top + scrollY, b.width, b.height] }; })`)) as { name: string; ink: number[]; box: number[] }[];
+  const spots = (await page.evaluate(
+    `[...document.querySelectorAll('[data-text]')].map((e) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = getComputedStyle(e).color; c.fillRect(0, 0, 1, 1); const b = e.getBoundingClientRect(); return { name: e.dataset.text, ink: [...c.getImageData(0, 0, 1, 1).data], box: [b.left, b.top + scrollY, b.width, b.height] }; })`,
+  )) as { name: string; ink: number[]; box: number[] }[];
   await page.addStyleTag({ content: '[data-text]{color:transparent!important}' });
   const shot = (await page.screenshot({ fullPage: true })).toString('base64');
   const low = (await page.evaluate(`(async () => {

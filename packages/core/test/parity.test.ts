@@ -41,7 +41,9 @@ test('outlines match the prototype wherever the squircle seam is not involved', 
     const W = 60 + R(300);
     const H = 60 + R(300);
     const r = { tl: R(50), tr: R(50), br: R(50), bl: R(50) };
-    const cut = R(2) ? { [CORNERS[R(4)]!]: [20 + R(W - 40), 20 + R(H - 40), offset(R(30), 12, corner)] as OutlineCut } : {};
+    const cut = R(2)
+      ? { [CORNERS[R(4)]!]: [20 + R(W - 40), 20 + R(H - 40), offset(R(30), 12, corner)] as OutlineCut }
+      : {};
     const spec = { W, H, r, cut, mouth: R(30), corner, inset: corner === 'squircle' ? 0 : R(4), x: R(10), y: R(10) };
     expect(tidy(outline(spec))).toBe(tidy(K.outline(spec)));
   }

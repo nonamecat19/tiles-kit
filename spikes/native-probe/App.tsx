@@ -31,7 +31,15 @@ interface Options {
 
 const read = (url: string | null): Options => {
   const q = Object.fromEntries((url?.split('?')[1] ?? '').split('&').map((p) => p.split('=')));
-  return { theme: themes[q.theme] ? q.theme : 'masonry', text: q.text !== '0', shadow: (q.sh as ShadowMode) || 'filter', rim: q.rim !== '0', bench: q.bench === '1', glass: q.glass === '1', n: Number(q.n) || 14 };
+  return {
+    theme: themes[q.theme] ? q.theme : 'masonry',
+    text: q.text !== '0',
+    shadow: (q.sh as ShadowMode) || 'filter',
+    rim: q.rim !== '0',
+    bench: q.bench === '1',
+    glass: q.glass === '1',
+    n: Number(q.n) || 14,
+  };
 };
 
 const report = (line: string) => console.log(`TILES-KIT ${line}`);
@@ -40,12 +48,29 @@ function Content({ spec, theme, index }: { spec: Spec; theme: Theme; index: Shar
   const id = spec.id;
   const style = useAnimatedStyle(() => {
     const f = index.value[id];
-    return f ? { width: f.w, height: f.h, zIndex: f.z >= LIFTED ? f.z + 1 : f.z, transform: [{ translateX: f.x }, { translateY: f.y }, { scale: f.scale }] } : {};
+    return f
+      ? {
+          width: f.w,
+          height: f.h,
+          zIndex: f.z >= LIFTED ? f.z + 1 : f.z,
+          transform: [{ translateX: f.x }, { translateY: f.y }, { scale: f.scale }],
+        }
+      : {};
   });
   const color = theme.ink[spec.tone]!;
   const small = spec.slot || spec.size.includes('x1');
   return (
-    <Animated.View style={[styles.tile, { padding: small ? 0 : theme.pad, justifyContent: small ? 'center' : 'space-between', alignItems: small ? 'center' : 'flex-start' }, style]}>
+    <Animated.View
+      style={[
+        styles.tile,
+        {
+          padding: small ? 0 : theme.pad,
+          justifyContent: small ? 'center' : 'space-between',
+          alignItems: small ? 'center' : 'flex-start',
+        },
+        style,
+      ]}
+    >
       {spec.big ? <Text style={[styles.big, { color }]}>{spec.big}</Text> : null}
       <Text style={[styles.label, { color }]}>{spec.label}</Text>
     </Animated.View>
@@ -58,11 +83,27 @@ function Wall({ options, width }: { options: Options; width: number }) {
   const [cols, setCols] = useState(4);
   const [model, setModel] = useState(createModel);
   const settings = useMemo(
-    () => resolveSettings({ gap: theme.gap, r: theme.r, corner: theme.corner, stiff: theme.stiff, damp: theme.damp, stretch: theme.stretch, stagger: theme.stagger, ring: theme.ring }),
+    () =>
+      resolveSettings({
+        gap: theme.gap,
+        r: theme.r,
+        corner: theme.corner,
+        stiff: theme.stiff,
+        damp: theme.damp,
+        stretch: theme.stretch,
+        stagger: theme.stagger,
+        ring: theme.ring,
+      }),
     [theme],
   );
   const target = useMemo(() => plan({ specs, width, settings, model, cols }), [specs, width, settings, model, cols]);
-  const looks = useMemo(() => Object.fromEntries(specs.map((s): [string, Look] => [s.id, { tone: s.tone, glass: options.glass && s.id.startsWith('sky') }])), [specs, options.glass]);
+  const looks = useMemo(
+    () =>
+      Object.fromEntries(
+        specs.map((s): [string, Look] => [s.id, { tone: s.tone, glass: options.glass && s.id.startsWith('sky') }]),
+      ),
+    [specs, options.glass],
+  );
   const state = useSharedValue(createMotion());
   const out = useSharedValue<Frame[]>([]);
   const index = useSharedValue<Record<string, Frame>>({});
@@ -130,7 +171,10 @@ function Wall({ options, width }: { options: Options; width: number }) {
       height: H,
       bands: [
         { path: `M0 0H${w}V${H}H0Z`, color: '#0F4148' },
-        { path: `M0 ${H * 0.47}C${w * 0.19} ${H * 0.33} ${w * 0.36} ${H * 0.57} ${w * 0.56} ${H * 0.48}S${w * 0.88} ${H * 0.35} ${w} ${H * 0.44}V${H}H0Z`, color: '#964A32' },
+        {
+          path: `M0 ${H * 0.47}C${w * 0.19} ${H * 0.33} ${w * 0.36} ${H * 0.57} ${w * 0.56} ${H * 0.48}S${w * 0.88} ${H * 0.35} ${w} ${H * 0.44}V${H}H0Z`,
+          color: '#964A32',
+        },
       ],
     };
   }, [options.glass, width, height]);
@@ -145,7 +189,15 @@ function Wall({ options, width }: { options: Options; width: number }) {
       'worklet';
       canvas.translate(M, M);
       if (scene) paintScene(Skia, canvas, scene);
-      paintAll(Skia, canvas, all.filter((f) => f.z < LIFTED && f.y < view + M && f.y + f.h > -M), looks, theme, shadow, rim);
+      paintAll(
+        Skia,
+        canvas,
+        all.filter((f) => f.z < LIFTED && f.y < view + M && f.y + f.h > -M),
+        looks,
+        theme,
+        shadow,
+        rim,
+      );
     });
     stats.value.paint += performance.now() - t0;
     stats.value.painted++;
@@ -162,10 +214,13 @@ function Wall({ options, width }: { options: Options; width: number }) {
   });
 
   const ids = useMemo(() => specs.map((s) => s.id), [specs]);
-  const move = useCallback((id: string, to: string) => {
-    report(`reorder ${id} -> ${to}`);
-    setModel((m) => reorder(m, ids, id, to));
-  }, [ids]);
+  const move = useCallback(
+    (id: string, to: string) => {
+      report(`reorder ${id} -> ${to}`);
+      setModel((m) => reorder(m, ids, id, to));
+    },
+    [ids],
+  );
 
   const pan = Gesture.Pan()
     .activateAfterLongPress(180)
@@ -193,9 +248,21 @@ function Wall({ options, width }: { options: Options; width: number }) {
         <Canvas style={{ position: 'absolute', left: -M, top: -M, width: width + 2 * M, height: view + 2 * M }}>
           <Picture picture={picture} />
         </Canvas>
-        {held ? <Canvas pointerEvents="none" style={{ position: 'absolute', zIndex: LIFTED, left: -M, top: -M, width: width + 2 * M, height: view + 2 * M }}>
-          <Picture picture={lifted} />
-        </Canvas> : null}
+        {held ? (
+          <Canvas
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              zIndex: LIFTED,
+              left: -M,
+              top: -M,
+              width: width + 2 * M,
+              height: view + 2 * M,
+            }}
+          >
+            <Picture picture={lifted} />
+          </Canvas>
+        ) : null}
         {options.text ? specs.map((s) => <Content key={s.id} spec={s} theme={theme} index={index} />) : null}
       </View>
     </GestureDetector>

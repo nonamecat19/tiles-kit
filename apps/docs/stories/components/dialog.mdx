@@ -48,10 +48,10 @@ In browsers that support `commandfor` and `command`, the dialog opens without Ja
 
 ## API
 
-| Member | Meaning |
-| --- | --- |
+| Member                    | Meaning                                                         |
+| ------------------------- | --------------------------------------------------------------- |
 | `dialog(el, { dismiss })` | Turns the behavior on. `dismiss: false` ignores a press outside |
-| `open(from?)` | Opens it, growing out of the element `from` |
-| `close(value?)` | Closes it with motion. The promise resolves when it is closed |
-| `isOpen` | `false` as soon as closing starts |
-| `destroy()` | Removes the behavior. An open dialog is closed |
+| `open(from?)`             | Opens it, growing out of the element `from`                     |
+| `close(value?)`           | Closes it with motion. The promise resolves when it is closed   |
+| `isOpen`                  | `false` as soon as closing starts                               |
+| `destroy()`               | Removes the behavior. An open dialog is closed                  |

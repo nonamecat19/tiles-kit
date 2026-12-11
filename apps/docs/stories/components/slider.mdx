@@ -30,12 +30,12 @@ const volume = slider(document.querySelector('#volume'), {
 
 Without JavaScript the slider works, but the track has no filled part and the value text does not change.
 
-| Member | Meaning |
-| --- | --- |
-| `element` | The input |
-| `output` | The element with the value text, or `null` |
-| `update()` | Draws again, for example after `format` starts to give another text |
-| `destroy()` | Removes the behavior and restores the markup |
+| Member      | Meaning                                                             |
+| ----------- | ------------------------------------------------------------------- |
+| `element`   | The input                                                           |
+| `output`    | The element with the value text, or `null`                          |
+| `update()`  | Draws again, for example after `format` starts to give another text |
+| `destroy()` | Removes the behavior and restores the markup                        |
 
 The value text is looked for in this order: `data-part="value"` in the same field, then an `<output>` whose `for` names the slider.
 
@@ -67,25 +67,25 @@ The outline of the track, the edge of the thumb and the line at the end of the f
 
 ## Attributes
 
-| Attribute | Values | Meaning |
-| --- | --- | --- |
-| `data-tk` | `slider` | Turns the styles on |
-| `data-scale` | `s`, `l` | Smaller or larger than the default |
-| `data-part` | `value` | On an `<output>`: shows the value |
-| `min`, `max`, `step`, `value`, `list`, `disabled` | native | Work as in HTML |
+| Attribute                                         | Values   | Meaning                            |
+| ------------------------------------------------- | -------- | ---------------------------------- |
+| `data-tk`                                         | `slider` | Turns the styles on                |
+| `data-scale`                                      | `s`, `l` | Smaller or larger than the default |
+| `data-part`                                       | `value`  | On an `<output>`: shows the value  |
+| `min`, `max`, `step`, `value`, `list`, `disabled` | native   | Work as in HTML                    |
 
 ## Theme variables
 
-| Variable | Meaning |
-| --- | --- |
-| `--tk-track`, `--tk-track-h`, `--tk-track-r` | Paint, height and radius of the track |
-| `--tk-hot` | Filled part |
-| `--tk-plate` | Solid patch behind the value, for tiles with a pattern. None by default |
-| `--tk-range-h` | Height of the whole control |
-| `--tk-thumb` | Paint of the thumb. Without it: `--tk-button-onhot`, then `--tk-onhot` |
-| `--tk-thumb-w`, `--tk-thumb-h`, `--tk-thumb-r`, `--tk-thumb-shadow` | Size, radius and shadow of the thumb |
-| `--tk-thumb-x` | A negative number puts the thumb inside the filled part at this distance from its end |
-| `--tk-thumb-y` | Moves the thumb down, or up if negative |
+| Variable                                                            | Meaning                                                                               |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `--tk-track`, `--tk-track-h`, `--tk-track-r`                        | Paint, height and radius of the track                                                 |
+| `--tk-hot`                                                          | Filled part                                                                           |
+| `--tk-plate`                                                        | Solid patch behind the value, for tiles with a pattern. None by default               |
+| `--tk-range-h`                                                      | Height of the whole control                                                           |
+| `--tk-thumb`                                                        | Paint of the thumb. Without it: `--tk-button-onhot`, then `--tk-onhot`                |
+| `--tk-thumb-w`, `--tk-thumb-h`, `--tk-thumb-r`, `--tk-thumb-shadow` | Size, radius and shadow of the thumb                                                  |
+| `--tk-thumb-x`                                                      | A negative number puts the thumb inside the filled part at this distance from its end |
+| `--tk-thumb-y`                                                      | Moves the thumb down, or up if negative                                               |
 
 ## Limits
 

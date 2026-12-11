@@ -67,7 +67,15 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
     const motion = readMotion(css);
     const full = shapeOf(el);
     const from = visible(source) ? source : null;
-    const rest = from ? shapeOf(from) : { left: full.left + 24, top: full.top + 24, right: full.right - 24, bottom: full.bottom - 24, radius: full.radius };
+    const rest = from
+      ? shapeOf(from)
+      : {
+          left: full.left + 24,
+          top: full.top + 24,
+          right: full.right - 24,
+          bottom: full.bottom - 24,
+          radius: full.radius,
+        };
     const start = now ?? rest;
     const aim = showing ? full : rest;
     const frames = grow(start, aim, showing ? motion : { ...motion, stiff: motion.stiff * 2, damp: 1 }).map((f) => ({
@@ -80,17 +88,23 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
     const duration = ((frames.length - 1) * 1000) / 60;
     const timing: KeyframeAnimationOptions = { duration, fill: 'both' };
     const easing = motion.quant ? 'step-end' : 'linear';
-    const parts = frames.map((f) => ({ width: Math.max(1, f.right - f.left), height: Math.max(1, f.bottom - f.top), p: progress(f, rest, full) }));
+    const parts = frames.map((f) => ({
+      width: Math.max(1, f.right - f.left),
+      height: Math.max(1, f.bottom - f.top),
+      p: progress(f, rest, full),
+    }));
     const own = css.filter;
     const bare = from ? getComputedStyle(from).filter : 'none';
     const panel = el.querySelector<HTMLElement>(':scope > [data-part="panel"]');
-    const scrolls = panel !== null && (panel.scrollHeight > panel.clientHeight || panel.scrollWidth > panel.clientWidth);
+    const scrolls =
+      panel !== null && (panel.scrollHeight > panel.clientHeight || panel.scrollWidth > panel.clientWidth);
     flight = ghost(el, from);
     el.setAttribute('data-moving', '');
     el.append(flight);
     const wide = full.right - full.left;
     const high = full.bottom - full.top;
-    const fit = (f: { width: number; height: number }) => (scrolls ? Math.min(1, f.width / wide) : Math.min(1, (f.width / wide) * 1.02, (f.height / high) * 1.02));
+    const fit = (f: { width: number; height: number }) =>
+      scrolls ? Math.min(1, f.width / wide) : Math.min(1, (f.width / wide) * 1.02, (f.height / high) * 1.02);
     const move = el.animate(
       frames.map((f, i) => ({
         inset: 'auto',
@@ -105,17 +119,36 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
         '--_see': String(ramp(parts[i]!.p, 0.45, 0.85)),
         '--_high': `${scrolls ? Math.min(high, parts[i]!.height / fit(parts[i]!)) : high}px`,
         '--_fit': fit(parts[i]!) < 1 ? String(fit(parts[i]!)) : 'none',
-        '--_label': String(Math.min(1, parts[i]!.width / (rest.right - rest.left), parts[i]!.height / (rest.bottom - rest.top))),
+        '--_label': String(
+          Math.min(1, parts[i]!.width / (rest.right - rest.left), parts[i]!.height / (rest.bottom - rest.top)),
+        ),
         easing,
       })),
       timing,
     );
     running = [move];
-    const met = Math.max(1, parts.findIndex(({ p }) => (showing ? p >= 0.5 : p <= 0.05)));
-    running.push(el.animate([{ filter: shadow ?? (showing ? bare : own) }, { filter: showing ? own : bare, offset: met / (parts.length - 1) }, { filter: showing ? own : bare }], timing));
+    const met = Math.max(
+      1,
+      parts.findIndex(({ p }) => (showing ? p >= 0.5 : p <= 0.05)),
+    );
+    running.push(
+      el.animate(
+        [
+          { filter: shadow ?? (showing ? bare : own) },
+          { filter: showing ? own : bare, offset: met / (parts.length - 1) },
+          { filter: showing ? own : bare },
+        ],
+        timing,
+      ),
+    );
     if (from) hidden = from.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'both' });
     if (panel) {
-      const held = { width: `${wide}px`, left: `calc(50% - ${wide / 2}px)`, overflow: scrolls ? 'auto' : 'hidden', borderRadius: `${full.radius}px` };
+      const held = {
+        width: `${wide}px`,
+        left: `calc(50% - ${wide / 2}px)`,
+        overflow: scrolls ? 'auto' : 'hidden',
+        borderRadius: `${full.radius}px`,
+      };
       running.push(panel.animate([held, held], timing));
     }
     return move.finished.catch(() => undefined);
@@ -162,7 +195,8 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
       }
       const root = doc.documentElement;
       const bar = innerWidth - root.clientWidth;
-      if (bar > 0 && !getComputedStyle(root).scrollbarGutter?.includes('stable')) root.style.setProperty('--tk-scrollbar', `${bar}px`);
+      if (bar > 0 && !getComputedStyle(root).scrollbarGutter?.includes('stable'))
+        root.style.setProperty('--tk-scrollbar', `${bar}px`);
       el.showModal();
       if (calm()) return;
       settle(play(true));
@@ -205,33 +239,50 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
     },
   };
 
-  el.addEventListener('command', (event) => {
-    const e = event as Event & { command: string; source: Element | null };
-    if (e.command === 'show-modal') {
+  el.addEventListener(
+    'command',
+    (event) => {
+      const e = event as Event & { command: string; source: Element | null };
+      if (e.command === 'show-modal') {
+        e.preventDefault();
+        api.open(e.source);
+      } else if (e.command === 'close' || e.command === 'request-close') {
+        e.preventDefault();
+        void api.close((e.source as HTMLButtonElement | null)?.value || undefined);
+      }
+    },
+    { signal },
+  );
+  el.addEventListener(
+    'cancel',
+    (e) => {
+      if (e.target !== el) return;
       e.preventDefault();
-      api.open(e.source);
-    } else if (e.command === 'close' || e.command === 'request-close') {
+      void api.close();
+    },
+    { signal },
+  );
+  el.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       e.preventDefault();
-      void api.close((e.source as HTMLButtonElement | null)?.value || undefined);
-    }
-  }, { signal });
-  el.addEventListener('cancel', (e) => {
-    if (e.target !== el) return;
-    e.preventDefault();
-    void api.close();
-  }, { signal });
-  el.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.defaultPrevented) return;
-    e.preventDefault();
-    void api.close();
-  }, { signal });
-  el.addEventListener('submit', (e) => {
-    const form = e.target as HTMLFormElement;
-    const button = e.submitter as HTMLButtonElement | null;
-    if (e.defaultPrevented || (button?.getAttribute('formmethod') ?? form.getAttribute('method')) !== 'dialog') return;
-    e.preventDefault();
-    void api.close(button?.value || undefined);
-  }, { signal });
+      void api.close();
+    },
+    { signal },
+  );
+  el.addEventListener(
+    'submit',
+    (e) => {
+      const form = e.target as HTMLFormElement;
+      const button = e.submitter as HTMLButtonElement | null;
+      if (e.defaultPrevented || (button?.getAttribute('formmethod') ?? form.getAttribute('method')) !== 'dialog')
+        return;
+      e.preventDefault();
+      void api.close(button?.value || undefined);
+    },
+    { signal },
+  );
 
   const unlock = () => {
     const root = doc.documentElement;
@@ -239,18 +290,22 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
     root.style.removeProperty('--tk-scrollbar');
     if (root.getAttribute('style') === '') root.removeAttribute('style');
   };
-  el.addEventListener('close', () => {
-    if (el.open) return;
-    if (flight || hidden) {
-      closing = null;
-      el.removeAttribute('data-closing');
-      stop();
-      show();
-    }
-    unlock();
-    const lost = doc.activeElement === null || doc.activeElement === doc.body;
-    if (lost && source instanceof HTMLElement && source.isConnected) source.focus({ preventScroll: true });
-  }, { signal });
+  el.addEventListener(
+    'close',
+    () => {
+      if (el.open) return;
+      if (flight || hidden) {
+        closing = null;
+        el.removeAttribute('data-closing');
+        stop();
+        show();
+      }
+      unlock();
+      const lost = doc.activeElement === null || doc.activeElement === doc.body;
+      if (lost && source instanceof HTMLElement && source.isConnected) source.focus({ preventScroll: true });
+    },
+    { signal },
+  );
 
   let pressed = false;
   const beside = (e: PointerEvent) => {
@@ -258,22 +313,34 @@ export function dialog(el: HTMLDialogElement, options: DialogOptions = {}): Dial
     const box = el.getBoundingClientRect();
     return e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom;
   };
-  el.addEventListener('pointerdown', (e) => {
-    pressed = beside(e);
-  }, { signal });
-  el.addEventListener('pointerup', (e) => {
-    if (dismiss && pressed && beside(e)) void api.close();
-    pressed = false;
-  }, { signal });
+  el.addEventListener(
+    'pointerdown',
+    (e) => {
+      pressed = beside(e);
+    },
+    { signal },
+  );
+  el.addEventListener(
+    'pointerup',
+    (e) => {
+      if (dismiss && pressed && beside(e)) void api.close();
+      pressed = false;
+    },
+    { signal },
+  );
 
   if (!('commandForElement' in HTMLButtonElement.prototype)) {
-    doc.addEventListener('click', (e) => {
-      const button = (e.target as Element).closest<HTMLButtonElement>('button[commandfor][command]');
-      if (!button || button.disabled || button.getAttribute('commandfor') !== el.id) return;
-      const command = button.getAttribute('command');
-      if (command === 'show-modal') api.open(button);
-      else if (command === 'close' || command === 'request-close') void api.close(button.value || undefined);
-    }, { signal });
+    doc.addEventListener(
+      'click',
+      (e) => {
+        const button = (e.target as Element).closest<HTMLButtonElement>('button[commandfor][command]');
+        if (!button || button.disabled || button.getAttribute('commandfor') !== el.id) return;
+        const command = button.getAttribute('command');
+        if (command === 'show-modal') api.open(button);
+        else if (command === 'close' || command === 'request-close') void api.close(button.value || undefined);
+      },
+      { signal },
+    );
   }
 
   dialogs.set(el, api);

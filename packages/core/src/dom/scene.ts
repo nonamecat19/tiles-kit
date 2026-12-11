@@ -37,20 +37,28 @@ export function scene(el: HTMLElement, options: SceneOptions = {}): Scene {
     motion.run();
   };
 
-  el.addEventListener('pointermove', (e) => {
-    if (calm()) return;
-    const box = el.getBoundingClientRect();
-    mx.to = (((e.clientX - box.left) / box.width) * 2 - 1) * UNIT;
-    my.to = (((e.clientY - box.top) / box.height) * 2 - 1) * UNIT;
-    motion.run();
-  }, { signal: off.signal });
+  el.addEventListener(
+    'pointermove',
+    (e) => {
+      if (calm()) return;
+      const box = el.getBoundingClientRect();
+      mx.to = (((e.clientX - box.left) / box.width) * 2 - 1) * UNIT;
+      my.to = (((e.clientY - box.top) / box.height) * 2 - 1) * UNIT;
+      motion.run();
+    },
+    { signal: off.signal },
+  );
   el.addEventListener('pointerleave', rest, { signal: off.signal });
   el.addEventListener('pointercancel', rest, { signal: off.signal });
-  addEventListener('scroll', () => {
-    if (calm()) return;
-    sy.to = -el.getBoundingClientRect().top;
-    motion.run();
-  }, { passive: true, capture: true, signal: off.signal });
+  addEventListener(
+    'scroll',
+    () => {
+      if (calm()) return;
+      sy.to = -el.getBoundingClientRect().top;
+      motion.run();
+    },
+    { passive: true, capture: true, signal: off.signal },
+  );
   paint();
 
   return {

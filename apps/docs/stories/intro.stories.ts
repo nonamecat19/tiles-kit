@@ -18,7 +18,11 @@ export default meta;
 export const Live: StoryObj = {
   name: 'Live wall',
   render: live(() => {
-    const demo = demoWall({ frame: 'small', onMode: setGlobalMode, onTheme: (theme) => addons.getChannel().emit('updateGlobals', { globals: { theme } }) });
+    const demo = demoWall({
+      frame: 'small',
+      onMode: setGlobalMode,
+      onTheme: (theme) => addons.getChannel().emit('updateGlobals', { globals: { theme } }),
+    });
     const stop = followStage(demo, (theme, mode) => {
       demo.demo.setTheme(theme);
       demo.demo.setMode(mode);

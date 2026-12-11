@@ -34,7 +34,15 @@ export interface Look {
 
 export type ShadowMode = 'none' | 'filter' | 'mask' | 'layer';
 
-export function paintTile(Skia: typeof SkiaValue, canvas: SkCanvas, f: Frame, look: Look, theme: Theme, mode: ShadowMode, withRim: boolean): void {
+export function paintTile(
+  Skia: typeof SkiaValue,
+  canvas: SkCanvas,
+  f: Frame,
+  look: Look,
+  theme: Theme,
+  mode: ShadowMode,
+  withRim: boolean,
+): void {
   const px = 0.2;
   const py = 0;
   const path = Skia.Path.MakeFromSVGString(f.path);
@@ -53,10 +61,26 @@ export function paintTile(Skia: typeof SkiaValue, canvas: SkCanvas, f: Frame, lo
     const s = 1.7;
     const b = 1.08;
     const m = [
-      (0.213 + 0.787 * s) * b, (0.715 - 0.715 * s) * b, (0.072 - 0.072 * s) * b, 0, 0,
-      (0.213 - 0.213 * s) * b, (0.715 + 0.285 * s) * b, (0.072 - 0.072 * s) * b, 0, 0,
-      (0.213 - 0.213 * s) * b, (0.715 - 0.715 * s) * b, (0.072 + 0.928 * s) * b, 0, 0,
-      0, 0, 0, 1, 0,
+      (0.213 + 0.787 * s) * b,
+      (0.715 - 0.715 * s) * b,
+      (0.072 - 0.072 * s) * b,
+      0,
+      0,
+      (0.213 - 0.213 * s) * b,
+      (0.715 + 0.285 * s) * b,
+      (0.072 - 0.072 * s) * b,
+      0,
+      0,
+      (0.213 - 0.213 * s) * b,
+      (0.715 - 0.715 * s) * b,
+      (0.072 + 0.928 * s) * b,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
     ];
     const blur = Skia.ImageFilter.MakeBlur(14, 14, CLAMP, null);
     const backdrop = Skia.ImageFilter.MakeColorFilter(Skia.ColorFilter.MakeMatrix(m), blur);
@@ -80,7 +104,17 @@ export function paintTile(Skia: typeof SkiaValue, canvas: SkCanvas, f: Frame, lo
     local.translate(cx, cy);
     local.rotate(((fill.from - 90) * Math.PI) / 180);
     local.translate(-cx, -cy);
-    paint.setShader(Skia.Shader.MakeSweepGradient(cx, cy, fill.colors.map((c) => Skia.Color(c)), null, CLAMP, local, PREMUL));
+    paint.setShader(
+      Skia.Shader.MakeSweepGradient(
+        cx,
+        cy,
+        fill.colors.map((c) => Skia.Color(c)),
+        null,
+        CLAMP,
+        local,
+        PREMUL,
+      ),
+    );
   }
   if (theme.shadow && mode === 'mask') {
     const { dx, dy, blur, color } = theme.shadow;
@@ -122,7 +156,15 @@ export function paintTile(Skia: typeof SkiaValue, canvas: SkCanvas, f: Frame, lo
   canvas.restore();
 }
 
-export function paintAll(Skia: typeof SkiaValue, canvas: SkCanvas, frames: Frame[], looks: Record<string, Look>, theme: Theme, mode: ShadowMode, rim: boolean): void {
+export function paintAll(
+  Skia: typeof SkiaValue,
+  canvas: SkCanvas,
+  frames: Frame[],
+  looks: Record<string, Look>,
+  theme: Theme,
+  mode: ShadowMode,
+  rim: boolean,
+): void {
   if (mode === 'layer' && theme.shadow) {
     const { dx, dy, blur, color } = theme.shadow;
     const layer = Skia.Paint();
@@ -142,5 +184,6 @@ export function paintAll(Skia: typeof SkiaValue, canvas: SkCanvas, frames: Frame
     canvas.restore();
   }
   const top = Math.max(0, ...frames.map((f) => f.z));
-  for (let z = 0; z <= top; z++) for (const f of frames) if (f.z === z) paintTile(Skia, canvas, f, looks[f.id]!, theme, mode, rim);
+  for (let z = 0; z <= top; z++)
+    for (const f of frames) if (f.z === z) paintTile(Skia, canvas, f, looks[f.id]!, theme, mode, rim);
 }

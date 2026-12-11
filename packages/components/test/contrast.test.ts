@@ -2,7 +2,8 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { PRESETS, launch, lowContrast } from './browser.helpers';
 
-const button = (attributes: string, name: string) => `<button data-tk="button" ${attributes}><span data-text="${name}">Save</span></button>`;
+const button = (attributes: string, name: string) =>
+  `<button data-tk="button" ${attributes}><span data-text="${name}">Save</span></button>`;
 const controls = (where: string) =>
   [
     button('', `${where} solid`),

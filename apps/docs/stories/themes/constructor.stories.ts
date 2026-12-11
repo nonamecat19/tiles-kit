@@ -46,11 +46,15 @@ export const Playground: StoryObj<Args> = {
         state,
         mode: context.mode,
         link,
-        onState: (next) => void addons.getChannel().emit('updateStoryArgs', { storyId: STORY, updatedArgs: { state: next } }),
+        onState: (next) =>
+          void addons.getChannel().emit('updateStoryArgs', { storyId: STORY, updatedArgs: { state: next } }),
       });
       return [
         h('h1', {}, 'Constructor'),
-        p('Pick a preset, change it and take the code. The code contains only the differences from the preset.', 'doc-lead'),
+        p(
+          'Pick a preset, change it and take the code. The code contains only the differences from the preset.',
+          'doc-lead',
+        ),
         p('Changes are kept in the page address, so you can share the link.'),
         maker.element,
       ];

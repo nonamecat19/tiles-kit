@@ -48,16 +48,19 @@ export const pearl: Preset = {
   },
   tones: {
     a: {
-      '--tk-body': 'conic-gradient(from calc(210deg + var(--tk-turn)) at 78% 112%,#B9C8FF,#D9B8FF,#FFB9D6,#FFD6B0,#C4F3DA,#AEE6FF,#B9C8FF)',
+      '--tk-body':
+        'conic-gradient(from calc(210deg + var(--tk-turn)) at 78% 112%,#B9C8FF,#D9B8FF,#FFB9D6,#FFD6B0,#C4F3DA,#AEE6FF,#B9C8FF)',
     },
     b: {
       '--tk-body': 'conic-gradient(from calc(30deg + var(--tk-turn)) at 110% 0,#FFD9B8,#FFBFCB,#E6C2FF,#FFD9B8)',
     },
     c: {
-      '--tk-body': 'conic-gradient(from calc(120deg + var(--tk-turn)) at 0 110%,#FFFFFF,#EEF6FF,#F8EDFF,#FFF5EC,#EDFFF7,#FFFFFF)',
+      '--tk-body':
+        'conic-gradient(from calc(120deg + var(--tk-turn)) at 0 110%,#FFFFFF,#EEF6FF,#F8EDFF,#FFF5EC,#EDFFF7,#FFFFFF)',
     },
     d: {
-      '--tk-body': 'conic-gradient(from calc(300deg + var(--tk-turn)) at 100% 100%,#BDF0E2,#BFDFFF,#D8CCFF,#F9CDE9,#BDF0E2)',
+      '--tk-body':
+        'conic-gradient(from calc(300deg + var(--tk-turn)) at 100% 100%,#BDF0E2,#BFDFFF,#D8CCFF,#F9CDE9,#BDF0E2)',
     },
   },
   dark: {
@@ -75,21 +78,25 @@ export const pearl: Preset = {
       '--tk-bar-hot': '#F7F5FF',
     },
     tile: {
-      '--tk-rim': 'radial-gradient(320px circle at var(--tk-px,20%) var(--tk-py,0%),rgba(255,255,255,.75),rgba(255,255,255,.1) 70%)',
+      '--tk-rim':
+        'radial-gradient(320px circle at var(--tk-px,20%) var(--tk-py,0%),rgba(255,255,255,.75),rgba(255,255,255,.1) 70%)',
       '--tk-shadow': 'drop-shadow(0 10px 14px rgba(0,0,0,.5))',
     },
     tones: {
       a: {
-        '--tk-body': 'conic-gradient(from calc(210deg + var(--tk-turn)) at 78% 112%,#36407F,#5B3A86,#833B62,#7A4B32,#2C6B58,#28607F,#36407F)',
+        '--tk-body':
+          'conic-gradient(from calc(210deg + var(--tk-turn)) at 78% 112%,#36407F,#5B3A86,#833B62,#7A4B32,#2C6B58,#28607F,#36407F)',
       },
       b: {
         '--tk-body': 'conic-gradient(from calc(30deg + var(--tk-turn)) at 110% 0,#7A4B32,#833B58,#593E86,#7A4B32)',
       },
       c: {
-        '--tk-body': 'conic-gradient(from calc(120deg + var(--tk-turn)) at 0 110%,#24222F,#232C3C,#30263D,#332A2A,#22312F,#24222F)',
+        '--tk-body':
+          'conic-gradient(from calc(120deg + var(--tk-turn)) at 0 110%,#24222F,#232C3C,#30263D,#332A2A,#22312F,#24222F)',
       },
       d: {
-        '--tk-body': 'conic-gradient(from calc(300deg + var(--tk-turn)) at 100% 100%,#1F5E54,#264F7D,#443A7C,#6B3A5E,#1F5E54)',
+        '--tk-body':
+          'conic-gradient(from calc(300deg + var(--tk-turn)) at 100% 100%,#1F5E54,#264F7D,#443A7C,#6B3A5E,#1F5E54)',
       },
     },
   },

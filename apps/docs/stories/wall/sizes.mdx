@@ -19,12 +19,12 @@ Drag the strip on the right, or focus it and press the arrow keys.
 Default breakpoints:
 
 | Wall width, from | Columns |
-| --- | --- |
-| 0 px | 4 |
-| 560 px | 6 |
-| 740 px | 8 |
-| 1000 px | 12 |
-| 1500 px | 16 |
+| ---------------- | ------- |
+| 0 px             | 4       |
+| 560 px           | 6       |
+| 740 px           | 8       |
+| 1000 px          | 12      |
+| 1500 px          | 16      |
 
 Set your own breakpoints with the `breaks` option or the attribute. They replace the default ones completely.
 
@@ -44,10 +44,10 @@ When the number of columns changes, the wall sends `tk-break` with the fields `f
 
 `data-size` is one or more sizes separated by spaces. A size can have a limit in front of it.
 
-| Value | Meaning |
-| --- | --- |
-| `2x1` | width 2, height 1 |
-| `4:2x2` | 2×2 when there are 4 columns or fewer |
+| Value             | Meaning                                            |
+| ----------------- | -------------------------------------------------- |
+| `2x1`             | width 2, height 1                                  |
+| `4:2x2`           | 2×2 when there are 4 columns or fewer              |
 | `4x2 6:3x2 4:2x2` | 2×2 up to 4 columns, 3×2 up to 6 columns, then 4×2 |
 
 The wall takes the smallest limit that fits. The order of the entries does not matter. A tile without `data-size` or with a mistake in it is 1×1. A tile wider than the wall is narrowed to the number of columns.

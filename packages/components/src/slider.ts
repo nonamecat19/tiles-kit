@@ -69,7 +69,9 @@ export function slider(el: HTMLInputElement, options: SliderOptions = {}): Slide
 
   const marks = () => {
     const next = el.nextElementSibling;
-    return next?.localName === 'datalist' && next.id !== '' && next.id === el.getAttribute('list') ? (next as HTMLDataListElement) : null;
+    return next?.localName === 'datalist' && next.id !== '' && next.id === el.getAttribute('list')
+      ? (next as HTMLDataListElement)
+      : null;
   };
   let marked: HTMLElement[] = [];
   const update = () => {
@@ -135,9 +137,13 @@ export function slider(el: HTMLInputElement, options: SliderOptions = {}): Slide
 
   el.addEventListener('input', update, { signal });
   el.addEventListener('change', update, { signal });
-  doc.addEventListener('reset', (e) => {
-    if (e.target === el.form) setTimeout(update);
-  }, { signal });
+  doc.addEventListener(
+    'reset',
+    (e) => {
+      if (e.target === el.form) setTimeout(update);
+    },
+    { signal },
+  );
   doc.defaultView?.addEventListener('pageshow', update, { signal });
 
   const api: Slider = {

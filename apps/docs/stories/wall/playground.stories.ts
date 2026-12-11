@@ -14,13 +14,58 @@ import { factsOf, followStage, resizable, shuffle } from './kit/tools.ts';
 import './kit/kit.css';
 
 const LETTERS: Record<string, string> = {
-  clock: 'c', date: 'd', mail: 'm', new: 'n', sky: 's', music: 'u', play: 'p', cpu: 'r',
-  tasks: 't', add: 'a', theme: 'h', build: 'b', vol: 'v', edit: 'e',
+  clock: 'c',
+  date: 'd',
+  mail: 'm',
+  new: 'n',
+  sky: 's',
+  music: 'u',
+  play: 'p',
+  cpu: 'r',
+  tasks: 't',
+  add: 'a',
+  theme: 'h',
+  build: 'b',
+  vol: 'v',
+  edit: 'e',
 };
 
 const AREAS = {
-  4: ['cccc', 'cccc', 'ccdd', 'mmrr', 'mnrr', 'ssss', 'ssss', 'uuuu', 'uuup', 'tttt', 'tttt', 'ttta', 'hhhh', 'hhhh', 'bbbb', 'bbbb', 'bbbb', 'vvvv', 'vvvv', 'eeee'],
-  8: ['ccccccmm', 'ccccccmm', 'ccccddmn', 'uuuussss', 'uuupssss', 'ttttbbbb', 'ttttbbbb', 'tttabbbb', 'rrhhhvvv', 'rrhhhvvv', 'eeeeeeee'],
+  4: [
+    'cccc',
+    'cccc',
+    'ccdd',
+    'mmrr',
+    'mnrr',
+    'ssss',
+    'ssss',
+    'uuuu',
+    'uuup',
+    'tttt',
+    'tttt',
+    'ttta',
+    'hhhh',
+    'hhhh',
+    'bbbb',
+    'bbbb',
+    'bbbb',
+    'vvvv',
+    'vvvv',
+    'eeee',
+  ],
+  8: [
+    'ccccccmm',
+    'ccccccmm',
+    'ccccddmn',
+    'uuuussss',
+    'uuupssss',
+    'ttttbbbb',
+    'ttttbbbb',
+    'tttabbbb',
+    'rrhhhvvv',
+    'rrhhhvvv',
+    'eeeeeeee',
+  ],
 };
 
 const shown = (args: WallOptions): WallOptions => {
@@ -37,7 +82,8 @@ function playground(args: WallOptions): Mounted<WallOptions> {
     onMode: setGlobalMode,
   });
   const el = demo.querySelector<HTMLElement>('[data-wall]')!;
-  for (const node of el.querySelectorAll<HTMLElement>('[data-tile]')) node.dataset['area'] = LETTERS[node.dataset['tile']!]!;
+  for (const node of el.querySelectorAll<HTMLElement>('[data-tile]'))
+    node.dataset['area'] = LETTERS[node.dataset['tile']!]!;
   const api = demo.demo.wall;
   const log = eventLog();
   const info = facts();
@@ -66,10 +112,27 @@ function playground(args: WallOptions): Mounted<WallOptions> {
     element: lab({
       label: 'Playground',
       stage: [
-        h('div', { class: 'lab-row' }, button('Shuffle', () => shuffle(api)), button('Starting order', () => void api.load(start), true), editing.element),
+        h(
+          'div',
+          { class: 'lab-row' },
+          button('Shuffle', () => shuffle(api)),
+          button('Starting order', () => void api.load(start), true),
+          editing.element,
+        ),
         resizable(h('div', { class: 'wk-demo' }, demo)),
       ],
-      output: [info.element, log.element, h('div', { class: 'wk-grid', style: '--wk-min:420px' }, js.element, iife.element, attributes.element, variables.element)],
+      output: [
+        info.element,
+        log.element,
+        h(
+          'div',
+          { class: 'wk-grid', style: '--wk-min:420px' },
+          js.element,
+          iife.element,
+          attributes.element,
+          variables.element,
+        ),
+      ],
     }),
     update(changed, all) {
       paint(all);
@@ -86,7 +149,10 @@ const meta: Meta<WallOptions> = {
   title: 'Wall/Playground',
   id: 'wall-playground',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'lab' }, docs: codeOf<WallOptions>((args) => scriptCode(shown(args) as Record<string, unknown>), 'ts') },
+  parameters: {
+    tilesKit: { surface: 'lab' },
+    docs: codeOf<WallOptions>((args) => scriptCode(shown(args) as Record<string, unknown>), 'ts'),
+  },
   argTypes: wallArgTypes,
   render: live(playground),
 };

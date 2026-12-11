@@ -14,19 +14,19 @@ import type { Wall, WallOptions, WallInfo, WallEvents, Labels, Settings, Saved }
 
 Creates a wall on an element and returns a `Wall`. If the wall already exists, returns it and applies `options`.
 
-| Member | Returns | What it does |
-| --- | --- | --- |
-| `element` | `HTMLElement` | The wall element |
-| `editing` | `boolean` | Whether editing is on |
-| `focused` | `string` or `null` | `id` of the expanded tile |
-| `set(options)` | `Wall` | Changes the options you pass. A key with the value `undefined` goes back to the attribute, variable or default value |
-| `edit(on?)` | `Wall` | Turns [editing](?path=/docs/wall-editing--docs) on or off. Toggles it without an argument |
-| `focus(id)` | `Wall` | [Expands](?path=/docs/wall-focus--docs) a tile, `null` collapses it |
-| `save()` | `Saved` | The order and the changed sizes |
-| `load(saved)` | `Wall` | Applies a [saved state](?path=/docs/wall-saving--docs). `null` restores the original order and sizes |
-| `info()` | `WallInfo` or `null` | The current layout. `null` until the wall has had a width |
-| `refresh()` | `Wall` | Reads the markup and CSS variables again |
-| `destroy()` | nothing | Removes the wall and restores the markup, except for the order of the nodes |
+| Member         | Returns              | What it does                                                                                                         |
+| -------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `element`      | `HTMLElement`        | The wall element                                                                                                     |
+| `editing`      | `boolean`            | Whether editing is on                                                                                                |
+| `focused`      | `string` or `null`   | `id` of the expanded tile                                                                                            |
+| `set(options)` | `Wall`               | Changes the options you pass. A key with the value `undefined` goes back to the attribute, variable or default value |
+| `edit(on?)`    | `Wall`               | Turns [editing](?path=/docs/wall-editing--docs) on or off. Toggles it without an argument                            |
+| `focus(id)`    | `Wall`               | [Expands](?path=/docs/wall-focus--docs) a tile, `null` collapses it                                                  |
+| `save()`       | `Saved`              | The order and the changed sizes                                                                                      |
+| `load(saved)`  | `Wall`               | Applies a [saved state](?path=/docs/wall-saving--docs). `null` restores the original order and sizes                 |
+| `info()`       | `WallInfo` or `null` | The current layout. `null` until the wall has had a width                                                            |
+| `refresh()`    | `Wall`               | Reads the markup and CSS variables again                                                                             |
+| `destroy()`    | nothing              | Removes the wall and restores the markup, except for the order of the nodes                                          |
 
 ## Options
 
@@ -52,12 +52,12 @@ Write numbers in attributes without units: `data-gap="16"`. Units are not conver
 
 Every setting has both an attribute and a variable. The exceptions:
 
-| Option | Attribute | Variable |
-| --- | --- | --- |
-| `cols` | none | none |
-| `breaks` | `data-breaks="0:4 560:6"` | none |
-| `areas` | `data-areas="4:aabb/ccde"`, with a vertical bar in place of `/` | none |
-| `labels` | none | none |
+| Option   | Attribute                                                       | Variable |
+| -------- | --------------------------------------------------------------- | -------- |
+| `cols`   | none                                                            | none     |
+| `breaks` | `data-breaks="0:4 560:6"`                                       | none     |
+| `areas`  | `data-areas="4:aabb/ccde"`, with a vertical bar in place of `/` | none     |
+| `labels` | none                                                            | none     |
 
 ## Events
 
@@ -65,13 +65,13 @@ The wall element dispatches the events. They do not bubble, so listen on that el
 
 <Canvas of={Stories.Events} />
 
-| Event | `event.detail` | When | `preventDefault()` |
-| --- | --- | --- | --- |
-| `tk-layout` | `WallInfo` | After every rebuild, even with the same result | no effect |
-| `tk-break` | `{ from: number, to: number }` | The number of columns changed. Comes after `tk-layout`, not sent during creation | no effect |
-| `tk-rest` | `null` | Motion has ended. Not sent after an instant rebuild | no effect |
-| `tk-order` | `{ order: string[] }` | The tile order differs from the DOM: after a drag, an arrow key or `load()` | The wall does not move the nodes |
-| `tk-error` | `{ error: Error }` | An impossible `areas` plan or two identical `id` values | No warning in the console |
+| Event       | `event.detail`                 | When                                                                             | `preventDefault()`               |
+| ----------- | ------------------------------ | -------------------------------------------------------------------------------- | -------------------------------- |
+| `tk-layout` | `WallInfo`                     | After every rebuild, even with the same result                                   | no effect                        |
+| `tk-break`  | `{ from: number, to: number }` | The number of columns changed. Comes after `tk-layout`, not sent during creation | no effect                        |
+| `tk-rest`   | `null`                         | Motion has ended. Not sent after an instant rebuild                              | no effect                        |
+| `tk-order`  | `{ order: string[] }`          | The tile order differs from the DOM: after a drag, an arrow key or `load()`      | The wall does not move the nodes |
+| `tk-error`  | `{ error: Error }`             | An impossible `areas` plan or two identical `id` values                          | No warning in the console        |
 
 The event types are collected in `WallEvents`:
 
@@ -86,89 +86,89 @@ el.addEventListener('tk-order', (event) => {
 
 ### WallInfo
 
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `cols`, `rows` | `number` | Grid size |
-| `cell`, `cellHeight` | `number` | Cell size in pixels |
-| `gap` | `number` | Gap |
-| `r` | `number` | Radius after it is limited to half a cell |
-| `joint` | `number` | Corner radius next to a neighbor |
-| `concave` | `number` | Radius of the concave corner of a cut |
-| `width`, `height` | `number` | Wall size |
-| `order` | `string[]` | Tile order |
-| `missing` | `string[]` | Tiles with no place in the `areas` plan |
-| `items` | `Record<string, WallItem>` | For each tile, `x`, `y`, `w`, `h` in cells and `host`: the `id` of the host or `null` |
+| Field                | Type                       | Meaning                                                                               |
+| -------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| `cols`, `rows`       | `number`                   | Grid size                                                                             |
+| `cell`, `cellHeight` | `number`                   | Cell size in pixels                                                                   |
+| `gap`                | `number`                   | Gap                                                                                   |
+| `r`                  | `number`                   | Radius after it is limited to half a cell                                             |
+| `joint`              | `number`                   | Corner radius next to a neighbor                                                      |
+| `concave`            | `number`                   | Radius of the concave corner of a cut                                                 |
+| `width`, `height`    | `number`                   | Wall size                                                                             |
+| `order`              | `string[]`                 | Tile order                                                                            |
+| `missing`            | `string[]`                 | Tiles with no place in the `areas` plan                                               |
+| `items`              | `Record<string, WallItem>` | For each tile, `x`, `y`, `w`, `h` in cells and `host`: the `id` of the host or `null` |
 
 ## Attributes in the markup
 
-| Attribute | Where | Meaning |
-| --- | --- | --- |
-| `data-wall` | container | Marks the wall. Before initialization CSS shows it as a plain grid |
-| `data-tile` | tile, a direct child of the wall | Unique `id` |
-| `data-size` | tile | [Size](?path=/docs/wall-sizes--docs), for example `6x3 4:4x2` |
-| `data-size-plain` | tile | Size for `nest: 'plain'` |
-| `data-cut` | tile | [Cuts](?path=/docs/wall-nesting--docs), for example `br:2x1 tl:1x1` |
-| `data-slot` | tile | `id` of the host |
-| `data-area` | tile | The character of an area in the [plan](?path=/docs/wall-layouts--docs) |
-| `data-tone` | tile | `a`, `b`, `c` or `d`. The theme sets their colors |
-| `data-mat` | tile | [Material](?path=/docs/materials--docs) |
-| `data-label` | tile | Name for screen readers |
-| `data-in` | tile content | Fills the whole tile, has `--tk-pad` padding, is clipped to the outline |
-| `data-free` | inside a tile | Works in edit mode too |
-| `data-grip` | wall | Your own resize handle |
-| `data-scene` | background layer | `windows` shows the layer only through `window` tiles |
-| `data-depth` | layer in a scene | Shifts by `--d` |
+| Attribute         | Where                            | Meaning                                                                 |
+| ----------------- | -------------------------------- | ----------------------------------------------------------------------- |
+| `data-wall`       | container                        | Marks the wall. Before initialization CSS shows it as a plain grid      |
+| `data-tile`       | tile, a direct child of the wall | Unique `id`                                                             |
+| `data-size`       | tile                             | [Size](?path=/docs/wall-sizes--docs), for example `6x3 4:4x2`           |
+| `data-size-plain` | tile                             | Size for `nest: 'plain'`                                                |
+| `data-cut`        | tile                             | [Cuts](?path=/docs/wall-nesting--docs), for example `br:2x1 tl:1x1`     |
+| `data-slot`       | tile                             | `id` of the host                                                        |
+| `data-area`       | tile                             | The character of an area in the [plan](?path=/docs/wall-layouts--docs)  |
+| `data-tone`       | tile                             | `a`, `b`, `c` or `d`. The theme sets their colors                       |
+| `data-mat`        | tile                             | [Material](?path=/docs/materials--docs)                                 |
+| `data-label`      | tile                             | Name for screen readers                                                 |
+| `data-in`         | tile content                     | Fills the whole tile, has `--tk-pad` padding, is clipped to the outline |
+| `data-free`       | inside a tile                    | Works in edit mode too                                                  |
+| `data-grip`       | wall                             | Your own resize handle                                                  |
+| `data-scene`      | background layer                 | `windows` shows the layer only through `window` tiles                   |
+| `data-depth`      | layer in a scene                 | Shifts by `--d`                                                         |
 
 The wall sets these attributes itself. You can use them in CSS, but you should not change them:
 
-| Attribute | Where | When |
-| --- | --- | --- |
-| `data-ready` | wall | The tiles are placed |
-| `data-cols` | wall | Number of columns |
-| `data-edit` | wall | Editing is on |
-| `data-drag` | wall | `move` or `size` during a drag |
-| `data-sel` | tile | Selected in edit mode |
-| `data-mark` | tile | Has keyboard focus |
-| `data-full`, `data-away` | tile | Expanded, hidden |
-| `data-alt` | tile | Every third item of the wall, for `--tk-body-alt` |
+| Attribute                | Where | When                                              |
+| ------------------------ | ----- | ------------------------------------------------- |
+| `data-ready`             | wall  | The tiles are placed                              |
+| `data-cols`              | wall  | Number of columns                                 |
+| `data-edit`              | wall  | Editing is on                                     |
+| `data-drag`              | wall  | `move` or `size` during a drag                    |
+| `data-sel`               | tile  | Selected in edit mode                             |
+| `data-mark`              | tile  | Has keyboard focus                                |
+| `data-full`, `data-away` | tile  | Expanded, hidden                                  |
+| `data-alt`               | tile  | Every third item of the wall, for `--tk-body-alt` |
 
 ## CSS variables the core reads
 
 Besides the settings `--tk-gap`, `--tk-r` and others:
 
-| Variable | Where | What it does |
-| --- | --- | --- |
-| `--tk-body` | tile | Tile background, any `background` value |
-| `--tk-body-alt` | tile | Background for `data-alt` |
-| `--tk-rim` | tile | Rim background |
-| `--tk-shadow` | tile | `filter`, usually `drop-shadow()` |
-| `--tk-ink` | tile | Text color |
-| `--tk-pad` | tile | Padding of `[data-in]`, 20 px without the variable |
-| `--tk-press-tile` | tile | Tile shift while `button[data-in]` is pressed |
-| `--tk-press-content` | tile | Content shift while pressed |
-| `--tk-press-shadow` | tile | Shadow while pressed |
-| `--tk-press-time` | tile | Press duration |
-| `--tk-pick` | wall | Color of the handle and of the rim of the selected tile |
-| `--tk-wall-shadow` | wall | `filter` for the whole wall |
-| `--tk-behind` | tile | `backdrop-filter` |
-| `--tk-blur` | tile | Blur for materials, 14 px without the variable |
-| `--tk-window` | tile | `1` makes the tile a window |
-| `--tk-deep` | scene | Depth multiplier |
-| `--d` | `data-depth` layer | Layer depth in pixels |
+| Variable             | Where              | What it does                                            |
+| -------------------- | ------------------ | ------------------------------------------------------- |
+| `--tk-body`          | tile               | Tile background, any `background` value                 |
+| `--tk-body-alt`      | tile               | Background for `data-alt`                               |
+| `--tk-rim`           | tile               | Rim background                                          |
+| `--tk-shadow`        | tile               | `filter`, usually `drop-shadow()`                       |
+| `--tk-ink`           | tile               | Text color                                              |
+| `--tk-pad`           | tile               | Padding of `[data-in]`, 20 px without the variable      |
+| `--tk-press-tile`    | tile               | Tile shift while `button[data-in]` is pressed           |
+| `--tk-press-content` | tile               | Content shift while pressed                             |
+| `--tk-press-shadow`  | tile               | Shadow while pressed                                    |
+| `--tk-press-time`    | tile               | Press duration                                          |
+| `--tk-pick`          | wall               | Color of the handle and of the rim of the selected tile |
+| `--tk-wall-shadow`   | wall               | `filter` for the whole wall                             |
+| `--tk-behind`        | tile               | `backdrop-filter`                                       |
+| `--tk-blur`          | tile               | Blur for materials, 14 px without the variable          |
+| `--tk-window`        | tile               | `1` makes the tile a window                             |
+| `--tk-deep`          | scene              | Depth multiplier                                        |
+| `--d`                | `data-depth` layer | Layer depth in pixels                                   |
 
 ## CSS variables the core writes
 
-| Variable | Where | Meaning |
-| --- | --- | --- |
-| `--tk-path` | tile | Outline as a `path()` for `clip-path` |
-| `--tk-ring-path` | tile | Rim outline |
-| `--tk-w`, `--tk-h` | tile | Size in cells |
-| `--tk-px`, `--tk-py` | tile | Pointer position relative to the top left corner of the tile |
-| `--tk-r-in` | tile | `--tk-R` minus `--tk-pad`, not less than zero |
-| `--tk-R`, `--tk-G` | wall | Radius and gap after calculation |
-| `--tk-windows` | wall | Outline of all windows |
-| `--tk-mx`, `--tk-my` | `scene()` element | Pointer position from -1 to 1 |
-| `--tk-sy` | `scene()` element | Scroll offset in pixels |
+| Variable             | Where             | Meaning                                                      |
+| -------------------- | ----------------- | ------------------------------------------------------------ |
+| `--tk-path`          | tile              | Outline as a `path()` for `clip-path`                        |
+| `--tk-ring-path`     | tile              | Rim outline                                                  |
+| `--tk-w`, `--tk-h`   | tile              | Size in cells                                                |
+| `--tk-px`, `--tk-py` | tile              | Pointer position relative to the top left corner of the tile |
+| `--tk-r-in`          | tile              | `--tk-R` minus `--tk-pad`, not less than zero                |
+| `--tk-R`, `--tk-G`   | wall              | Radius and gap after calculation                             |
+| `--tk-windows`       | wall              | Outline of all windows                                       |
+| `--tk-mx`, `--tk-my` | `scene()` element | Pointer position from -1 to 1                                |
+| `--tk-sy`            | `scene()` element | Scroll offset in pixels                                      |
 
 ## scene(el, options)
 

@@ -10,13 +10,13 @@ import * as Stories from './materials.stories.ts';
 <Canvas of={Stories.Materials} />
 <Controls of={Stories.Materials} />
 
-| `data-mat` | Background | Blur | Rim |
-| --- | --- | --- | --- |
-| `glass` | white, 12% | `--tk-blur` | light, brighter near the pointer |
-| `frost` | white, 58% | `--tk-blur` × 2.4 | white, 70% |
-| `smoke` | dark, 62% | `--tk-blur` × 1.6 | white, 16% |
-| `line` | none | none | text color |
-| `window` | none, the shared scene shows through | none | same as in the theme |
+| `data-mat` | Background                           | Blur              | Rim                              |
+| ---------- | ------------------------------------ | ----------------- | -------------------------------- |
+| `glass`    | white, 12%                           | `--tk-blur`       | light, brighter near the pointer |
+| `frost`    | white, 58%                           | `--tk-blur` × 2.4 | white, 70%                       |
+| `smoke`    | dark, 62%                            | `--tk-blur` × 1.6 | white, 16%                       |
+| `line`     | none                                 | none              | text color                       |
+| `window`   | none, the shared scene shows through | none              | same as in the theme             |
 
 `--tk-blur` is inherited. You can set it on the wall or on a single tile.
 

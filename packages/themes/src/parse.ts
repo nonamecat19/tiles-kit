@@ -63,7 +63,8 @@ const LIVE_VARS: Record<string, Live> = {
 export const isLive = (name: string): boolean => name in LIVE_VARS || name === '--tk-px' || name === '--tk-py';
 
 function math(text: string): Live {
-  const tokens = text.match(/var\(--[a-z0-9-]+(?:,[^()]*)?\)|calc(?=\()|\d*\.?\d+(?:e-?\d+)?(?:[a-z]+|%)?|[-+*/()]/gi) ?? [];
+  const tokens =
+    text.match(/var\(--[a-z0-9-]+(?:,[^()]*)?\)|calc(?=\()|\d*\.?\d+(?:e-?\d+)?(?:[a-z]+|%)?|[-+*/()]/gi) ?? [];
   if (tokens.join('').replace(/\s+/g, '') !== text.replace(/\s+/g, '')) fail('number', text);
   let i = 0;
   const atom = (): Live => {
@@ -128,10 +129,15 @@ function parsePointer(text: string): PointerNum {
   return m ? { pointer: m[1] as 'x' | 'y', rest: parseNum(m[2] ?? '0') } : parseNum(text);
 }
 
-const hex2 = (n: number) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0');
+const hex2 = (n: number) =>
+  Math.round(Math.min(255, Math.max(0, n)))
+    .toString(16)
+    .padStart(2, '0');
 
 export function isColor(text: string): boolean {
-  return /^(#[0-9a-f]{3,8}|transparent|currentcolor|white|black)$/i.test(text) || /^(rgba?|oklch|color-mix)\(/i.test(text);
+  return (
+    /^(#[0-9a-f]{3,8}|transparent|currentcolor|white|black)$/i.test(text) || /^(rgba?|oklch|color-mix)\(/i.test(text)
+  );
 }
 
 export function parseColor(text: string): Color {
@@ -188,7 +194,10 @@ function parseStops(parts: string[]): Stop[] {
 }
 
 const SIDES: Record<string, number> = { 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270 };
-const CENTER: [Num, Num] = [{ base: 0, pct: 50 }, { base: 0, pct: 50 }];
+const CENTER: [Num, Num] = [
+  { base: 0, pct: 50 },
+  { base: 0, pct: 50 },
+];
 
 function parsePlace(text: string): [PointerNum, PointerNum] {
   const p = split(text, ' ').map((v) => (v === 'center' ? CENTER[0] : parsePointer(v)));
@@ -209,11 +218,19 @@ function parsePaint(text: string): Paint {
   if (m[2] === 'linear') return { type: 'linear', angle: own ? (SIDES[lead] ?? parseNum(lead)) : 180, stops, repeat };
   const [before = '', place] = lead.split(/\s*\bat\s+/);
   const at = place ? parsePlace(place) : CENTER;
-  if (m[2] === 'conic') return { type: 'conic', from: before ? parseNum(before.replace(/^from\s+/, '')) : 0, at, stops, repeat };
+  if (m[2] === 'conic')
+    return { type: 'conic', from: before ? parseNum(before.replace(/^from\s+/, '')) : 0, at, stops, repeat };
   const words = split(before, ' ');
   const sizes = words.filter((w) => w !== 'circle' && w !== 'ellipse' && w !== 'farthest-corner').map(parseNum);
   const shape = words.includes('circle') || sizes.length === 1 ? 'circle' : 'ellipse';
-  return { type: 'radial', shape, size: sizes.length ? [sizes[0]!, sizes[1] ?? sizes[0]!] : 'farthest-corner', at, stops, repeat };
+  return {
+    type: 'radial',
+    shape,
+    size: sizes.length ? [sizes[0]!, sizes[1] ?? sizes[0]!] : 'farthest-corner',
+    at,
+    stops,
+    repeat,
+  };
 }
 
 export function parseFill(text: string): FillLayer[] {
@@ -244,7 +261,12 @@ export function parseDropShadows(text: string): DropShadow[] {
     const words = split(f.body, ' ');
     const color = words.find(isColor);
     const n = words.filter((w) => w !== color);
-    return { dx: parseNum(n[0]!), dy: parseNum(n[1]!), blur: n[2] ? parseFixed(n[2]) : 0, color: color ? parseColor(color) : { ink: 1 } };
+    return {
+      dx: parseNum(n[0]!),
+      dy: parseNum(n[1]!),
+      blur: n[2] ? parseFixed(n[2]) : 0,
+      color: color ? parseColor(color) : { ink: 1 },
+    };
   });
 }
 

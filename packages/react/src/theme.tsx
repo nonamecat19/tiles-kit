@@ -8,4 +8,6 @@ export interface ThemeProps extends ComponentProps<'div'> {
   mode?: 'light' | 'dark' | undefined;
 }
 
-export const Theme = ({ name, mode = 'light', ...rest }: ThemeProps) => <div {...rest} data-theme={name} data-mode={mode} />;
+export const Theme = ({ name, mode = 'light', ...rest }: ThemeProps) => (
+  <div {...rest} data-theme={name} data-mode={mode} />
+);

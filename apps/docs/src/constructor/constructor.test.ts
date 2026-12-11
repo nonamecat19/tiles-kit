@@ -2,7 +2,16 @@ import { chromium } from 'playwright-core';
 import type { Browser, Page } from 'playwright-core';
 import { extendTheme, presets, themeToCss, baseCss } from '@tiles-kit/themes';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { ALL_TOKENS, CONTROL_TOKENS, PAGE_TOKENS, TILE_TOKENS, TYPE_TOKENS, WALL_TOKENS, customTokens, placements } from '../demo/tokens';
+import {
+  ALL_TOKENS,
+  CONTROL_TOKENS,
+  PAGE_TOKENS,
+  TILE_TOKENS,
+  TYPE_TOKENS,
+  WALL_TOKENS,
+  customTokens,
+  placements,
+} from '../demo/tokens';
 import { THEME_NOTES } from '../demo/themes';
 import { history } from './history';
 import { cssDiff, jsonDiff, tsDiff } from './output';
@@ -48,7 +57,10 @@ test('state survives the address', () => {
 
 test('a shared state cannot carry foreign CSS', () => {
   const raw = (vars: object) => btoa(JSON.stringify(['masonry', { vars }, {}]));
-  expect(decode(raw({ '--tk-ground': 'red}*{color:red', '--tk-ink': 'url(https://x.y)', color: 'red', '--tk-gap': '4px' })).light).toEqual({ vars: { '--tk-gap': '4px' } });
+  expect(
+    decode(raw({ '--tk-ground': 'red}*{color:red', '--tk-ink': 'url(https://x.y)', color: 'red', '--tk-gap': '4px' }))
+      .light,
+  ).toEqual({ vars: { '--tk-gap': '4px' } });
   expect(decode(btoa(JSON.stringify(['__proto__', {}, {}])))).toEqual(design());
 });
 
@@ -73,7 +85,9 @@ test('code holds only the changes', () => {
   const state = change(design('noon'), { kind: 'vars', mode: 'light' }, '--tk-gap', '4px');
   expect(cssDiff(state)).toBe('[data-theme="noon"] {\n  --tk-gap: 4px;\n}\n');
   expect(JSON.parse(jsonDiff(state, 'mine'))).toEqual({ name: 'mine', vars: { '--tk-gap': '4px' } });
-  expect(tsDiff(state, 'mine')).toContain("extendTheme(presets.noon, {\n  name: 'mine',\n  vars: {\n    '--tk-gap': '4px',");
+  expect(tsDiff(state, 'mine')).toContain(
+    "extendTheme(presets.noon, {\n  name: 'mine',\n  vars: {\n    '--tk-gap': '4px',",
+  );
 });
 
 test('undo joins one drag into one step', () => {
@@ -103,12 +117,24 @@ describe('CSS changes placed after the preset equal the extended theme', () => {
     const preset = presets[name]!;
     const state = edited(name);
     const whole = extendTheme(build(state), { name });
-    const names = [...new Set([...placements(whole).flatMap(({ vars }) => Object.keys(vars)), ...Object.keys(ALL_TOKENS)])];
+    const names = [
+      ...new Set([...placements(whole).flatMap(({ vars }) => Object.keys(vars)), ...Object.keys(ALL_TOKENS)]),
+    ];
     const read = async (css: string) => {
-      const tiles = ['a', 'b', 'c', 'd'].flatMap((tone) => [`<i data-tile data-tone="${tone}"></i>`, `<i data-tile data-slot="x" data-tone="${tone}"></i>`]).join('');
-      await page.setContent(`<style>${css}</style>${['light', 'dark'].map((mode) => `<div data-theme="${name}" data-mode="${mode}">${tiles}</div>`).join('')}`);
+      const tiles = ['a', 'b', 'c', 'd']
+        .flatMap((tone) => [
+          `<i data-tile data-tone="${tone}"></i>`,
+          `<i data-tile data-slot="x" data-tone="${tone}"></i>`,
+        ])
+        .join('');
+      await page.setContent(
+        `<style>${css}</style>${['light', 'dark'].map((mode) => `<div data-theme="${name}" data-mode="${mode}">${tiles}</div>`).join('')}`,
+      );
       return page.evaluate(
-        (list) => [...document.querySelectorAll('[data-theme],[data-tile]')].map((el) => list.map((token) => `${token}: ${getComputedStyle(el).getPropertyValue(token).trim()}`)),
+        (list) =>
+          [...document.querySelectorAll('[data-theme],[data-tile]')].map((el) =>
+            list.map((token) => `${token}: ${getComputedStyle(el).getPropertyValue(token).trim()}`),
+          ),
         names,
       );
     };

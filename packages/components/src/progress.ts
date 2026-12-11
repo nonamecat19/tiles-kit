@@ -18,13 +18,15 @@ export function progress(el: HTMLElement, options: ProgressOptions = {}): Progre
   const old = known.get(el);
   if (old) return old;
   const native = el instanceof HTMLProgressElement ? el : null;
-  if (!native && el.getAttribute('role') !== 'progressbar') throw new Error('tiles-kit: progress needs a <progress> or an element with role="progressbar"');
+  if (!native && el.getAttribute('role') !== 'progressbar')
+    throw new Error('tiles-kit: progress needs a <progress> or an element with role="progressbar"');
 
   const format = options.format ?? { style: 'percent', maximumFractionDigits: 0 };
   const locale = options.locale ?? (el.ownerDocument.documentElement.lang || undefined);
   const numbers = typeof format === 'function' ? null : new Intl.NumberFormat(locale, format);
   const share = typeof format !== 'function' && format.style === 'percent';
-  const out = (native ? el.closest('[data-tk="measure"]') : el)?.querySelector<HTMLElement>('[data-part="value"]') ?? null;
+  const out =
+    (native ? el.closest('[data-tk="measure"]') : el)?.querySelector<HTMLElement>('[data-part="value"]') ?? null;
   const text = out?.textContent ?? '';
   const before = NAMES.map((name) => [name, el.getAttribute(name)] as const);
   const painted = el.style.getPropertyValue('--tk-progress');
@@ -62,7 +64,12 @@ export function progress(el: HTMLElement, options: ProgressOptions = {}): Progre
       }
       if (now === null) el.style.removeProperty('--tk-progress');
       else el.style.setProperty('--tk-progress', String(now / top));
-      const words = now === null ? (options.waiting ?? '') : typeof format === 'function' ? format(now, top) : numbers!.format(share ? now / top : now);
+      const words =
+        now === null
+          ? (options.waiting ?? '')
+          : typeof format === 'function'
+            ? format(now, top)
+            : numbers!.format(share ? now / top : now);
       restore('aria-valuetext', words || null);
       if (out && out.textContent !== words) out.textContent = words;
     },

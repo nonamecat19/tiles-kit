@@ -1,6 +1,16 @@
 import { DEFAULTS } from '@tiles-kit/core';
 import { baseCss, presets } from '@tiles-kit/themes';
-import type { ControlToken, Layer, PageToken, Preset, TileToken, Token, TypeToken, Vars, WallToken } from '@tiles-kit/themes';
+import type {
+  ControlToken,
+  Layer,
+  PageToken,
+  Preset,
+  TileToken,
+  Token,
+  TypeToken,
+  Vars,
+  WallToken,
+} from '@tiles-kit/themes';
 
 export interface TokenInfo {
   about: string;
@@ -18,15 +28,38 @@ export const WALL_TOKENS: Group<WallToken> = {
   '--tk-gap': { about: 'Gap between tiles.', unit: PX },
   '--tk-r': { about: 'Radius of a tile’s outer corner. At most half a cell.', unit: PX },
   '--tk-corner': { about: 'Corner shape: arc, squircle or bevel.', unit: '`round`, `squircle`, `bevel`' },
-  '--tk-joint': { about: 'Radius of a corner that has a neighbor. `equal` uses the same radius as the outer corner, `gap` equals the gap.', unit: '`equal`, `gap` or px' },
-  '--tk-nest': { about: 'How a guest tile sits: in a cut, on top of the host, or as an ordinary tile in the grid.', unit: '`cut`, `inset`, `plain`' },
-  '--tk-inset': { about: 'Distance from a guest tile to the host’s edges. Works only with `--tk-nest: inset`.', unit: PX },
-  '--tk-seat': { about: 'Guest corners: sharing a center with the host’s corner, or fully round. Works only with `--tk-nest: inset`.', unit: '`concentric`, `round`' },
+  '--tk-joint': {
+    about:
+      'Radius of a corner that has a neighbor. `equal` uses the same radius as the outer corner, `gap` equals the gap.',
+    unit: '`equal`, `gap` or px',
+  },
+  '--tk-nest': {
+    about: 'How a guest tile sits: in a cut, on top of the host, or as an ordinary tile in the grid.',
+    unit: '`cut`, `inset`, `plain`',
+  },
+  '--tk-inset': {
+    about: 'Distance from a guest tile to the host’s edges. Works only with `--tk-nest: inset`.',
+    unit: PX,
+  },
+  '--tk-seat': {
+    about:
+      'Guest corners: sharing a center with the host’s corner, or fully round. Works only with `--tk-nest: inset`.',
+    unit: '`concentric`, `round`',
+  },
   '--tk-stiff': { about: 'Spring stiffness. A larger number means faster motion.', unit: 'number' },
-  '--tk-damp': { about: 'Spring damping. `1` stops the motion without oscillation, smaller numbers add bounce.', unit: 'number from 0 to 1' },
-  '--tk-stretch': { about: 'How far the leading edge of a tile runs ahead of the trailing one. `0` turns stretch off.', unit: 'number from 0 to 1' },
+  '--tk-damp': {
+    about: 'Spring damping. `1` stops the motion without oscillation, smaller numbers add bounce.',
+    unit: 'number from 0 to 1',
+  },
+  '--tk-stretch': {
+    about: 'How far the leading edge of a tile runs ahead of the trailing one. `0` turns stretch off.',
+    unit: 'number from 0 to 1',
+  },
   '--tk-stagger': { about: 'Delay per cell from the top left corner during a rearrangement.', unit: 'ms, no unit' },
-  '--tk-travel': { about: 'How a tile gets to its new place: it glides, shrinks slightly at speed, or folds up and unfolds there.', unit: '`glide`, `lift`, `fold`' },
+  '--tk-travel': {
+    about: 'How a tile gets to its new place: it glides, shrinks slightly at speed, or folds up and unfolds there.',
+    unit: '`glide`, `lift`, `fold`',
+  },
   '--tk-quant': { about: 'Step in which edges move. `0` gives smooth motion.', unit: PX },
   '--tk-tilt': { about: 'Tile tilt toward the pointer. `0` turns tilt off.', unit: 'degrees, no unit' },
   '--tk-ring': { about: 'Width of the rim painted by `--tk-rim`.', unit: PX },
@@ -36,8 +69,15 @@ export const WALL_TOKENS: Group<WallToken> = {
 export const PAGE_TOKENS: Group<PageToken> = {
   '--tk-ground': { about: 'Page color behind the wall.', unit: COLOR, fallback: 'the theme must set it' },
   '--tk-ink0': { about: 'Text color on the page, outside tiles.', unit: COLOR, fallback: 'the theme must set it' },
-  '--tk-pick': { about: 'Color of the selected tile and the resize grip in edit mode.', unit: COLOR, fallback: 'the theme must set it' },
-  '--tk-wall-shadow': { about: 'One shadow for the whole wall. It does not fall on neighboring tiles.', unit: 'chain of `drop-shadow()`' },
+  '--tk-pick': {
+    about: 'Color of the selected tile and the resize grip in edit mode.',
+    unit: COLOR,
+    fallback: 'the theme must set it',
+  },
+  '--tk-wall-shadow': {
+    about: 'One shadow for the whole wall. It does not fall on neighboring tiles.',
+    unit: 'chain of `drop-shadow()`',
+  },
   '--tk-hue': { about: 'Hue from which a theme can compute its colors.', unit: 'degrees, no unit' },
 };
 
@@ -48,24 +88,43 @@ export const TYPE_TOKENS: Group<TypeToken> = {
   '--tk-num': { about: 'Font of large numbers.', unit: 'font list' },
   '--tk-num-weight': { about: 'Weight of large numbers.', unit: 'number' },
   '--tk-num-space': { about: 'Letter spacing in large numbers.', unit: 'em' },
-  '--tk-num-scale': { about: 'Size multiplier for large numbers. Needed because fonts differ in width.', unit: 'number' },
+  '--tk-num-scale': {
+    about: 'Size multiplier for large numbers. Needed because fonts differ in width.',
+    unit: 'number',
+  },
   '--tk-num-ink': { about: 'Color of large numbers.', unit: COLOR },
 };
 
 export const TILE_TOKENS: Group<TileToken> = {
   '--tk-body': { about: 'Tile body.', unit: PAINT, fallback: 'none' },
-  '--tk-body-alt': { about: 'Body of every third tile in the markup. Makes neighbors of the same tone differ.', unit: PAINT, fallback: '`--tk-body`' },
+  '--tk-body-alt': {
+    about: 'Body of every third tile in the markup. Makes neighbors of the same tone differ.',
+    unit: PAINT,
+    fallback: '`--tk-body`',
+  },
   '--tk-rim': { about: 'Rim along the tile outline. `--tk-ring` sets its width.', unit: PAINT, fallback: 'none' },
   '--tk-shadow': { about: 'Tile shadow. Cast by the cut shape.', unit: 'chain of `drop-shadow()`', fallback: 'none' },
   '--tk-ink': { about: 'Text color in a tile.', unit: COLOR, fallback: 'the theme must set it' },
   '--tk-mu': { about: 'Color of muted text.', unit: COLOR, fallback: '`--tk-ink`' },
-  '--tk-on': { about: 'Text color on a button that is on. The button itself has the `--tk-ink` color.', unit: COLOR, fallback: '`--tk-ground`' },
-  '--tk-hot': { about: 'Accent: the filled part of a slider, the last bar.', unit: COLOR, fallback: 'the theme must set it' },
+  '--tk-on': {
+    about: 'Text color on a button that is on. The button itself has the `--tk-ink` color.',
+    unit: COLOR,
+    fallback: '`--tk-ground`',
+  },
+  '--tk-hot': {
+    about: 'Accent: the filled part of a slider, the last bar.',
+    unit: COLOR,
+    fallback: 'the theme must set it',
+  },
   '--tk-onhot': { about: 'Color on top of the accent.', unit: COLOR, fallback: 'the theme must set it' },
   '--tk-pad': { about: 'Padding between the content and the tile edges.', unit: PX },
   '--tk-press-tile': { about: 'How far a button tile goes down when pressed.', unit: PX },
   '--tk-press-content': { about: 'How far the content of a button tile goes down.', unit: PX },
-  '--tk-press-shadow': { about: 'Shadow of a pressed tile.', unit: 'chain of `drop-shadow()`', fallback: '`--tk-shadow`' },
+  '--tk-press-shadow': {
+    about: 'Shadow of a pressed tile.',
+    unit: 'chain of `drop-shadow()`',
+    fallback: '`--tk-shadow`',
+  },
   '--tk-press-time': { about: 'Duration of the press.', unit: 's' },
 };
 
@@ -73,7 +132,11 @@ export const CONTROL_TOKENS: Group<ControlToken> = {
   '--tk-track': { about: 'The unfilled part of the slider track.', unit: PAINT },
   '--tk-track-h': { about: 'Track height.', unit: PX },
   '--tk-track-r': { about: 'Track radius.', unit: PX, fallback: 'inner tile radius' },
-  '--tk-range-h': { about: 'Height of the whole slider, that is, of the hit area.', unit: PX, fallback: '`--tk-track-h`' },
+  '--tk-range-h': {
+    about: 'Height of the whole slider, that is, of the hit area.',
+    unit: PX,
+    fallback: '`--tk-track-h`',
+  },
   '--tk-thumb': { about: 'Slider thumb.', unit: PAINT, fallback: '`--tk-onhot`' },
   '--tk-thumb-w': { about: 'Thumb width.', unit: PX },
   '--tk-thumb-h': { about: 'Thumb height.', unit: PX },
@@ -87,14 +150,30 @@ export const CONTROL_TOKENS: Group<ControlToken> = {
   '--tk-check-line': { about: 'Width of the line around the check mark.', unit: PX },
   '--tk-check-shadow': { about: 'Check mark shadow.', unit: '`box-shadow`' },
   '--tk-check-display': { about: 'Whether to show the check mark.', unit: '`block`, `none`' },
-  '--tk-button-on': { about: 'Text color on a solid or pressed button.', unit: COLOR, fallback: '`--tk-on`, then `--tk-ground`' },
+  '--tk-button-on': {
+    about: 'Text color on a solid or pressed button.',
+    unit: COLOR,
+    fallback: '`--tk-on`, then `--tk-ground`',
+  },
   '--tk-button-onhot': { about: 'Text color on an accent button.', unit: COLOR, fallback: '`--tk-onhot`' },
-  '--tk-tint': { about: 'Quiet fill of soft buttons, inputs and other controls.', unit: PAINT, fallback: '5–7% of the text color' },
-  '--tk-plate': { about: 'Solid patch behind the values of sliders, progress bars and charts, for tiles with a pattern.', unit: PAINT, fallback: 'none' },
+  '--tk-tint': {
+    about: 'Quiet fill of soft buttons, inputs and other controls.',
+    unit: PAINT,
+    fallback: '5–7% of the text color',
+  },
+  '--tk-plate': {
+    about: 'Solid patch behind the values of sliders, progress bars and charts, for tiles with a pattern.',
+    unit: PAINT,
+    fallback: 'none',
+  },
   '--tk-field': { about: 'Body of an input.', unit: PAINT, fallback: '`--tk-tint`, then 7% of the text color' },
   '--tk-field-ink': { about: 'Text and outline color of an input.', unit: COLOR, fallback: '`--tk-ink`' },
   '--tk-field-shadow': { about: 'Input shadow, usually an inner one.', unit: '`box-shadow`', fallback: 'none' },
-  '--tk-button-r': { about: 'Radius of small buttons in a tile.', unit: PX, fallback: 'inner tile radius, at most 22px' },
+  '--tk-button-r': {
+    about: 'Radius of small buttons in a tile.',
+    unit: PX,
+    fallback: 'inner tile radius, at most 22px',
+  },
   '--tk-wave-r': { about: 'Radius of the sound wave strokes.', unit: PX },
   '--tk-bar': { about: 'Chart bars.', unit: PAINT },
   '--tk-bar-hot': { about: 'The last bar.', unit: PAINT, fallback: '`--tk-hot`' },
@@ -103,14 +182,40 @@ export const CONTROL_TOKENS: Group<ControlToken> = {
 };
 
 export const GROUPS = [
-  { id: 'wall', title: 'Wall', about: 'The engine reads these variables from the wall. After changing them through `style`, call `refresh()`.', tokens: WALL_TOKENS },
+  {
+    id: 'wall',
+    title: 'Wall',
+    about: 'The engine reads these variables from the wall. After changing them through `style`, call `refresh()`.',
+    tokens: WALL_TOKENS,
+  },
   { id: 'page', title: 'Page', about: 'They work on the element with `data-theme`.', tokens: PAGE_TOKENS },
-  { id: 'type', title: 'Type', about: 'A theme names its fonts but does not load them. The app loads the font files.', tokens: TYPE_TOKENS },
-  { id: 'tile', title: 'Tile', about: 'Can be set for all tiles, for a tone, for guests, or for guests of one tone.', tokens: TILE_TOKENS },
-  { id: 'control', title: 'Controls', about: 'Slider, check mark, buttons, inputs, bars and wave.', tokens: CONTROL_TOKENS },
+  {
+    id: 'type',
+    title: 'Type',
+    about: 'A theme names its fonts but does not load them. The app loads the font files.',
+    tokens: TYPE_TOKENS,
+  },
+  {
+    id: 'tile',
+    title: 'Tile',
+    about: 'Can be set for all tiles, for a tone, for guests, or for guests of one tone.',
+    tokens: TILE_TOKENS,
+  },
+  {
+    id: 'control',
+    title: 'Controls',
+    about: 'Slider, check mark, buttons, inputs, bars and wave.',
+    tokens: CONTROL_TOKENS,
+  },
 ] as const;
 
-export const ALL_TOKENS: Record<Token, TokenInfo> = { ...WALL_TOKENS, ...PAGE_TOKENS, ...TYPE_TOKENS, ...TILE_TOKENS, ...CONTROL_TOKENS };
+export const ALL_TOKENS: Record<Token, TokenInfo> = {
+  ...WALL_TOKENS,
+  ...PAGE_TOKENS,
+  ...TYPE_TOKENS,
+  ...TILE_TOKENS,
+  ...CONTROL_TOKENS,
+};
 
 export const isToken = (name: string): name is Token => name in ALL_TOKENS;
 
@@ -163,9 +268,13 @@ const parts = (layer: Layer, dark: boolean): Placement[] =>
     ...Object.entries(layer.guestTones ?? {}).map(([tone, vars]) => ({ where: `guest, tone ${tone}`, vars })),
   ].flatMap(({ where, vars }) => (vars ? [{ dark, where, vars }] : []));
 
-export const placements = (preset: Preset): Placement[] => [...parts(preset, false), ...(preset.dark ? parts(preset.dark, true) : [])];
+export const placements = (preset: Preset): Placement[] => [
+  ...parts(preset, false),
+  ...(preset.dark ? parts(preset.dark, true) : []),
+];
 
-export const setsToken = (preset: Preset, token: string): boolean => placements(preset).some(({ vars }) => token in vars);
+export const setsToken = (preset: Preset, token: string): boolean =>
+  placements(preset).some(({ vars }) => token in vars);
 
 export const usedBy = (token: string): Preset[] => Object.values(presets).filter((preset) => setsToken(preset, token));
 

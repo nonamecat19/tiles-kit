@@ -106,7 +106,10 @@ export function plan(input: PlanInput): Plan {
   const { specs, width, settings: t, model } = input;
   const flat = t.nest === 'plain';
   const wanted = input.cols || columnsFor(width, input.breaks);
-  const order = syncOrder(model, specs.map((s) => s.id));
+  const order = syncOrder(
+    model,
+    specs.map((s) => s.id),
+  );
   const byId = new Map(specs.map((s) => [s.id, s]));
   const items = order.map((id): Item => {
     const s = byId.get(id)!;
@@ -153,7 +156,8 @@ export function plan(input: PlanInput): Plan {
         const x = left ? it.x : it.x + it.w - 1;
         const y = top ? it.y : it.y + it.h - 1;
         const c = full ? undefined : it.cut[k];
-        const joined = !!c && near(left ? it.x + c[0] - 1 : it.x + it.w - c[0], top ? it.y + c[1] - 1 : it.y + it.h - c[1]);
+        const joined =
+          !!c && near(left ? it.x + c[0] - 1 : it.x + it.w - c[0], top ? it.y + c[1] - 1 : it.y + it.h - c[1]);
         return {
           r: !full && (near(x + (left ? -1 : 1), y) || near(x, y + (top ? -1 : 1))) ? J : R,
           cut: c ? ([px(c[0]), py(c[1]), joined ? offset(J, g, t.corner) : R, joined ? g : 0] as CutTarget) : blank(),
@@ -209,7 +213,20 @@ export function plan(input: PlanInput): Plan {
   });
 
   return {
-    cols, rows, cw, ch, gap: g, owners, width: Math.max(0, outer[2]), height, R, J, concave: offset(J, g, t.corner),
-    order, targets, missing: board.missing, focused,
+    cols,
+    rows,
+    cw,
+    ch,
+    gap: g,
+    owners,
+    width: Math.max(0, outer[2]),
+    height,
+    R,
+    J,
+    concave: offset(J, g, t.corner),
+    order,
+    targets,
+    missing: board.missing,
+    focused,
   };
 }

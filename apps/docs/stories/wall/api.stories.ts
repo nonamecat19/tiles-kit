@@ -27,8 +27,17 @@ interface PriorityArgs {
   variable: number;
 }
 
-const flag = (description: string, category: string) => ({ description, control: { type: 'boolean' as const }, table: { category, type: { summary: 'boolean' } } });
-const pixels = (description: string, category: string, arg: string) => ({ description, control: { type: 'range' as const, min: 0, max: 40, step: 1 }, if: { arg, eq: true }, table: { category, type: { summary: 'number', detail: 'px' } } });
+const flag = (description: string, category: string) => ({
+  description,
+  control: { type: 'boolean' as const },
+  table: { category, type: { summary: 'boolean' } },
+});
+const pixels = (description: string, category: string, arg: string) => ({
+  description,
+  control: { type: 'range' as const, min: 0, max: 40, step: 1 },
+  if: { arg, eq: true },
+  table: { category, type: { summary: 'number', detail: 'px' } },
+});
 
 const sources = (args: PriorityArgs) => [
   { name: 'set()', on: args.useSet, value: args.set },
@@ -54,7 +63,12 @@ export const Priority: StoryObj<PriorityArgs> = {
   parameters: { docs: codeOf<PriorityArgs>(priorityCode) },
   render: live<PriorityArgs>((args) => {
     const body = h('tbody');
-    const table = h('table', { class: 'lab-table' }, h('thead', {}, h('tr', {}, h('th', {}, 'Source'), h('th', {}, 'Value'), h('th', {}, 'Result'))), body);
+    const table = h(
+      'table',
+      { class: 'lab-table' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Source'), h('th', {}, 'Value'), h('th', {}, 'Result'))),
+      body,
+    );
     const out = facts();
     const apply = (all: PriorityArgs) => {
       made.el.toggleAttribute('data-gap', all.useAttribute);
@@ -63,11 +77,25 @@ export const Priority: StoryObj<PriorityArgs> = {
       made.set({ gap: all.useSet ? all.set : undefined });
       const list = sources(all);
       const winner = list.find((one) => one.on)!;
-      body.replaceChildren(...list.map((one) => h('tr', {}, h('td', {}, one.name), h('td', {}, one.on ? `${one.value} px` : 'not set'), h('td', {}, one === winner ? 'wins' : '—'))));
+      body.replaceChildren(
+        ...list.map((one) =>
+          h(
+            'tr',
+            {},
+            h('td', {}, one.name),
+            h('td', {}, one.on ? `${one.value} px` : 'not set'),
+            h('td', {}, one === winner ? 'wins' : '—'),
+          ),
+        ),
+      );
       out.set({ 'info().gap': made.wall?.info()?.gap ?? '—' });
     };
     const made = box({ html: wallHtml(NINE), options: { cols: 6 }, ready: () => apply(args) });
-    return { element: lab({ label: 'Which source wins', stage: [table, made.element], output: [out.element] }), update: (_, all) => apply(all), destroy: made.destroy };
+    return {
+      element: lab({ label: 'Which source wins', stage: [table, made.element], output: [out.element] }),
+      update: (_, all) => apply(all),
+      destroy: made.destroy,
+    };
   }),
   play: async ({ canvasElement }) => {
     const { el, api } = await ready(canvasElement);
@@ -82,7 +110,13 @@ export const Priority: StoryObj<PriorityArgs> = {
 
 export const Events: StoryObj<WallOptions> = {
   name: 'Live events',
-  parameters: { docs: codeOf(() => "for (const name of ['tk-layout', 'tk-break', 'tk-rest', 'tk-order', 'tk-error']) {\n  el.addEventListener(name, (event) => console.log(name, event.detail));\n}", 'ts') },
+  parameters: {
+    docs: codeOf(
+      () =>
+        "for (const name of ['tk-layout', 'tk-break', 'tk-rest', 'tk-order', 'tk-error']) {\n  el.addEventListener(name, (event) => console.log(name, event.detail));\n}",
+      'ts',
+    ),
+  },
   render: live<WallOptions>(() => {
     const log = eventLog();
     const made = box({ html: wallHtml(NINE), before: log.watch });
@@ -95,9 +129,22 @@ export const Events: StoryObj<WallOptions> = {
             'div',
             { class: 'lab-row' },
             button('load(): tk-order', () => made.run(shuffle), true),
-            button('set(): tk-layout', () => made.run((api) => api.set({ gap: api.info()!.gap === 12 ? 20 : 12 })), true),
-            button('cols: tk-break', () => made.run((api) => api.set({ cols: api.info()!.cols === 4 ? undefined : 4 })), true),
-            button('areas: tk-error', () => made.run((api) => api.set({ layout: 'areas', areas: {} }).set({ layout: undefined, areas: undefined })), true),
+            button(
+              'set(): tk-layout',
+              () => made.run((api) => api.set({ gap: api.info()!.gap === 12 ? 20 : 12 })),
+              true,
+            ),
+            button(
+              'cols: tk-break',
+              () => made.run((api) => api.set({ cols: api.info()!.cols === 4 ? undefined : 4 })),
+              true,
+            ),
+            button(
+              'areas: tk-error',
+              () =>
+                made.run((api) => api.set({ layout: 'areas', areas: {} }).set({ layout: undefined, areas: undefined })),
+              true,
+            ),
             editing.element,
           ),
           resizable(made.element),
@@ -110,7 +157,8 @@ export const Events: StoryObj<WallOptions> = {
   play: async ({ canvasElement }) => {
     const { el, api } = await ready(canvasElement);
     const got: string[] = [];
-    for (const name of ['tk-layout', 'tk-break', 'tk-order', 'tk-error']) el.addEventListener(name, () => got.push(name));
+    for (const name of ['tk-layout', 'tk-break', 'tk-order', 'tk-error'])
+      el.addEventListener(name, () => got.push(name));
     const cols = api.info()!.cols;
     api.set({ cols: cols + 1 }).set({ cols: undefined });
     await expect(got).toEqual(['tk-layout', 'tk-break', 'tk-layout', 'tk-break']);
@@ -136,7 +184,19 @@ const { if: _rows, ...rows } = wallArgTypes.rows;
 export const Options: StoryObj<WallOptions> = {
   name: 'All options',
   tags: ['!dev'],
-  argTypes: { ...wallArgTypes, inset, seat, cell, rows, labels: object('Language', 'Texts for screen readers. You can pass only some of them.', 'Partial<Labels>', 'English') },
+  argTypes: {
+    ...wallArgTypes,
+    inset,
+    seat,
+    cell,
+    rows,
+    labels: object(
+      'Language',
+      'Texts for screen readers. You can pass only some of them.',
+      'Partial<Labels>',
+      'English',
+    ),
+  },
   render: live<WallOptions>((args) => {
     const made = box({ html: wallHtml(NINE), options: args });
     return { element: lab({ label: 'All options', stage: [made.element] }), update: made.set, destroy: made.destroy };

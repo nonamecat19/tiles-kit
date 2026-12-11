@@ -36,15 +36,15 @@ field(note.closest('[data-tk="field"]'));
 textarea(note);
 ```
 
-| Option | Default | Meaning |
-| --- | --- | --- |
-| `max` | `maxlength` of the element | The limit for the counter |
-| `text(used, max)` | English text | Returns the counter text. `max` is `null` without a limit. Use it to translate the counter |
+| Option            | Default                    | Meaning                                                                                    |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------ |
+| `max`             | `maxlength` of the element | The limit for the counter                                                                  |
+| `text(used, max)` | English text               | Returns the counter text. `max` is `null` without a limit. Use it to translate the counter |
 
-| Method | Meaning |
-| --- | --- |
-| `update()` | Counts and measures again. Call it after you set `value` from code |
-| `destroy()` | Removes the behavior and restores the markup |
+| Method      | Meaning                                                            |
+| ----------- | ------------------------------------------------------------------ |
+| `update()`  | Counts and measures again. Call it after you set `value` from code |
+| `destroy()` | Removes the behavior and restores the markup                       |
 
 ## Counter
 
@@ -67,20 +67,20 @@ A disabled textarea cannot be resized. A read-only one can, and its text can be 
 
 ## Attributes
 
-| Attribute | Values | Meaning |
-| --- | --- | --- |
-| `data-tk` | `input` | Turns the styles on |
-| `data-rows` | `1` to `10` | The smallest height in lines, 3 by default |
-| `data-scale` | `s`, `l` | Smaller or larger text and spacing |
-| `data-part="count"` | on a `<p>` in the field | Place for the counter |
-| `aria-invalid` | `true` | The value has an error. `field()` sets it |
+| Attribute           | Values                  | Meaning                                    |
+| ------------------- | ----------------------- | ------------------------------------------ |
+| `data-tk`           | `input`                 | Turns the styles on                        |
+| `data-rows`         | `1` to `10`             | The smallest height in lines, 3 by default |
+| `data-scale`        | `s`, `l`                | Smaller or larger text and spacing         |
+| `data-part="count"` | on a `<p>` in the field | Place for the counter                      |
+| `aria-invalid`      | `true`                  | The value has an error. `field()` sets it  |
 
 ## Theme variables
 
-| Variable | Meaning | Without it |
-| --- | --- | --- |
-| `--tk-field` | Body of the textarea | A quiet tint of the text color |
-| `--tk-field-ink` | Text, outline and scrollbar color | `--tk-ink` |
-| `--tk-field-shadow` | Shadow, usually an inner one | none |
-| `--tk-button-r` | Corner radius | Inner radius of the tile, at most 22 px |
-| `--tk-mu` | Color of the hint and the counter | The text color |
+| Variable            | Meaning                           | Without it                              |
+| ------------------- | --------------------------------- | --------------------------------------- |
+| `--tk-field`        | Body of the textarea              | A quiet tint of the text color          |
+| `--tk-field-ink`    | Text, outline and scrollbar color | `--tk-ink`                              |
+| `--tk-field-shadow` | Shadow, usually an inner one      | none                                    |
+| `--tk-button-r`     | Corner radius                     | Inner radius of the tile, at most 22 px |
+| `--tk-mu`           | Color of the hint and the counter | The text color                          |

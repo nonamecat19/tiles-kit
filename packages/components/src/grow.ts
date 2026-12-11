@@ -24,7 +24,12 @@ export function readMotion(css: CSSStyleDeclaration): Motion {
     const n = parseFloat(css.getPropertyValue(`--tk-${name}`));
     return Number.isFinite(n) ? n : fallback;
   };
-  return { stiff: read('stiff', 180), damp: read('damp', 0.82), stretch: read('stretch', 0.6), quant: read('quant', 0) };
+  return {
+    stiff: read('stiff', 180),
+    damp: read('damp', 0.82),
+    stretch: read('stretch', 0.6),
+    quant: read('quant', 0),
+  };
 }
 
 export function grow(from: Shape, to: Shape, motion: Motion): Shape[] {

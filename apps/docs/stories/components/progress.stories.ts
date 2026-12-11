@@ -39,7 +39,11 @@ export default meta;
 export const Playground: StoryObj<Args> = {
   args: { label: 'Upload', value: 64, waiting: false, scale: 'm', shape: 'line' },
   argTypes: {
-    label: { control: 'text', description: 'What is running. Always needed.', table: { category: 'Content', type: { summary: 'string' } } },
+    label: {
+      control: 'text',
+      description: 'What is running. Always needed.',
+      table: { category: 'Content', type: { summary: 'string' } },
+    },
     value: range('Content', 'How much is done.', [0, 100, 1], 64, '%'),
     waiting: flag('Content', 'The end is not known: no `value`.', false),
     shape: choice('Look', 'A native `<progress>` or a ring with `role="progressbar"`.', ['line', 'ring'], 'line'),
@@ -53,7 +57,9 @@ export const Playground: StoryObj<Args> = {
     const paint = (now: Args) => {
       api?.destroy();
       element.innerHTML = html(now, id);
-      api = progress(element.querySelector<HTMLElement>('[data-tk="progress"],[data-tk="ring"]')!, { waiting: now.shape === 'line' ? 'Waiting' : '' });
+      api = progress(element.querySelector<HTMLElement>('[data-tk="progress"],[data-tk="ring"]')!, {
+        waiting: now.shape === 'line' ? 'Waiting' : '',
+      });
     };
     paint(args);
     return {
@@ -66,7 +72,9 @@ export const Playground: StoryObj<Args> = {
       destroy: () => api?.destroy(),
     };
   }),
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } } },
+  parameters: {
+    docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } },
+  },
   play: async ({ canvasElement, args }) => {
     const bar = within(canvasElement).getByRole('progressbar', { name: args.label });
     if (!args.waiting && args.shape === 'line') await expect(bar).toHaveAttribute('value', String(args.value));
@@ -96,7 +104,16 @@ export const Live: StoryObj = {
 
 export const Scales: StoryObj = {
   render: () =>
-    `<div class="demo-progress">${[['s', '8 px'], ['m', '14 px'], ['l', '24 px']].map(([scale, name], i) => { const id = unique('scale'); return `<div data-tk="measure"><label for="${id}">${name}</label><span data-part="value">${[30, 55, 80][i]}%</span><progress id="${id}" data-tk="progress"${scaled(scale!)} max="100" value="${[30, 55, 80][i]}"></progress></div>`; }).join('')}</div>`,
+    `<div class="demo-progress">${[
+      ['s', '8 px'],
+      ['m', '14 px'],
+      ['l', '24 px'],
+    ]
+      .map(([scale, name], i) => {
+        const id = unique('scale');
+        return `<div data-tk="measure"><label for="${id}">${name}</label><span data-part="value">${[30, 55, 80][i]}%</span><progress id="${id}" data-tk="progress"${scaled(scale!)} max="100" value="${[30, 55, 80][i]}"></progress></div>`;
+      })
+      .join('')}</div>`,
 };
 
 export const Waiting: StoryObj = {
@@ -108,7 +125,16 @@ export const Waiting: StoryObj = {
 
 export const Ring: StoryObj = {
   render: () =>
-    `<div class="demo-row">${[['s', 25], ['m', 64], ['l', 90]].map(([scale, value]) => `<div data-tk="ring"${scaled(String(scale))} role="progressbar" aria-label="Backup ${scale}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" style="--tk-progress:${Number(value) / 100}"><span data-part="value">${value}%</span></div>`).join('')}</div>`,
+    `<div class="demo-row">${[
+      ['s', 25],
+      ['m', 64],
+      ['l', 90],
+    ]
+      .map(
+        ([scale, value]) =>
+          `<div data-tk="ring"${scaled(String(scale))} role="progressbar" aria-label="Backup ${scale}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" style="--tk-progress:${Number(value) / 100}"><span data-part="value">${value}%</span></div>`,
+      )
+      .join('')}</div>`,
 };
 
 export const Meter: StoryObj = {

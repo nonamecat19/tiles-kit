@@ -90,20 +90,28 @@ export function textarea(el: HTMLTextAreaElement, options: TextareaOptions = {})
     },
   };
 
-  el.addEventListener('input', () => {
-    update();
-    if (!say) return;
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      say.textContent = text(el.value.length, max);
-    }, PAUSE);
-  }, { signal, capture: true });
-  doc.addEventListener('reset', (e) => {
-    if (e.target !== el.form) return;
-    clearTimeout(timer);
-    if (say) say.textContent = '';
-    setTimeout(update);
-  }, { signal });
+  el.addEventListener(
+    'input',
+    () => {
+      update();
+      if (!say) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        say.textContent = text(el.value.length, max);
+      }, PAUSE);
+    },
+    { signal, capture: true },
+  );
+  doc.addEventListener(
+    'reset',
+    (e) => {
+      if (e.target !== el.form) return;
+      clearTimeout(timer);
+      if (say) say.textContent = '';
+      setTimeout(update);
+    },
+    { signal },
+  );
 
   const watch = grows
     ? new ResizeObserver(() => {

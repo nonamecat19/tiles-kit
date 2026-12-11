@@ -24,7 +24,12 @@ beforeAll(async () => {
         { find: /^@tiles-kit\/components$/, replacement: path('../../components/src/index.ts') },
       ],
     },
-    build: { write: false, minify: false, target: 'es2022', lib: { entry: path('./client.tsx'), name: 'Client', formats: ['iife'], fileName: () => 'client.js' } },
+    build: {
+      write: false,
+      minify: false,
+      target: 'es2022',
+      lib: { entry: path('./client.tsx'), name: 'Client', formats: ['iife'], fileName: () => 'client.js' },
+    },
   });
   script = ((Array.isArray(out) ? out[0] : out) as { output: { code: string }[] }).output[0]!.code;
 }, 60000);
@@ -49,7 +54,9 @@ describe.each(BROWSERS)('react in %s', (name) => {
     const problems: string[] = [];
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
     page.on('pageerror', (e) => problems.push(String(e)));
-    await page.setContent(`<!doctype html><html lang="en"><title>t</title><style>${styles()}</style><div id="app">${html}</div></html>`);
+    await page.setContent(
+      `<!doctype html><html lang="en"><title>t</title><style>${styles()}</style><div id="app">${html}</div></html>`,
+    );
     await page.addScriptTag({ content: script });
     await page.waitForSelector('[data-wall][data-ready]');
     return { page, problems, log: () => page.evaluate('window.log ?? []') };
@@ -71,7 +78,8 @@ describe.each(BROWSERS)('react in %s', (name) => {
 
   test('the wall: React keeps the order, tiles come and go, opening is a prop', async () => {
     const { page, problems } = await open();
-    const dom = () => page.evaluate(`[...document.querySelectorAll('[data-wall]>[data-tile]')].map((e) => e.dataset.tile).join()`);
+    const dom = () =>
+      page.evaluate(`[...document.querySelectorAll('[data-wall]>[data-tile]')].map((e) => e.dataset.tile).join()`);
     await page.locator('[data-tile="clock"]').focus();
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => page.locator('#order').textContent()).toBe('mail,clock,map,notes');
@@ -79,7 +87,10 @@ describe.each(BROWSERS)('react in %s', (name) => {
     expect(await page.evaluate('document.activeElement.dataset.tile')).toBe('clock');
     await press(page, 'swap tiles');
     expect(await dom()).toBe('extra,clock,map,notes');
-    const top = () => page.evaluate(`(() => { const a = document.querySelector('[data-tile=extra]').getBoundingClientRect(), b = document.querySelector('[data-tile=clock]').getBoundingClientRect(); return Math.round(b.left - a.right); })()`);
+    const top = () =>
+      page.evaluate(
+        `(() => { const a = document.querySelector('[data-tile=extra]').getBoundingClientRect(), b = document.querySelector('[data-tile=clock]').getBoundingClientRect(); return Math.round(b.left - a.right); })()`,
+      );
     await expect.poll(top).toBe(12);
     await press(page, 'gap');
     await expect.poll(top).toBe(30);
@@ -170,7 +181,8 @@ describe.each(BROWSERS)('react in %s', (name) => {
 
   test('tabs: the parent can refuse a change, tabs can be replaced', async () => {
     const { page, problems, log } = await open();
-    const chosen = (i: number) => page.locator('[data-tk="tabs"]').nth(i).locator('[aria-selected="true"]').textContent();
+    const chosen = (i: number) =>
+      page.locator('[data-tk="tabs"]').nth(i).locator('[aria-selected="true"]').textContent();
     expect([await chosen(0), await chosen(1)]).toEqual(['size', 'free color']);
     await page.getByRole('tab', { name: 'color', exact: true }).click();
     await expect.poll(() => chosen(0)).toBe('color');

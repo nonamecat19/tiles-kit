@@ -15,7 +15,11 @@ function diff(a, b) {
   let max = 0;
   let off = 0;
   for (let i = 0; i < n * 4; i += 4) {
-    const d = Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2]));
+    const d = Math.max(
+      Math.abs(a.data[i] - b.data[i]),
+      Math.abs(a.data[i + 1] - b.data[i + 1]),
+      Math.abs(a.data[i + 2] - b.data[i + 2]),
+    );
     sum += d;
     max = Math.max(max, d);
     if (d > 3) off++;
@@ -32,8 +36,14 @@ const save = (name, img) => {
 };
 
 const open = async (...args) => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium', args: ['--force-color-profile=srgb', ...args] });
-  return { browser, page: await browser.newPage({ viewport: { width: VIEW.w, height: VIEW.h }, deviceScaleFactor: DPR }) };
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium',
+    args: ['--force-color-profile=srgb', ...args],
+  });
+  return {
+    browser,
+    page: await browser.newPage({ viewport: { width: VIEW.w, height: VIEW.h }, deviceScaleFactor: DPR }),
+  };
 };
 const software = await open();
 const gpu = await open('--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist');
@@ -52,7 +62,10 @@ for (const c of cases) {
   tried.sort((a, b) => a.mean - b.mean);
   save(`${slug}.skia`, tried[0].skia);
   save(`${slug}.diff`, tried[0].image);
-  results[c.name] = { control: !!c.control, tried: tried.map(({ recipe, mean, max, over3 }) => ({ recipe, mean, max, over3 })) };
+  results[c.name] = {
+    control: !!c.control,
+    tried: tried.map(({ recipe, mean, max, over3 }) => ({ recipe, mean, max, over3 })),
+  };
   console.log(c.name);
   for (const t of results[c.name].tried) console.log(`   mean ${t.mean}  max ${t.max}  >3: ${t.over3}%  ${t.recipe}`);
 }
@@ -60,9 +73,24 @@ await Promise.all([software.browser.close(), gpu.browser.close()]);
 
 if (check) {
   const golden = JSON.parse(readFileSync('golden.json', 'utf8'));
-  const worse = Object.entries(results).filter(([name, r]) => !r.control && (!golden[name] || r.tried[0].mean > golden[name].mean + 0.05 || r.tried[0].over3 > golden[name].over3 + 0.1));
+  const worse = Object.entries(results).filter(
+    ([name, r]) =>
+      !r.control &&
+      (!golden[name] || r.tried[0].mean > golden[name].mean + 0.05 || r.tried[0].over3 > golden[name].over3 + 0.1),
+  );
   worse.forEach(([name]) => console.error(`WORSE ${name}`));
   process.exit(worse.length ? 1 : 0);
 } else if (!only) {
-  writeFileSync('golden.json', `${JSON.stringify(Object.fromEntries(Object.entries(results).filter(([, r]) => !r.control).map(([n, r]) => [n, r.tried[0]])), null, 2)}\n`);
+  writeFileSync(
+    'golden.json',
+    `${JSON.stringify(
+      Object.fromEntries(
+        Object.entries(results)
+          .filter(([, r]) => !r.control)
+          .map(([n, r]) => [n, r.tried[0]]),
+      ),
+      null,
+      2,
+    )}\n`,
+  );
 }

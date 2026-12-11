@@ -29,7 +29,9 @@ export function field(el: HTMLElement, options: FieldOptions = {}): Field {
   const existing = el.querySelector<HTMLElement>('[data-part="error"]');
   const error = existing ?? el.ownerDocument.createElement('p');
   const reveal = el.querySelector<HTMLButtonElement>('[data-part="reveal"]');
-  const before = ['id', 'aria-describedby', 'aria-invalid', 'type'].map((name) => [name, control.getAttribute(name)] as const);
+  const before = ['id', 'aria-describedby', 'aria-invalid', 'type'].map(
+    (name) => [name, control.getAttribute(name)] as const,
+  );
   const labelFor = label?.getAttribute('for') ?? null;
   const text = error.textContent;
   let custom: string | null = null;
@@ -92,35 +94,55 @@ export function field(el: HTMLElement, options: FieldOptions = {}): Field {
     },
   };
 
-  control.addEventListener('blur', () => {
-    if (touched || control.value !== '') api.check();
-  }, { signal });
-  control.addEventListener('input', () => {
-    if (custom !== null) {
+  control.addEventListener(
+    'blur',
+    () => {
+      if (touched || control.value !== '') api.check();
+    },
+    { signal },
+  );
+  control.addEventListener(
+    'input',
+    () => {
+      if (custom !== null) {
+        custom = null;
+        control.setCustomValidity('');
+      }
+      if (touched) show(read());
+    },
+    { signal },
+  );
+  control.addEventListener(
+    'invalid',
+    (e) => {
+      e.preventDefault();
+      api.check();
+      const first = control.form?.querySelector<HTMLElement>(':invalid:not(fieldset)');
+      if (!first || first === control) control.focus();
+    },
+    { signal },
+  );
+  control.form?.addEventListener(
+    'reset',
+    () => {
       custom = null;
+      touched = false;
       control.setCustomValidity('');
-    }
-    if (touched) show(read());
-  }, { signal });
-  control.addEventListener('invalid', (e) => {
-    e.preventDefault();
-    api.check();
-    const first = control.form?.querySelector<HTMLElement>(':invalid:not(fieldset)');
-    if (!first || first === control) control.focus();
-  }, { signal });
-  control.form?.addEventListener('reset', () => {
-    custom = null;
-    touched = false;
-    control.setCustomValidity('');
-    show('');
-  }, { signal });
+      show('');
+    },
+    { signal },
+  );
   if (reveal && control instanceof HTMLInputElement) {
     reveal.setAttribute('aria-pressed', 'false');
-    reveal.addEventListener('click', () => {
-      const on = control.type === 'password';
-      control.type = on ? 'text' : 'password';
-      reveal.setAttribute('aria-pressed', String(on));
-    }, { signal });
+    reveal.addEventListener(
+      'click',
+      () => {
+        const on = control.type === 'password';
+        control.type = on ? 'text' : 'password';
+        reveal.setAttribute('aria-pressed', String(on));
+      },
+      { signal },
+    );
   }
 
   if (control.getAttribute('aria-invalid') === 'true' && existing) {

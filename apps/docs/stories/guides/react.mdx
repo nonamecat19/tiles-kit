@@ -26,7 +26,12 @@ import '@tiles-kit/themes/css/base.css';
 import '@tiles-kit/themes/css/masonry.css';
 import { Theme } from '@tiles-kit/react';
 
-const page = { minHeight: '100vh', background: 'var(--tk-ground)', color: 'var(--tk-ink0)', fontFamily: 'var(--tk-font)' };
+const page = {
+  minHeight: '100vh',
+  background: 'var(--tk-ground)',
+  color: 'var(--tk-ink0)',
+  fontFamily: 'var(--tk-font)',
+};
 
 export const Root = () => (
   <Theme name="masonry" mode="light" style={page}>
@@ -45,25 +50,25 @@ export const Root = () => (
 
 ## What there is
 
-| Component | Main props |
-| --- | --- |
-| `Wall` | `options`, `editing`, `opened`, `onOrder`, `onOpened`, `onLayout`, `api` |
-| `Tile` | `id`, `size`, `sizePlain`, `tone`, `cut`, `slot`, `area`, `material`, `label` |
-| `Button` | `look`, `tone`, `scale`, `icon`, `busy`, `pressed` |
-| `Field` | `label`, `hint`, `error`, `message`, `id`, `api` |
-| `Input` | `before`, `after`, `reveal`, `tone`, `scale` |
-| `Textarea` | `count`, `max`, `rows`, `tone`, `scale` |
-| `Select` | `tone`, `scale` |
-| `Slider` | `value`, `min`, `max`, `format`, `marks`, `scale`, `api` |
-| `Checkbox`, `Radio`, `Switch` | `hint`, `scale`; `Checkbox` also has `indeterminate` |
-| `Choices` | `legend`, `hint`, `error`, `message` |
-| `Dialog`, `DialogClose` | `open`, `onClose`, `onSubmit`, `title`, `actions`, `tone`, `scale`, `dismiss`, `form`, `api` |
-| `Tooltip` | `text`, `label`, `side`, `tone`, `delay` |
-| `Notifications`, `useNotifications` | `place`, `max`, `duration`, `tone`, `label`, `closeLabel`, `words` |
-| `Tabs` | `items`, `label`, `selected`, `defaultSelected`, `onChange`, `manual`, `vertical`, `look`, `scale` |
-| `Progress`, `Ring` | `value`, `max`, `label`, `format`, `locale`, `waiting`, `scale` |
-| `List`, `ListRow`, `ListTask` | `look`, `scale`, `empty`; rows: `icon`, `note`, `end`, `href`, `onClick`, `current` |
-| `Bars` | `data`, `label` and the options of [bars()](?path=/docs/components-bars--docs) |
+| Component                           | Main props                                                                                         |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `Wall`                              | `options`, `editing`, `opened`, `onOrder`, `onOpened`, `onLayout`, `api`                           |
+| `Tile`                              | `id`, `size`, `sizePlain`, `tone`, `cut`, `slot`, `area`, `material`, `label`                      |
+| `Button`                            | `look`, `tone`, `scale`, `icon`, `busy`, `pressed`                                                 |
+| `Field`                             | `label`, `hint`, `error`, `message`, `id`, `api`                                                   |
+| `Input`                             | `before`, `after`, `reveal`, `tone`, `scale`                                                       |
+| `Textarea`                          | `count`, `max`, `rows`, `tone`, `scale`                                                            |
+| `Select`                            | `tone`, `scale`                                                                                    |
+| `Slider`                            | `value`, `min`, `max`, `format`, `marks`, `scale`, `api`                                           |
+| `Checkbox`, `Radio`, `Switch`       | `hint`, `scale`; `Checkbox` also has `indeterminate`                                               |
+| `Choices`                           | `legend`, `hint`, `error`, `message`                                                               |
+| `Dialog`, `DialogClose`             | `open`, `onClose`, `onSubmit`, `title`, `actions`, `tone`, `scale`, `dismiss`, `form`, `api`       |
+| `Tooltip`                           | `text`, `label`, `side`, `tone`, `delay`                                                           |
+| `Notifications`, `useNotifications` | `place`, `max`, `duration`, `tone`, `label`, `closeLabel`, `words`                                 |
+| `Tabs`                              | `items`, `label`, `selected`, `defaultSelected`, `onChange`, `manual`, `vertical`, `look`, `scale` |
+| `Progress`, `Ring`                  | `value`, `max`, `label`, `format`, `locale`, `waiting`, `scale`                                    |
+| `List`, `ListRow`, `ListTask`       | `look`, `scale`, `empty`; rows: `icon`, `note`, `end`, `href`, `onClick`, `current`                |
+| `Bars`                              | `data`, `label` and the options of [bars()](?path=/docs/components-bars--docs)                     |
 
 Other props go to the native element, `ref` included. `api` is a ref to the object that the plain function returns, for calls such as `focus()` or `save()`.
 

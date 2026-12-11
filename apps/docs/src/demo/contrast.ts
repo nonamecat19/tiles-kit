@@ -5,7 +5,9 @@ export const AA = 4.5;
 let pen: CanvasRenderingContext2D | null = null;
 
 export function toRgba(css: string): Rgba {
-  pen ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
+  pen ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', {
+    willReadFrequently: true,
+  })!;
   pen.clearRect(0, 0, 1, 1);
   pen.fillStyle = '#000';
   pen.fillStyle = css;
@@ -14,7 +16,11 @@ export function toRgba(css: string): Rgba {
   return [r, g, b, a / 255];
 }
 
-export const toHex = (c: Rgba): string => `#${c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+export const toHex = (c: Rgba): string =>
+  `#${c
+    .slice(0, 3)
+    .map((v) => Math.round(v).toString(16).padStart(2, '0'))
+    .join('')}`;
 
 const over = (top: Rgba, under: Rgba): Rgba => {
   const mix = (i: 0 | 1 | 2) => top[i] * top[3] + under[i] * (1 - top[3]);
@@ -31,7 +37,8 @@ export function ratio(a: Rgba, b: Rgba): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-const COLOR = /(?:rgba?|hsla?|hwb|oklch|oklab|lch|lab|color|color-mix)\((?:[^()]|\([^()]*\))*\)|#[0-9a-f]{3,8}\b|\btransparent\b/gi;
+const COLOR =
+  /(?:rgba?|hsla?|hwb|oklch|oklab|lch|lab|color|color-mix)\((?:[^()]|\([^()]*\))*\)|#[0-9a-f]{3,8}\b|\btransparent\b/gi;
 
 function layers(image: string): string[] {
   const out: string[] = [];

@@ -28,7 +28,8 @@ export const flaps: Preset = {
     '--tk-bar-r': '2px',
     '--tk-font-size': '16px',
     '--tk-pin': 'var(--tk-ground)',
-    '--tk-split': 'radial-gradient(circle at 0 50%,var(--tk-pin) 0 5px,transparent 5.5px),radial-gradient(circle at 100% 50%,var(--tk-pin) 0 5px,transparent 5.5px),linear-gradient(transparent calc(50% - 1px),rgba(0,0,0,.75) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(rgba(255,255,255,.07),rgba(0,0,0,.16) 50%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0))',
+    '--tk-split':
+      'radial-gradient(circle at 0 50%,var(--tk-pin) 0 5px,transparent 5.5px),radial-gradient(circle at 100% 50%,var(--tk-pin) 0 5px,transparent 5.5px),linear-gradient(transparent calc(50% - 1px),rgba(0,0,0,.75) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(rgba(255,255,255,.07),rgba(0,0,0,.16) 50%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0))',
   },
   tile: {
     '--tk-rim': 'linear-gradient(rgba(255,255,255,.3),rgba(0,0,0,.2))',

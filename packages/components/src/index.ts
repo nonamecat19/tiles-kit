@@ -11,7 +11,15 @@ export type { Tabs, TabsChange, TabsOptions } from './tabs';
 export { tooltip } from './tooltip';
 export type { Tooltip, TooltipOptions } from './tooltip';
 export { notifications } from './notification';
-export type { NotificationAction, NotificationHandle, NotificationKind, NotificationMessage, NotificationPlace, Notifications, NotificationsOptions } from './notification';
+export type {
+  NotificationAction,
+  NotificationHandle,
+  NotificationKind,
+  NotificationMessage,
+  NotificationPlace,
+  Notifications,
+  NotificationsOptions,
+} from './notification';
 export { progress } from './progress';
 export type { Progress, ProgressOptions } from './progress';
 export { bars } from './bars';

@@ -3,7 +3,8 @@ export type Attrs = Record<string, string | number | boolean | null | undefined 
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-export const present = (children: readonly Child[]): (Node | string)[] => children.filter((c): c is Node | string => c !== null && c !== undefined);
+export const present = (children: readonly Child[]): (Node | string)[] =>
+  children.filter((c): c is Node | string => c !== null && c !== undefined);
 
 export function setAttrs<T extends Element>(node: T, attrs: Attrs): T {
   for (const [name, value] of Object.entries(attrs)) {
@@ -14,13 +15,21 @@ export function setAttrs<T extends Element>(node: T, attrs: Attrs): T {
   return node;
 }
 
-export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
+export function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attrs: Attrs = {},
+  ...children: Child[]
+): HTMLElementTagNameMap[K] {
   const node = setAttrs(document.createElement(tag), attrs);
   node.append(...present(children));
   return node;
 }
 
-export function s<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Attrs = {}, ...children: Child[]): SVGElementTagNameMap[K] {
+export function s<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attrs: Attrs = {},
+  ...children: Child[]
+): SVGElementTagNameMap[K] {
   const node = setAttrs(document.createElementNS(SVG, tag), attrs) as SVGElementTagNameMap[K];
   node.append(...present(children));
   return node;

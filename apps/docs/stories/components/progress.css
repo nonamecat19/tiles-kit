@@ -1,2 +1,8 @@
-.demo-progress{display:grid;gap:22px;max-width:420px}
-.demo-progress .demo-row{gap:22px}
+.demo-progress {
+  display: grid;
+  gap: 22px;
+  max-width: 420px;
+}
+.demo-progress .demo-row {
+  gap: 22px;
+}

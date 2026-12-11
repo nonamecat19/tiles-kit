@@ -16,7 +16,12 @@ interface Args {
 }
 
 const html = (a: Args) => {
-  const attributes = [a.checked && 'checked', a.required && 'required', a.invalid && 'aria-invalid="true"', a.disabled && 'disabled'].filter(Boolean);
+  const attributes = [
+    a.checked && 'checked',
+    a.required && 'required',
+    a.invalid && 'aria-invalid="true"',
+    a.disabled && 'disabled',
+  ].filter(Boolean);
   return `<label data-tk="choice"${a.scale === 'm' ? '' : ` data-scale="${a.scale}"`}>
   <input type="checkbox" data-tk="checkbox"${attributes.map((x) => ` ${x}`).join('')}>
   <span>${a.text}</span>${a.hint ? `\n  <span data-part="hint">${a.hint}</span>` : ''}
@@ -31,10 +36,23 @@ const meta: Meta<Args> = {
 
 export default meta;
 
-const text = (description: string) => ({ control: 'text' as const, description, table: { category: 'Content', type: { summary: 'string' } } });
+const text = (description: string) => ({
+  control: 'text' as const,
+  description,
+  table: { category: 'Content', type: { summary: 'string' } },
+});
 
 export const Playground: StoryObj<Args> = {
-  args: { text: 'Share this wall', hint: 'Anyone with the link can see it', scale: 'm', checked: false, indeterminate: false, required: false, invalid: false, disabled: false },
+  args: {
+    text: 'Share this wall',
+    hint: 'Anyone with the link can see it',
+    scale: 'm',
+    checked: false,
+    indeterminate: false,
+    required: false,
+    invalid: false,
+    disabled: false,
+  },
   argTypes: {
     text: text('Label text. A click on it changes the box.'),
     hint: text('A second line. Screen readers read it as part of the name.'),
@@ -51,7 +69,9 @@ export const Playground: StoryObj<Args> = {
     element.querySelector('input')!.indeterminate = args.indeterminate;
     return element;
   },
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } } },
+  parameters: {
+    docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } },
+  },
   play: async ({ canvasElement, args }) => {
     if (args.disabled) return;
     const box = within(canvasElement).getByRole<HTMLInputElement>('checkbox');
@@ -121,7 +141,16 @@ export const Radio: StoryObj = {
 
 export const Sizes: StoryObj = {
   render: () =>
-    `<div class="demo-row">${[['s', '36 px'], ['m', '44 px'], ['l', '56 px']].map(([scale, name]) => `<label data-tk="choice"${scale === 'm' ? '' : ` data-scale="${scale}"`}><input type="checkbox" data-tk="checkbox" checked><span>${name}</span></label>`).join('')}</div>`,
+    `<div class="demo-row">${[
+      ['s', '36 px'],
+      ['m', '44 px'],
+      ['l', '56 px'],
+    ]
+      .map(
+        ([scale, name]) =>
+          `<label data-tk="choice"${scale === 'm' ? '' : ` data-scale="${scale}"`}><input type="checkbox" data-tk="checkbox" checked><span>${name}</span></label>`,
+      )
+      .join('')}</div>`,
 };
 
 export const States: StoryObj = {
@@ -137,7 +166,10 @@ export const States: StoryObj = {
       ['Disabled', 'disabled'],
       ['Disabled, checked', 'disabled checked'],
     ]
-      .map(([name, attributes]) => `<label data-tk="choice"><input type="checkbox" data-tk="checkbox" ${attributes}><span>${name}</span></label>`)
+      .map(
+        ([name, attributes]) =>
+          `<label data-tk="choice"><input type="checkbox" data-tk="checkbox" ${attributes}><span>${name}</span></label>`,
+      )
       .join('');
     element.querySelector<HTMLInputElement>('[data-mixed]')!.indeterminate = true;
     return element;

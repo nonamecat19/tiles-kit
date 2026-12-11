@@ -41,7 +41,12 @@ export type DemoWallElement = HTMLDivElement & { readonly demo: Demo };
 
 export const themeLabel = (name: string): string => presets[name]?.label ?? name;
 
-function tileMarkup(tile: DemoTile, shown: ReadonlySet<DemoTileId>, all: readonly DemoTile[], windows: ReadonlySet<DemoTileId>): string {
+function tileMarkup(
+  tile: DemoTile,
+  shown: ReadonlySet<DemoTileId>,
+  all: readonly DemoTile[],
+  windows: ReadonlySet<DemoTileId>,
+): string {
   const hasGuest = all.some((t) => t.slot === tile.id && shown.has(t.id));
   const attributes = [
     `data-tile="${tile.id}"`,
@@ -108,7 +113,8 @@ export function demoWall(options: DemoWallOptions = {}): DemoWallElement {
     if (options.onMode) options.onMode(next);
     else setMode(next);
   };
-  const paintWave = () => root.querySelectorAll('.wv i').forEach((bar, i) => bar.classList.toggle('past', i < position));
+  const paintWave = () =>
+    root.querySelectorAll('.wv i').forEach((bar, i) => bar.classList.toggle('past', i < position));
   const setPlaying = (on: boolean) => {
     playing = on;
     clearInterval(timer);
@@ -131,7 +137,8 @@ export function demoWall(options: DemoWallOptions = {}): DemoWallElement {
   root.addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLElement>('[data-do],[data-task]');
     if (!button) return;
-    if (button.matches('[data-task]')) button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+    if (button.matches('[data-task]'))
+      button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
     const action = button.dataset['do'];
     if (action === 'prev') askTheme(-1);
     if (action === 'next') askTheme(1);

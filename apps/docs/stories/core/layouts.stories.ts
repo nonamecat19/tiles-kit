@@ -3,7 +3,21 @@ import type { Corner, Item, LayoutName, PackOptions, Placed } from '@tiles-kit/c
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { choice, flag, range } from '../../src/argtypes.ts';
-import { button, canvas, codeBlock, facts, group, h, lab, live, s, segment, slider, textField, toggle } from '../../src/lab/index.ts';
+import {
+  button,
+  canvas,
+  codeBlock,
+  facts,
+  group,
+  h,
+  lab,
+  live,
+  s,
+  segment,
+  slider,
+  textField,
+  toggle,
+} from '../../src/lab/index.ts';
 import { fact, setRange } from '../../src/lab/play.ts';
 import { sample } from './sample.ts';
 
@@ -29,7 +43,8 @@ const ABOUT: Record<LayoutName, string> = {
   flow: 'Tiles follow the list order. The next tile never goes back, so holes remain.',
   columns: 'A tile goes where the columns are currently shortest.',
   rows: 'A row fills from left to right. The leftover width is shared among its tiles, and the row has one height.',
-  areas: 'A plan made of letters sets the places. The area field of a tile says which letter it takes. A tile without an area is not placed on the wall.',
+  areas:
+    'A plan made of letters sets the places. The area field of a tile says which letter it takes. A tile without an area is not placed on the wall.',
   rail: 'The number of rows is fixed and the wall grows to the right. Here the columns slider only affects which size is picked.',
 };
 const START: readonly Row[] = [
@@ -52,9 +67,17 @@ const meta: Meta<Args> = {
   argTypes: {
     layout: choice('Parameters', 'How tiles are placed.', NAMES, 'dense'),
     cols: range('Parameters', 'Number of columns.', [1, 16, 1]),
-    fill: flag('Parameters', 'Stretches tiles into free cells to the right and below. Does not apply to `rail`.', false),
+    fill: flag(
+      'Parameters',
+      'Stretches tiles into free cells to the right and below. Does not apply to `rail`.',
+      false,
+    ),
     rows: range('Parameters', 'Number of rows for `rail`.', [1, 8, 1], 4),
-    areas: { description: 'Plan for `areas` in the `data-areas` notation. `parseAreas` reads it.', control: { type: 'text' }, table: { category: 'Parameters', type: { summary: 'string' } } },
+    areas: {
+      description: 'Plan for `areas` in the `data-areas` notation. `parseAreas` reads it.',
+      control: { type: 'text' },
+      table: { category: 'Parameters', type: { summary: 'string' } },
+    },
   },
 };
 
@@ -67,9 +90,20 @@ const at = (n: number) => n * (CELL + GAP);
 
 function tilePath(item: Placed): string {
   const cut = Object.fromEntries(
-    Object.entries(item.cut).map(([corner, size]) => [corner as Corner, [at(size[0]), at(size[1]), offset(R, GAP), GAP] as const]),
+    Object.entries(item.cut).map(([corner, size]) => [
+      corner as Corner,
+      [at(size[0]), at(size[1]), offset(R, GAP), GAP] as const,
+    ]),
   );
-  return outline({ W: at(item.w) - GAP, H: at(item.h) - GAP, r: { tl: R, tr: R, br: R, bl: R }, cut, mouth: R, x: at(item.x), y: at(item.y) });
+  return outline({
+    W: at(item.w) - GAP,
+    H: at(item.h) - GAP,
+    r: { tl: R, tr: R, br: R, bl: R },
+    cut,
+    mouth: R,
+    x: at(item.x),
+    y: at(item.y),
+  });
 }
 
 const toItem = (row: Row, cols: number): Item => {
@@ -94,14 +128,44 @@ export const Lab: StoryObj<Args> = {
       Object.assign(state, next);
       paint();
     };
-    const layout = segment<LayoutName>({ label: 'layout', value: state.layout, options: NAMES, onChange: (value) => change({ layout: value }) });
-    const cols = slider({ label: 'Columns (cols)', value: state.cols, min: 1, max: 16, onInput: (value) => change({ cols: value }) });
-    const rows = slider({ label: 'Rows (rows)', value: state.rows, min: 1, max: 8, onInput: (value) => change({ rows: value }) });
-    const fill = toggle({ label: 'Fill holes (fill)', value: state.fill, onChange: (value) => change({ fill: value }) });
-    const areas = textField({ label: 'Plan (areas)', value: state.areas, onInput: (value) => change({ areas: value }) });
+    const layout = segment<LayoutName>({
+      label: 'layout',
+      value: state.layout,
+      options: NAMES,
+      onChange: (value) => change({ layout: value }),
+    });
+    const cols = slider({
+      label: 'Columns (cols)',
+      value: state.cols,
+      min: 1,
+      max: 16,
+      onInput: (value) => change({ cols: value }),
+    });
+    const rows = slider({
+      label: 'Rows (rows)',
+      value: state.rows,
+      min: 1,
+      max: 8,
+      onInput: (value) => change({ rows: value }),
+    });
+    const fill = toggle({
+      label: 'Fill holes (fill)',
+      value: state.fill,
+      onChange: (value) => change({ fill: value }),
+    });
+    const areas = textField({
+      label: 'Plan (areas)',
+      value: state.areas,
+      onInput: (value) => change({ areas: value }),
+    });
 
     const listTiles = () => {
-      const KEYS = [['size', 'data-size'], ['cut', 'data-cut'], ['slot', 'data-slot'], ['area', 'data-area']] as const;
+      const KEYS = [
+        ['size', 'data-size'],
+        ['cut', 'data-cut'],
+        ['slot', 'data-slot'],
+        ['area', 'data-area'],
+      ] as const;
       body.replaceChildren(
         ...tiles.map((row) =>
           h(
@@ -109,9 +173,38 @@ export const Lab: StoryObj<Args> = {
             {},
             h('td', {}, row.id),
             ...KEYS.map(([key, label]) =>
-              h('td', {}, textField({ label: `${label} for "${row.id}"`, value: row[key], hideLabel: true, onInput: (value) => { row[key] = value.trim(); paint(); } }).element),
+              h(
+                'td',
+                {},
+                textField({
+                  label: `${label} for "${row.id}"`,
+                  value: row[key],
+                  hideLabel: true,
+                  onInput: (value) => {
+                    row[key] = value.trim();
+                    paint();
+                  },
+                }).element,
+              ),
             ),
-            h('td', {}, h('button', { type: 'button', class: 'lab-button lab-quiet', 'aria-label': `Remove "${row.id}"`, click: () => { tiles = tiles.filter((other) => other !== row); listTiles(); paint(); } }, 'Remove')),
+            h(
+              'td',
+              {},
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'lab-button lab-quiet',
+                  'aria-label': `Remove "${row.id}"`,
+                  click: () => {
+                    tiles = tiles.filter((other) => other !== row);
+                    listTiles();
+                    paint();
+                  },
+                },
+                'Remove',
+              ),
+            ),
           ),
         ),
       );
@@ -126,7 +219,12 @@ export const Lab: StoryObj<Args> = {
       rows.element.hidden = state.layout !== 'rail';
       areas.element.hidden = state.layout !== 'areas';
       about.textContent = ABOUT[state.layout];
-      const options: PackOptions = { layout: state.layout, fill: state.fill, rows: state.rows, areas: parseAreas(state.areas) };
+      const options: PackOptions = {
+        layout: state.layout,
+        fill: state.fill,
+        rows: state.rows,
+        areas: parseAreas(state.areas),
+      };
       const items = tiles.map((row) => toItem(row, state.cols));
       try {
         const board = pack(items, state.cols, options);
@@ -138,7 +236,11 @@ export const Lab: StoryObj<Args> = {
             if (board.at(x, y) !== undefined) continue;
             free.push(
               s('rect', { class: 'lab-dash', x: at(x), y: at(y), width: CELL, height: CELL, rx: 6 }),
-              s('text', { class: 'lab-coord', x: at(x) + CELL / 2, y: at(y) + CELL / 2 + 5, 'text-anchor': 'middle' }, `${x}, ${y}`),
+              s(
+                'text',
+                { class: 'lab-coord', x: at(x) + CELL / 2, y: at(y) + CELL / 2 + 5, 'text-anchor': 'middle' },
+                `${x}, ${y}`,
+              ),
             );
           }
         }
@@ -146,13 +248,26 @@ export const Lab: StoryObj<Args> = {
           ...free,
           ...board.items.flatMap((item) => [
             s('path', { class: item.host === undefined ? 'lab-tile' : 'lab-tile-other', d: tilePath(item) }),
-            s('text', { x: at(item.x) + 12, y: at(item.y) + 6, dy: '1.2em' }, item.w === 1 && item.id.length > 8 ? `${item.id.slice(0, 7)}…` : item.id),
-            s('text', { class: 'lab-coord', x: at(item.x) + 12, y: at(item.y) + 6, dy: '2.7em' }, `${item.x}, ${item.y}`),
+            s(
+              'text',
+              { x: at(item.x) + 12, y: at(item.y) + 6, dy: '1.2em' },
+              item.w === 1 && item.id.length > 8 ? `${item.id.slice(0, 7)}…` : item.id,
+            ),
+            s(
+              'text',
+              { class: 'lab-coord', x: at(item.x) + 12, y: at(item.y) + 6, dy: '2.7em' },
+              `${item.x}, ${item.y}`,
+            ),
           ]),
         );
         const total = board.cols * board.rows;
         const empty = free.length / 2;
-        readout.set({ Columns: board.cols, Rows: board.rows, 'Free cells': `${empty} of ${total}`, 'Not placed (missing)': board.missing.join(', ') || 'none' });
+        readout.set({
+          Columns: board.cols,
+          Rows: board.rows,
+          'Free cells': `${empty} of ${total}`,
+          'Not placed (missing)': board.missing.join(', ') || 'none',
+        });
         result.set(board.items.map((item) => JSON.stringify(item)).join('\n'));
       } catch (error) {
         problem.textContent = (error as Error).message;
@@ -205,7 +320,22 @@ const board = pack(items, cols, { ${extra.join(', ')} });`);
             h(
               'div',
               { class: 'lab-scroll', tabindex: 0, role: 'region', 'aria-label': 'List of tiles' },
-              h('table', { class: 'lab-table lab-tiles' }, h('thead', {}, h('tr', {}, ...['Tile', 'data-size', 'data-cut', 'data-slot', 'data-area', 'Action'].map((name) => h('th', { scope: 'col' }, name)))), body),
+              h(
+                'table',
+                { class: 'lab-table lab-tiles' },
+                h(
+                  'thead',
+                  {},
+                  h(
+                    'tr',
+                    {},
+                    ...['Tile', 'data-size', 'data-cut', 'data-slot', 'data-area', 'Action'].map((name) =>
+                      h('th', { scope: 'col' }, name),
+                    ),
+                  ),
+                ),
+                body,
+              ),
             ),
             h('div', { class: 'lab-row' }, button('Add a tile', add), button('Restore the initial tiles', reset, true)),
           ),
@@ -223,13 +353,22 @@ const board = pack(items, cols, { ${extra.join(', ')} });`);
       for (const cols of name === 'areas' ? [4, 8] : [3, 4, 8, 12]) {
         setRange(canvasElement, 'Columns (cols)', cols);
         const taken = new Set<string>();
-        const items = canvasElement.querySelectorAll('.lab-code code')[1]!.textContent!.split('\n').map((line) => JSON.parse(line) as Placed);
+        const items = canvasElement
+          .querySelectorAll('.lab-code code')[1]!
+          .textContent!.split('\n')
+          .map((line) => JSON.parse(line) as Placed);
         await expect(items.length).toBeGreaterThan(3);
         for (const item of items) {
           const holes = Object.entries(item.cut);
           for (let y = 0; y < item.h; y++) {
             for (let x = 0; x < item.w; x++) {
-              if (holes.some(([c, [w, high]]) => (c[1] === 'l' ? x < w : x >= item.w - w) && (c[0] === 't' ? y < high : y >= item.h - high))) continue;
+              if (
+                holes.some(
+                  ([c, [w, high]]) =>
+                    (c[1] === 'l' ? x < w : x >= item.w - w) && (c[0] === 't' ? y < high : y >= item.h - high),
+                )
+              )
+                continue;
               const cell = `${item.x + x},${item.y + y}`;
               if (taken.has(cell)) throw new Error(`${name}, ${cols}: cell ${cell} is taken twice`);
               taken.add(cell);
@@ -261,15 +400,30 @@ export const Size: StoryObj = {
       const best = parseSize(text.get(), n);
       const parts = text.get().trim().split(/\s+/).filter(Boolean);
       const limits = parts.map((part) => /^(?:(\d+):)?(\d+)x(\d+)$/.exec(part));
-      const fits = limits.map((m) => (m ? (m[1] ? Number(m[1]) : Infinity) : NaN)).map((limit) => (n <= limit ? limit : NaN));
+      const fits = limits
+        .map((m) => (m ? (m[1] ? Number(m[1]) : Infinity) : NaN))
+        .map((limit) => (n <= limit ? limit : NaN));
       const lowest = Math.min(...fits.filter((limit) => !Number.isNaN(limit)));
       const chosen = fits.lastIndexOf(lowest);
       body.replaceChildren(
         ...parts.map((part, i) => {
           const m = limits[i];
-          const why = !m ? 'Notation not recognized' : i === chosen ? 'Chosen' : Number.isNaN(fits[i]) ? `Does not apply: more than ${m[1]} columns` : 'Fits, but a more specific entry exists';
+          const why = !m
+            ? 'Notation not recognized'
+            : i === chosen
+              ? 'Chosen'
+              : Number.isNaN(fits[i])
+                ? `Does not apply: more than ${m[1]} columns`
+                : 'Fits, but a more specific entry exists';
           const rule = !m ? '–' : m[1] ? `up to ${m[1]} columns` : 'any number of columns';
-          return h('tr', { 'data-on': i === chosen }, h('td', {}, part), h('td', {}, rule), h('td', {}, m ? `${m[2]} by ${m[3]}` : '–'), h('td', {}, why));
+          return h(
+            'tr',
+            { 'data-on': i === chosen },
+            h('td', {}, part),
+            h('td', {}, rule),
+            h('td', {}, m ? `${m[2]} by ${m[3]}` : '–'),
+            h('td', {}, why),
+          );
         }),
       );
       const w = Math.min(best[0], n);
@@ -278,8 +432,20 @@ export const Size: StoryObj = {
       const step = cell + GAP;
       strip.view(-GAP, -GAP, Math.max(640, n * step) + GAP, rows * step + GAP);
       strip.draw(
-        ...Array.from({ length: n * rows }, (_, i) => s('rect', { class: 'lab-dash', x: (i % n) * step, y: Math.floor(i / n) * step, width: cell, height: cell, rx: 4 })),
-        s('path', { class: 'lab-tile', d: outline({ W: w * step - GAP, H: best[1] * step - GAP, r: { tl: 10, tr: 10, br: 10, bl: 10 } }) }),
+        ...Array.from({ length: n * rows }, (_, i) =>
+          s('rect', {
+            class: 'lab-dash',
+            x: (i % n) * step,
+            y: Math.floor(i / n) * step,
+            width: cell,
+            height: cell,
+            rx: 4,
+          }),
+        ),
+        s('path', {
+          class: 'lab-tile',
+          d: outline({ W: w * step - GAP, H: best[1] * step - GAP, r: { tl: 10, tr: 10, br: 10, bl: 10 } }),
+        }),
       );
       readout.set({ Result: `${best[0]} by ${best[1]}`, 'On the wall': `${w} by ${best[1]}` });
       call.set(`parseSize('${text.get()}', ${n});`);
@@ -292,7 +458,24 @@ export const Size: StoryObj = {
         stage: [
           strip.element,
           readout.element,
-          h('div', { class: 'lab-scroll', tabindex: 0, role: 'region', 'aria-label': 'Notation breakdown' }, h('table', { class: 'lab-table' }, h('thead', {}, h('tr', {}, ...['Entry', 'When it applies', 'Size', 'Outcome'].map((name) => h('th', { scope: 'col' }, name)))), body)),
+          h(
+            'div',
+            { class: 'lab-scroll', tabindex: 0, role: 'region', 'aria-label': 'Notation breakdown' },
+            h(
+              'table',
+              { class: 'lab-table' },
+              h(
+                'thead',
+                {},
+                h(
+                  'tr',
+                  {},
+                  ...['Entry', 'When it applies', 'Size', 'Outcome'].map((name) => h('th', { scope: 'col' }, name)),
+                ),
+              ),
+              body,
+            ),
+          ),
           call.element,
         ],
       }),

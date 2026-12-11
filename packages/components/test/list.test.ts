@@ -25,15 +25,23 @@ describe.each(BROWSERS)('list in %s', (name) => {
     expect(box.height).toBeGreaterThanOrEqual(44);
     await page.mouse.click(box.x + box.width - 5, box.y + box.height / 2);
     expect(await page.evaluate(line)).toBe('line-through');
-    expect(await page.evaluate(`[getComputedStyle(none).display, getComputedStyle(empty).display]`)).toEqual(['none', 'block']);
+    expect(await page.evaluate(`[getComputedStyle(none).display, getComputedStyle(empty).display]`)).toEqual([
+      'none',
+      'block',
+    ]);
     await page.evaluate(`none.innerHTML = '<li data-part="row">x</li>'`);
-    expect(await page.evaluate(`[getComputedStyle(none).display, getComputedStyle(empty).display]`)).toEqual(['grid', 'none']);
+    expect(await page.evaluate(`[getComputedStyle(none).display, getComputedStyle(empty).display]`)).toEqual([
+      'grid',
+      'none',
+    ]);
     await page.close();
   });
 
   test.concurrent('outer corners share a center with the container', async () => {
     const page = await open(browser, HTML);
-    const radii = (await page.evaluate(`(() => { const r = (e, c) => parseFloat(getComputedStyle(e)['border' + c + 'Radius']); return [r(o, 'TopLeft'), parseFloat(getComputedStyle(o).paddingTop), r(o.children[0], 'TopLeft'), r(o.children[1], 'BottomRight'), r(o.children[0], 'BottomLeft')]; })()`)) as number[];
+    const radii = (await page.evaluate(
+      `(() => { const r = (e, c) => parseFloat(getComputedStyle(e)['border' + c + 'Radius']); return [r(o, 'TopLeft'), parseFloat(getComputedStyle(o).paddingTop), r(o.children[0], 'TopLeft'), r(o.children[1], 'BottomRight'), r(o.children[0], 'BottomLeft')]; })()`,
+    )) as number[];
     expect(radii[2]).toBe(radii[0]! - radii[1]!);
     expect(radii[3]).toBe(radii[2]);
     expect(radii[4]).toBe(0);

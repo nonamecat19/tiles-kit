@@ -27,7 +27,12 @@ interface CutArgs {
 const cutHtml = ({ corner, w, h: high, guest }: CutArgs) =>
   wallHtml([
     tile('host', { size: '4x3', cut: `${corner}:${w}x${high}`, tone: 'a', content: '<div data-in>host</div>' }),
-    tile('guest', { size: '1x1', ...(guest ? { slot: 'host' } : {}), tone: 'b', content: '<button data-in type="button">guest</button>' }),
+    tile('guest', {
+      size: '1x1',
+      ...(guest ? { slot: 'host' } : {}),
+      tone: 'b',
+      content: '<button data-in type="button">guest</button>',
+    }),
     tile('c', { size: '2x1', tone: 'c' }),
     tile('d', { size: '2x2', tone: 'd' }),
   ]);
@@ -39,7 +44,11 @@ export const Cut: StoryObj<CutArgs> = {
     corner: choice('Cut', 'The host corner the cells are cut from.', ['tl', 'tr', 'br', 'bl']),
     w: range('Cut', 'Cut width in cells.', [0, 4, 1]),
     h: range('Cut', 'Cut height in cells.', [0, 3, 1]),
-    guest: { description: 'Whether the second tile has `data-slot="host"`.', control: { type: 'boolean' }, table: { category: 'Cut', type: { summary: 'boolean' } } },
+    guest: {
+      description: 'Whether the second tile has `data-slot="host"`.',
+      control: { type: 'boolean' },
+      table: { category: 'Cut', type: { summary: 'boolean' } },
+    },
   },
   parameters: { docs: codeOf<CutArgs>((args) => pageCode(cutHtml(args), { cols: 6 })) },
   render: live<CutArgs>((args) => {
@@ -64,7 +73,13 @@ export const Cut: StoryObj<CutArgs> = {
 
 const MODES = wallHtml([
   tile('host', { size: '4x3', plain: '3x2', cut: 'br:2x1', tone: 'a', content: '<div data-in>host</div>' }),
-  tile('guest', { size: '2x1', plain: '1x2', slot: 'host', tone: 'b', content: '<button data-in type="button">guest</button>' }),
+  tile('guest', {
+    size: '2x1',
+    plain: '1x2',
+    slot: 'host',
+    tone: 'b',
+    content: '<button data-in type="button">guest</button>',
+  }),
   tile('c', { size: '2x1', tone: 'c' }),
   tile('d', { size: '2x1', tone: 'd' }),
 ]);
@@ -87,9 +102,15 @@ export const Modes: StoryObj<ModeArgs> = {
   })(pickArgTypes('inset', 'seat', 'gap', 'r')),
   parameters: { docs: codeOf<ModeArgs>((args) => pageCode(MODES, { cols: 4, nest: 'inset', ...args })) },
   render: live<ModeArgs>((args) => {
-    const all = (['cut', 'inset', 'plain'] as const).map((nest) => ({ nest, made: box({ html: MODES, sizes: true, options: { cols: 4, nest, ...args } }) }));
+    const all = (['cut', 'inset', 'plain'] as const).map((nest) => ({
+      nest,
+      made: box({ html: MODES, sizes: true, options: { cols: 4, nest, ...args } }),
+    }));
     return {
-      element: lab({ label: 'Three nest modes', stage: [h('div', { class: 'wk-grid' }, ...all.map(({ nest, made }) => figure(CAPTIONS[nest], made.element)))] }),
+      element: lab({
+        label: 'Three nest modes',
+        stage: [h('div', { class: 'wk-grid' }, ...all.map(({ nest, made }) => figure(CAPTIONS[nest], made.element)))],
+      }),
       update: (changed) => all.forEach(({ made }) => made.set(changed)),
       destroy: () => all.forEach(({ made }) => made.destroy()),
     };
@@ -104,8 +125,20 @@ export const Modes: StoryObj<ModeArgs> = {
 };
 
 const MANY = wallHtml([
-  tile('host', { size: '6x4', cut: 'tl:2x1 tr:1x2 br:2x1 bl:1x2', tone: 'a', content: '<div data-in style="align-items:center;justify-content:center">four cuts</div>' }),
-  ...['1', '2', '3', '4', '5'].map((id, i) => tile(id, { size: '1x1', slot: 'host', tone: (['b', 'c', 'd', 'b', 'c'] as const)[i]!, content: `<button data-in type="button">${id}</button>` })),
+  tile('host', {
+    size: '6x4',
+    cut: 'tl:2x1 tr:1x2 br:2x1 bl:1x2',
+    tone: 'a',
+    content: '<div data-in style="align-items:center;justify-content:center">four cuts</div>',
+  }),
+  ...['1', '2', '3', '4', '5'].map((id, i) =>
+    tile(id, {
+      size: '1x1',
+      slot: 'host',
+      tone: (['b', 'c', 'd', 'b', 'c'] as const)[i]!,
+      content: `<button data-in type="button">${id}</button>`,
+    }),
+  ),
 ]);
 
 export const Many: StoryObj = {
@@ -117,13 +150,26 @@ export const Many: StoryObj = {
       html: MANY,
       sizes: true,
       options: { cols: 7 },
-      ready: (api) => out.set(Object.fromEntries(Object.entries(api.info()!.items).map(([id, item]) => [`tile ${id}`, item.host ? `in a cut of ${item.host}` : 'separate']))),
+      ready: (api) =>
+        out.set(
+          Object.fromEntries(
+            Object.entries(api.info()!.items).map(([id, item]) => [
+              `tile ${id}`,
+              item.host ? `in a cut of ${item.host}` : 'separate',
+            ]),
+          ),
+        ),
     });
-    return { element: lab({ label: 'Several cuts', stage: [made.element], output: [out.element] }), destroy: made.destroy };
+    return {
+      element: lab({ label: 'Several cuts', stage: [made.element], output: [out.element] }),
+      destroy: made.destroy,
+    };
   }),
   play: async ({ canvasElement }) => {
     const { el, api } = await ready(canvasElement);
-    await waitFor(() => expect(Object.values(api.info()!.items).filter((item) => item.host === 'host')).toHaveLength(4));
+    await waitFor(() =>
+      expect(Object.values(api.info()!.items).filter((item) => item.host === 'host')).toHaveLength(4),
+    );
     await expect(api.info()!.items['5']!.host).toBeNull();
     await expect(overlaps(el, api.info()!)).toEqual([]);
   },

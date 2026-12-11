@@ -52,7 +52,10 @@ export function paste(state: Design, css: string): Pasted {
       const colon = line.indexOf(':');
       const name = line.slice(0, colon).trim();
       if (colon < 0 || !name) continue;
-      const value = line.slice(colon + 1).replace(/\s+/g, ' ').trim();
+      const value = line
+        .slice(colon + 1)
+        .replace(/\s+/g, ' ')
+        .trim();
       if (!safeVar(name, value)) {
         result.skipped.push(name);
         continue;

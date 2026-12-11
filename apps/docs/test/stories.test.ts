@@ -60,7 +60,9 @@ await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
 const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
 const index = JSON.parse(readFileSync(join(dist, 'index.json'), 'utf8')) as { entries: Record<string, Entry> };
-const entries = Object.values(index.entries).filter((e) => !options.only || `${e.id} ${e.title} ${e.name}`.includes(options.only));
+const entries = Object.values(index.entries).filter(
+  (e) => !options.only || `${e.id} ${e.title} ${e.name}`.includes(options.only),
+);
 const modes = options.mode ? [options.mode] : ['light', 'dark'];
 const widths = options.width.split(',').map(Number);
 const work = entries.flatMap((entry) => modes.flatMap((mode) => widths.map((width) => ({ entry, mode, width }))));
@@ -73,20 +75,33 @@ async function visit(context: BrowserContext, entry: Entry, mode: string, width:
   page.on('console', (message) => message.type() === 'error' && problems.push(`console: ${message.text()}`));
   page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
   page.on('request', (request) => {
-    if (/^https?:/.test(request.url()) && !request.url().startsWith(origin)) problems.push(`external request: ${request.url()}`);
+    if (/^https?:/.test(request.url()) && !request.url().startsWith(origin))
+      problems.push(`external request: ${request.url()}`);
   });
   try {
-    await page.goto(`${origin}/iframe.html?id=${encodeURIComponent(entry.id)}&viewMode=${entry.type}&globals=mode:${mode}`);
-    const finish = await page.waitForFunction(() => (window as unknown as { finished?: Finish }).finished, undefined, { timeout: 25_000 });
+    await page.goto(
+      `${origin}/iframe.html?id=${encodeURIComponent(entry.id)}&viewMode=${entry.type}&globals=mode:${mode}`,
+    );
+    const finish = await page.waitForFunction(() => (window as unknown as { finished?: Finish }).finished, undefined, {
+      timeout: 25_000,
+    });
     const { event, data } = (await finish.jsonValue()) as Finish;
     if (event === 'storyFinished') {
-      const { status, reporters } = data as { status: string; reporters: { type: string; result?: { violations?: Violation[] } }[] };
+      const { status, reporters } = data as {
+        status: string;
+        reporters: { type: string; result?: { violations?: Violation[] } }[];
+      };
       if (status === 'error') problems.push('play or render failed');
       for (const { type, result } of reporters) {
         if (type !== 'a11y') continue;
         for (const v of result?.violations ?? []) {
           if (v.impact !== 'serious' && v.impact !== 'critical') continue;
-          problems.push(`a11y ${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.any?.[0]?.message ?? ''}`).slice(0, 3).join('; ')}`);
+          problems.push(
+            `a11y ${v.id}: ${v.nodes
+              .map((n) => `${n.target.join(' ')} ${n.any?.[0]?.message ?? ''}`)
+              .slice(0, 3)
+              .join('; ')}`,
+          );
         }
       }
     } else if (event !== 'docsRendered') {
@@ -94,12 +109,19 @@ async function visit(context: BrowserContext, entry: Entry, mode: string, width:
     }
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     if (entry.type === 'docs') {
-      await page.waitForFunction(() => [...document.querySelectorAll('.sb-loader')].every((el) => !el.getClientRects().length) && [...document.querySelectorAll('.sb-story [data-name]')].every((el) => el.childNodes.length), undefined, { timeout: 15_000 });
+      await page.waitForFunction(
+        () =>
+          [...document.querySelectorAll('.sb-loader')].every((el) => !el.getClientRects().length) &&
+          [...document.querySelectorAll('.sb-story [data-name]')].every((el) => el.childNodes.length),
+        undefined,
+        { timeout: 15_000 },
+      );
       await page.waitForTimeout(300);
     }
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (wide > 1) problems.push(`the page is ${wide} px wider than the window`);
-    if (options.shots) await page.screenshot({ path: join(options.shots, `${entry.id}-${mode}-${width}.png`), fullPage: true });
+    if (options.shots)
+      await page.screenshot({ path: join(options.shots, `${entry.id}-${mode}-${width}.png`), fullPage: true });
   } catch (error) {
     problems.push((error as Error).message.split('\n')[0]!);
   } finally {
@@ -117,7 +139,10 @@ interface Violation {
 const browser = await chromium.launch();
 const context = await browser.newContext({ reducedMotion: 'no-preference' });
 await context.addInitScript(() => {
-  const store = window as unknown as { finished?: Finish; __STORYBOOK_ADDONS_CHANNEL__?: { on(name: string, run: (data: unknown) => void): void } };
+  const store = window as unknown as {
+    finished?: Finish;
+    __STORYBOOK_ADDONS_CHANNEL__?: { on(name: string, run: (data: unknown) => void): void };
+  };
   let channel: typeof store.__STORYBOOK_ADDONS_CHANNEL__;
   Object.defineProperty(window, '__STORYBOOK_ADDONS_CHANNEL__', {
     configurable: true,

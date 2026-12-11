@@ -46,7 +46,8 @@ interface Row {
 const known = new WeakMap<HTMLElement, Bars>();
 let count = 0;
 
-const isNumber = (value: number | null | undefined): value is number => typeof value === 'number' && Number.isFinite(value);
+const isNumber = (value: number | null | undefined): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
 
 const niceStep = (span: number, parts: number): number => {
   const raw = span / parts;
@@ -162,7 +163,8 @@ export function bars(el: HTMLElement, options: BarsOptions = {}): Bars {
     const wide = rows.map(({ label }) => [label.scrollWidth, label.clientWidth] as const);
     const step = flat() ? 0 : rows[0]!.li.clientWidth + parseFloat(getComputedStyle(plot).columnGap || '0');
     const long = Math.max(...wide.map(([full]) => full));
-    const every = !flat() && rows.length > 12 && wide.some(([full, box]) => full > box) ? Math.ceil((long + 14) / step) : 1;
+    const every =
+      !flat() && rows.length > 12 && wide.some(([full, box]) => full > box) ? Math.ceil((long + 14) / step) : 1;
     plot.toggleAttribute('data-thin', every > 1);
     rows.forEach((row, i) => {
       const hidden = every > 1 && i % every !== Math.floor(((rows.length - 1) % every) / 2);
@@ -176,7 +178,11 @@ export function bars(el: HTMLElement, options: BarsOptions = {}): Bars {
     const top = values.indexOf(Math.max(...values));
     rows.forEach((row, i) => {
       const known = isNumber(data[i]!.value);
-      row.li.toggleAttribute('data-key', mode !== 'none' && ((mode === 'all' && !crowded) ? known || flat() : known && (i === top || row.li.hasAttribute('data-hot'))));
+      row.li.toggleAttribute(
+        'data-key',
+        mode !== 'none' &&
+          (mode === 'all' && !crowded ? known || flat() : known && (i === top || row.li.hasAttribute('data-hot'))),
+      );
     });
     const hot = rows.findIndex(({ li }) => li.hasAttribute('data-hot'));
     if (!flat() && hot >= 0 && hot !== top && rows[top] && mode !== 'none' && (mode === 'key' || crowded)) {
@@ -199,10 +205,16 @@ export function bars(el: HTMLElement, options: BarsOptions = {}): Bars {
       const step = niceStep(high - low, 4);
       if (all.min === undefined) low = Math.floor(low / step + 1e-9) * step;
       if (all.max === undefined) high = Math.ceil(high / step - 1e-9) * step;
-      for (let i = Math.ceil(low / step - 1e-9); i * step <= high + step * 1e-6; i++) marks.push(+(i * step).toPrecision(12));
+      for (let i = Math.ceil(low / step - 1e-9); i * step <= high + step * 1e-6; i++)
+        marks.push(+(i * step).toPrecision(12));
     }
     const part = (value: number) => Math.min(1, Math.max(0, (value - low) / (high - low)));
-    const hot = all.highlight === 'last' ? data.length - 1 : all.highlight === 'max' ? data.findIndex((d) => d.value === Math.max(...numbers)) : (all.highlight ?? -1);
+    const hot =
+      all.highlight === 'last'
+        ? data.length - 1
+        : all.highlight === 'max'
+          ? data.findIndex((d) => d.value === Math.max(...numbers))
+          : (all.highlight ?? -1);
     const active = doc.activeElement;
     const held = rows.findIndex((row) => row.li.contains(active));
 
@@ -220,7 +232,10 @@ export function bars(el: HTMLElement, options: BarsOptions = {}): Bars {
     plot.style.setProperty('--tk-n', String(Math.max(1, data.length)));
     plot.toggleAttribute('data-ticks', marks.length > 0);
     plot.toggleAttribute('data-marked', mark !== null);
-    plot.toggleAttribute('data-negatives', numbers.some((n) => n < 0));
+    plot.toggleAttribute(
+      'data-negatives',
+      numbers.some((n) => n < 0),
+    );
 
     while (rows.length > data.length) rows.pop()!.li.remove();
     while (rows.length < data.length) rows.push(make());
@@ -267,7 +282,11 @@ export function bars(el: HTMLElement, options: BarsOptions = {}): Bars {
       li.setAttribute('data-part', kind);
       li.style.setProperty('--tk-to', String(+part(value).toFixed(4)));
       const box = span('');
-      box.append(...text.map((words) => Object.assign(doc.createElement('span'), { textContent: words })).flatMap((node, i) => (i ? [' ', node] : [node])));
+      box.append(
+        ...text
+          .map((words) => Object.assign(doc.createElement('span'), { textContent: words }))
+          .flatMap((node, i) => (i ? [' ', node] : [node])),
+      );
       li.append(box);
       return li;
     };
@@ -285,7 +304,8 @@ export function bars(el: HTMLElement, options: BarsOptions = {}): Bars {
     plot.prepend(...ticks);
     rows.forEach((row, i) => {
       const next = rows[i - 1]?.li ?? ticks.at(-1) ?? null;
-      if (row.li.parentNode !== plot || row.li.previousElementSibling !== next) (next ? next.after(row.li) : plot.prepend(row.li));
+      if (row.li.parentNode !== plot || row.li.previousElementSibling !== next)
+        next ? next.after(row.li) : plot.prepend(row.li);
     });
     plot.append(...after);
 
@@ -293,7 +313,8 @@ export function bars(el: HTMLElement, options: BarsOptions = {}): Bars {
       place(rows.at(-1));
       target(rows.at(-1)!).focus({ preventScroll: true });
     } else place(rows[Math.min(current, rows.length - 1)]);
-    if (held >= 0 && held < rows.length && doc.activeElement !== active) target(rows[held]!).focus({ preventScroll: true });
+    if (held >= 0 && held < rows.length && doc.activeElement !== active)
+      target(rows[held]!).focus({ preventScroll: true });
 
     const edge = Math.max(1, flat() ? plot.clientWidth : plot.clientHeight);
     const ratio = size.now ? edge / size.now : 1;
@@ -324,7 +345,10 @@ export function bars(el: HTMLElement, options: BarsOptions = {}): Bars {
   const read = (): BarsItem[] =>
     [...(source?.querySelectorAll<HTMLElement>('[data-part="bar"]') ?? [])].map((li) => {
       const raw = li.getAttribute('data-value');
-      return { label: li.querySelector('[data-part="label"]')?.textContent?.trim() ?? '', value: raw === null || raw === '' ? null : Number(raw) };
+      return {
+        label: li.querySelector('[data-part="label"]')?.textContent?.trim() ?? '',
+        value: raw === null || raw === '' ? null : Number(raw),
+      };
     });
 
   const api: Bars = {
@@ -353,31 +377,56 @@ export function bars(el: HTMLElement, options: BarsOptions = {}): Bars {
     },
   };
 
-  plot.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      plot.setAttribute('data-quiet', '');
-      return;
-    }
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const at = rows.findIndex((row) => row.li.contains(e.target as Node));
-    if (at < 0) return;
-    const [back, forth] = flat() ? ['ArrowUp', 'ArrowDown'] : backward() ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
-    const to = e.key === back ? at - 1 : e.key === forth ? at + 1 : e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : null;
-    if (to === null) return;
-    e.preventDefault();
-    const row = rows[Math.min(rows.length - 1, Math.max(0, to))]!;
-    place(row);
-    target(row).focus();
-  }, { signal });
-  plot.addEventListener('focusin', (e) => {
-    plot.removeAttribute('data-quiet');
-    place(rows.find((row) => row.li.contains(e.target as Node)));
-  }, { signal });
+  plot.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape') {
+        plot.setAttribute('data-quiet', '');
+        return;
+      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const at = rows.findIndex((row) => row.li.contains(e.target as Node));
+      if (at < 0) return;
+      const [back, forth] = flat()
+        ? ['ArrowUp', 'ArrowDown']
+        : backward()
+          ? ['ArrowRight', 'ArrowLeft']
+          : ['ArrowLeft', 'ArrowRight'];
+      const to =
+        e.key === back
+          ? at - 1
+          : e.key === forth
+            ? at + 1
+            : e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? rows.length - 1
+                : null;
+      if (to === null) return;
+      e.preventDefault();
+      const row = rows[Math.min(rows.length - 1, Math.max(0, to))]!;
+      place(row);
+      target(row).focus();
+    },
+    { signal },
+  );
+  plot.addEventListener(
+    'focusin',
+    (e) => {
+      plot.removeAttribute('data-quiet');
+      place(rows.find((row) => row.li.contains(e.target as Node)));
+    },
+    { signal },
+  );
   plot.addEventListener('pointerover', () => plot.removeAttribute('data-quiet'), { signal });
-  plot.addEventListener('click', (e) => {
-    const at = rows.findIndex((row) => row.hit !== null && row.hit === e.target);
-    if (at >= 0) all.onSelect?.(data[at]!, at);
-  }, { signal });
+  plot.addEventListener(
+    'click',
+    (e) => {
+      const at = rows.findIndex((row) => row.hit !== null && row.hit === e.target);
+      if (at >= 0) all.onSelect?.(data[at]!, at);
+    },
+    { signal },
+  );
 
   data = (options.data ?? read()).map((item) => ({ ...item }));
   if (source) source.replaceWith(plot);

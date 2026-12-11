@@ -1,5 +1,14 @@
 import { BASE, WALL_DEFAULTS } from './defaults';
-import { isLive, parseBoxShadows, parseColor, parseDropShadows, parseFill, parseFixed, parseFonts, parseNum } from './parse';
+import {
+  isLive,
+  parseBoxShadows,
+  parseColor,
+  parseDropShadows,
+  parseFill,
+  parseFixed,
+  parseFonts,
+  parseNum,
+} from './parse';
 import type { Color, Layer, Mode, Preset, ResolvedTheme, Skin, Tone, Vars } from './types';
 
 type Env = Record<string, string>;
@@ -51,7 +60,8 @@ function compute(own: Vars, parent: Env): Env {
   return env;
 }
 
-const layers = (preset: Preset, mode: Mode): Layer[] => (mode === 'dark' && preset.dark ? [preset, preset.dark] : [preset]);
+const layers = (preset: Preset, mode: Mode): Layer[] =>
+  mode === 'dark' && preset.dark ? [preset, preset.dark] : [preset];
 
 function tileVars(preset: Preset, mode: Mode, tone: Tone, guest: boolean): Vars {
   const out: Vars = {};
@@ -76,7 +86,8 @@ function reader(env: Env) {
       throw new Error(`${(e as Error).message} in ${name}`);
     }
   };
-  const maybe = <T>(name: string, parse: (text: string) => T): T | null => (env[name] === undefined ? null : read(name, parse));
+  const maybe = <T>(name: string, parse: (text: string) => T): T | null =>
+    env[name] === undefined ? null : read(name, parse);
   const oneOf = <T extends string>(name: string, allowed: readonly T[]): T => {
     const v = must(name) as T;
     if (!allowed.includes(v)) throw new Error(`tiles-kit: ${name} must be one of ${allowed.join(', ')}, got "${v}"`);
@@ -117,7 +128,12 @@ function skin(env: Env): Skin {
       shadow: maybe('--tk-press-shadow', parseDropShadows) ?? shadow,
     },
     controls: {
-      track: { fill: read('--tk-track', parseFill), height: trackH, r: maybe('--tk-track-r', parseFixed), rangeHeight: maybe('--tk-range-h', parseFixed) ?? trackH },
+      track: {
+        fill: read('--tk-track', parseFill),
+        height: trackH,
+        r: maybe('--tk-track-r', parseFixed),
+        rangeHeight: maybe('--tk-range-h', parseFixed) ?? trackH,
+      },
       thumb: {
         fill: maybe('--tk-thumb', parseFill) ?? solid(onhot),
         w: fixed('--tk-thumb-w'),
@@ -159,7 +175,9 @@ export function resolveTheme(preset: Preset, mode: Mode = 'light'): ResolvedThem
       try {
         return skin(compute(tileVars(preset, mode, tone, guest), env));
       } catch (e) {
-        throw new Error(`${(e as Error).message} (theme "${preset.name}", ${mode}, tone ${tone}${guest ? ', guest' : ''})`);
+        throw new Error(
+          `${(e as Error).message} (theme "${preset.name}", ${mode}, tone ${tone}${guest ? ', guest' : ''})`,
+        );
       }
     };
     tones[tone] = { tile: at(false), guest: at(true) };
@@ -196,7 +214,12 @@ export function resolveTheme(preset: Preset, mode: Mode = 'light'): ResolvedThem
       font: read('--tk-font', parseFonts),
       size: fixed('--tk-font-size'),
       weight: fixed('--tk-font-weight'),
-      num: { font: read('--tk-num', parseFonts), weight: fixed('--tk-num-weight'), space: fixed('--tk-num-space'), scale: fixed('--tk-num-scale') },
+      num: {
+        font: read('--tk-num', parseFonts),
+        weight: fixed('--tk-num-weight'),
+        space: fixed('--tk-num-space'),
+        scale: fixed('--tk-num-scale'),
+      },
     },
     tones,
   };

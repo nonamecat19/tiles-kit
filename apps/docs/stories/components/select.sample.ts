@@ -8,4 +8,7 @@ export const sample = (): string => {
 </div>`;
 };
 
-export const start = (_root: HTMLElement): (() => void) => () => undefined;
+export const start =
+  (_root: HTMLElement): (() => void) =>
+  () =>
+    undefined;

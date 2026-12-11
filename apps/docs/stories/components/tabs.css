@@ -1,4 +1,28 @@
-.tabs-demo{display:grid;gap:28px;max-width:640px}
-.tabs-demo p{margin:0}
-.tabs-tile{box-sizing:border-box;position:relative;max-width:420px;padding:var(--tk-pad);border-radius:var(--tk-r);corner-shape:var(--tk-corner,round);background:var(--tk-body);color:var(--tk-ink);--tk-r-in:max(0px,calc(var(--tk-r) - var(--tk-pad)))}
-.tabs-code{white-space:pre-wrap;margin:0;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.tabs-demo {
+  display: grid;
+  gap: 28px;
+  max-width: 640px;
+}
+.tabs-demo p {
+  margin: 0;
+}
+.tabs-tile {
+  box-sizing: border-box;
+  position: relative;
+  max-width: 420px;
+  padding: var(--tk-pad);
+  border-radius: var(--tk-r);
+  corner-shape: var(--tk-corner, round);
+  background: var(--tk-body);
+  color: var(--tk-ink);
+  --tk-r-in: max(0px, calc(var(--tk-r) - var(--tk-pad)));
+}
+.tabs-code {
+  white-space: pre-wrap;
+  margin: 0;
+  font:
+    13px/1.5 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}

@@ -28,27 +28,27 @@ steps.update({ data: next });
 
 Bars grow and change with the springs of the theme. With reduced motion they change at once. Do not create the chart before its element is on the page, or the first growth is skipped.
 
-| Option | Type | Default |
-| --- | --- | --- |
-| `data` | `{ label, value }[]`, `null` for a missing value | read from the markup |
-| `label` | `string`, the name of the chart | the `<figcaption>` |
-| `look` | `'columns'`, `'rows'` | `'columns'` |
-| `format` | `Intl.NumberFormatOptions` or `(value) => string` | plain number |
-| `short` | the same, for printed values and the axis | `format` |
-| `labels` | `'key'`, `'all'`, `'none'` | `'key'`, in rows `'all'` |
-| `highlight` | an index, `'last'`, `'max'`, `null` | `null` |
-| `min`, `max` | `number`, ends of the axis | from the data, always with zero |
-| `grid` | `boolean`, lines at round numbers | `false` |
-| `mark` | `{ label, value }`, a reference line | `null` |
-| `empty` | `string`, text for a missing value | `'No data'` |
-| `locale` | `string` | `lang` of the page |
-| `onSelect` | `(item, index) => void`, turns bars into buttons | none |
+| Option       | Type                                              | Default                         |
+| ------------ | ------------------------------------------------- | ------------------------------- |
+| `data`       | `{ label, value }[]`, `null` for a missing value  | read from the markup            |
+| `label`      | `string`, the name of the chart                   | the `<figcaption>`              |
+| `look`       | `'columns'`, `'rows'`                             | `'columns'`                     |
+| `format`     | `Intl.NumberFormatOptions` or `(value) => string` | plain number                    |
+| `short`      | the same, for printed values and the axis         | `format`                        |
+| `labels`     | `'key'`, `'all'`, `'none'`                        | `'key'`, in rows `'all'`        |
+| `highlight`  | an index, `'last'`, `'max'`, `null`               | `null`                          |
+| `min`, `max` | `number`, ends of the axis                        | from the data, always with zero |
+| `grid`       | `boolean`, lines at round numbers                 | `false`                         |
+| `mark`       | `{ label, value }`, a reference line              | `null`                          |
+| `empty`      | `string`, text for a missing value                | `'No data'`                     |
+| `locale`     | `string`                                          | `lang` of the page              |
+| `onSelect`   | `(item, index) => void`, turns bars into buttons  | none                            |
 
-| Member | Meaning |
-| --- | --- |
+| Member            | Meaning                                      |
+| ----------------- | -------------------------------------------- |
 | `update(options)` | Changes the given options and keeps the rest |
-| `data` | The current data |
-| `destroy()` | Restores the markup |
+| `data`            | The current data                             |
+| `destroy()`       | Restores the markup                          |
 
 Start the axis at zero. A bar shows its value by its length, and `min` above zero makes that length wrong. Values outside `min` and `max` stop at the edge, the text stays exact.
 
@@ -56,12 +56,12 @@ Start the axis at zero. A bar shows its value by its length, and `min` above zer
 
 Hover, tap or focus shows the exact value. The chart is one tab stop:
 
-| Key | Action |
-| --- | --- |
-| <kbd>←</kbd> <kbd>→</kbd> | Previous or next column |
-| <kbd>↑</kbd> <kbd>↓</kbd> | Previous or next row, with `look: 'rows'` |
-| <kbd>Home</kbd> <kbd>End</kbd> | First or last bar |
-| <kbd>Esc</kbd> | Hides the value |
+| Key                            | Action                                    |
+| ------------------------------ | ----------------------------------------- |
+| <kbd>←</kbd> <kbd>→</kbd>      | Previous or next column                   |
+| <kbd>↑</kbd> <kbd>↓</kbd>      | Previous or next row, with `look: 'rows'` |
+| <kbd>Home</kbd> <kbd>End</kbd> | First or last bar                         |
+| <kbd>Esc</kbd>                 | Hides the value                           |
 
 By default only the largest value and the accent one are printed. `labels: 'all'` prints every value while there is room.
 
@@ -103,12 +103,12 @@ One series only. For two series make two charts with the same `max`.
 
 ## Theme variables
 
-| Variable | Meaning | Without it |
-| --- | --- | --- |
-| `--tk-bar` | Fill of a bar | 28% of the text color |
-| `--tk-bar-hot` | Fill of the accent bar | `--tk-hot` |
-| `--tk-bar-r` | Radius of the free end | square |
-| `--tk-bar-shadow` | Shadow, usually an inner one | none |
-| `--tk-stiff`, `--tk-damp`, `--tk-stagger`, `--tk-quant` | Growth of the bars | |
+| Variable                                                | Meaning                      | Without it            |
+| ------------------------------------------------------- | ---------------------------- | --------------------- |
+| `--tk-bar`                                              | Fill of a bar                | 28% of the text color |
+| `--tk-bar-hot`                                          | Fill of the accent bar       | `--tk-hot`            |
+| `--tk-bar-r`                                            | Radius of the free end       | square                |
+| `--tk-bar-shadow`                                       | Shadow, usually an inner one | none                  |
+| `--tk-stiff`, `--tk-damp`, `--tk-stagger`, `--tk-quant` | Growth of the bars           |                       |
 
 Every bar has an outline in the text color, because the fill of many themes is too close to the tile. The accent bar has a thicker one and bold text.

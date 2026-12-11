@@ -49,13 +49,13 @@ Tabs can be `<button>` elements as well. Buttons do nothing without a script, so
 
 ## Keyboard
 
-| Key | Action |
-| --- | --- |
-| `Tab` | Goes to the selected tab, then to the panel |
-| `←` `→` | Previous or next tab, from the last one to the first |
-| `↑` `↓` | The same for a vertical list |
-| `Home` `End` | First or last tab |
-| `Enter` `Space` | Selects the focused tab with `manual: true` |
+| Key             | Action                                               |
+| --------------- | ---------------------------------------------------- |
+| `Tab`           | Goes to the selected tab, then to the panel          |
+| `←` `→`         | Previous or next tab, from the last one to the first |
+| `↑` `↓`         | The same for a vertical list                         |
+| `Home` `End`    | First or last tab                                    |
+| `Enter` `Space` | Selects the focused tab with `manual: true`          |
 
 Arrows select at once. Use `manual: true` if a panel takes long to load. Disabled tabs are skipped. In a right-to-left text the left and right arrows change places.
 
@@ -90,29 +90,29 @@ A list that does not fit scrolls sideways. The selected tab is always brought in
 
 ## API
 
-| Member | Meaning |
-| --- | --- |
+| Member                           | Meaning                                                                 |
+| -------------------------------- | ----------------------------------------------------------------------- |
 | `tabs(el, { manual, onChange })` | Turns the behavior on. `onChange(id)` runs after a person selects a tab |
-| `selected` | The id of the open panel |
-| `select(id)` | Opens the panel with this id |
-| `destroy()` | Restores the markup |
+| `selected`                       | The id of the open panel                                                |
+| `select(id)`                     | Opens the panel with this id                                            |
+| `destroy()`                      | Restores the markup                                                     |
 
 Call `destroy()` and then `tabs()` again after you add or remove tabs.
 
 ## Attributes
 
-| Attribute | Where | Meaning |
-| --- | --- | --- |
-| `data-tk="tabs"` | Root | Turns the styles on |
-| `data-part="list"` | List | Holds the tabs. Needs an `aria-label` |
-| `data-part="tab"` | `<a>` or `<button>` | One tab |
-| `data-part="panel"` | Child of the root | One panel |
-| `data-part="title"` | Child of a panel | Heading, hidden from view when the tabs work |
-| `data-look="line"` | Root | A line instead of a filled marker |
-| `data-scale` | Root | `s` is 36 px, `l` is 56 px, the default is 44 px |
-| `data-vertical` | Root | The list stands beside the panels |
-| `data-selected` | Tab | Open at the start |
-| `disabled`, `aria-disabled="true"` | `<button>`, `<a>` | The tab cannot be selected |
+| Attribute                          | Where               | Meaning                                          |
+| ---------------------------------- | ------------------- | ------------------------------------------------ |
+| `data-tk="tabs"`                   | Root                | Turns the styles on                              |
+| `data-part="list"`                 | List                | Holds the tabs. Needs an `aria-label`            |
+| `data-part="tab"`                  | `<a>` or `<button>` | One tab                                          |
+| `data-part="panel"`                | Child of the root   | One panel                                        |
+| `data-part="title"`                | Child of a panel    | Heading, hidden from view when the tabs work     |
+| `data-look="line"`                 | Root                | A line instead of a filled marker                |
+| `data-scale`                       | Root                | `s` is 36 px, `l` is 56 px, the default is 44 px |
+| `data-vertical`                    | Root                | The list stands beside the panels                |
+| `data-selected`                    | Tab                 | Open at the start                                |
+| `disabled`, `aria-disabled="true"` | `<button>`, `<a>`   | The tab cannot be selected                       |
 
 ## Accessibility
 
@@ -122,10 +122,10 @@ Call `destroy()` and then `tabs()` again after you add or remove tabs.
 
 ## Theme variables
 
-| Variable | Used for |
-| --- | --- |
-| `--tk-ink`, `--tk-ink0` | Marker in a tile and on the page |
-| `--tk-button-on`, `--tk-on`, `--tk-ground` | Text on the marker, the first one that is set |
-| `--tk-tint` | Body of the list |
-| `--tk-button-r`, `--tk-r-in`, `--tk-corner` | Corners |
-| `--tk-stiff`, `--tk-damp`, `--tk-stretch`, `--tk-quant` | Motion of the marker |
+| Variable                                                | Used for                                      |
+| ------------------------------------------------------- | --------------------------------------------- |
+| `--tk-ink`, `--tk-ink0`                                 | Marker in a tile and on the page              |
+| `--tk-button-on`, `--tk-on`, `--tk-ground`              | Text on the marker, the first one that is set |
+| `--tk-tint`                                             | Body of the list                              |
+| `--tk-button-r`, `--tk-r-in`, `--tk-corner`             | Corners                                       |
+| `--tk-stiff`, `--tk-damp`, `--tk-stretch`, `--tk-quant` | Motion of the marker                          |

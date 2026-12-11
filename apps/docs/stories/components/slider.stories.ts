@@ -26,7 +26,9 @@ const html = (a: Args) => {
   <label for="volume">${a.label}</label>
   <output data-part="value" for="volume">${a.value} %</output>
   <input data-tk="slider" id="volume" type="range" min="${a.min}" max="${a.max}" step="${a.step}" value="${a.value}"${a.scale === 'm' ? '' : ` data-scale="${a.scale}"`}${a.marks ? ' list="volume-marks"' : ''}${a.disabled ? ' disabled' : ''}>${
-    a.marks ? `\n  <datalist id="volume-marks">\n    <option value="${a.min}">${a.min}</option>\n    <option value="${middle}">${middle}</option>\n    <option value="${a.max}">${a.max}</option>\n  </datalist>` : ''
+    a.marks
+      ? `\n  <datalist id="volume-marks">\n    <option value="${a.min}">${a.min}</option>\n    <option value="${middle}">${middle}</option>\n    <option value="${a.max}">${a.max}</option>\n  </datalist>`
+      : ''
   }${a.hint ? `\n  <p data-part="hint">${a.hint}</p>` : ''}
 </div>`;
 };
@@ -39,7 +41,11 @@ const meta: Meta<Args> = {
 
 export default meta;
 
-const text = (description: string) => ({ control: 'text' as const, description, table: { category: 'Content', type: { summary: 'string' } } });
+const text = (description: string) => ({
+  control: 'text' as const,
+  description,
+  table: { category: 'Content', type: { summary: 'string' } },
+});
 const percent = (value: number) => `${value} %`;
 
 const mounted = <A extends object>(markup: (args: A) => string, format?: (value: number) => string) =>
@@ -50,10 +56,16 @@ const mounted = <A extends object>(markup: (args: A) => string, format?: (value:
     const paint = (now: A) => {
       sliders.forEach((s) => s.destroy());
       element.innerHTML = markup(now);
-      sliders = [...element.querySelectorAll<HTMLInputElement>('[data-tk="slider"]:not([data-still])')].map((el) => slider(el, format ? { format } : {}));
+      sliders = [...element.querySelectorAll<HTMLInputElement>('[data-tk="slider"]:not([data-still])')].map((el) =>
+        slider(el, format ? { format } : {}),
+      );
     };
     paint(args);
-    return { element, update: (changed, all) => void (Object.keys(changed).length && paint(all)), destroy: () => sliders.forEach((s) => s.destroy()) };
+    return {
+      element,
+      update: (changed, all) => void (Object.keys(changed).length && paint(all)),
+      destroy: () => sliders.forEach((s) => s.destroy()),
+    };
   });
 
 export const Playground: StoryObj<Args> = {
@@ -65,12 +77,19 @@ export const Playground: StoryObj<Args> = {
     max: range('Value', 'The native `max`.', [60, 200, 10], 100),
     step: range('Value', 'The native `step`.', [1, 25, 1], 1),
     value: range('Value', 'The starting value.', [0, 200, 1]),
-    scale: choice('Look', 'Scales the track and the thumb. The height is at least 36, 44 or 56 px.', ['s', 'm', 'l'], 'm'),
+    scale: choice(
+      'Look',
+      'Scales the track and the thumb. The height is at least 36, 44 or 56 px.',
+      ['s', 'm', 'l'],
+      'm',
+    ),
     marks: flag('Look', 'Marks from a `<datalist>` right after the slider.', false),
     disabled: flag('State', 'The native `disabled`.', false),
   },
   render: mounted(html, percent),
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } } },
+  parameters: {
+    docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } },
+  },
   play: async ({ canvasElement, args }) => {
     if (args.disabled) return;
     const input = within(canvasElement).getByRole<HTMLInputElement>('slider', { name: args.label });
@@ -91,14 +110,25 @@ export const Marks: StoryObj = {
 <div data-tk="field"><label for="rating">Rating</label><output data-part="value" for="rating">3</output><input data-tk="slider" id="rating" type="range" min="1" max="5" value="3" list="rating-marks"><datalist id="rating-marks"><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option></datalist></div>`,
   ),
   play: async ({ canvasElement }) => {
-    const marks = [...canvasElement.querySelectorAll<HTMLElement>('#light-marks option')].map((o) => o.getBoundingClientRect()).map((b) => b.left + b.width / 2);
+    const marks = [...canvasElement.querySelectorAll<HTMLElement>('#light-marks option')]
+      .map((o) => o.getBoundingClientRect())
+      .map((b) => b.left + b.width / 2);
     await expect(Math.abs((marks[1]! - marks[0]!) * 4 - (marks[3]! - marks[0]!))).toBeLessThan(2);
   },
 };
 
 export const Sizes: StoryObj = {
   render: mounted(() =>
-    [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']].map(([scale, name]) => `<div data-tk="field"><label for="size-${scale}">${name}</label><output data-part="value" for="size-${scale}">40</output><input data-tk="slider" id="size-${scale}" type="range" value="40"${scale === 'm' ? '' : ` data-scale="${scale}"`}></div>`).join('\n'),
+    [
+      ['s', 'Small'],
+      ['m', 'Medium'],
+      ['l', 'Large'],
+    ]
+      .map(
+        ([scale, name]) =>
+          `<div data-tk="field"><label for="size-${scale}">${name}</label><output data-part="value" for="size-${scale}">40</output><input data-tk="slider" id="size-${scale}" type="range" value="40"${scale === 'm' ? '' : ` data-scale="${scale}"`}></div>`,
+      )
+      .join('\n'),
   ),
 };
 
@@ -133,7 +163,10 @@ export const InTiles: StoryObj = {
   render: live(() => {
     const element = document.createElement('div');
     element.innerHTML = `<div data-wall>${['a', 'b', 'c', 'd']
-      .map((tone, i) => `<div data-tile="t${tone}" data-size="2x1" data-tone="${tone}"><div data-in><div data-tk="field"><label for="tile-${tone}">Tone ${tone}</label><output data-part="value" for="tile-${tone}">${35 + i * 15}</output><input data-tk="slider" id="tile-${tone}" type="range" value="${35 + i * 15}"></div></div></div>`)
+      .map(
+        (tone, i) =>
+          `<div data-tile="t${tone}" data-size="2x1" data-tone="${tone}"><div data-in><div data-tk="field"><label for="tile-${tone}">Tone ${tone}</label><output data-part="value" for="tile-${tone}">${35 + i * 15}</output><input data-tk="slider" id="tile-${tone}" type="range" value="${35 + i * 15}"></div></div></div>`,
+      )
       .join('')}</div>`;
     const sliders = [...element.querySelectorAll<HTMLInputElement>('[data-tk="slider"]')].map((el) => slider(el));
     let one: Wall | undefined;

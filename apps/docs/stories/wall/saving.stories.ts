@@ -19,7 +19,11 @@ const WALL = wallHtml(NINE);
 
 export const Json: StoryObj = {
   name: 'save() and load()',
-  parameters: { docs: codeOf(() => pageCode(WALL, { cols: 6 }, 'const saved = JSON.stringify(stage.save());\nstage.load(JSON.parse(saved));')) },
+  parameters: {
+    docs: codeOf(() =>
+      pageCode(WALL, { cols: 6 }, 'const saved = JSON.stringify(stage.save());\nstage.load(JSON.parse(saved));'),
+    ),
+  },
   render: live(() => {
     const id = uid('saved');
     const input = h('textarea', { id, class: 'wk-area', spellcheck: 'false', rows: 8 });
@@ -53,7 +57,13 @@ export const Json: StoryObj = {
         label: 'save() and load()',
         controls: [
           h('div', { class: 'lab-field' }, h('label', { for: id }, 'Saved state'), input),
-          h('div', { class: 'lab-row' }, button('load(field)', () => read(input.value)), button('Shuffle', () => made.run(shuffle), true), button('Starting state', () => read(first), true)),
+          h(
+            'div',
+            { class: 'lab-row' },
+            button('load(field)', () => read(input.value)),
+            button('Shuffle', () => made.run(shuffle), true),
+            button('Starting state', () => read(first), true),
+          ),
           error,
         ],
         stage: [made.element],
@@ -120,11 +130,22 @@ export const Storage: StoryObj = {
       },
     });
     const editing = toggle({ label: 'Editing', value: false, onChange: (on) => made.run((api) => api.edit(on)) });
-    const forget = button('Clear the entry', () => {
-      localStorage.removeItem(KEY);
-      show(null);
-    }, true);
-    return { element: lab({ label: 'localStorage', stage: [h('div', { class: 'lab-row' }, editing.element, forget), made.element], output: [status] }), destroy: made.destroy };
+    const forget = button(
+      'Clear the entry',
+      () => {
+        localStorage.removeItem(KEY);
+        show(null);
+      },
+      true,
+    );
+    return {
+      element: lab({
+        label: 'localStorage',
+        stage: [h('div', { class: 'lab-row' }, editing.element, forget), made.element],
+        output: [status],
+      }),
+      destroy: made.destroy,
+    };
   }),
   play: async ({ canvasElement }) => {
     const { api } = await ready(canvasElement);

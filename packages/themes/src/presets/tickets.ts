@@ -32,7 +32,8 @@ export const tickets: Preset = {
     '--tk-bar-r': '2px',
     '--tk-font-size': '16px',
     '--tk-font-weight': '500',
-    '--tk-punch': 'radial-gradient(circle at 0 50%,var(--tk-ground) 0 9px,transparent 9.5px),radial-gradient(circle at 100% 50%,var(--tk-ground) 0 9px,transparent 9.5px)',
+    '--tk-punch':
+      'radial-gradient(circle at 0 50%,var(--tk-ground) 0 9px,transparent 9.5px),radial-gradient(circle at 100% 50%,var(--tk-ground) 0 9px,transparent 9.5px)',
     '--tk-wall-shadow': 'drop-shadow(0 2px 2px rgba(29,42,68,.2))',
   },
   tile: {
@@ -61,7 +62,8 @@ export const tickets: Preset = {
     },
   },
   guest: {
-    '--tk-body': 'repeating-linear-gradient(90deg,var(--tk-ground) 0 6px,transparent 6px 12px) 0 0/100% 3px no-repeat,repeating-linear-gradient(0deg,var(--tk-ground) 0 6px,transparent 6px 12px) 0 0/3px 100% no-repeat,var(--tk-paper)',
+    '--tk-body':
+      'repeating-linear-gradient(90deg,var(--tk-ground) 0 6px,transparent 6px 12px) 0 0/100% 3px no-repeat,repeating-linear-gradient(0deg,var(--tk-ground) 0 6px,transparent 6px 12px) 0 0/3px 100% no-repeat,var(--tk-paper)',
   },
   dark: {
     vars: {

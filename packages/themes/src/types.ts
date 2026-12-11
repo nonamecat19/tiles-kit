@@ -2,23 +2,78 @@ export type Tone = 'a' | 'b' | 'c' | 'd';
 export type Mode = 'light' | 'dark';
 
 export type WallToken =
-  | '--tk-gap' | '--tk-r' | '--tk-corner' | '--tk-joint' | '--tk-nest' | '--tk-inset' | '--tk-seat'
-  | '--tk-stiff' | '--tk-damp' | '--tk-stretch' | '--tk-stagger' | '--tk-travel' | '--tk-quant' | '--tk-tilt'
-  | '--tk-ring' | '--tk-aspect';
+  | '--tk-gap'
+  | '--tk-r'
+  | '--tk-corner'
+  | '--tk-joint'
+  | '--tk-nest'
+  | '--tk-inset'
+  | '--tk-seat'
+  | '--tk-stiff'
+  | '--tk-damp'
+  | '--tk-stretch'
+  | '--tk-stagger'
+  | '--tk-travel'
+  | '--tk-quant'
+  | '--tk-tilt'
+  | '--tk-ring'
+  | '--tk-aspect';
 export type PageToken = '--tk-ground' | '--tk-ink0' | '--tk-pick' | '--tk-wall-shadow' | '--tk-hue';
 export type TypeToken =
-  | '--tk-font' | '--tk-font-size' | '--tk-font-weight'
-  | '--tk-num' | '--tk-num-weight' | '--tk-num-space' | '--tk-num-scale' | '--tk-num-ink';
+  | '--tk-font'
+  | '--tk-font-size'
+  | '--tk-font-weight'
+  | '--tk-num'
+  | '--tk-num-weight'
+  | '--tk-num-space'
+  | '--tk-num-scale'
+  | '--tk-num-ink';
 export type TileToken =
-  | '--tk-body' | '--tk-body-alt' | '--tk-rim' | '--tk-shadow' | '--tk-ink' | '--tk-mu' | '--tk-on'
-  | '--tk-hot' | '--tk-onhot' | '--tk-pad'
-  | '--tk-press-tile' | '--tk-press-content' | '--tk-press-shadow' | '--tk-press-time';
+  | '--tk-body'
+  | '--tk-body-alt'
+  | '--tk-rim'
+  | '--tk-shadow'
+  | '--tk-ink'
+  | '--tk-mu'
+  | '--tk-on'
+  | '--tk-hot'
+  | '--tk-onhot'
+  | '--tk-pad'
+  | '--tk-press-tile'
+  | '--tk-press-content'
+  | '--tk-press-shadow'
+  | '--tk-press-time';
 export type ControlToken =
-  | '--tk-track' | '--tk-track-h' | '--tk-track-r' | '--tk-range-h'
-  | '--tk-thumb' | '--tk-thumb-w' | '--tk-thumb-h' | '--tk-thumb-r' | '--tk-thumb-x' | '--tk-thumb-y' | '--tk-thumb-shadow'
-  | '--tk-check' | '--tk-check-on' | '--tk-check-r' | '--tk-check-line' | '--tk-check-shadow' | '--tk-check-display'
-  | '--tk-field' | '--tk-field-ink' | '--tk-field-shadow'
-  | '--tk-tint' | '--tk-plate' | '--tk-button-on' | '--tk-button-onhot' | '--tk-button-r' | '--tk-wave-r' | '--tk-bar' | '--tk-bar-hot' | '--tk-bar-r' | '--tk-bar-shadow';
+  | '--tk-track'
+  | '--tk-track-h'
+  | '--tk-track-r'
+  | '--tk-range-h'
+  | '--tk-thumb'
+  | '--tk-thumb-w'
+  | '--tk-thumb-h'
+  | '--tk-thumb-r'
+  | '--tk-thumb-x'
+  | '--tk-thumb-y'
+  | '--tk-thumb-shadow'
+  | '--tk-check'
+  | '--tk-check-on'
+  | '--tk-check-r'
+  | '--tk-check-line'
+  | '--tk-check-shadow'
+  | '--tk-check-display'
+  | '--tk-field'
+  | '--tk-field-ink'
+  | '--tk-field-shadow'
+  | '--tk-tint'
+  | '--tk-plate'
+  | '--tk-button-on'
+  | '--tk-button-onhot'
+  | '--tk-button-r'
+  | '--tk-wave-r'
+  | '--tk-bar'
+  | '--tk-bar-hot'
+  | '--tk-bar-r'
+  | '--tk-bar-shadow';
 export type Token = WallToken | PageToken | TypeToken | TileToken | ControlToken;
 
 export type Vars = Partial<Record<Token, string>> & { [custom: `--tk-${string}`]: string };

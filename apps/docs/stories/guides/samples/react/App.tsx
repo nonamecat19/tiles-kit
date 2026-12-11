@@ -23,7 +23,12 @@ export function App() {
           Editing
         </Switch>
         <Field label="Gap">
-          <Slider max={32} value={gap} onChange={(event) => setGap(event.target.valueAsNumber)} format={(value) => `${value} px`} />
+          <Slider
+            max={32}
+            value={gap}
+            onChange={(event) => setGap(event.target.valueAsNumber)}
+            format={(value) => `${value} px`}
+          />
         </Field>
       </div>
       <Wall options={{ cols: 6, gap }} editing={editing} onOrder={(next) => setOrder(next as Id[])}>

@@ -1,12 +1,37 @@
 import { describe, expect, test } from 'vitest';
 import {
-  BREAKS, CORNERS, adopt, columnsFor, createModel, createMotion, dragTo, drop, frames, hitTile, load, pickUp, pressKey, reorder, resize,
-  resolveSettings, retarget, save, setEditing, step, tiltTo, toggleFocus,
+  BREAKS,
+  CORNERS,
+  adopt,
+  columnsFor,
+  createModel,
+  createMotion,
+  dragTo,
+  drop,
+  frames,
+  hitTile,
+  load,
+  pickUp,
+  pressKey,
+  reorder,
+  resize,
+  resolveSettings,
+  retarget,
+  save,
+  setEditing,
+  step,
+  tiltTo,
+  toggleFocus,
 } from '../src/pure';
 import type { Model, MotionState, Plan, Settings } from '../src/pure';
 import { DEMO, planOf, prototypeWall } from './engine.helpers';
 
-const WIDTHS: [number, number][] = [[324, 4], [600, 6], [800, 8], [1152, 12]];
+const WIDTHS: [number, number][] = [
+  [324, 4],
+  [600, 6],
+  [800, 8],
+  [1152, 12],
+];
 const IDS = DEMO.map((s) => s.id);
 
 function start(plan: Plan, settings: Settings): MotionState {
@@ -71,15 +96,28 @@ describe('plan matches the prototype wall', () => {
     for (let i = 0; i < 60; i++) {
       old.tick(1 / 60);
       step(state, 1 / 60, settings);
-      for (const t of state.tiles) t.e.forEach((s, n) => expect(Math.abs(s.x - old.tiles.get(t.id).e['ltrb'[n]!].x)).toBeLessThan(0.1));
+      for (const t of state.tiles)
+        t.e.forEach((s, n) => expect(Math.abs(s.x - old.tiles.get(t.id).e['ltrb'[n]!].x)).toBeLessThan(0.1));
     }
   });
 });
 
 describe('plan', () => {
   test('areas', () => {
-    const p = planOf(400, { layout: 'areas' }, {}, [{ id: 'a', area: 'a' }, { id: 'b', area: 'b' }], { areas: { 4: ['aaaa', 'aaab'] } });
-    expect(p.targets.map((t) => t.span)).toEqual([[4, 2], [1, 1]]);
+    const p = planOf(
+      400,
+      { layout: 'areas' },
+      {},
+      [
+        { id: 'a', area: 'a' },
+        { id: 'b', area: 'b' },
+      ],
+      { areas: { 4: ['aaaa', 'aaab'] } },
+    );
+    expect(p.targets.map((t) => t.span)).toEqual([
+      [4, 2],
+      [1, 1],
+    ]);
     expect(p.targets[0]!.cut[2]![3]).toBe(12);
   });
 
@@ -233,7 +271,9 @@ describe('motion', () => {
         const twin = still.tiles[n]!;
         expect(tile.wait).toBe(twin.wait);
         expect(tile.next === null).toBe(twin.next === null);
-        tile.e.forEach((e, k) => expect(Math.abs(e.x - next.targets[n]!.box[k]! - (twin.e[k]!.x - fixed[n]!.box[k]!))).toBeLessThan(0.1));
+        tile.e.forEach((e, k) =>
+          expect(Math.abs(e.x - next.targets[n]!.box[k]! - (twin.e[k]!.x - fixed[n]!.box[k]!))).toBeLessThan(0.1),
+        );
       });
     }
     run(riding, s);
@@ -292,7 +332,8 @@ describe('motion', () => {
     retarget(state, goal, s);
     step(state, 1 / 60, s);
     for (let i = 0; i < 10; i++) {
-      for (const f of frames(state, s).frames) if (f.moving) expect(Math.abs(f.x / 12 - Math.round(f.x / 12))).toBeLessThan(1e-9);
+      for (const f of frames(state, s).frames)
+        if (f.moving) expect(Math.abs(f.x / 12 - Math.round(f.x / 12))).toBeLessThan(1e-9);
       step(state, 1 / 60, s);
     }
     run(state, s);
@@ -397,7 +438,12 @@ describe('interaction', () => {
     expect(adopt(model, from, ['b', 'x', 'y', 'a', 'c']).order).toEqual(['b', 'x', 'y', 'a', 'c']);
     expect(adopt(model, from, ['b', 'c']).order).toEqual(['b', 'c']);
     expect(adopt(model, from, ['c', 'x', 'b']).order).toEqual(['c', 'x', 'b']);
-    expect(adopt({ ...model, order: ['b', 'later', 'a', 'c'] }, from, ['b', 'a', 'c', 'later']).order).toEqual(['b', 'later', 'a', 'c']);
+    expect(adopt({ ...model, order: ['b', 'later', 'a', 'c'] }, from, ['b', 'a', 'c', 'later']).order).toEqual([
+      'b',
+      'later',
+      'a',
+      'c',
+    ]);
     expect(adopt({ ...model, order: ['b'] }, ['b', 'a'], ['b', 'x', 'a']).order).toEqual(['b', 'x', 'a']);
   });
 });

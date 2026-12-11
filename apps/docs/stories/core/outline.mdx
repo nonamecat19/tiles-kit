@@ -25,11 +25,11 @@ If both tiles use the same `r`, the seam gets wider at the turn. The right small
 
 Each corner style has its own rule.
 
-| `corner` | Corner length `offset(r, gap)` | How the seam holds |
-| --- | --- | --- |
-| `round` | `r + gap` | Two arcs with a shared center |
-| `bevel` | `r + gap × (2 − √2)` | Two parallel bevels |
-| `squircle` | `r + gap` | The concave corner is built as a parallel curve. This needs the seam width as the fourth number of the cut |
+| `corner`   | Corner length `offset(r, gap)` | How the seam holds                                                                                         |
+| ---------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `round`    | `r + gap`                      | Two arcs with a shared center                                                                              |
+| `bevel`    | `r + gap × (2 − √2)`           | Two parallel bevels                                                                                        |
+| `squircle` | `r + gap`                      | The concave corner is built as a parallel curve. This needs the seam width as the fourth number of the cut |
 
 ## Signatures
 
@@ -38,15 +38,15 @@ function outline(spec: OutlineSpec): string;
 function offset(r: number, gap: number, corner?: CornerStyle): number;
 ```
 
-| `OutlineSpec` field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `W`, `H` | `number` | required | Tile size in pixels |
-| `r` | `Record<Corner, number>` | required | Radius of each corner: `tl`, `tr`, `br`, `bl` |
-| `cut` | `Partial<Record<Corner, [w, h, leg, seam?]>>` | `{}` | Cuts in the corners: width, height, concave radius, seam |
-| `mouth` | `number` | `0` | Radius of the two convex corners at the ends of a cut |
-| `corner` | `'round' \| 'squircle' \| 'bevel'` | `'round'` | Corner style |
-| `inset` | `number` | `0` | Moves the outline inward. This is how the rim is built |
-| `x`, `y` | `number` | `0` | Offset of the whole outline |
+| `OutlineSpec` field | Type                                          | Default   | Description                                              |
+| ------------------- | --------------------------------------------- | --------- | -------------------------------------------------------- |
+| `W`, `H`            | `number`                                      | required  | Tile size in pixels                                      |
+| `r`                 | `Record<Corner, number>`                      | required  | Radius of each corner: `tl`, `tr`, `br`, `bl`            |
+| `cut`               | `Partial<Record<Corner, [w, h, leg, seam?]>>` | `{}`      | Cuts in the corners: width, height, concave radius, seam |
+| `mouth`             | `number`                                      | `0`       | Radius of the two convex corners at the ends of a cut    |
+| `corner`            | `'round' \| 'squircle' \| 'bevel'`            | `'round'` | Corner style                                             |
+| `inset`             | `number`                                      | `0`       | Moves the outline inward. This is how the rim is built   |
+| `x`, `y`            | `number`                                      | `0`       | Offset of the whole outline                              |
 
 The width and height of a cut include the seam. If the neighbor is 140 wide and the seam is 12, the cut is 152 wide.
 

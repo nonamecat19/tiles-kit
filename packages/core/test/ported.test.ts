@@ -4,9 +4,20 @@ import type { Item } from '../src/pure';
 import { LAYOUTS, check, plainSizes, random } from './helpers';
 
 const DEMO: [id: string, size: string, cut?: string, slot?: string][] = [
-  ['clock', '6x3', 'br:2x1'], ['date', '2x1', '', 'clock'], ['mail', '2x3', 'br:1x1'], ['new', '1x1', '', 'mail'],
-  ['sky', '4x3'], ['music', '5x2', 'br:1x1'], ['play', '1x1', '', 'music'], ['cpu', '3x2'], ['tasks', '4x3', 'br:1x1'],
-  ['add', '1x1', '', 'tasks'], ['theme', '3x2'], ['build', '5x3'], ['vol', '4x2'], ['edit', '3x1'],
+  ['clock', '6x3', 'br:2x1'],
+  ['date', '2x1', '', 'clock'],
+  ['mail', '2x3', 'br:1x1'],
+  ['new', '1x1', '', 'mail'],
+  ['sky', '4x3'],
+  ['music', '5x2', 'br:1x1'],
+  ['play', '1x1', '', 'music'],
+  ['cpu', '3x2'],
+  ['tasks', '4x3', 'br:1x1'],
+  ['add', '1x1', '', 'tasks'],
+  ['theme', '3x2'],
+  ['build', '5x3'],
+  ['vol', '4x2'],
+  ['edit', '3x1'],
 ];
 const demo = (cols: number): Item[] =>
   DEMO.map(([id, size, cut, slot]) => {
@@ -38,7 +49,10 @@ test('12 cols fills 8 rows exactly', () => {
 });
 
 test('areas derive cuts', () => {
-  const items = [{ id: 'a', area: 'a', w: 1, h: 1 }, { id: 'b', area: 'b', w: 1, h: 1 }];
+  const items = [
+    { id: 'a', area: 'a', w: 1, h: 1 },
+    { id: 'b', area: 'b', w: 1, h: 1 },
+  ];
   const board = pack(items, 3, { layout: 'areas', areas: { 3: ['aaa', 'aab'] } });
   expect(board.items[0]!.cut).toEqual({ br: [1, 1] });
 });

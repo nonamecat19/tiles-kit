@@ -28,7 +28,12 @@ const set = <T extends string>(label: string, values: readonly [T, string][], pi
     return [value, one] as const;
   });
   return {
-    element: h('div', { class: 'show-set', role: 'group', 'aria-label': label }, h('span', { 'aria-hidden': 'true' }, label), ...buttons.map(([, one]) => one)),
+    element: h(
+      'div',
+      { class: 'show-set', role: 'group', 'aria-label': label },
+      h('span', { 'aria-hidden': 'true' }, label),
+      ...buttons.map(([, one]) => one),
+    ),
     mark: (now: T) => buttons.forEach(([value, one]) => one.setAttribute('aria-pressed', String(value === now))),
   };
 };
@@ -52,7 +57,16 @@ export const EveryElement: StoryObj = {
       page.look(theme, mode, place);
     };
     const chips = Object.values(presets).map(({ name, label }) => {
-      const chip = h('button', { type: 'button', class: 'show-theme', 'data-theme': name }, h('b', {}, label ?? name), h('span', { 'aria-hidden': 'true' }, ...['a', 'b', 'c', 'd'].map((tone) => h('i', { 'data-tk': '', 'data-tone': tone }))));
+      const chip = h(
+        'button',
+        { type: 'button', class: 'show-theme', 'data-theme': name },
+        h('b', {}, label ?? name),
+        h(
+          'span',
+          { 'aria-hidden': 'true' },
+          ...['a', 'b', 'c', 'd'].map((tone) => h('i', { 'data-tk': '', 'data-tone': tone })),
+        ),
+      );
       chip.addEventListener('click', () => {
         theme = name;
         show();
@@ -60,21 +74,49 @@ export const EveryElement: StoryObj = {
       });
       return chip;
     });
-    const modes = set<Mode>('Mode', [['light', 'Light'], ['dark', 'Dark']], (next) => {
-      mode = next;
-      show();
-      tell({ mode });
+    const modes = set<Mode>(
+      'Mode',
+      [
+        ['light', 'Light'],
+        ['dark', 'Dark'],
+      ],
+      (next) => {
+        mode = next;
+        show();
+        tell({ mode });
+      },
+    );
+    const places = set<Place>(
+      'Behind',
+      [
+        ['page', 'Page'],
+        ['a', 'a'],
+        ['b', 'b'],
+        ['c', 'c'],
+        ['d', 'd'],
+      ],
+      (next) => {
+        place = next;
+        show();
+      },
+    );
+    const board = demoWall({
+      theme,
+      mode,
+      onTheme: (name) => tell({ theme: name }),
+      onMode: (next) => tell({ mode: next }),
     });
-    const places = set<Place>('Behind', [['page', 'Page'], ['a', 'a'], ['b', 'b'], ['c', 'c'], ['d', 'd']], (next) => {
-      place = next;
-      show();
-    });
-    const board = demoWall({ theme, mode, onTheme: (name) => tell({ theme: name }), onMode: (next) => tell({ mode: next }) });
     const page: Sheet = sheet(theme, mode, { place });
     const element = h(
       'div',
       { class: 'show' },
-      h('div', { class: 'show-bar' }, h('div', { class: 'show-themes', role: 'group', 'aria-label': 'Theme' }, ...chips), modes.element, places.element),
+      h(
+        'div',
+        { class: 'show-bar' },
+        h('div', { class: 'show-themes', role: 'group', 'aria-label': 'Theme' }, ...chips),
+        modes.element,
+        places.element,
+      ),
       h('div', { class: 'show-wall' }, board),
       page.element,
     );
@@ -124,25 +166,43 @@ export const AllThemes: StoryObj = {
   name: 'All themes, light and dark',
   render: live(() => {
     const made: Sheet[] = [];
-    const watch = new IntersectionObserver((entries) => {
-      for (const { isIntersecting, target } of entries) {
-        if (!isIntersecting) continue;
-        watch.unobserve(target);
-        const name = (target as HTMLElement).dataset['name']!;
-        const both = ['light', 'dark'].map((mode) => sheet(name, mode, { short: true, heading: 'h3' }));
-        made.push(...both);
-        target.append(...both.map((one) => one.element));
-        (target as HTMLElement).style.minHeight = '0';
-      }
-    }, { rootMargin: '600px 0px' });
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          watch.unobserve(target);
+          const name = (target as HTMLElement).dataset['name']!;
+          const both = ['light', 'dark'].map((mode) => sheet(name, mode, { short: true, heading: 'h3' }));
+          made.push(...both);
+          target.append(...both.map((one) => one.element));
+          (target as HTMLElement).style.minHeight = '0';
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
     const element = h(
       'div',
       { class: 'show', 'data-look': 'light' },
-      h('div', { class: 'show-intro' }, h('h1', {}, 'All themes, light and dark'), h('p', {}, 'The same elements in all 13 themes. Everything here works: open a dialog, drag a slider, switch a tab.')),
+      h(
+        'div',
+        { class: 'show-intro' },
+        h('h1', {}, 'All themes, light and dark'),
+        h(
+          'p',
+          {},
+          'The same elements in all 13 themes. Everything here works: open a dialog, drag a slider, switch a tab.',
+        ),
+      ),
       ...Object.values(presets).map(({ name, label }) => {
         const both = h('div', { class: 'show-both', 'data-name': name });
         watch.observe(both);
-        return h('section', { class: 'show-theme-row', 'aria-label': label ?? name }, h('h2', {}, label ?? name), h('p', {}, rich(THEME_NOTES[name]!.about)), both);
+        return h(
+          'section',
+          { class: 'show-theme-row', 'aria-label': label ?? name },
+          h('h2', {}, label ?? name),
+          h('p', {}, rich(THEME_NOTES[name]!.about)),
+          both,
+        );
       }),
     );
     return {
@@ -155,6 +215,8 @@ export const AllThemes: StoryObj = {
   }),
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelectorAll('.show-theme-row')).toHaveLength(13);
-    await waitFor(() => expect(canvasElement.querySelectorAll('.show-sheet[data-live]').length).toBeGreaterThanOrEqual(2));
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('.show-sheet[data-live]').length).toBeGreaterThanOrEqual(2),
+    );
   },
 };

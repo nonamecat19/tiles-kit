@@ -1,2 +1,14 @@
-.switch-tones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--tk-gap)}
-.switch-tile{box-sizing:border-box;padding:var(--tk-pad);border-radius:var(--tk-r);corner-shape:var(--tk-corner,round);background:var(--tk-body);color:var(--tk-ink);filter:var(--tk-shadow,none)}
+.switch-tones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--tk-gap);
+}
+.switch-tile {
+  box-sizing: border-box;
+  padding: var(--tk-pad);
+  border-radius: var(--tk-r);
+  corner-shape: var(--tk-corner, round);
+  background: var(--tk-body);
+  color: var(--tk-ink);
+  filter: var(--tk-shadow, none);
+}

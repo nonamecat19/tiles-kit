@@ -1,5 +1,17 @@
 import { useState } from 'react';
-import { Button, Dialog, DialogClose, Field, Input, List, ListRow, Notifications, Tabs, Tooltip, useNotifications } from '@tiles-kit/react';
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  Field,
+  Input,
+  List,
+  ListRow,
+  Notifications,
+  Tabs,
+  Tooltip,
+  useNotifications,
+} from '@tiles-kit/react';
 
 function Rename({ name, onRename }: { name: string; onRename: (name: string) => void }) {
   const [open, setOpen] = useState(false);

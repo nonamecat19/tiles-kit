@@ -14,15 +14,15 @@ Change the values and press "Shuffle".
 <Canvas of={Stories.Motion} />
 <Controls of={Stories.Motion} />
 
-| Setting | What it does |
-| --- | --- |
-| `stiff` | Stiffness. A larger number gives faster motion |
-| `damp` | Damping. Below 1 the tile oscillates, from 1 up it does not |
+| Setting   | What it does                                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `stiff`   | Stiffness. A larger number gives faster motion                                                                             |
+| `damp`    | Damping. Below 1 the tile oscillates, from 1 up it does not                                                                |
 | `stretch` | The leading edge moves faster than the trailing one, so the tile stretches in the direction of motion. Zero turns this off |
-| `stagger` | Start delay in milliseconds. It grows from the top left corner: a column adds one share, a row adds 1.4 |
-| `travel` | How a tile covers a long distance |
-| `quant` | Step in pixels to which the edges are rounded during motion. At rest the tile stands exactly |
-| `tilt` | Largest tilt under the pointer, in degrees |
+| `stagger` | Start delay in milliseconds. It grows from the top left corner: a column adds one share, a row adds 1.4                    |
+| `travel`  | How a tile covers a long distance                                                                                          |
+| `quant`   | Step in pixels to which the edges are rounded during motion. At rest the tile stands exactly                               |
+| `tilt`    | Largest tilt under the pointer, in degrees                                                                                 |
 
 To see `tilt`, move the pointer over the tiles. Try 8, for example.
 

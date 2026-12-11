@@ -14,8 +14,13 @@ interface Rule {
 
 function rules(preset: Preset): Rule[] {
   const of = (layer: Layer, dark: boolean): Rule[] => {
-    const make = (level: Rule['level'], selector: string, vars: Vars | undefined, guest = false, tone?: Tone): Rule[] =>
-      vars ? [{ dark, level, selector, tone, guest, vars: vars as Record<string, string> }] : [];
+    const make = (
+      level: Rule['level'],
+      selector: string,
+      vars: Vars | undefined,
+      guest = false,
+      tone?: Tone,
+    ): Rule[] => (vars ? [{ dark, level, selector, tone, guest, vars: vars as Record<string, string> }] : []);
     const toned = (tones: Layer['tones'], guest: boolean): Rule[] =>
       (Object.entries(tones ?? {}) as [Tone, Vars][]).flatMap(([tone, vars]) =>
         make('tile', `:where(${guest ? '[data-slot]' : ''}[data-tone="${tone}"])`, vars, guest, tone),
@@ -45,7 +50,9 @@ export function cssDiff(state: Design): string {
         .slice(0, at)
         .flatMap((r) => changed.filter((c) => key(c) === key(r)))
         .filter((r) => meets(r, rule));
-      const vars = Object.entries(rule.vars).filter(([name]) => own?.vars[name] !== undefined || earlier.some((r) => name in r.vars));
+      const vars = Object.entries(rule.vars).filter(
+        ([name]) => own?.vars[name] !== undefined || earlier.some((r) => name in r.vars),
+      );
       if (!vars.length) return '';
       const scope = rule.dark ? `${root}:where([data-mode="dark"])` : root;
       return `${scope}${rule.selector ? ` ${rule.selector}` : ''} {\n${vars.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}\n`;
@@ -59,7 +66,9 @@ const quote = (text: string): string => `'${text.replaceAll('\\', '\\\\').replac
 function literal(value: unknown, indent: string): string {
   if (typeof value !== 'object' || value === null) return quote(String(value));
   const inner = `${indent}  `;
-  const lines = Object.entries(value).map(([name, item]) => `${inner}${/^[a-z]\w*$/i.test(name) ? name : quote(name)}: ${literal(item, inner)},`);
+  const lines = Object.entries(value).map(
+    ([name, item]) => `${inner}${/^[a-z]\w*$/i.test(name) ? name : quote(name)}: ${literal(item, inner)},`,
+  );
   return lines.length ? `{\n${lines.join('\n')}\n${indent}}` : '{}';
 }
 
@@ -72,7 +81,8 @@ export const css = themeToCss(theme);
 `;
 }
 
-export const tsDiff = (state: Design, name: string): string => extendCode(basePreset(state).name, overrides(state), name);
+export const tsDiff = (state: Design, name: string): string =>
+  extendCode(basePreset(state).name, overrides(state), name);
 
 export const jsonDiff = (state: Design, name: string): string => JSON.stringify({ name, ...overrides(state) }, null, 2);
 

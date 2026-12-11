@@ -16,7 +16,15 @@ async function copy(text: string): Promise<boolean> {
   }
 }
 
-export function codeBlock({ label, text = '', wrap = false }: { label: string; text?: string; wrap?: boolean }): CodeBlock {
+export function codeBlock({
+  label,
+  text = '',
+  wrap = false,
+}: {
+  label: string;
+  text?: string;
+  wrap?: boolean;
+}): CodeBlock {
   const id = uid('code');
   const code = h('code', {}, text);
   const pre = h('pre', { tabindex: 0, role: 'region', 'aria-labelledby': id, 'data-wrap': wrap }, code);
@@ -29,7 +37,12 @@ export function codeBlock({ label, text = '', wrap = false }: { label: string; t
     timer = window.setTimeout(() => (status.textContent = ''), 2000);
   });
   return {
-    element: h('div', { class: 'lab-code' }, h('div', { class: 'lab-code-head' }, h('span', { id }, label), status, action), pre),
+    element: h(
+      'div',
+      { class: 'lab-code' },
+      h('div', { class: 'lab-code-head' }, h('span', { id }, label), status, action),
+      pre,
+    ),
     get: () => code.textContent ?? '',
     set: (next) => {
       if (code.textContent !== next) code.textContent = next;
@@ -69,10 +82,24 @@ export interface Canvas {
   point(event: MouseEvent): { x: number; y: number };
 }
 
-export function canvas({ label, width, height, caption }: { label: string; width: number; height: number; caption?: string }): Canvas {
+export function canvas({
+  label,
+  width,
+  height,
+  caption,
+}: {
+  label: string;
+  width: number;
+  height: number;
+  caption?: string;
+}): Canvas {
   const svg = s('svg', { viewBox: `0 0 ${width} ${height}`, 'aria-label': label, role: 'group' });
   const fit = () => {
-    if (svg.clientWidth) svg.style.setProperty('--lab-px', String(round(Math.max(1 / 3, Math.min(2.4, svg.viewBox.baseVal.width / svg.clientWidth)), 3)));
+    if (svg.clientWidth)
+      svg.style.setProperty(
+        '--lab-px',
+        String(round(Math.max(1 / 3, Math.min(2.4, svg.viewBox.baseVal.width / svg.clientWidth)), 3)),
+      );
   };
   new ResizeObserver(fit).observe(svg);
   return {
@@ -111,7 +138,12 @@ export interface Handle {
   set(x: number, y: number, state?: HandleState): void;
 }
 
-const ARROWS: Record<string, readonly [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const ARROWS: Record<string, readonly [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 export function handle(target: Canvas, { label, axis, step = 4, onMove }: HandleOptions): Handle {
   let at = { x: 0, y: 0 };

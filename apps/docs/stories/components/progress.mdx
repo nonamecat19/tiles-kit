@@ -34,17 +34,17 @@ files.set(null);
 
 It writes the value, the visible text and the text for screen readers. It also makes the change smooth in every browser. Without the helper the change is smooth in Chrome and Safari, and Firefox jumps.
 
-| Option | Type | Default |
-| --- | --- | --- |
-| `format` | `Intl.NumberFormatOptions` or `(value, max) => string` | whole percent |
-| `locale` | `string` | `lang` of the page |
-| `waiting` | `string` | no text while the end is not known |
+| Option    | Type                                                   | Default                            |
+| --------- | ------------------------------------------------------ | ---------------------------------- |
+| `format`  | `Intl.NumberFormatOptions` or `(value, max) => string` | whole percent                      |
+| `locale`  | `string`                                               | `lang` of the page                 |
+| `waiting` | `string`                                               | no text while the end is not known |
 
-| Member | Meaning |
-| --- | --- |
+| Member             | Meaning                                       |
+| ------------------ | --------------------------------------------- |
 | `set(value, max?)` | A new value, `null` when the end is not known |
-| `value` | The current value or `null` |
-| `destroy()` | Restores the markup |
+| `value`            | The current value or `null`                   |
+| `destroy()`        | Restores the markup                           |
 
 The value text is not a live region, so a screen reader does not read each change. Announce the end of the work yourself, for example with a notification.
 
@@ -72,17 +72,17 @@ HTML has no round progress element, so the ring is an element with `role="progre
 
 ## Attributes
 
-| Attribute | Values | Meaning |
-| --- | --- | --- |
-| `data-tk` | `progress`, `ring`, `meter`, `measure` | The bar, the ring, the meter, the row around them |
-| `data-scale` | `s`, `l` | Line 8 or 24 px instead of 14, ring 56 or 148 px instead of 88 |
-| `data-part` | `label`, `value`, `hint` | Parts of the row |
+| Attribute    | Values                                 | Meaning                                                        |
+| ------------ | -------------------------------------- | -------------------------------------------------------------- |
+| `data-tk`    | `progress`, `ring`, `meter`, `measure` | The bar, the ring, the meter, the row around them              |
+| `data-scale` | `s`, `l`                               | Line 8 or 24 px instead of 14, ring 56 or 148 px instead of 88 |
+| `data-part`  | `label`, `value`, `hint`               | Parts of the row                                               |
 
 ## Theme variables
 
-| Variable | Meaning |
-| --- | --- |
-| `--tk-track` | The empty part |
-| `--tk-hot` | The filled part |
+| Variable       | Meaning                                                                     |
+| -------------- | --------------------------------------------------------------------------- |
+| `--tk-track`   | The empty part                                                              |
+| `--tk-hot`     | The filled part                                                             |
 | `--tk-track-r` | Radius, at most half of the height. Without it the inner radius of the tile |
-| `--tk-corner` | Corner style |
+| `--tk-corner`  | Corner style                                                                |

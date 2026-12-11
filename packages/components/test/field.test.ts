@@ -16,7 +16,9 @@ describe.each(BROWSERS)('field in %s', (name) => {
 
   test.concurrent('says what is wrong after leaving, not while typing, and clears itself', async () => {
     const page = await open(browser, HTML);
-    await page.evaluate(`window.before = document.getElementById('mail').innerHTML; window.f = UI.field(document.getElementById('mail'))`);
+    await page.evaluate(
+      `window.before = document.getElementById('mail').innerHTML; window.f = UI.field(document.getElementById('mail'))`,
+    );
     await page.getByLabel('Email').fill('ann');
     expect(await page.evaluate(state)).toEqual([null, false, 'none', 'hint']);
     await page.keyboard.press('Tab');
@@ -24,12 +26,18 @@ describe.each(BROWSERS)('field in %s', (name) => {
     await page.getByLabel('Email').fill('ann@example.com');
     expect(await page.evaluate(state)).toEqual([null, false, 'none', 'hint']);
     await page.evaluate(`f.setError('Already taken')`);
-    expect(await page.evaluate(`[document.querySelector('#mail [data-part=error]').textContent, document.querySelector('#mail input').validity.valid]`)).toEqual(['Already taken', false]);
+    expect(
+      await page.evaluate(
+        `[document.querySelector('#mail [data-part=error]').textContent, document.querySelector('#mail input').validity.valid]`,
+      ),
+    ).toEqual(['Already taken', false]);
     await page.getByLabel('Email').press('End');
     await page.keyboard.type('x');
     expect(await page.evaluate(state)).toEqual([null, false, 'none', 'hint']);
     await page.evaluate(`f.destroy()`);
-    expect(await page.evaluate(`document.getElementById('mail').innerHTML.replace(/ id="tk-field[^"]*"/g, '') === before`)).toBe(true);
+    expect(
+      await page.evaluate(`document.getElementById('mail').innerHTML.replace(/ id="tk-field[^"]*"/g, '') === before`),
+    ).toBe(true);
     await page.close();
   });
 
@@ -45,17 +53,30 @@ describe.each(BROWSERS)('field in %s', (name) => {
   });
 
   test.concurrent('a select is checked like an input', async () => {
-    const page = await open(browser, `<form id="f"><div data-tk="field" id="s"><label>Room</label><select data-tk="select" required><option value="">Choose</option><option>Hall</option></select></div></form>`);
+    const page = await open(
+      browser,
+      `<form id="f"><div data-tk="field" id="s"><label>Room</label><select data-tk="select" required><option value="">Choose</option><option>Hall</option></select></div></form>`,
+    );
     await page.evaluate(`window.f = UI.field(document.getElementById('s')); void 0`);
-    expect(await page.evaluate(`[f.check(), document.querySelector('select').getAttribute('aria-invalid'), getComputedStyle(document.querySelector('[data-part=error]')).display]`)).toEqual([false, 'true', 'block']);
+    expect(
+      await page.evaluate(
+        `[f.check(), document.querySelector('select').getAttribute('aria-invalid'), getComputedStyle(document.querySelector('[data-part=error]')).display]`,
+      ),
+    ).toEqual([false, 'true', 'block']);
     await page.getByLabel('Room').selectOption('Hall');
     expect(await page.evaluate(`document.querySelector('select').getAttribute('aria-invalid')`)).toBe(null);
     await page.close();
   });
 
   test.concurrent('a read-only input takes the text color of what is behind it', async () => {
-    const page = await open(browser, `<input id="alone" data-tk="input" readonly value="a"><span data-part="box"><input id="boxed" data-tk="input" readonly value="a"></span>`, { theme: 'device' });
-    const got = (await page.evaluate(`[document.getElementById('root'), document.getElementById('alone'), document.querySelector('[data-part=box]'), document.getElementById('boxed')].map((e) => getComputedStyle(e).color)`)) as string[];
+    const page = await open(
+      browser,
+      `<input id="alone" data-tk="input" readonly value="a"><span data-part="box"><input id="boxed" data-tk="input" readonly value="a"></span>`,
+      { theme: 'device' },
+    );
+    const got = (await page.evaluate(
+      `[document.getElementById('root'), document.getElementById('alone'), document.querySelector('[data-part=box]'), document.getElementById('boxed')].map((e) => getComputedStyle(e).color)`,
+    )) as string[];
     expect(got[1]).toBe(got[0]);
     expect(got[3]).toBe(got[2]);
     expect(got[3]).not.toBe(got[0]);
@@ -66,7 +87,11 @@ describe.each(BROWSERS)('field in %s', (name) => {
     const page = await open(browser, HTML);
     await page.evaluate(`UI.field(document.getElementById('pass'))`);
     await page.getByText('Show').click();
-    expect(await page.evaluate(`[document.querySelector('#pass input').type, document.querySelector('#pass button').getAttribute('aria-pressed')]`)).toEqual(['text', 'true']);
+    expect(
+      await page.evaluate(
+        `[document.querySelector('#pass input').type, document.querySelector('#pass button').getAttribute('aria-pressed')]`,
+      ),
+    ).toEqual(['text', 'true']);
     await page.close();
   });
 });

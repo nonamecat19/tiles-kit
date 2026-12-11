@@ -11,14 +11,17 @@ function trace(d: string, steps = 400): P[] {
     const n = m[2]!.trim().split(/\s+/).map(Number);
     if (m[1] === 'M' || m[1] === 'L') {
       const to: P = [n[0]!, n[1]!];
-      if (m[1] === 'L') for (let i = 1; i <= steps; i++) out.push([at[0] + ((to[0] - at[0]) * i) / steps, at[1] + ((to[1] - at[1]) * i) / steps]);
+      if (m[1] === 'L')
+        for (let i = 1; i <= steps; i++)
+          out.push([at[0] + ((to[0] - at[0]) * i) / steps, at[1] + ((to[1] - at[1]) * i) / steps]);
       at = to;
     } else if (m[1] === 'C') {
       const [a, b, c, e, x, y] = n as [number, number, number, number, number, number];
       for (let i = 1; i <= steps; i++) {
         const t = i / steps;
         const q = 1 - t;
-        const f = (p0: number, p1: number, p2: number, p3: number) => q ** 3 * p0 + 3 * q * q * t * p1 + 3 * q * t * t * p2 + t ** 3 * p3;
+        const f = (p0: number, p1: number, p2: number, p3: number) =>
+          q ** 3 * p0 + 3 * q * q * t * p1 + 3 * q * t * t * p2 + t ** 3 * p3;
         out.push([f(at[0], a, c, x), f(at[1], b, e, y)]);
       }
       at = [x, y];
@@ -29,7 +32,8 @@ function trace(d: string, steps = 400): P[] {
       let sweep = Math.atan2(to[1] - cy, to[0] - cx) - a0;
       if (n[4] && sweep < 0) sweep += 2 * Math.PI;
       if (!n[4] && sweep > 0) sweep -= 2 * Math.PI;
-      for (let i = 1; i <= steps; i++) out.push([cx + n[0]! * Math.cos(a0 + (sweep * i) / steps), cy + n[0]! * Math.sin(a0 + (sweep * i) / steps)]);
+      for (let i = 1; i <= steps; i++)
+        out.push([cx + n[0]! * Math.cos(a0 + (sweep * i) / steps), cy + n[0]! * Math.sin(a0 + (sweep * i) / steps)]);
       at = to;
     }
   }
@@ -50,7 +54,11 @@ function seam(corner: CornerStyle, r: number, gap: number) {
   const size = 200;
   const legOut = offset(r, gap, corner);
   const host = outline({
-    W: size, H: size, corner, mouth: r, r: { tl: r, tr: r, br: r, bl: r },
+    W: size,
+    H: size,
+    corner,
+    mouth: r,
+    r: { tl: r, tr: r, br: r, bl: r },
     cut: { br: [100 + gap, 100 + gap, legOut, gap] },
   });
   const guest = outline({ W: 200, H: 200, x: 100, y: 100, corner, r: { tl: r, tr: r, br: r, bl: r } });
@@ -61,12 +69,22 @@ function seam(corner: CornerStyle, r: number, gap: number) {
   return { host, guest, widths: facing.map((p) => nearest(p, hostLine)) };
 }
 
-for (const [r, gap] of [[30, 10], [24, 12], [34, 12], [38, 14], [5, 12], [0, 9]] as const) {
-  test.each<CornerStyle>(['round', 'bevel', 'squircle'])(`%s seam is ${gap}px along its whole length, r ${r}`, (corner) => {
-    const { widths } = seam(corner, r, gap);
-    expect(Math.min(...widths)).toBeGreaterThan(gap - 0.05);
-    expect(Math.max(...widths)).toBeLessThan(gap + 0.05);
-  });
+for (const [r, gap] of [
+  [30, 10],
+  [24, 12],
+  [34, 12],
+  [38, 14],
+  [5, 12],
+  [0, 9],
+] as const) {
+  test.each<CornerStyle>(['round', 'bevel', 'squircle'])(
+    `%s seam is ${gap}px along its whole length, r ${r}`,
+    (corner) => {
+      const { widths } = seam(corner, r, gap);
+      expect(Math.min(...widths)).toBeGreaterThan(gap - 0.05);
+      expect(Math.max(...widths)).toBeLessThan(gap + 0.05);
+    },
+  );
 }
 
 test('round arcs of host and guest share one centre', () => {
@@ -86,7 +104,11 @@ test('round arcs of host and guest share one centre', () => {
 test.each<CornerStyle>(['round', 'bevel', 'squircle'])('%s ring has an even width around cuts', (corner) => {
   const ring = 3;
   const base = {
-    W: 200, H: 200, corner, mouth: 34, r: { tl: 34, tr: 34, br: 34, bl: 34 },
+    W: 200,
+    H: 200,
+    corner,
+    mouth: 34,
+    r: { tl: 34, tr: 34, br: 34, bl: 34 },
     cut: { br: [90, 90, offset(34, 12, corner), 12] as const },
   };
   const outer = trace(outline(base));

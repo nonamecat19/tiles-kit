@@ -34,7 +34,8 @@ export const Breaks: StoryObj<Pick<WallOptions, 'cols' | 'breaks'>> = {
       before: (el) =>
         el.addEventListener('tk-layout', () => {
           const info = made.wall?.info();
-          if (info) out.set({ width: `${Math.round(info.width)} px`, columns: info.cols, cell: `${info.cell.toFixed(1)} px` });
+          if (info)
+            out.set({ width: `${Math.round(info.width)} px`, columns: info.cols, cell: `${info.cell.toFixed(1)} px` });
         }),
       ready: (api) => {
         const info = api.info()!;
@@ -45,12 +46,21 @@ export const Breaks: StoryObj<Pick<WallOptions, 'cols' | 'breaks'>> = {
     const width = segment({
       label: 'Container width',
       value: 'full',
-      options: [{ value: 'full', label: 'Full' }, { value: '900', label: '900 px' }, { value: '640', label: '640 px' }, { value: '340', label: '340 px' }],
+      options: [
+        { value: 'full', label: 'Full' },
+        { value: '900', label: '900 px' },
+        { value: '640', label: '640 px' },
+        { value: '340', label: '340 px' },
+      ],
       onChange: (value) => {
         frame.style.width = value === 'full' ? '100%' : `${value}px`;
       },
     });
-    return { element: lab({ label: 'Columns and width', stage: [width.element, frame], output: [out.element] }), update: made.set, destroy: made.destroy };
+    return {
+      element: lab({ label: 'Columns and width', stage: [width.element, frame], output: [out.element] }),
+      update: made.set,
+      destroy: made.destroy,
+    };
   }),
   play: async ({ canvasElement, args }) => {
     const { el, api } = await ready(canvasElement);
@@ -79,7 +89,11 @@ const sized = (args: SizeArgs) =>
     tile('e', { size: '1x1', tone: 'c' }),
   ]);
 
-const text = (description: string) => ({ description, control: { type: 'text' as const }, table: { category: 'Markup', type: { summary: 'string' } } });
+const text = (description: string) => ({
+  description,
+  control: { type: 'text' as const },
+  table: { category: 'Markup', type: { summary: 'string' } },
+});
 
 export const Size: StoryObj<SizeArgs> = {
   name: 'data-size syntax',
@@ -106,7 +120,13 @@ export const Size: StoryObj<SizeArgs> = {
   }),
   play: async ({ canvasElement, args }) => {
     const { api } = await ready(canvasElement);
-    for (const [cols, w] of [[8, 4], [6, 3], [5, 3], [4, 2], [1, 1]] as const) {
+    for (const [cols, w] of [
+      [8, 4],
+      [6, 3],
+      [5, 3],
+      [4, 2],
+      [1, 1],
+    ] as const) {
       api.set({ cols });
       await expect(api.info()!.items['a']!.w).toBe(w);
     }
@@ -121,7 +141,11 @@ export const Aspect: StoryObj<Pick<WallOptions, 'aspect' | 'gap'>> = {
   parameters: { docs: codeOf<WallOptions>((args) => pageCode(WALL, args as Record<string, unknown>)) },
   render: live<Pick<WallOptions, 'aspect' | 'gap'>>((args) => {
     const made = box({ html: WALL, sizes: true, options: args });
-    return { element: lab({ label: 'Cell proportions', stage: [h('div', {}, made.element)] }), update: made.set, destroy: made.destroy };
+    return {
+      element: lab({ label: 'Cell proportions', stage: [h('div', {}, made.element)] }),
+      update: made.set,
+      destroy: made.destroy,
+    };
   }),
   play: async ({ canvasElement, args }) => {
     const info = (await ready(canvasElement)).api.info()!;

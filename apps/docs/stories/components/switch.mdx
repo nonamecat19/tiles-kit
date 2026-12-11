@@ -48,23 +48,23 @@ The thumb cannot be dragged. A click or a tap anywhere in the row is enough.
 
 ## Attributes
 
-| Attribute | On | Meaning |
-| --- | --- | --- |
-| `data-tk="switch"` | `<input type="checkbox">` | Turns the styles on |
-| `role="switch"` | the same input | Tells screen readers that it is a switch. Always add it |
-| `data-tk="choice"` | `<label>` | Row with a switch and text |
-| `data-scale` | row or switch | `s` or `l`: 36 or 56 px instead of 44 |
-| `checked`, `disabled`, `name`, `value` | input | Native |
+| Attribute                              | On                        | Meaning                                                 |
+| -------------------------------------- | ------------------------- | ------------------------------------------------------- |
+| `data-tk="switch"`                     | `<input type="checkbox">` | Turns the styles on                                     |
+| `role="switch"`                        | the same input            | Tells screen readers that it is a switch. Always add it |
+| `data-tk="choice"`                     | `<label>`                 | Row with a switch and text                              |
+| `data-scale`                           | row or switch             | `s` or `l`: 36 or 56 px instead of 44                   |
+| `checked`, `disabled`, `name`, `value` | input                     | Native                                                  |
 
 ## Theme variables
 
-| Variable | Meaning | Without it |
-| --- | --- | --- |
-| `--tk-track`, `--tk-track-h`, `--tk-track-r` | Fill, height and radius of the track | A tint of the text color, 52 px, inner radius |
-| `--tk-hot` | Fill of the track when on | The text color |
-| `--tk-button-onhot`, `--tk-onhot` | Outline of the thumb when on, and its fill if the theme has no `--tk-thumb` | The page color |
-| `--tk-thumb`, `--tk-thumb-w`, `--tk-thumb-h`, `--tk-thumb-r`, `--tk-thumb-y`, `--tk-thumb-shadow` | Look of the thumb | The text color, 6 by 26 px |
-| `--tk-press-tile`, `--tk-press-content` | How far the thumb goes down when pressed | 1 px |
-| `--tk-stiff`, `--tk-damp`, `--tk-stretch` | Speed, bounce and widening | The spring of the wall |
+| Variable                                                                                          | Meaning                                                                     | Without it                                    |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------- |
+| `--tk-track`, `--tk-track-h`, `--tk-track-r`                                                      | Fill, height and radius of the track                                        | A tint of the text color, 52 px, inner radius |
+| `--tk-hot`                                                                                        | Fill of the track when on                                                   | The text color                                |
+| `--tk-button-onhot`, `--tk-onhot`                                                                 | Outline of the thumb when on, and its fill if the theme has no `--tk-thumb` | The page color                                |
+| `--tk-thumb`, `--tk-thumb-w`, `--tk-thumb-h`, `--tk-thumb-r`, `--tk-thumb-y`, `--tk-thumb-shadow` | Look of the thumb                                                           | The text color, 6 by 26 px                    |
+| `--tk-press-tile`, `--tk-press-content`                                                           | How far the thumb goes down when pressed                                    | 1 px                                          |
+| `--tk-stiff`, `--tk-damp`, `--tk-stretch`                                                         | Speed, bounce and widening                                                  | The spring of the wall                        |
 
 The sizes are made for a slider, so the switch takes 65% of them and keeps the track between 16 and 28 px.

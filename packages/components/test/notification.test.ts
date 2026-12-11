@@ -4,7 +4,8 @@ import { BROWSERS, launch, open } from './browser.helpers';
 
 vi.setConfig({ testTimeout: 20000 });
 const HTML = `<button id="go" data-tk="button">Go</button><dialog id="d" data-tk="dialog"><div data-part="panel"><h2 data-part="title">Name</h2><button id="in" data-tk="button">Inside</button></div></dialog>`;
-const start = (page: Page, options = '') => page.evaluate(`window.n = UI.notifications({ root: document.getElementById('root'), ${options} })`);
+const start = (page: Page, options = '') =>
+  page.evaluate(`window.n = UI.notifications({ root: document.getElementById('root'), ${options} })`);
 const titles = `[...n.element.querySelectorAll('[data-tk=notification]:not([data-closing]) [data-part=title]')].map((e) => e.textContent)`;
 const count = (page: Page, wanted: number) => page.waitForFunction(`${titles}.length === ${wanted}`);
 
@@ -18,11 +19,15 @@ describe.each(BROWSERS)('notifications in %s', (name) => {
   test.concurrent('strings stay text, live regions speak, the landmark has a name', async () => {
     const page = await open(browser, HTML);
     await start(page);
-    await page.evaluate(`n.show({ title: '<img src=x onerror=alert(1)>', text: '<b>x</b>', kind: 'warning' }); n.show({ title: 'Lost connection', urgent: true })`);
+    await page.evaluate(
+      `n.show({ title: '<img src=x onerror=alert(1)>', text: '<b>x</b>', kind: 'warning' }); n.show({ title: 'Lost connection', urgent: true })`,
+    );
     expect(await page.evaluate(`n.element.querySelectorAll('img,b').length`)).toBe(0);
     expect(await page.getByRole('region', { name: 'Notifications' }).count()).toBe(1);
     expect(await page.getByRole('group', { name: 'Warning: <img' }).count()).toBe(1);
-    await page.waitForFunction(`n.element.querySelector('[role=status]').textContent === 'Warning: <img src=x onerror=alert(1)>. <b>x</b>' && n.element.querySelector('[role=alert]').textContent === 'Lost connection'`);
+    await page.waitForFunction(
+      `n.element.querySelector('[role=status]').textContent === 'Warning: <img src=x onerror=alert(1)>. <b>x</b>' && n.element.querySelector('[role=alert]').textContent === 'Lost connection'`,
+    );
     expect(await page.evaluate(`UI.notifications({ root: document.getElementById('root') }) === n`)).toBe(true);
     await page.evaluate(`n.destroy()`);
     expect(await page.evaluate(`document.querySelector('[data-tk=notifications]')`)).toBe(null);
@@ -55,7 +60,9 @@ describe.each(BROWSERS)('notifications in %s', (name) => {
     await page.keyboard.press('Shift');
     await page.evaluate(`n.focus()`);
     await page.keyboard.press('Escape');
-    expect(await page.evaluate(`[${titles}, document.activeElement.querySelector('[data-part=title]').textContent]`)).toEqual([['One'], 'One']);
+    expect(
+      await page.evaluate(`[${titles}, document.activeElement.querySelector('[data-part=title]').textContent]`),
+    ).toEqual([['One'], 'One']);
     await page.keyboard.press('Escape');
     expect(await page.evaluate(`[${titles}.length, document.activeElement.id]`)).toEqual([0, 'go']);
     await page.close();
@@ -64,13 +71,19 @@ describe.each(BROWSERS)('notifications in %s', (name) => {
   test.concurrent('extra ones wait, urgent ones do not, neighbors glide to new places', async () => {
     const page = await open(browser, HTML);
     await start(page, 'max: 2');
-    await page.evaluate(`window.closed1 = 0; window.h = [1, 2, 3].map((i) => n.show({ title: 'N' + i, onClose: () => closed1++ }))`);
+    await page.evaluate(
+      `window.closed1 = 0; window.h = [1, 2, 3].map((i) => n.show({ title: 'N' + i, onClose: () => closed1++ }))`,
+    );
     expect(await page.evaluate(titles)).toEqual(['N1', 'N2']);
     await page.waitForTimeout(900);
-    const ys = (await page.evaluate(`new Promise((r) => { const e = n.element.querySelector('[data-tk=notification]'); const out = [e.getBoundingClientRect().top]; h[1].close(); const look = () => { out.push(e.getBoundingClientRect().top); out.length < 50 ? requestAnimationFrame(look) : r(out); }; look(); })`)) as number[];
+    const ys = (await page.evaluate(
+      `new Promise((r) => { const e = n.element.querySelector('[data-tk=notification]'); const out = [e.getBoundingClientRect().top]; h[1].close(); const look = () => { out.push(e.getBoundingClientRect().top); out.length < 50 ? requestAnimationFrame(look) : r(out); }; look(); })`,
+    )) as number[];
     expect(Math.abs(ys[1]! - ys[0]!)).toBeLessThan(1);
     expect(await page.evaluate(`[${titles}, closed1]`)).toEqual([['N1', 'N3'], 1]);
-    await page.evaluate(`h.push(n.show({ title: 'N4' })); n.show({ title: 'Now', urgent: true }); h[3].update({ title: 'N4 changed' })`);
+    await page.evaluate(
+      `h.push(n.show({ title: 'N4' })); n.show({ title: 'Now', urgent: true }); h[3].update({ title: 'N4 changed' })`,
+    );
     expect(await page.evaluate(titles)).toEqual(['N1', 'N3', 'Now']);
     await page.evaluate(`h[0].close(); h[2].close()`);
     await page.waitForFunction(`${titles}.join() === 'Now,N4 changed'`);
@@ -83,7 +96,9 @@ describe.each(BROWSERS)('notifications in %s', (name) => {
   test.concurrent('it moves into a modal dialog and back', async () => {
     const page = await open(browser, HTML);
     await start(page);
-    await page.evaluate(`n.show({ title: 'Before', actions: [{ text: 'Undo', onClick: () => window.undone = true }] }); window.d = document.getElementById('d'); window.api = UI.dialog(d); api.open()`);
+    await page.evaluate(
+      `n.show({ title: 'Before', actions: [{ text: 'Undo', onClick: () => window.undone = true }] }); window.d = document.getElementById('d'); window.api = UI.dialog(d); api.open()`,
+    );
     await page.waitForFunction(`n.element.parentNode === d && !d.hasAttribute('data-moving')`);
     await page.evaluate(`n.show({ title: 'During' })`);
     await page.getByRole('button', { name: 'Undo' }).click();
@@ -104,10 +119,15 @@ describe.each(BROWSERS)('notifications in %s', (name) => {
   test.concurrent.each(['top-end', 'bottom', 'bottom-start'])('it fits a phone at %s', async (place) => {
     const page = await open(browser, HTML, { width: 390, reducedMotion: 'reduce' });
     await start(page, `place: '${place}'`);
-    await page.evaluate(`n.show({ title: 'A rather long title that needs more than one line', text: 'Text '.repeat(20), kind: 'done' }); n.show({ title: 'Two' })`);
+    await page.evaluate(
+      `n.show({ title: 'A rather long title that needs more than one line', text: 'Text '.repeat(20), kind: 'done' }); n.show({ title: 'Two' })`,
+    );
     const box = (await page.locator('[data-tk=notification]').first().boundingBox())!;
     expect([box.x, box.width]).toEqual([16, 358]);
-    expect(await page.evaluate(`[document.documentElement.scrollWidth, ${titles}[0]]`)).toEqual([390, place === 'top-end' ? 'Two' : 'Done: A rather long title that needs more than one line']);
+    expect(await page.evaluate(`[document.documentElement.scrollWidth, ${titles}[0]]`)).toEqual([
+      390,
+      place === 'top-end' ? 'Two' : 'Done: A rather long title that needs more than one line',
+    ]);
     await page.close();
   });
 });

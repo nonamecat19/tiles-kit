@@ -18,14 +18,23 @@ const meta: Meta = {
 export default meta;
 
 const TILES = [
-  ['3x1', 'a'], ['4x1', 'b'], ['1x1', 'c'], ['2x1', 'd'], ['2x1', 'a'], ['1x1', 'c'], ['3x2', 'd'], ['1x2', 'b'], ['2x2', 'c'],
+  ['3x1', 'a'],
+  ['4x1', 'b'],
+  ['1x1', 'c'],
+  ['2x1', 'd'],
+  ['2x1', 'a'],
+  ['1x1', 'c'],
+  ['3x2', 'd'],
+  ['1x2', 'b'],
+  ['2x2', 'c'],
 ] as const;
 const WALL = wallHtml(TILES.map(([size, tone], i) => tile('abcdefghi'[i]!, { size, area: 'abcdefghi'[i]!, tone })));
 const AREAS = { 4: ['aaaa', 'bbbc', 'bbbf', 'eedf', 'eegg', 'hhii'], 6: ['aaaacf', 'bbbddf', 'bbbeei', 'ggheei'] };
 
 type Args = Pick<WallOptions, 'layout' | 'fill' | 'cols' | 'aspect' | 'rows' | 'cell'>;
 
-const codeArgs = (args: Args): Record<string, unknown> => (args.layout === 'areas' ? { ...args, areas: AREAS } : { ...args });
+const codeArgs = (args: Args): Record<string, unknown> =>
+  args.layout === 'areas' ? { ...args, areas: AREAS } : { ...args };
 
 export const Layout: StoryObj<Args> = {
   name: 'One wall, six layouts',
@@ -36,7 +45,17 @@ export const Layout: StoryObj<Args> = {
     const made = box({ html: WALL, sizes: true, options: { ...args, areas: AREAS } });
     const holder = h('div', { class: 'wk-rail', tabindex: 0, role: 'region', 'aria-label': 'Wall' }, made.element);
     return {
-      element: lab({ label: 'Layouts', stage: [h('div', { class: 'lab-row' }, button('Move the first three', () => made.run((api) => turn(api)))), holder] }),
+      element: lab({
+        label: 'Layouts',
+        stage: [
+          h(
+            'div',
+            { class: 'lab-row' },
+            button('Move the first three', () => made.run((api) => turn(api))),
+          ),
+          holder,
+        ],
+      }),
       update: made.set,
       destroy: made.destroy,
     };
@@ -72,16 +91,41 @@ export const All: StoryObj<Shared> = {
   args: { fill: false, gap: 8 },
   argTypes: pickArgTypes('fill', 'gap'),
   parameters: {
-    docs: codeOf<Shared>(() => (Object.keys(ABOUT) as LayoutName[]).map((name) => `<div data-wall data-layout="${name}"${name === 'areas' ? ' data-areas="6:aaaacf|bbbddf|bbbeei|ggheei"' : ''}>…</div>`).join('\n')),
+    docs: codeOf<Shared>(() =>
+      (Object.keys(ABOUT) as LayoutName[])
+        .map(
+          (name) =>
+            `<div data-wall data-layout="${name}"${name === 'areas' ? ' data-areas="6:aaaacf|bbbddf|bbbeei|ggheei"' : ''}>…</div>`,
+        )
+        .join('\n'),
+    ),
   },
   render: live<Shared>((args) => {
-    const all = (Object.keys(ABOUT) as LayoutName[]).map((layout) => ({ layout, made: box({ html: WALL, options: { ...args, layout, cols: 6, areas: AREAS, rows: 4, cell: 44, r: 12 } }) }));
+    const all = (Object.keys(ABOUT) as LayoutName[]).map((layout) => ({
+      layout,
+      made: box({ html: WALL, options: { ...args, layout, cols: 6, areas: AREAS, rows: 4, cell: 44, r: 12 } }),
+    }));
     return {
       element: lab({
         label: 'All layouts side by side',
         stage: [
-          h('div', { class: 'lab-row' }, button('Move the first three', () => all.forEach(({ made }) => made.run((api) => turn(api))))),
-          h('div', { class: 'wk-grid wk-small' }, ...all.map(({ layout, made }) => figure(ABOUT[layout], layout === 'rail' ? h('div', { class: 'wk-rail', tabindex: 0, role: 'region', 'aria-label': 'rail' }, made.element) : made.element))),
+          h(
+            'div',
+            { class: 'lab-row' },
+            button('Move the first three', () => all.forEach(({ made }) => made.run((api) => turn(api)))),
+          ),
+          h(
+            'div',
+            { class: 'wk-grid wk-small' },
+            ...all.map(({ layout, made }) =>
+              figure(
+                ABOUT[layout],
+                layout === 'rail'
+                  ? h('div', { class: 'wk-rail', tabindex: 0, role: 'region', 'aria-label': 'rail' }, made.element)
+                  : made.element,
+              ),
+            ),
+          ),
         ],
       }),
       update: (changed) => all.forEach(({ made }) => made.set(changed)),
@@ -97,12 +141,15 @@ export const All: StoryObj<Shared> = {
 };
 
 const PLAN = '4:aabb|aabc|ddcc;6:aaabbb|aaabcc|dddccc';
-const PLAN_WALL = wallHtml([
-  tile('news', { area: 'a', tone: 'a', content: '<div data-in>a</div>' }),
-  tile('mail', { area: 'b', tone: 'b', content: '<div data-in>b</div>' }),
-  tile('map', { area: 'c', tone: 'c', content: '<div data-in>c</div>' }),
-  tile('chat', { area: 'd', tone: 'd', content: '<div data-in>d</div>' }),
-], `data-layout="areas" data-areas="${PLAN}"`);
+const PLAN_WALL = wallHtml(
+  [
+    tile('news', { area: 'a', tone: 'a', content: '<div data-in>a</div>' }),
+    tile('mail', { area: 'b', tone: 'b', content: '<div data-in>b</div>' }),
+    tile('map', { area: 'c', tone: 'c', content: '<div data-in>c</div>' }),
+    tile('chat', { area: 'd', tone: 'd', content: '<div data-in>d</div>' }),
+  ],
+  `data-layout="areas" data-areas="${PLAN}"`,
+);
 
 export const Areas: StoryObj = {
   name: 'A plan made of letters',
@@ -140,7 +187,14 @@ export const Areas: StoryObj = {
         label: 'A plan made of letters',
         controls: [
           h('div', { class: 'lab-field' }, h('label', { for: id }, 'data-areas'), input),
-          h('div', { class: 'lab-row' }, button('Starting plan', () => write(PLAN), true), button('Cut', () => write('4:aabb|aabb|accc|dccc'), true), button('Impossible area', () => write('4:abab|ccdd'), true), button('Without d', () => write('4:aabb|aabb|cccc'), true)),
+          h(
+            'div',
+            { class: 'lab-row' },
+            button('Starting plan', () => write(PLAN), true),
+            button('Cut', () => write('4:aabb|aabb|accc|dccc'), true),
+            button('Impossible area', () => write('4:abab|ccdd'), true),
+            button('Without d', () => write('4:aabb|aabb|cccc'), true),
+          ),
           error,
         ],
         stage: [resizable(made.element)],
@@ -180,7 +234,11 @@ export const Rail: StoryObj<Pick<WallOptions, 'rows' | 'cell' | 'aspect'>> = {
   parameters: { docs: codeOf(() => pageCode(RAIL)) },
   render: live<Pick<WallOptions, 'rows' | 'cell' | 'aspect'>>((args) => {
     const made = box({ html: RAIL, sizes: true, options: args });
-    return { element: lab({ label: 'Horizontal rail', stage: [made.element] }), update: made.set, destroy: made.destroy };
+    return {
+      element: lab({ label: 'Horizontal rail', stage: [made.element] }),
+      update: made.set,
+      destroy: made.destroy,
+    };
   }),
   play: async ({ canvasElement, args }) => {
     const { el, api } = await ready(canvasElement);
@@ -188,4 +246,3 @@ export const Rail: StoryObj<Pick<WallOptions, 'rows' | 'cell' | 'aspect'>> = {
     await expect(parseFloat(el.style.minWidth)).toBeCloseTo(api.info()!.width, 0);
   },
 };
-

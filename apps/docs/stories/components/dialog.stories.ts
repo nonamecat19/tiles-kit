@@ -14,7 +14,11 @@ interface Args {
   content: 'text' | 'form' | 'long';
 }
 
-const LONG = Array.from({ length: 14 }, (_, i) => `<p data-part="text">Paragraph ${i + 1}. When the content is taller than the screen, it scrolls inside the dialog and the page behind stays still.</p>`).join('');
+const LONG = Array.from(
+  { length: 14 },
+  (_, i) =>
+    `<p data-part="text">Paragraph ${i + 1}. When the content is taller than the screen, it scrolls inside the dialog and the page behind stays still.</p>`,
+).join('');
 const BODY = { text: '<p data-part="text">Anyone with the link sees this name.</p>', form: NAME_FIELD, long: LONG };
 
 const meta: Meta<Args> = {
@@ -56,7 +60,15 @@ export const Playground: StoryObj<Args> = {
     paint(args);
     return { element, update: (changed, all) => void (Object.keys(changed).length && paint(all)), destroy: clear };
   }),
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => `${openButton('name')}\n\n${dialogHtml('name', { tone: context.args.tone, scale: context.args.scale, body: context.args.content === 'long' ? BODY.text : BODY[context.args.content] })}`, language: 'html' } } },
+  parameters: {
+    docs: {
+      source: {
+        transform: (_: string, context: { args: Args }) =>
+          `${openButton('name')}\n\n${dialogHtml('name', { tone: context.args.tone, scale: context.args.scale, body: context.args.content === 'long' ? BODY.text : BODY[context.args.content] })}`,
+        language: 'html',
+      },
+    },
+  },
   play: async ({ canvasElement }) => {
     const opener = within(canvasElement).getByRole('button', { name: 'Name the wall' });
     const box = canvasElement.querySelector('dialog')!;

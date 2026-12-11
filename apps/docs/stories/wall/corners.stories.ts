@@ -36,11 +36,30 @@ export const Corners: StoryObj<Args> = {
     const out = facts();
     const paint = () => {
       const info = made.wall?.info();
-      if (info) out.set({ 'info().r': info.r.toFixed(1), 'info().joint': info.joint.toFixed(1), 'info().concave': info.concave.toFixed(1), 'info().gap': info.gap });
+      if (info)
+        out.set({
+          'info().r': info.r.toFixed(1),
+          'info().joint': info.joint.toFixed(1),
+          'info().concave': info.concave.toFixed(1),
+          'info().gap': info.gap,
+        });
     };
-    const made = box({ html: WALL, options: { cols: 4, ...args }, before: (el) => el.addEventListener('tk-layout', paint), ready: paint });
+    const made = box({
+      html: WALL,
+      options: { cols: 4, ...args },
+      before: (el) => el.addEventListener('tk-layout', paint),
+      ready: paint,
+    });
     made.element.style.setProperty('--tk-rim', 'currentColor');
-    return { element: lab({ label: 'Radius, seam and rim', stage: [h('div', { style: 'max-width:560px' }, made.element)], output: [out.element] }), update: made.set, destroy: made.destroy };
+    return {
+      element: lab({
+        label: 'Radius, seam and rim',
+        stage: [h('div', { style: 'max-width:560px' }, made.element)],
+        output: [out.element],
+      }),
+      update: made.set,
+      destroy: made.destroy,
+    };
   }),
   play: async ({ canvasElement, args }) => {
     const { api } = await ready(canvasElement);
@@ -57,9 +76,15 @@ type Shared = Pick<WallOptions, 'r' | 'gap'>;
 
 const compare = (label: string, sets: readonly (readonly [string, WallOptions])[]) =>
   live<Shared>((args) => {
-    const all = sets.map(([caption, options]) => ({ caption, made: box({ html: WALL, options: { cols: 4, ...args, ...options } }) }));
+    const all = sets.map(([caption, options]) => ({
+      caption,
+      made: box({ html: WALL, options: { cols: 4, ...args, ...options } }),
+    }));
     return {
-      element: lab({ label, stage: [h('div', { class: 'wk-grid' }, ...all.map(({ caption, made }) => figure(caption, made.element)))] }),
+      element: lab({
+        label,
+        stage: [h('div', { class: 'wk-grid' }, ...all.map(({ caption, made }) => figure(caption, made.element)))],
+      }),
       update: (changed) => all.forEach(({ made }) => made.set(changed)),
       destroy: () => all.forEach(({ made }) => made.destroy()),
     };
@@ -69,8 +94,17 @@ export const Styles: StoryObj<Shared> = {
   name: 'Three corner styles',
   args: { r: 40, gap: 12 },
   argTypes: pickArgTypes('r', 'gap'),
-  parameters: { docs: codeOf<Shared>((args) => (['round', 'squircle', 'bevel'] as const).map((corner) => `<div data-wall data-corner="${corner}" data-r="${args.r}" data-gap="${args.gap}">…</div>`).join('\n')) },
-  render: compare('Three corner styles', (['round', 'squircle', 'bevel'] as const).map((corner) => [`\`corner: '${corner}'\``, { corner }] as const)),
+  parameters: {
+    docs: codeOf<Shared>((args) =>
+      (['round', 'squircle', 'bevel'] as const)
+        .map((corner) => `<div data-wall data-corner="${corner}" data-r="${args.r}" data-gap="${args.gap}">…</div>`)
+        .join('\n'),
+    ),
+  },
+  render: compare(
+    'Three corner styles',
+    (['round', 'squircle', 'bevel'] as const).map((corner) => [`\`corner: '${corner}'\``, { corner }] as const),
+  ),
 };
 
 const JOINTS: readonly Joint[] = ['equal', 'gap', 0];
@@ -79,6 +113,15 @@ export const Joints: StoryObj<Shared> = {
   name: 'Corners next to a seam',
   args: { r: 34, gap: 10 },
   argTypes: pickArgTypes('r', 'gap'),
-  parameters: { docs: codeOf<Shared>((args) => JOINTS.map((joint) => `<div data-wall data-joint="${joint}" data-r="${args.r}" data-gap="${args.gap}">…</div>`).join('\n')) },
-  render: compare('Corners next to a seam', JOINTS.map((joint) => [`\`joint: ${typeof joint === 'number' ? joint : `'${joint}'`}\``, { joint }] as const)),
+  parameters: {
+    docs: codeOf<Shared>((args) =>
+      JOINTS.map(
+        (joint) => `<div data-wall data-joint="${joint}" data-r="${args.r}" data-gap="${args.gap}">…</div>`,
+      ).join('\n'),
+    ),
+  },
+  render: compare(
+    'Corners next to a seam',
+    JOINTS.map((joint) => [`\`joint: ${typeof joint === 'number' ? joint : `'${joint}'`}\``, { joint }] as const),
+  ),
 };

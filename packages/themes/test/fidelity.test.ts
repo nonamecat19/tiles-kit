@@ -9,9 +9,15 @@ import { boxes, color, drops, fill, num } from './model-css';
 const TONES: Tone[] = ['a', 'b', 'c', 'd'];
 const MODES: Mode[] = ['light', 'dark'];
 const SIZE = { width: 1330, height: 1500 };
-const CHANGED: Record<string, readonly [string, string]> = { noon: ['#6A78C4', '#6471B9'], keys: ['#D3DFD8', '#DCE7E0'] };
+const CHANGED: Record<string, readonly [string, string]> = {
+  noon: ['#6A78C4', '#6471B9'],
+  keys: ['#D3DFD8', '#DCE7E0'],
+};
 const ref = (file: string) => {
-  const css = readFileSync(new URL(`../../../reference/themes/${file}.css`, import.meta.url), 'utf8').replaceAll('--kl-', '--tk-');
+  const css = readFileSync(new URL(`../../../reference/themes/${file}.css`, import.meta.url), 'utf8').replaceAll(
+    '--kl-',
+    '--tk-',
+  );
   const change = CHANGED[file];
   if (!change) return css;
   if (css.split(change[0]).length !== 2) throw new Error(`${file}: ${change[0]} must appear once in the reference`);
@@ -66,9 +72,18 @@ const NEW_USE = `
   .th button{border-radius:var(--tk-button-r,min(22px,var(--tk-r-in)))}
   .pad{padding:var(--tk-pad)}.scale{line-height:var(--tk-num-scale)}`;
 
-const skins = TONES.flatMap((tone) => [false, true].map((guest) => ({ tone, guest, alt: false }))).concat({ tone: 'c', guest: false, alt: true });
+const skins = TONES.flatMap((tone) => [false, true].map((guest) => ({ tone, guest, alt: false }))).concat({
+  tone: 'c',
+  guest: false,
+  alt: true,
+});
 
-function markup(theme: string, mode: Mode, rootStyle: string, style: (part: string, s: (typeof skins)[number]) => string): string {
+function markup(
+  theme: string,
+  mode: Mode,
+  rootStyle: string,
+  style: (part: string, s: (typeof skins)[number]) => string,
+): string {
   const cells = skins.map((s) => {
     const css = (part: string) => ` style="${style(part, s).replaceAll('"', "'")}"`;
     return `<div class="cell${s.alt ? ' alt' : ''}">${s.alt ? '' : '<b class="skip"></b>'}<div data-tile data-tone="${s.tone}"${s.guest ? ' data-slot="x"' : ''}${css('tile')}>
@@ -83,7 +98,12 @@ function markup(theme: string, mode: Mode, rootStyle: string, style: (part: stri
   return `<div class="k" data-theme="${theme}" data-mode="${mode}" style="${rootStyle.replaceAll('"', "'")}"><span class="text pick"${` style="${style('pick', skins[0]!)}"`}></span><div data-wall${` style="${style('wall', skins[0]!)}"`}>${cells.join('')}</div></div>`;
 }
 
-const inputs = (p: Point): Inputs => ({ mx: p.mx, my: p.my, hue: p.hue, ...(p.px === undefined ? {} : { px: p.px, py: p.py! }) });
+const inputs = (p: Point): Inputs => ({
+  mx: p.mx,
+  my: p.my,
+  hue: p.hue,
+  ...(p.px === undefined ? {} : { px: p.px, py: p.py! }),
+});
 
 function modelMarkup(t: ResolvedTheme, p: Point): string {
   const i = inputs(p);
@@ -135,14 +155,16 @@ const read = (page: Page): Promise<string[]> =>
     document.querySelectorAll('.cell').forEach((cell, n) => {
       const tile = cell.querySelector('[data-tile]') as HTMLElement;
       const id = `${n}:${tile.dataset['tone']}${tile.dataset['slot'] ? ' guest' : ''}${cell.classList.contains('alt') ? ' alt' : ''}`;
-      const at = (q: string, props: string[]) => cell.querySelectorAll(q).forEach((el, k) => add(el, `${id} ${q}${k}`, props));
+      const at = (q: string, props: string[]) =>
+        cell.querySelectorAll(q).forEach((el, k) => add(el, `${id} ${q}${k}`, props));
       add(tile, id, ['color', 'filter']);
       at('.body,.rim', paint);
       at('.track', [...paint, 'height', 'borderRadius']);
       at('.thumb', [...paint, 'width', 'height', 'borderRadius', 'boxShadow', 'transform']);
       at('.bars i', [...paint, 'borderRadius', 'boxShadow']);
       at('.bx', ['display']);
-      if (getComputedStyle(cell.querySelector('.bx')!).display !== 'none') at('.bx', [...paint, 'borderRadius', 'boxShadow', 'borderTopWidth', 'borderTopColor']);
+      if (getComputedStyle(cell.querySelector('.bx')!).display !== 'none')
+        at('.bx', [...paint, 'borderRadius', 'boxShadow', 'borderTopWidth', 'borderTopColor']);
       at('.n', ['fontFamily', 'fontWeight', 'letterSpacing', 'color']);
       at('.mu,.on,.hot,.onhot', ['color']);
       at('.pad', ['paddingTop']);
@@ -173,7 +195,9 @@ let judge: Page;
 
 beforeAll(async () => {
   browser = await chromium.launch({ executablePath: process.env['CHROMIUM'] ?? '/usr/bin/chromium' });
-  [refPage, newPage, modelPage, judge] = (await Promise.all([1, 2, 3, 4].map(() => browser.newPage({ viewport: SIZE })))) as [Page, Page, Page, Page];
+  [refPage, newPage, modelPage, judge] = (await Promise.all(
+    [1, 2, 3, 4].map(() => browser.newPage({ viewport: SIZE })),
+  )) as [Page, Page, Page, Page];
 });
 afterAll(async () => {
   await browser.close();
@@ -218,12 +242,27 @@ const hueOf = (preset: Preset, p: Point) => (preset.name === 'tone' ? p.hue : 0)
 describe.each(Object.keys(presets))('%s', (name) => {
   const preset = presets[name]!;
   for (const mode of MODES) {
-    for (const [label, point] of [['at rest', REST], ['with live inputs', MOVED]] as [string, Point][]) {
+    for (const [label, point] of [
+      ['at rest', REST],
+      ['with live inputs', MOVED],
+    ] as [string, Point][]) {
       test(`${mode} ${label}: CSS and model equal the reference`, async () => {
         const none = () => '';
-        await show(refPage, ref('content') + ref(name) + REF_USE, markup(name, mode, liveVars(point, `--vol:${point.vol}`), none));
-        await show(newPage, baseCss() + themeToCss(preset) + NEW_USE, markup(name, mode, liveVars(point, `--tk-hue:${point.hue}`), none));
-        await show(modelPage, '.k *{box-sizing:border-box}.k button{font:inherit;color:inherit;border:0;background:none;padding:0}', modelMarkup(resolveTheme(preset, mode), { ...point, hue: hueOf(preset, point) }));
+        await show(
+          refPage,
+          ref('content') + ref(name) + REF_USE,
+          markup(name, mode, liveVars(point, `--vol:${point.vol}`), none),
+        );
+        await show(
+          newPage,
+          baseCss() + themeToCss(preset) + NEW_USE,
+          markup(name, mode, liveVars(point, `--tk-hue:${point.hue}`), none),
+        );
+        await show(
+          modelPage,
+          '.k *{box-sizing:border-box}.k button{font:inherit;color:inherit;border:0;background:none;padding:0}',
+          modelMarkup(resolveTheme(preset, mode), { ...point, hue: hueOf(preset, point) }),
+        );
         const [a, b, c] = await Promise.all([refPage, newPage, modelPage].map(async (p) => (await read(p)).map(tidy)));
         expect(a!.length).toBeGreaterThan(300);
         expect(b).toEqual(a);
@@ -245,11 +284,20 @@ test('pressed state equals the reference', async () => {
         return `${s.translate} ${s.filter} ${getComputedStyle(t.querySelector('button[data-in]')!).transform}`;
       }),
     );
-  const place = '.cell{width:60px!important;height:60px!important}[data-in]{visibility:visible!important;width:40px;height:40px;z-index:9}.k button[data-in]{padding:0}';
+  const place =
+    '.cell{width:60px!important;height:60px!important}[data-in]{visibility:visible!important;width:40px;height:40px;z-index:9}.k button[data-in]{padding:0}';
   for (const name of ['keys', 'remote', 'device', 'masonry']) {
     for (const mode of MODES) {
-      await show(refPage, ref('content') + ref(name) + REF_USE + place, markup(name, mode, '', () => ''));
-      await show(newPage, baseCss() + themeToCss(presets[name]!) + NEW_USE + place, markup(name, mode, '', () => ''));
+      await show(
+        refPage,
+        ref('content') + ref(name) + REF_USE + place,
+        markup(name, mode, '', () => ''),
+      );
+      await show(
+        newPage,
+        baseCss() + themeToCss(presets[name]!) + NEW_USE + place,
+        markup(name, mode, '', () => ''),
+      );
       const idle = await state(refPage);
       for (let n = 0; n < 8; n++) {
         const [a, b] = await Promise.all(
@@ -259,7 +307,9 @@ test('pressed state equals the reference', async () => {
             await page.mouse.down();
             const s = (await state(page))[n]!;
             await page.mouse.up();
-            return tidy(s).replace(/^none /, '0px ').replace(/ matrix\(1, 0, 0, 1, 0, 0\)$/, ' none');
+            return tidy(s)
+              .replace(/^none /, '0px ')
+              .replace(/ matrix\(1, 0, 0, 1, 0, 0\)$/, ' none');
           }),
         );
         expect(b, `${name} ${mode} ${n}`).toBe(a);
@@ -285,17 +335,25 @@ test('oklch converts to the same sRGB bytes Chromium paints', async () => {
     if ('oklch' in v) list.push({ c: v as Color, i });
     else Object.values(v).forEach((x) => walk(x, i));
   };
-  for (const mode of MODES) for (let hue = 0; hue < 360; hue += 45) walk(resolveTheme(presets['tone']!, mode), { mx: 0.4, my: 0, hue });
-  const painted = await judge.evaluate((css) => {
-    const c = new OffscreenCanvas(1, 1).getContext('2d')!;
-    return css.map((s) => {
-      c.fillStyle = s;
-      c.fillRect(0, 0, 1, 1);
-      return [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-    });
-  }, list.map(({ c, i }) => color(c, i)));
+  for (const mode of MODES)
+    for (let hue = 0; hue < 360; hue += 45) walk(resolveTheme(presets['tone']!, mode), { mx: 0.4, my: 0, hue });
+  const painted = await judge.evaluate(
+    (css) => {
+      const c = new OffscreenCanvas(1, 1).getContext('2d')!;
+      return css.map((s) => {
+        c.fillStyle = s;
+        c.fillRect(0, 0, 1, 1);
+        return [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+      });
+    },
+    list.map(({ c, i }) => color(c, i)),
+  );
   let worst = 0;
-  list.forEach(({ c, i }, n) => evalColor(c, i).slice(0, 3).forEach((v, k) => (worst = Math.max(worst, Math.abs(v * 255 - painted[n]![k]!)))));
+  list.forEach(({ c, i }, n) =>
+    evalColor(c, i)
+      .slice(0, 3)
+      .forEach((v, k) => (worst = Math.max(worst, Math.abs(v * 255 - painted[n]![k]!)))),
+  );
   expect(list.length).toBeGreaterThan(500);
   expect(worst).toBeLessThan(1.01);
 });

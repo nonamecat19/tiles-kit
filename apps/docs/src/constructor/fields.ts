@@ -15,7 +15,14 @@ export interface ChoiceField {
   options: readonly (readonly [string, string])[];
 }
 
-const slider = (token: Token, label: string, min: number, max: number, step: number, unit: SliderField['unit'] = ''): SliderField => ({ token, label, min, max, step, unit });
+const slider = (
+  token: Token,
+  label: string,
+  min: number,
+  max: number,
+  step: number,
+  unit: SliderField['unit'] = '',
+): SliderField => ({ token, label, min, max, step, unit });
 
 export const SHAPE_SLIDERS: readonly SliderField[] = [
   slider('--tk-gap', 'Gap', 0, 32, 1, 'px'),
@@ -42,11 +49,40 @@ export const TYPE_SLIDERS: readonly SliderField[] = [
 export const JOINT: SliderField = slider('--tk-joint', 'Seam radius', 0, 60, 1, 'px');
 
 export const SHAPE_CHOICES: readonly ChoiceField[] = [
-  { token: '--tk-corner', label: 'Corner', options: [['round', 'Arc'], ['squircle', 'Squircle'], ['bevel', 'Bevel']] },
-  { token: '--tk-nest', label: 'Nesting', options: [['cut', 'Cut'], ['inset', 'Inset'], ['plain', 'Separate']] },
-  { token: '--tk-seat', label: 'Guest corners', options: [['concentric', 'Like the host'], ['round', 'Round']] },
+  {
+    token: '--tk-corner',
+    label: 'Corner',
+    options: [
+      ['round', 'Arc'],
+      ['squircle', 'Squircle'],
+      ['bevel', 'Bevel'],
+    ],
+  },
+  {
+    token: '--tk-nest',
+    label: 'Nesting',
+    options: [
+      ['cut', 'Cut'],
+      ['inset', 'Inset'],
+      ['plain', 'Separate'],
+    ],
+  },
+  {
+    token: '--tk-seat',
+    label: 'Guest corners',
+    options: [
+      ['concentric', 'Like the host'],
+      ['round', 'Round'],
+    ],
+  },
 ];
 
 export const TRAVEL: ChoiceField = {
-  token: '--tk-travel', label: 'Travel', options: [['glide', 'Glides'], ['lift', 'Shrinks'], ['fold', 'Folds']],
+  token: '--tk-travel',
+  label: 'Travel',
+  options: [
+    ['glide', 'Glides'],
+    ['lift', 'Shrinks'],
+    ['fold', 'Folds'],
+  ],
 };

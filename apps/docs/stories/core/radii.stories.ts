@@ -44,7 +44,12 @@ export const Lab: StoryObj<Args> = {
   name: 'Lab',
   render: live<Args>((args) => {
     const state = { ...args };
-    const joints = canvas({ label: 'Two neighboring tiles', width: 300, height: 180, caption: 'Joint: corners at the seam have their own radius' });
+    const joints = canvas({
+      label: 'Two neighboring tiles',
+      width: 300,
+      height: 180,
+      caption: 'Joint: corners at the seam have their own radius',
+    });
     const seats = canvas({ label: 'Tile on a tile', width: 300, height: 180, caption: 'Guest tile with an inset' });
     const inner = canvas({ label: 'Content inside a tile', width: 300, height: 180, caption: 'Content with padding' });
     const readout = facts();
@@ -62,9 +67,24 @@ export const Lab: StoryObj<Args> = {
       inset: field('Inset', 'inset', 40),
       padding: field('Padding', 'padding', 60),
     };
-    const corner = segment<CornerStyle>({ label: 'Corner', value: state.corner, options: ['round', 'squircle', 'bevel'], onChange: (value) => change({ corner: value }) });
-    const joint = segment<Args['joint']>({ label: 'joint', value: state.joint, options: ['equal', 'gap', { value: 'number', label: 'number' }], onChange: (value) => change({ joint: value }) });
-    const seat = segment<Seat>({ label: 'seat', value: state.seat, options: ['concentric', 'round'], onChange: (value) => change({ seat: value }) });
+    const corner = segment<CornerStyle>({
+      label: 'Corner',
+      value: state.corner,
+      options: ['round', 'squircle', 'bevel'],
+      onChange: (value) => change({ corner: value }),
+    });
+    const joint = segment<Args['joint']>({
+      label: 'joint',
+      value: state.joint,
+      options: ['equal', 'gap', { value: 'number', label: 'number' }],
+      onChange: (value) => change({ joint: value }),
+    });
+    const seat = segment<Seat>({
+      label: 'seat',
+      value: state.seat,
+      options: ['concentric', 'round'],
+      onChange: (value) => change({ seat: value }),
+    });
 
     function paint() {
       for (const [key, item] of Object.entries(fields)) item.set(state[key as keyof typeof fields]);
@@ -84,10 +104,21 @@ export const Lab: StoryObj<Args> = {
       const W = 130;
       const H = 64;
       const S = seatRadius(R, inset, state.seat, W, H);
-      seats.draw(shape(20, 20, 260, 140, all(R), 'lab-tile'), shape(280 - inset - W, 160 - inset - H, W, H, all(S), 'lab-tile-other'));
+      seats.draw(
+        shape(20, 20, 260, 140, all(R), 'lab-tile'),
+        shape(280 - inset - W, 160 - inset - H, W, H, all(S), 'lab-tile-other'),
+      );
       const P = Math.max(0, R - padding);
-      inner.draw(shape(20, 20, 260, 140, all(R), 'lab-tile'), shape(20 + padding, 20 + padding, 260 - padding * 2, 140 - padding * 2, all(P), 'lab-tile-other'));
-      readout.set({ 'Joint radius': `${round(J)} px`, 'Concave corner': `${round(offset(J, gap, state.corner))} px`, 'Guest radius': `${round(S)} px`, 'Content radius': `${round(P)} px` });
+      inner.draw(
+        shape(20, 20, 260, 140, all(R), 'lab-tile'),
+        shape(20 + padding, 20 + padding, 260 - padding * 2, 140 - padding * 2, all(P), 'lab-tile-other'),
+      );
+      readout.set({
+        'Joint radius': `${round(J)} px`,
+        'Concave corner': `${round(offset(J, gap, state.corner))} px`,
+        'Guest radius': `${round(S)} px`,
+        'Content radius': `${round(P)} px`,
+      });
       call.set(`const joint = jointRadius(${R}, ${gap}, ${typeof rule === 'number' ? rule : `'${rule}'`});
 const guest = seatRadius(${R}, ${inset}, '${state.seat}', ${W}, ${H});
 const inner = Math.max(0, ${R} - ${padding});`);

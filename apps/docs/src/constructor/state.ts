@@ -9,8 +9,7 @@ export interface Design {
 }
 
 export type Place =
-  | { kind: 'vars' | 'tile' | 'guest'; mode: Mode }
-  | { kind: 'tones' | 'guestTones'; mode: Mode; tone: Tone };
+  { kind: 'vars' | 'tile' | 'guest'; mode: Mode } | { kind: 'tones' | 'guestTones'; mode: Mode; tone: Tone };
 
 const FLAT = ['vars', 'tile', 'guest'] as const;
 const TONED = ['tones', 'guestTones'] as const;
@@ -50,7 +49,8 @@ export function overrides(state: Design): Partial<Preset> {
 
 export const basePreset = (state: Design): Preset => presets[state.base] ?? presets['masonry']!;
 
-export const build = (state: Design, name = state.base): Preset => extendTheme(basePreset(state), { ...overrides(state), name });
+export const build = (state: Design, name = state.base): Preset =>
+  extendTheme(basePreset(state), { ...overrides(state), name });
 
 export function current(state: Design, place: Place, name: string): string | undefined {
   const theme = build(state);
@@ -75,7 +75,10 @@ export function change(state: Design, place: Place, name: string, value: string 
 export function countChanges(state: Design): number {
   return [state.light, state.dark].reduce((sum, layer) => {
     const flat = FLAT.reduce((n, kind) => n + Object.keys(layer[kind] ?? {}).length, 0);
-    const toned = TONED.reduce((n, kind) => n + Object.values(layer[kind] ?? {}).reduce((m, vars) => m + Object.keys(vars).length, 0), 0);
+    const toned = TONED.reduce(
+      (n, kind) => n + Object.values(layer[kind] ?? {}).reduce((m, vars) => m + Object.keys(vars).length, 0),
+      0,
+    );
     return sum + flat + toned;
   }, 0);
 }

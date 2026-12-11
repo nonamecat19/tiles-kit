@@ -15,7 +15,17 @@ export interface WallProps extends ComponentProps<'div'> {
   api?: Ref<WallApi> | undefined;
 }
 
-export function Wall({ options, editing = false, opened, onOrder, onOpened, onLayout, api: outer, ref, ...rest }: WallProps) {
+export function Wall({
+  options,
+  editing = false,
+  opened,
+  onOrder,
+  onOpened,
+  onLayout,
+  api: outer,
+  ref,
+  ...rest
+}: WallProps) {
   const [node, attach] = useNode<HTMLDivElement>(ref);
   const api = useRef<WallApi | null>(null);
   const given = useRef<WallOptions>(options ?? {});
@@ -25,20 +35,28 @@ export function Wall({ options, editing = false, opened, onOrder, onOpened, onLa
   useBrowserEffect(() => {
     const el = node.current!;
     const off = new AbortController();
-    el.addEventListener('tk-order', (event) => {
-      if (event.target !== el || !latest.current.onOrder) return;
-      event.preventDefault();
-      latest.current.onOrder((event as CustomEvent<{ order: string[] }>).detail.order);
-    }, { signal: off.signal });
-    el.addEventListener('tk-layout', (event) => {
-      if (event.target !== el) return;
-      const now = api.current?.focused ?? null;
-      if (now !== seen.current) {
-        seen.current = now;
-        latest.current.onOpened?.(now);
-      }
-      latest.current.onLayout?.((event as CustomEvent<WallInfo>).detail);
-    }, { signal: off.signal });
+    el.addEventListener(
+      'tk-order',
+      (event) => {
+        if (event.target !== el || !latest.current.onOrder) return;
+        event.preventDefault();
+        latest.current.onOrder((event as CustomEvent<{ order: string[] }>).detail.order);
+      },
+      { signal: off.signal },
+    );
+    el.addEventListener(
+      'tk-layout',
+      (event) => {
+        if (event.target !== el) return;
+        const now = api.current?.focused ?? null;
+        if (now !== seen.current) {
+          seen.current = now;
+          latest.current.onOpened?.(now);
+        }
+        latest.current.onLayout?.((event as CustomEvent<WallInfo>).detail);
+      },
+      { signal: off.signal },
+    );
     const created = wall(el, given.current);
     api.current = created;
     return () => {
@@ -84,7 +102,18 @@ export interface TileProps extends Omit<ComponentProps<'div'>, 'id'> {
 }
 
 export const Tile = ({ id, size, sizePlain, tone, cut, slot, area, material, label, children, ...rest }: TileProps) => (
-  <div {...rest} data-tile={id} data-size={size} data-size-plain={sizePlain} data-tone={tone} data-cut={cut} data-slot={slot} data-area={area} data-mat={material} data-label={label}>
+  <div
+    {...rest}
+    data-tile={id}
+    data-size={size}
+    data-size-plain={sizePlain}
+    data-tone={tone}
+    data-cut={cut}
+    data-slot={slot}
+    data-area={area}
+    data-mat={material}
+    data-label={label}
+  >
     <div data-in="">{children}</div>
   </div>
 );

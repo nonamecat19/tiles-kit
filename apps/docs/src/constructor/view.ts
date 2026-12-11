@@ -1,6 +1,19 @@
 import { extendTheme, presets, resolveTheme, themeToCss } from '@tiles-kit/themes';
 import type { Mode, Tone } from '@tiles-kit/themes';
-import { AA, PARTS, TONES, demoWall, groundColors, passes, readTile, text, toHex, toRgba, track, verdict } from '../demo';
+import {
+  AA,
+  PARTS,
+  TONES,
+  demoWall,
+  groundColors,
+  passes,
+  readTile,
+  text,
+  toHex,
+  toRgba,
+  track,
+  verdict,
+} from '../demo';
 import type { Reading } from '../demo';
 import { MODES, choice, codeBlock, copy, h, p } from '../demo/doc';
 import './constructor.css';
@@ -9,7 +22,19 @@ import type { ChoiceField, SliderField } from './fields';
 import { history } from './history';
 import { cssDiff, isThemeName, jsonDiff, tsDiff } from './output';
 import { paste } from './paste';
-import { basePreset, bodyToken, build, change, countChanges, current, decode, design, encode, isChanged, safeVar } from './state';
+import {
+  basePreset,
+  bodyToken,
+  build,
+  change,
+  countChanges,
+  current,
+  decode,
+  design,
+  encode,
+  isChanged,
+  safeVar,
+} from './state';
 import type { Design, Place } from './state';
 
 export interface ConstructorOptions {
@@ -46,12 +71,21 @@ export function createConstructor(options: ConstructorOptions): Constructor {
     past.put(next, group);
     later();
   };
-  const set = (place: Place, name: string, value: string | undefined, group?: string) => put(change(past.now, place, name, value), group);
+  const set = (place: Place, name: string, value: string | undefined, group?: string) =>
+    put(change(past.now, place, name, value), group);
   const original = (place: Place, name: string) => current(change(past.now, place, name, undefined), place, name);
   const backButton = (label: string, places: () => readonly (readonly [Place, string])[]) => {
-    const button = h('button', { type: 'button', class: 'maker-back', 'aria-label': `Restore: ${label}`, title: 'Restore the preset value' }, '↺');
-    button.addEventListener('click', () => put(places().reduce((state, [place, name]) => change(state, place, name, undefined), past.now)));
-    syncs.push(() => button.toggleAttribute('data-off', !places().some(([place, name]) => isChanged(past.now, place, name))));
+    const button = h(
+      'button',
+      { type: 'button', class: 'maker-back', 'aria-label': `Restore: ${label}`, title: 'Restore the preset value' },
+      '↺',
+    );
+    button.addEventListener('click', () =>
+      put(places().reduce((state, [place, name]) => change(state, place, name, undefined), past.now)),
+    );
+    syncs.push(() =>
+      button.toggleAttribute('data-off', !places().some(([place, name]) => isChanged(past.now, place, name))),
+    );
     return button;
   };
 
@@ -107,13 +141,27 @@ export function createConstructor(options: ConstructorOptions): Constructor {
       if (document.activeElement !== bar || bar.value !== shown) bar.value = shown;
       if (document.activeElement !== box) box.value = shown;
     });
-    return h('div', { class: 'maker-row' }, h('label', { for: id }, `${field.label}${field.unit ? `, ${field.unit}` : ''}`), box, backButton(field.label, () => [[place, field.token]]), bar);
+    return h(
+      'div',
+      { class: 'maker-row' },
+      h('label', { for: id }, `${field.label}${field.unit ? `, ${field.unit}` : ''}`),
+      box,
+      backButton(field.label, () => [[place, field.token]]),
+      bar,
+    );
   };
 
   const select = (field: ChoiceField) => {
-    const made = choice(field.label, field.options, current(past.now, ROOT, field.token) ?? '', (value) => set(ROOT, field.token, value));
+    const made = choice(field.label, field.options, current(past.now, ROOT, field.token) ?? '', (value) =>
+      set(ROOT, field.token, value),
+    );
     syncs.push(() => made.set(current(past.now, ROOT, field.token) ?? ''));
-    return h('div', { class: 'maker-choice' }, made.element, backButton(field.label, () => [[ROOT, field.token]]));
+    return h(
+      'div',
+      { class: 'maker-choice' },
+      made.element,
+      backButton(field.label, () => [[ROOT, field.token]]),
+    );
   };
 
   const joint = () => {
@@ -122,15 +170,38 @@ export function createConstructor(options: ConstructorOptions): Constructor {
       return now === 'equal' || now === 'gap' ? now : 'px';
     };
     const px = slider(JOINT);
-    const made = choice('Seam', [['equal', 'Like the corner'], ['gap', 'Like the gap'], ['px', 'Number']], kind(), (value) => set(ROOT, '--tk-joint', value === 'px' ? '16px' : value));
+    const made = choice(
+      'Seam',
+      [
+        ['equal', 'Like the corner'],
+        ['gap', 'Like the gap'],
+        ['px', 'Number'],
+      ],
+      kind(),
+      (value) => set(ROOT, '--tk-joint', value === 'px' ? '16px' : value),
+    );
     syncs.push(() => {
       made.set(kind());
       px.hidden = kind() !== 'px';
     });
-    return [h('div', { class: 'maker-choice' }, made.element, backButton('Seam', () => [[ROOT, '--tk-joint']])), px];
+    return [
+      h(
+        'div',
+        { class: 'maker-choice' },
+        made.element,
+        backButton('Seam', () => [[ROOT, '--tk-joint']]),
+      ),
+      px,
+    ];
   };
 
-  const swatch = (label: string, of: Mode, property: 'color' | 'background', where: () => readonly [Place, string], painted: () => string) => {
+  const swatch = (
+    label: string,
+    of: Mode,
+    property: 'color' | 'background',
+    where: () => readonly [Place, string],
+    painted: () => string,
+  ) => {
     const full = `${label}, ${of === 'dark' ? 'dark' : 'light'}`;
     const dot = h('input', { type: 'color', 'aria-label': full });
     const field = h('input', { type: 'text', 'aria-label': `${full}, CSS value`, spellcheck: 'false' });
@@ -160,37 +231,74 @@ export function createConstructor(options: ConstructorOptions): Constructor {
     return element;
   };
 
-  const colorRow = (label: string, text: string, property: 'color' | 'background', where: (of: Mode) => readonly [Place, string], painted: (of: Mode) => string) =>
+  const colorRow = (
+    label: string,
+    text: string,
+    property: 'color' | 'background',
+    where: (of: Mode) => readonly [Place, string],
+    painted: (of: Mode) => string,
+  ) =>
     h(
       'div',
       { class: 'maker-color' },
       h('span', {}, text),
-      swatch(label, 'light', property, () => where('light'), () => painted('light')),
-      swatch(label, 'dark', property, () => where('dark'), () => painted('dark')),
+      swatch(
+        label,
+        'light',
+        property,
+        () => where('light'),
+        () => painted('light'),
+      ),
+      swatch(
+        label,
+        'dark',
+        property,
+        () => where('dark'),
+        () => painted('dark'),
+      ),
     );
 
-  const styleOf = (of: Mode, selector: string, pseudo?: string) => getComputedStyle(probes[of].querySelector(selector)!, pseudo);
+  const styleOf = (of: Mode, selector: string, pseudo?: string) =>
+    getComputedStyle(probes[of].querySelector(selector)!, pseudo);
   const hex = (color: string) => toHex(toRgba(color));
   const tileAt = (tone: Tone) => `[data-tone="${tone}"]:not([data-slot])`;
   const pageRow = (label: string, name: string, painted: (of: Mode) => string) =>
     colorRow(label, label, 'color', (of) => [{ kind: 'vars', mode: of }, name], painted);
   const toneRows = (tone: Tone) => {
     const at = (name: string) => (of: Mode) => [{ kind: 'tones', mode: of, tone }, name] as const;
-    const ground = (of: Mode) => groundColors(styleOf(of, tileAt(tone), '::before'), toRgba(styleOf(of, '[data-page]').backgroundColor))[0]!;
+    const ground = (of: Mode) =>
+      groundColors(styleOf(of, tileAt(tone), '::before'), toRgba(styleOf(of, '[data-page]').backgroundColor))[0]!;
     return h(
       'fieldset',
       { class: 'maker-colors' },
       h('legend', {}, `Tone ${tone}`),
-      colorRow(`Tone ${tone}, body`, 'Body', 'background', (of) => at(bodyToken(basePreset(past.now), tone))(of), (of) => toHex(ground(of))),
+      colorRow(
+        `Tone ${tone}, body`,
+        'Body',
+        'background',
+        (of) => at(bodyToken(basePreset(past.now), tone))(of),
+        (of) => toHex(ground(of)),
+      ),
       colorRow(`Tone ${tone}, text`, 'Text', 'color', at('--tk-ink'), (of) => hex(styleOf(of, tileAt(tone)).color)),
-      colorRow(`Tone ${tone}, muted text`, 'Muted', 'color', at('--tk-mu'), (of) => hex(styleOf(of, `${tileAt(tone)} .mu`).color)),
+      colorRow(`Tone ${tone}, muted text`, 'Muted', 'color', at('--tk-mu'), (of) =>
+        hex(styleOf(of, `${tileAt(tone)} .mu`).color),
+      ),
     );
   };
 
   const group = (title: string, open: boolean, ...children: (Node | string)[]) =>
-    h('details', { class: 'maker-group', open }, h('summary', {}, title), h('div', { class: 'maker-body' }, ...children));
+    h(
+      'details',
+      { class: 'maker-group', open },
+      h('summary', {}, title),
+      h('div', { class: 'maker-body' }, ...children),
+    );
 
-  const baseSelect = h('select', { class: 'doc-input' }, ...Object.values(presets).map((x) => h('option', { value: x.name }, x.label ?? x.name)));
+  const baseSelect = h(
+    'select',
+    { class: 'doc-input' },
+    ...Object.values(presets).map((x) => h('option', { value: x.name }, x.label ?? x.name)),
+  );
   const setBase = (base: string) => put({ ...past.now, base });
   baseSelect.addEventListener('change', () => setBase(baseSelect.value));
   syncs.push(() => (baseSelect.value = past.now.base));
@@ -222,7 +330,18 @@ export function createConstructor(options: ConstructorOptions): Constructor {
     modes.set(next);
     demo.demo.setMode(next);
   };
-  const widths = choice('Width', [['', 'Full'], ['390px', '390'], ['600px', '600'], ['800px', '800'], ['1100px', '1100']], '', (width) => (demo.style.width = width));
+  const widths = choice(
+    'Width',
+    [
+      ['', 'Full'],
+      ['390px', '390'],
+      ['600px', '600'],
+      ['800px', '800'],
+      ['1100px', '1100'],
+    ],
+    '',
+    (width) => (demo.style.width = width),
+  );
   const shuffle = h('button', { type: 'button', class: 'doc-btn' }, 'Rearrange tiles');
   shuffle.addEventListener('click', () => {
     const saved = demo.demo.wall.save();
@@ -236,22 +355,35 @@ export function createConstructor(options: ConstructorOptions): Constructor {
       return [...probes[of].querySelectorAll('[data-tile]')].flatMap((el) => readTile(el, of, ground));
     });
     const bad = all.filter((r) => !passes(r.range));
-    const line = (r: Reading) => `${r.mode === 'dark' ? 'Dark' : 'Light'}, tone ${r.tone}${r.guest ? ', guest' : ''}, ${PARTS[r.part]}: ${text(r.range)}, ${verdict(r.range)}`;
+    const line = (r: Reading) =>
+      `${r.mode === 'dark' ? 'Dark' : 'Light'}, tone ${r.tone}${r.guest ? ', guest' : ''}, ${PARTS[r.part]}: ${text(r.range)}, ${verdict(r.range)}`;
     const next = bad.map(line).join('\n');
     if (warnings.dataset['now'] === next && warnings.childNodes.length) return;
     warnings.dataset['now'] = next;
     warnings.replaceChildren(
       ...(bad.length
-        ? [h('strong', { class: 'doc-bad' }, `Contrast below ${AA}: ${bad.length}`), h('ul', {}, ...bad.map((r) => h('li', {}, line(r))))]
+        ? [
+            h('strong', { class: 'doc-bad' }, `Contrast below ${AA}: ${bad.length}`),
+            h('ul', {}, ...bad.map((r) => h('li', {}, line(r)))),
+          ]
         : [h('span', { class: 'doc-good' }, `Text contrast is at least ${AA} in both versions.`)]),
     );
   };
 
   const block = codeBlock('', 'Theme code');
-  const outputs = choice<Output>('Format', [['css', 'CSS'], ['ts', 'extendTheme'], ['json', 'JSON']], output, (next) => {
-    output = next;
-    showOutput();
-  });
+  const outputs = choice<Output>(
+    'Format',
+    [
+      ['css', 'CSS'],
+      ['ts', 'extendTheme'],
+      ['json', 'JSON'],
+    ],
+    output,
+    (next) => {
+      output = next;
+      showOutput();
+    },
+  );
   const nameField = h('input', { type: 'text', class: 'doc-input', value: themeName, spellcheck: 'false' });
   const nameRow = h('label', { class: 'doc-field', style: 'max-width:260px' }, 'Theme name', nameField);
   const nameError = h('p', { class: 'doc-bad', role: 'alert' });
@@ -281,7 +413,12 @@ export function createConstructor(options: ConstructorOptions): Constructor {
     }
   };
 
-  const area = h('textarea', { class: 'doc-input', 'aria-label': 'CSS variables', spellcheck: 'false', placeholder: '--tk-gap: 14px;\n--tk-ground: #e8ecea;' });
+  const area = h('textarea', {
+    class: 'doc-input',
+    'aria-label': 'CSS variables',
+    spellcheck: 'false',
+    placeholder: '--tk-gap: 14px;\n--tk-ground: #e8ecea;',
+  });
   const take = h('button', { type: 'button', class: 'doc-btn' }, 'Apply');
   const pasted = h('p', { class: 'maker-message', role: 'status' });
   take.addEventListener('click', () => {
@@ -341,20 +478,46 @@ export function createConstructor(options: ConstructorOptions): Constructor {
         'div',
         { class: 'maker-controls', role: 'group', 'aria-label': 'Theme settings' },
         h('label', { class: 'doc-field' }, 'Base preset', baseSelect),
-        group('Shape', true, ...SHAPE_SLIDERS.slice(0, 4).map((f) => slider(f)), ...SHAPE_CHOICES.slice(0, 1).map(select), ...joint(), ...SHAPE_CHOICES.slice(1).map(select), slider(SHAPE_SLIDERS[4]!)),
+        group(
+          'Shape',
+          true,
+          ...SHAPE_SLIDERS.slice(0, 4).map((f) => slider(f)),
+          ...SHAPE_CHOICES.slice(0, 1).map(select),
+          ...joint(),
+          ...SHAPE_CHOICES.slice(1).map(select),
+          slider(SHAPE_SLIDERS[4]!),
+        ),
         group('Motion', false, ...MOTION_SLIDERS.map((f) => slider(f)), select(TRAVEL)),
         group('Type', false, ...TYPE_SLIDERS.map((f) => slider(f))),
         group(
           'Colors',
           true,
-          h('div', { class: 'maker-color maker-colors-head', 'aria-hidden': 'true' }, h('span'), h('span', {}, 'Light'), h('span', {}, 'Dark')),
+          h(
+            'div',
+            { class: 'maker-color maker-colors-head', 'aria-hidden': 'true' },
+            h('span'),
+            h('span', {}, 'Light'),
+            h('span', {}, 'Dark'),
+          ),
           pageRow('Page', '--tk-ground', (of) => hex(styleOf(of, '[data-page]').backgroundColor)),
           pageRow('Text', '--tk-ink0', (of) => hex(styleOf(of, '[data-page]').color)),
           pageRow('Accent', '--tk-hot', (of) => hex(styleOf(of, '[data-hot]').color)),
           ...TONES.map(toneRows),
-          p('An empty field restores the preset value. A field takes any CSS color, and a body also takes a gradient.', 'doc-soft'),
+          p(
+            'An empty field restores the preset value. A field takes any CSS color, and a body also takes a gradient.',
+            'doc-soft',
+          ),
         ),
-        group('Paste CSS', false, p('Paste variables or whole rules. Selectors with `data-mode`, `data-tone` and `data-slot` go to the matching layer.'), area, h('div', {}, take), pasted),
+        group(
+          'Paste CSS',
+          false,
+          p(
+            'Paste variables or whole rules. Selectors with `data-mode`, `data-tone` and `data-slot` go to the matching layer.',
+          ),
+          area,
+          h('div', {}, take),
+          pasted,
+        ),
       ),
       h(
         'div',

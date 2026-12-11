@@ -2,10 +2,14 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
 
-const button = (n: number, tip = `Tip number ${n}`) => `<button id="b${n}" data-tk="button" aria-describedby="t${n}">B${n}</button><span id="t${n}" data-tk="tooltip" popover="manual">${tip}</span>`;
+const button = (n: number, tip = `Tip number ${n}`) =>
+  `<button id="b${n}" data-tk="button" aria-describedby="t${n}">B${n}</button><span id="t${n}" data-tk="tooltip" popover="manual">${tip}</span>`;
 vi.setConfig({ testTimeout: 20000 });
 const HTML = `<div style="padding:200px;display:flex;gap:10px">${button(1)}${button(2)}</div>`;
-const start = (page: Page, options = '{delay:200}') => page.evaluate(`window.before = document.getElementById('root').innerHTML; window.tips = [...document.querySelectorAll('[data-tk=tooltip]')].map((e) => UI.tooltip(e, ${options}))`);
+const start = (page: Page, options = '{delay:200}') =>
+  page.evaluate(
+    `window.before = document.getElementById('root').innerHTML; window.tips = [...document.querySelectorAll('[data-tk=tooltip]')].map((e) => UI.tooltip(e, ${options}))`,
+  );
 const shown = `[...document.querySelectorAll('[data-tk=tooltip]:popover-open')].map((e) => e.id).join()`;
 const box = async (page: Page, id: string) => (await page.locator(id).boundingBox())!;
 
@@ -57,7 +61,11 @@ describe.each(BROWSERS)('tooltip in %s', (name) => {
   });
 
   test.concurrent('Escape hides the tooltip and leaves the dialog open', async () => {
-    const page = await open(browser, `<dialog id="d" data-tk="dialog"><div data-part="panel">${button(1)}</div></dialog>`, { reducedMotion: 'reduce' });
+    const page = await open(
+      browser,
+      `<dialog id="d" data-tk="dialog"><div data-part="panel">${button(1)}</div></dialog>`,
+      { reducedMotion: 'reduce' },
+    );
     await start(page);
     await page.evaluate(`UI.dialog(document.getElementById('d')).open()`);
     await page.keyboard.press('Shift+Tab');
@@ -76,8 +84,11 @@ describe.each(BROWSERS)('tooltip in %s', (name) => {
     ['without anchors', '[data-tk=tooltip]{position-area:none!important}'],
   ])('it flips, stays on the screen and escapes a moved, clipped tile %s', async (_, css) => {
     const long = 'A long tip that has to wrap into several lines near the edge of the screen';
-    const page = await open(browser, `<style>${css}.at{position:absolute}.tile{position:absolute;left:0;top:0;transform:translate(320px,300px);width:200px;height:120px;clip-path:inset(0);filter:drop-shadow(0 0 1px);container-type:size;will-change:transform}</style>
-      <div class="at" style="left:0;top:0">${button(1, long)}</div><div class="at" style="right:0;top:400px">${button(2, long)}</div><div class="tile" data-tone="a">${button(3)}</div>`);
+    const page = await open(
+      browser,
+      `<style>${css}.at{position:absolute}.tile{position:absolute;left:0;top:0;transform:translate(320px,300px);width:200px;height:120px;clip-path:inset(0);filter:drop-shadow(0 0 1px);container-type:size;will-change:transform}</style>
+      <div class="at" style="left:0;top:0">${button(1, long)}</div><div class="at" style="right:0;top:400px">${button(2, long)}</div><div class="tile" data-tone="a">${button(3)}</div>`,
+    );
     await start(page);
     for (const n of [1, 2, 3]) {
       await page.evaluate(`tips[${n - 1}].show()`);
@@ -89,13 +100,18 @@ describe.each(BROWSERS)('tooltip in %s', (name) => {
       const gap = n === 1 ? t.y - b.y - b.height : b.y - t.y - t.height;
       expect(Math.abs(gap - 8)).toBeLessThan(1.5);
       if (n === 3) expect(Math.abs(b.x + b.width / 2 - t.x - t.width / 2)).toBeLessThan(1.5);
-      expect(await page.evaluate(`document.elementFromPoint(${t.x + t.width / 2}, ${t.y + t.height / 2}).id`)).toBe(`t${n}`);
+      expect(await page.evaluate(`document.elementFromPoint(${t.x + t.width / 2}, ${t.y + t.height / 2}).id`)).toBe(
+        `t${n}`,
+      );
     }
     await page.close();
   });
 
   test.concurrent('it names an icon button, destroy restores the markup', async () => {
-    const page = await open(browser, `<button id="b1" data-tk="button" data-icon>+</button><span id="t1" data-tk="tooltip">Add a tile</span>`);
+    const page = await open(
+      browser,
+      `<button id="b1" data-tk="button" data-icon>+</button><span id="t1" data-tk="tooltip">Add a tile</span>`,
+    );
     await start(page, `{label:true,trigger:document.getElementById('b1')}`);
     expect(await page.getByRole('button', { name: 'Add a tile' }).count()).toBe(1);
     await page.evaluate(`tips[0].show(); tips[0].destroy()`);
@@ -106,7 +122,9 @@ describe.each(BROWSERS)('tooltip in %s', (name) => {
   test.concurrent('touch does not show it', async () => {
     const page = await open(browser, HTML);
     await start(page);
-    await page.evaluate(`document.getElementById('b1').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }))`);
+    await page.evaluate(
+      `document.getElementById('b1').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }))`,
+    );
     await page.waitForTimeout(300);
     expect(await page.evaluate(shown)).toBe('');
     await page.close();

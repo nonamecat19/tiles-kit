@@ -19,13 +19,13 @@ import * as Stories from './editing.stories.ts';
 
 ## Keyboard
 
-| Key | Action |
-| --- | --- |
-| `Tab` | Moves between tiles |
-| `←` `↑` | The tile moves earlier |
-| `→` `↓` | The tile moves later |
-| `Shift` + `→` `←` | Wider, narrower |
-| `Shift` + `↓` `↑` | Taller, shorter |
+| Key               | Action                 |
+| ----------------- | ---------------------- |
+| `Tab`             | Moves between tiles    |
+| `←` `↑`           | The tile moves earlier |
+| `→` `↓`           | The tile moves later   |
+| `Shift` + `→` `←` | Wider, narrower        |
+| `Shift` + `↓` `↑` | Taller, shorter        |
 
 After a move, focus stays on the tile. A guest in a cut has no place of its own in the order: arrow keys on it move the host.
 
@@ -56,13 +56,13 @@ const custom: Labels = {
 wall(el, { labels: custom });
 ```
 
-| Key | When it is read |
-| --- | --- |
-| `tile` | The role of a tile, in place of the word "group" |
-| `hint` | The description of each tile in edit mode |
-| `moved` | The tile took a new place |
-| `resized` | The tile changed size |
-| `opened`, `closed` | The tile expanded or collapsed |
+| Key                | When it is read                                  |
+| ------------------ | ------------------------------------------------ |
+| `tile`             | The role of a tile, in place of the word "group" |
+| `hint`             | The description of each tile in edit mode        |
+| `moved`            | The tile took a new place                        |
+| `resized`          | The tile changed size                            |
+| `opened`, `closed` | The tile expanded or collapsed                   |
 
 The wall announces changes through a hidden `aria-live="polite"` region. It exists only in edit mode.
 

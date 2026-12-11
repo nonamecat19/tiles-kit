@@ -23,13 +23,28 @@ export interface ArgDoc {
 
 export const show = (value: unknown): string => (typeof value === 'string' ? value : JSON.stringify(value));
 
-export function range(category: string, description: string, [min, max, step]: readonly [number, number, number], fallback?: number, unit = ''): ArgDoc {
-  const table: ArgDoc['table'] = { category, type: { summary: 'number', detail: `${min}…${max}${unit && ` ${unit}`}` } };
+export function range(
+  category: string,
+  description: string,
+  [min, max, step]: readonly [number, number, number],
+  fallback?: number,
+  unit = '',
+): ArgDoc {
+  const table: ArgDoc['table'] = {
+    category,
+    type: { summary: 'number', detail: `${min}…${max}${unit && ` ${unit}`}` },
+  };
   if (fallback !== undefined) table.defaultValue = { summary: `${fallback}${unit && ` ${unit}`}` };
   return { description, control: { type: 'range', min, max, step }, table };
 }
 
-export function choice<T extends string | number>(category: string, description: string, options: readonly T[], fallback?: T, type?: string): ArgDoc {
+export function choice<T extends string | number>(
+  category: string,
+  description: string,
+  options: readonly T[],
+  fallback?: T,
+  type?: string,
+): ArgDoc {
   const table: ArgDoc['table'] = { category, type: { summary: type ?? options.map(show).join(' | ') } };
   if (fallback !== undefined) table.defaultValue = { summary: show(fallback) };
   return { description, control: { type: options.length > 4 ? 'select' : 'inline-radio' }, options, table };
@@ -68,13 +83,19 @@ export const LIMITS = {
   ring: [0, 6, 0.5],
 } as const satisfies Partial<Record<keyof Settings, readonly [number, number, number]>>;
 
-const limited = (category: string, key: keyof typeof LIMITS, description: string, unit?: string) => range(category, description, LIMITS[key], DEFAULTS[key], unit);
+const limited = (category: string, key: keyof typeof LIMITS, description: string, unit?: string) =>
+  range(category, description, LIMITS[key], DEFAULTS[key], unit);
 const only = (doc: ArgDoc, arg: keyof Settings, eq: unknown): ArgDoc => ({ ...doc, if: { arg, eq } });
 
 export const settingArgTypes: Record<keyof Settings, ArgDoc> = {
   gap: limited(SHAPE, 'gap', 'Distance between tiles. The seam around a cut has the same width.', 'px'),
   r: limited(SHAPE, 'r', 'Radius of the outer corners. At most half a cell.', 'px'),
-  corner: choice(SHAPE, 'Corner style: an arc, a smooth curve or a bevel.', ['round', 'squircle', 'bevel'], DEFAULTS.corner),
+  corner: choice(
+    SHAPE,
+    'Corner style: an arc, a smooth curve or a bevel.',
+    ['round', 'squircle', 'bevel'],
+    DEFAULTS.corner,
+  ),
   joint: choice<string | number>(
     SHAPE,
     'Radius of the corners that touch neighbors. `equal` takes `r`, `gap` takes the seam width, a number sets the radius in pixels.',
@@ -83,10 +104,33 @@ export const settingArgTypes: Record<keyof Settings, ArgDoc> = {
     "'equal' | 'gap' | number",
   ),
   ring: limited(SHAPE, 'ring', 'Thickness of the tile rim. Zero turns its outline off.', 'px'),
-  nest: choice(NEST, 'Where a guest tile sits: in the cut of its host, on top of the host with an inset, or on its own.', ['cut', 'inset', 'plain'], DEFAULTS.nest),
-  inset: only(limited(NEST, 'inset', 'Distance from the guest to the edge of its host. Applies to `nest: inset`.', 'px'), 'nest', 'inset'),
-  seat: only(choice(NEST, 'Guest radius for `nest: inset`: a shared center with the host or a semicircle.', ['concentric', 'round'], DEFAULTS.seat), 'nest', 'inset'),
-  layout: choice(LAYOUT, 'How tiles are placed into cells.', ['dense', 'flow', 'columns', 'rows', 'areas', 'rail'], DEFAULTS.layout),
+  nest: choice(
+    NEST,
+    'Where a guest tile sits: in the cut of its host, on top of the host with an inset, or on its own.',
+    ['cut', 'inset', 'plain'],
+    DEFAULTS.nest,
+  ),
+  inset: only(
+    limited(NEST, 'inset', 'Distance from the guest to the edge of its host. Applies to `nest: inset`.', 'px'),
+    'nest',
+    'inset',
+  ),
+  seat: only(
+    choice(
+      NEST,
+      'Guest radius for `nest: inset`: a shared center with the host or a semicircle.',
+      ['concentric', 'round'],
+      DEFAULTS.seat,
+    ),
+    'nest',
+    'inset',
+  ),
+  layout: choice(
+    LAYOUT,
+    'How tiles are placed into cells.',
+    ['dense', 'flow', 'columns', 'rows', 'areas', 'rail'],
+    DEFAULTS.layout,
+  ),
   fill: flag(LAYOUT, 'Stretches tiles right and down into free cells. Does not apply to `rail`.', DEFAULTS.fill),
   aspect: limited(LAYOUT, 'aspect', 'Cell height divided by its width.'),
   cell: only(limited(LAYOUT, 'cell', 'Cell width for `rail`. Zero means 60 px.', 'px'), 'layout', 'rail'),
@@ -95,7 +139,12 @@ export const settingArgTypes: Record<keyof Settings, ArgDoc> = {
   damp: limited(MOTION, 'damp', 'Damping. Below 1 it oscillates, from 1 up it does not.'),
   stretch: limited(MOTION, 'stretch', 'How far the leading edge of a tile runs ahead of the trailing one.'),
   stagger: limited(MOTION, 'stagger', 'Start delay per cell from the top left corner.', 'ms'),
-  travel: choice(MOTION, 'Travel over a long distance: glide, shrink while moving, or fold and reappear in the new place.', ['glide', 'lift', 'fold'], DEFAULTS.travel),
+  travel: choice(
+    MOTION,
+    'Travel over a long distance: glide, shrink while moving, or fold and reappear in the new place.',
+    ['glide', 'lift', 'fold'],
+    DEFAULTS.travel,
+  ),
   quant: limited(MOTION, 'quant', 'Step the edges are rounded to while moving. Zero turns rounding off.', 'px'),
   tilt: limited(MOTION, 'tilt', 'Largest tilt of a tile under the pointer.', '°'),
 };
@@ -103,9 +152,17 @@ export const settingArgTypes: Record<keyof Settings, ArgDoc> = {
 export const settingArgs: Settings = { ...DEFAULTS };
 
 export const optionArgTypes = {
-  cols: range(LAYOUT, 'Fixed number of columns. Without it `columnsFor` picks the columns from the wall width.', [1, 24, 1]),
+  cols: range(
+    LAYOUT,
+    'Fixed number of columns. Without it `columnsFor` picks the columns from the wall width.',
+    [1, 24, 1],
+  ),
   breaks: object(LAYOUT, 'Breakpoints: how many columns from which width.', 'Record<number, number>', show(BREAKS)),
-  areas: object(LAYOUT, 'Plans for `layout: areas`. The key is the number of columns, the rows are made of area letters.', 'Record<number, string[]>'),
+  areas: object(
+    LAYOUT,
+    'Plans for `layout: areas`. The key is the number of columns, the rows are made of area letters.',
+    'Record<number, string[]>',
+  ),
 };
 
 export const wallArgTypes = { ...settingArgTypes, ...optionArgTypes };

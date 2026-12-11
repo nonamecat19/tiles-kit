@@ -4,12 +4,19 @@ import type { Cuts, Item } from '../src/pure';
 import { LAYOUTS, check, random } from './helpers';
 
 test.each(LAYOUTS)('%s accepts a tile wider than the wall', (layout) => {
-  const items = [{ id: 'a', w: 9, h: 1 }, { id: 'b', w: 2, h: 2 }];
+  const items = [
+    { id: 'a', w: 9, h: 1 },
+    { id: 'b', w: 2, h: 2 },
+  ];
   check(layouts[layout](items, 4), items);
 });
 
 test.each(LAYOUTS)('%s survives broken numbers', (layout) => {
-  const items = [{ id: 'a', w: NaN, h: 0 }, { id: 'b', w: Infinity, h: -2 }, { id: 'c', w: 1.7, h: 1 }];
+  const items = [
+    { id: 'a', w: NaN, h: 0 },
+    { id: 'b', w: Infinity, h: -2 },
+    { id: 'c', w: 1.7, h: 1 },
+  ];
   check(layouts[layout](items, 0), items);
 });
 
@@ -18,12 +25,18 @@ test('pack leaves its input untouched', () => {
     if (v && typeof v === 'object') Object.values(v).forEach(deep);
     return Object.freeze(v);
   };
-  const items = deep<Item[]>([{ id: 'a', w: 9, h: 3, cut: { br: [8, 8] } }, { id: 'b', w: 1, h: 1, slot: 'a' }]);
+  const items = deep<Item[]>([
+    { id: 'a', w: 9, h: 3, cut: { br: [8, 8] } },
+    { id: 'b', w: 1, h: 1, slot: 'a' },
+  ]);
   for (const layout of LAYOUTS) check(pack(items, 4, { layout, fill: true, rows: 2 }), items);
 });
 
 test('rail trims cuts deeper than its rows', () => {
-  const items: Item[] = [{ id: 'a', w: 2, h: 5, cut: { br: [1, 4] } }, { id: 's', w: 1, h: 1, slot: 'a' }];
+  const items: Item[] = [
+    { id: 'a', w: 2, h: 5, cut: { br: [1, 4] } },
+    { id: 's', w: 1, h: 1, slot: 'a' },
+  ];
   const board = pack(items, 9, { layout: 'rail', rows: 2 });
   check(board, items);
   expect(board.items[1]).toMatchObject({ x: 1, y: 1, w: 1, h: 1, host: 'a' });
@@ -55,7 +68,11 @@ test('a reserved cut is never taken by a stranger', () => {
 
 test('areas rejects impossible plans with a clear message', () => {
   const run = (rows: string[], ids = ['a', 'b']) =>
-    pack(ids.map((id) => ({ id, w: 1, h: 1, area: id[0]! })), 3, { layout: 'areas', areas: { 3: rows } });
+    pack(
+      ids.map((id) => ({ id, w: 1, h: 1, area: id[0]! })),
+      3,
+      { layout: 'areas', areas: { 3: rows } },
+    );
   expect(() => run(['aba', 'aaa'])).toThrow(/area "a" must be a rectangle/);
   expect(() => run(['ab', 'ba'])).toThrow(/area "a" must be a rectangle/);
   expect(() => run(['aab', 'aa'])).toThrow(/same length/);

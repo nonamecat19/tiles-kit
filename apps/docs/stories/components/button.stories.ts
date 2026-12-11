@@ -34,12 +34,32 @@ const meta: Meta<Args> = {
   title: 'Components/Button',
   id: 'components-button',
   tags: ['!autodocs'],
-  args: { text: 'Add a tile', tone: 'b', look: 'solid', scale: 'm', icon: false, wide: false, pressed: false, busy: false, disabled: false, onClick: fn() },
+  args: {
+    text: 'Add a tile',
+    tone: 'b',
+    look: 'solid',
+    scale: 'm',
+    icon: false,
+    wide: false,
+    pressed: false,
+    busy: false,
+    disabled: false,
+    onClick: fn(),
+  },
   argTypes: {
     text: { control: 'text', description: 'Button text.', table: { category: 'Content', type: { summary: 'string' } } },
     icon: flag('Content', 'An icon before the text.', false),
-    tone: choice('Look', 'Paints the button like a tile of this tone: body, rim, shadow and press come from the theme.', ['none', 'a', 'b', 'c', 'd']),
-    look: choice('Look', 'Works without a tone and takes the colors of the place where the button stands.', ['solid', 'hot', 'soft', 'line', 'plain'], 'solid'),
+    tone: choice(
+      'Look',
+      'Paints the button like a tile of this tone: body, rim, shadow and press come from the theme.',
+      ['none', 'a', 'b', 'c', 'd'],
+    ),
+    look: choice(
+      'Look',
+      'Works without a tone and takes the colors of the place where the button stands.',
+      ['solid', 'hot', 'soft', 'line', 'plain'],
+      'solid',
+    ),
     scale: choice('Look', 'Height: 36, 44 or 56 px.', ['s', 'm', 'l'], 'm'),
     wide: flag('Look', 'Full width.', false),
     pressed: flag('State', '`aria-pressed` of a toggle button.', false),
@@ -58,7 +78,9 @@ export const Playground: StoryObj<Args> = {
     element.firstElementChild!.addEventListener('click', () => args.onClick?.());
     return element;
   },
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } } },
+  parameters: {
+    docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } },
+  },
   play: async ({ canvasElement, args }) => {
     const target = within(canvasElement).getByRole('button');
     target.focus();
@@ -70,19 +92,42 @@ export const Playground: StoryObj<Args> = {
 const sheet = (content: string): string => `<div class="demo-row">${content}</div>`;
 
 export const Tones: StoryObj = {
-  render: () => sheet(['a', 'b', 'c', 'd'].map((t) => `<button type="button" data-tk="button" data-tone="${t}">Tone ${t}</button>`).join('')),
+  render: () =>
+    sheet(
+      ['a', 'b', 'c', 'd']
+        .map((t) => `<button type="button" data-tk="button" data-tone="${t}">Tone ${t}</button>`)
+        .join(''),
+    ),
 };
 
 export const Looks: StoryObj = {
-  render: () => sheet([['', 'Solid'], ['hot', 'Accent'], ['soft', 'Soft'], ['line', 'Outline'], ['plain', 'Plain']].map(([look, name]) => `<button type="button" data-tk="button"${look ? ` data-look="${look}"` : ''}>${name}</button>`).join('')),
+  render: () =>
+    sheet(
+      [
+        ['', 'Solid'],
+        ['hot', 'Accent'],
+        ['soft', 'Soft'],
+        ['line', 'Outline'],
+        ['plain', 'Plain'],
+      ]
+        .map(
+          ([look, name]) =>
+            `<button type="button" data-tk="button"${look ? ` data-look="${look}"` : ''}>${name}</button>`,
+        )
+        .join(''),
+    ),
 };
 
 export const Sizes: StoryObj = {
   render: () =>
-    sheet(`<button type="button" data-tk="button" data-tone="c" data-scale="s">36 px</button><button type="button" data-tk="button" data-tone="c">44 px</button><button type="button" data-tk="button" data-tone="c" data-scale="l">56 px</button><button type="button" data-tk="button" data-tone="a" data-icon aria-label="Add">${PLUS}</button>`),
+    sheet(
+      `<button type="button" data-tk="button" data-tone="c" data-scale="s">36 px</button><button type="button" data-tk="button" data-tone="c">44 px</button><button type="button" data-tk="button" data-tone="c" data-scale="l">56 px</button><button type="button" data-tk="button" data-tone="a" data-icon aria-label="Add">${PLUS}</button>`,
+    ),
 };
 
 export const States: StoryObj = {
   render: () =>
-    sheet('<button type="button" data-tk="button" data-look="line" aria-pressed="true">Pressed</button><button type="button" data-tk="button" data-look="line" aria-pressed="false">Not pressed</button><button type="button" data-tk="button" data-tone="c" aria-busy="true"><span>Saving</span></button><button type="button" data-tk="button" data-tone="c" disabled>Disabled</button>'),
+    sheet(
+      '<button type="button" data-tk="button" data-look="line" aria-pressed="true">Pressed</button><button type="button" data-tk="button" data-look="line" aria-pressed="false">Not pressed</button><button type="button" data-tk="button" data-tone="c" aria-busy="true"><span>Saving</span></button><button type="button" data-tk="button" data-tone="c" disabled>Disabled</button>',
+    ),
 };

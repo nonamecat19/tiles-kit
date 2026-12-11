@@ -1,8 +1,7 @@
 import type { CornerStyle } from '@tiles-kit/core/pure';
 
 export type Fill =
-  | { type: 'solid'; color: string }
-  | { type: 'conic'; from: number; at: [number, number]; colors: string[] };
+  { type: 'solid'; color: string } | { type: 'conic'; from: number; at: [number, number]; colors: string[] };
 
 export interface Theme {
   gap: number;
@@ -25,7 +24,15 @@ const solid = (color: string): Fill => ({ type: 'solid', color });
 const conic = (from: number, at: [number, number], ...colors: string[]): Fill => ({ type: 'conic', from, at, colors });
 
 export const masonry: Theme = {
-  gap: 12, r: 34, corner: 'squircle', stiff: 170, damp: 0.76, stretch: 0.9, stagger: 14, ring: 1.5, pad: 22,
+  gap: 12,
+  r: 34,
+  corner: 'squircle',
+  stiff: 170,
+  damp: 0.76,
+  stretch: 0.9,
+  stagger: 14,
+  ring: 1.5,
+  pad: 22,
   ground: '#D5DCD8',
   body: { a: solid('#10201A'), b: solid('#BDEB5E'), c: solid('#FBFCFA'), d: solid('#B9C6BF') },
   ink: { a: '#F1F6F2', b: '#15230A', c: '#10201A', d: '#10201A' },
@@ -34,7 +41,15 @@ export const masonry: Theme = {
 };
 
 export const pearl: Theme = {
-  gap: 14, r: 38, corner: 'squircle', stiff: 95, damp: 0.84, stretch: 0.8, stagger: 26, ring: 2, pad: 24,
+  gap: 14,
+  r: 38,
+  corner: 'squircle',
+  stiff: 95,
+  damp: 0.84,
+  stretch: 0.8,
+  stagger: 26,
+  ring: 2,
+  pad: 24,
   ground: '#E9E8EE',
   body: {
     a: conic(210, [0.78, 1.12], '#B9C8FF', '#D9B8FF', '#FFB9D6', '#FFD6B0', '#C4F3DA', '#AEE6FF', '#B9C8FF'),

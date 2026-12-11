@@ -41,7 +41,8 @@ export const keys: Preset = {
   },
   tile: {
     '--tk-rim': 'linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.12) 55%,rgba(255,255,255,.3))',
-    '--tk-shadow': 'drop-shadow(0 4px 0 var(--tk-side)) drop-shadow(0 4px 0 var(--tk-side)) drop-shadow(0 5px 4px rgba(20,34,30,.32))',
+    '--tk-shadow':
+      'drop-shadow(0 4px 0 var(--tk-side)) drop-shadow(0 4px 0 var(--tk-side)) drop-shadow(0 5px 4px rgba(20,34,30,.32))',
     '--tk-press-time': '.09s',
     '--tk-press-tile': '6px',
     '--tk-press-shadow': 'drop-shadow(0 2px 0 var(--tk-side)) drop-shadow(0 1px 2px rgba(20,34,30,.4))',

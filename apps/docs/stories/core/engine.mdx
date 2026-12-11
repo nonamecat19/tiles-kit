@@ -26,16 +26,16 @@ Once `step()` has returned `false`, you do not need to ask for frames until the 
 
 ## Frame
 
-| `Frame` field | Description |
-| --- | --- |
-| `id` | Tile |
-| `x`, `y`, `w`, `h` | Place and size in pixels |
-| `path` | Outline starting from the tile's 0, 0 point |
-| `ring` | Rim outline to fill with the `evenodd` rule |
-| `scale` | Scale around the tile center |
-| `rx`, `ry` | Tilt in degrees |
-| `z` | Drawing order |
-| `moving` | Whether it is still moving |
+| `Frame` field      | Description                                 |
+| ------------------ | ------------------------------------------- |
+| `id`               | Tile                                        |
+| `x`, `y`, `w`, `h` | Place and size in pixels                    |
+| `path`             | Outline starting from the tile's 0, 0 point |
+| `ring`             | Rim outline to fill with the `evenodd` rule |
+| `scale`            | Scale around the tile center                |
+| `rx`, `ry`         | Tilt in degrees                             |
+| `z`                | Drawing order                               |
+| `moving`           | Whether it is still moving                  |
 
 `frames()` also returns `changed`: only the tiles that changed since the last call. The others do not need to be redrawn.
 
@@ -45,32 +45,39 @@ Once `step()` has returned `false`, you do not need to ask for frames until the 
 function resolveSettings(partial?: Partial<Settings>): Settings;
 function plan(input: PlanInput): Plan;
 function createMotion(): MotionState;
-function retarget(state: MotionState, plan: Plan, motion: MotionSettings, jump?: boolean, shift?: number, ride?: boolean): void;
+function retarget(
+  state: MotionState,
+  plan: Plan,
+  motion: MotionSettings,
+  jump?: boolean,
+  shift?: number,
+  ride?: boolean,
+): void;
 function step(state: MotionState, dt: number, motion: MotionSettings): boolean;
 function frames(state: MotionState, motion: MotionSettings): FrameSet;
 ```
 
-| `PlanInput` field | Type | Description |
-| --- | --- | --- |
-| `specs` | `TileSpec[]` | Tiles: `id`, `size`, `cut`, `slot`, `area` |
-| `width` | `number` | Wall width |
-| `settings` | `Settings` | Complete settings |
-| `model` | `Model` | The user's choices |
-| `cols` | `number` | Fixed number of columns, optional |
-| `breaks` | `Record<number, number>` | Breakpoints, optional |
-| `areas` | `Record<number, string[]>` | Plans for `areas`, optional |
+| `PlanInput` field | Type                       | Description                                |
+| ----------------- | -------------------------- | ------------------------------------------ |
+| `specs`           | `TileSpec[]`               | Tiles: `id`, `size`, `cut`, `slot`, `area` |
+| `width`           | `number`                   | Wall width                                 |
+| `settings`        | `Settings`                 | Complete settings                          |
+| `model`           | `Model`                    | The user's choices                         |
+| `cols`            | `number`                   | Fixed number of columns, optional          |
+| `breaks`          | `Record<number, number>`   | Breakpoints, optional                      |
+| `areas`           | `Record<number, string[]>` | Plans for `areas`, optional                |
 
 `jump: true` puts tiles in place at once. Use it for the first display and for people who have turned animation off.
 
 ## Touch and keyboard
 
-| Function | When to call it |
-| --- | --- |
-| `hitTile(state, x, y)` | To find the tile under a point. Cuts are taken into account |
-| `pickUp(state, id, x, y, grip?)` | A finger or mouse button went down. `grip` turns on resizing |
-| `dragTo(state, x, y, now)` | The pointer moves. Returns a `reorder` or `resize` action to apply to the model |
-| `drop(state, motion)` | The pointer was released |
-| `pressKey(model, plan, id, key, shift?)` | A key was pressed. Returns a model |
+| Function                                 | When to call it                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------- |
+| `hitTile(state, x, y)`                   | To find the tile under a point. Cuts are taken into account                     |
+| `pickUp(state, id, x, y, grip?)`         | A finger or mouse button went down. `grip` turns on resizing                    |
+| `dragTo(state, x, y, now)`               | The pointer moves. Returns a `reorder` or `resize` action to apply to the model |
+| `drop(state, motion)`                    | The pointer was released                                                        |
+| `pressKey(model, plan, id, key, shift?)` | A key was pressed. Returns a model                                              |
 
 ## Code
 

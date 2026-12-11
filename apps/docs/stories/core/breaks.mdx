@@ -18,12 +18,12 @@ import * as Stories from './breaks.stories.ts';
 A key is the width from which its value applies. The largest key that does not exceed the wall width is used. If there is none, the value for key `0` is used. If that is missing too, there are 4 columns.
 
 | Wall width from, px | Columns |
-| --- | --- |
-| 0 | 4 |
-| 560 | 6 |
-| 740 | 8 |
-| 1000 | 12 |
-| 1500 | 16 |
+| ------------------- | ------- |
+| 0                   | 4       |
+| 560                 | 6       |
+| 740                 | 8       |
+| 1000                | 12      |
+| 1500                | 16      |
 
 This is the default table, `BREAKS`. Pass your own table as the second argument. `parseBreaks('0:2 700:5')` reads it from text.
 
@@ -37,10 +37,10 @@ function columnsFor(width: number, breaks?: Readonly<Record<number, number>>): n
 function parseBreaks(text: string): Record<number, number>;
 ```
 
-| Parameter | Type | Default | Description |
-| --- | --- | --- | --- |
-| `width` | `number` | required | Wall width in pixels |
-| `breaks` | `Record<number, number>` | `BREAKS` | Width and number of columns |
+| Parameter | Type                     | Default  | Description                 |
+| --------- | ------------------------ | -------- | --------------------------- |
+| `width`   | `number`                 | required | Wall width in pixels        |
+| `breaks`  | `Record<number, number>` | `BREAKS` | Width and number of columns |
 
 ## Code
 

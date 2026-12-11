@@ -18,7 +18,16 @@ const dir = mkdtempSync(join(tmpdir(), 'tiles-kit-perf-'));
 await build({
   configFile: false,
   logLevel: 'silent',
-  build: { outDir: dir, target: 'es2022', lib: { entry: fileURLToPath(new URL('src/index.ts', root)), name: 'TilesKit', formats: ['iife'], fileName: () => 'k.js' } },
+  build: {
+    outDir: dir,
+    target: 'es2022',
+    lib: {
+      entry: fileURLToPath(new URL('src/index.ts', root)),
+      name: 'TilesKit',
+      formats: ['iife'],
+      fileName: () => 'k.js',
+    },
+  },
 });
 const js = readFileSync(join(dir, 'k.js'), 'utf8');
 rmSync(dir, { recursive: true });
@@ -26,7 +35,11 @@ const css = readFileSync(new URL('css/core.css', root), 'utf8');
 
 const SIZES = ['2x2', '2x1', '1x1', '1x2', '3x1'];
 const page = (material) => {
-  const tiles = Array.from({ length: COUNT }, (_, i) => `<div data-tile="t${i}" data-size="${SIZES[i % SIZES.length]}"${material ? ` data-mat="${material}"` : ''}><div data-in>${i}</div></div>`).join('');
+  const tiles = Array.from(
+    { length: COUNT },
+    (_, i) =>
+      `<div data-tile="t${i}" data-size="${SIZES[i % SIZES.length]}"${material ? ` data-mat="${material}"` : ''}><div data-in>${i}</div></div>`,
+  ).join('');
   return `<!doctype html><meta charset="utf-8"><style>body{margin:0}${css}section{position:relative;isolation:isolate;padding:24px;--tk-body:#b9c6bf;--tk-gap:12px;--tk-r:24px}[data-scene]{z-index:-1;background:linear-gradient(120deg,#1d6f76,#a9553a,#6b2440)}</style><section><div data-scene></div><div data-wall>${tiles}</div></section>`;
 };
 
@@ -73,7 +86,10 @@ for (const material of [null, 'glass', 'frost']) {
     'median, ms': at(sorted, 0.5).toFixed(1),
     'p95, ms': at(sorted, 0.95).toFixed(1),
     'longest, ms': sorted.at(-1).toFixed(1),
-    'motion, ms': at([...durations].sort((a, b) => a - b), 0.5).toFixed(0),
+    'motion, ms': at(
+      [...durations].sort((a, b) => a - b),
+      0.5,
+    ).toFixed(0),
     cols,
   });
   await context.close();

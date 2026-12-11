@@ -59,7 +59,12 @@ const ICONS: Record<NotificationKind | 'close', string> = {
   error: 'M8.300 3h7.400L21 8.300v7.400L15.700 21H8.300L3 15.700V8.300ZM9 9l6 6M15 9l-6 6',
   close: 'M6 6l12 12M18 6 6 18',
 };
-const WORDS: Record<NotificationKind, string> = { info: 'Information', done: 'Done', warning: 'Warning', error: 'Error' };
+const WORDS: Record<NotificationKind, string> = {
+  info: 'Information',
+  done: 'Done',
+  warning: 'Warning',
+  error: 'Error',
+};
 const TICK = 100;
 const regions = new WeakMap<HTMLElement, Map<NotificationPlace, Notifications>>();
 let count = 0;
@@ -139,7 +144,11 @@ export function notifications(options: NotificationsOptions = {}): Notifications
   const modals = new MutationObserver(settle);
 
   const say = ({ kind, title, text, urgent }: NotificationMessage) => {
-    const line = make('p', undefined, [kind && `${words[kind]}: `, title, text && `. ${text}`].filter(Boolean).join(''));
+    const line = make(
+      'p',
+      undefined,
+      [kind && `${words[kind]}: `, title, text && `. ${text}`].filter(Boolean).join(''),
+    );
     setTimeout(() => {
       (urgent ? loud : polite).append(line);
       setTimeout(() => line.remove(), 3000);
@@ -151,7 +160,9 @@ export function notifications(options: NotificationsOptions = {}): Notifications
     return duration ?? Math.max(8000, 3000 + 90 * (title.length + text.length));
   };
   const held = () =>
-    doc.hidden || region.querySelector(':focus-visible') !== null || (matchMedia('(hover: hover)').matches && region.matches(':hover'));
+    doc.hidden ||
+    region.querySelector(':focus-visible') !== null ||
+    (matchMedia('(hover: hover)').matches && region.matches(':hover'));
   const tick = () => {
     const now = performance.now();
     const passed = Math.min(now - last, 2.5 * TICK);
@@ -279,10 +290,19 @@ export function notifications(options: NotificationsOptions = {}): Notifications
     rearrange(() => {
       shown.splice(at, 1);
       if (calm()) return el.remove();
-      Object.assign(el.style, { position: 'absolute', left: `${box.left}px`, width: `${box.width}px`, top: edge < 0 ? `${box.top}px` : 'auto', bottom: edge < 0 ? 'auto' : `${bottom - el.offsetHeight}px` });
+      Object.assign(el.style, {
+        position: 'absolute',
+        left: `${box.left}px`,
+        width: `${box.width}px`,
+        top: edge < 0 ? `${box.top}px` : 'auto',
+        bottom: edge < 0 ? 'auto' : `${bottom - el.offsetHeight}px`,
+      });
       el.inert = true;
       el.setAttribute('data-closing', '');
-      void el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' }).finished.catch(() => undefined).then(() => el.remove());
+      void el
+        .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' })
+        .finished.catch(() => undefined)
+        .then(() => el.remove());
     });
     if (active) {
       const neighbor = keyboard ? (shown[at] ?? shown[at - 1]) : undefined;
@@ -294,18 +314,26 @@ export function notifications(options: NotificationsOptions = {}): Notifications
     next();
   };
 
-  region.addEventListener('focusin', (e) => {
-    const from = e.relatedTarget as HTMLElement | null;
-    if (from && !region.contains(from)) back = from;
-  }, { signal });
-  region.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.defaultPrevented) return;
-    const item = shown.find(({ el }) => el.contains(e.target as Node));
-    if (!item) return;
-    e.preventDefault();
-    e.stopPropagation();
-    remove(item);
-  }, { signal });
+  region.addEventListener(
+    'focusin',
+    (e) => {
+      const from = e.relatedTarget as HTMLElement | null;
+      if (from && !region.contains(from)) back = from;
+    },
+    { signal },
+  );
+  region.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const item = shown.find(({ el }) => el.contains(e.target as Node));
+      if (!item) return;
+      e.preventDefault();
+      e.stopPropagation();
+      remove(item);
+    },
+    { signal },
+  );
 
   const api: Notifications = {
     element: region,
@@ -340,7 +368,8 @@ export function notifications(options: NotificationsOptions = {}): Notifications
             return;
           }
           rearrange(() => fill(item));
-          if (old.title !== item.message.title || old.text !== item.message.text || old.kind !== item.message.kind) say(item.message);
+          if (old.title !== item.message.title || old.text !== item.message.text || old.kind !== item.message.kind)
+            say(item.message);
           wind();
         },
       };

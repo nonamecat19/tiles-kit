@@ -27,8 +27,14 @@ function paint(p: Paint, i: Inputs): string {
   const name = `${p.repeat ? 'repeating-' : ''}${p.type}-gradient`;
   if (p.type === 'linear') return `${name}(${num(p.angle, i, 'deg')},${stops})`;
   const at = `at ${num(p.at[0], i)} ${num(p.at[1], i)}`;
-  if (p.type === 'conic') return `${name}(from ${num(p.from, i, 'deg')} ${at},${stops.replaceAll('px', '%')})`.replace(/at .*?,/, `${at},`);
-  const size = p.size === 'farthest-corner' ? p.size : p.shape === 'circle' ? num(p.size[0], i) : p.size.map((s: Num) => num(s, i)).join(' ');
+  if (p.type === 'conic')
+    return `${name}(from ${num(p.from, i, 'deg')} ${at},${stops.replaceAll('px', '%')})`.replace(/at .*?,/, `${at},`);
+  const size =
+    p.size === 'farthest-corner'
+      ? p.size
+      : p.shape === 'circle'
+        ? num(p.size[0], i)
+        : p.size.map((s: Num) => num(s, i)).join(' ');
   return `${name}(${p.shape} ${size} ${at},${stops})`;
 }
 
@@ -46,4 +52,8 @@ export const drops = (list: DropShadow[], i: Inputs): string =>
   list.map((s) => `drop-shadow(${num(s.dx, i)} ${num(s.dy, i)} ${s.blur}px ${color(s.color, i)})`).join(' ') || 'none';
 
 export const boxes = (list: BoxShadow[], i: Inputs): string =>
-  list.map((s) => `${s.inset ? 'inset ' : ''}${num(s.dx, i)} ${num(s.dy, i)} ${s.blur}px ${s.spread}px ${color(s.color, i)}`).join(',') || 'none';
+  list
+    .map(
+      (s) => `${s.inset ? 'inset ' : ''}${num(s.dx, i)} ${num(s.dy, i)} ${s.blur}px ${s.spread}px ${color(s.color, i)}`,
+    )
+    .join(',') || 'none';

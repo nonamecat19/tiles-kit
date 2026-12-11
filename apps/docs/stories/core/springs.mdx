@@ -42,13 +42,13 @@ function advance(s: Spring, dt: number, stiff: number, damp: number): boolean;
 function lead(a: Spring, b: Spring, stretch: number): void;
 ```
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `s` | `{ x, v, to, k }` | Spring state. `advance()` changes it in place |
-| `dt` | `number` | Time since the previous frame in seconds |
-| `stiff` | `number` | Stiffness |
-| `damp` | `number` | Damping |
-| `stretch` | `number` | Stretch from 0 to 1 |
+| Parameter | Type              | Description                                   |
+| --------- | ----------------- | --------------------------------------------- |
+| `s`       | `{ x, v, to, k }` | Spring state. `advance()` changes it in place |
+| `dt`      | `number`          | Time since the previous frame in seconds      |
+| `stiff`   | `number`          | Stiffness                                     |
+| `damp`    | `number`          | Damping                                       |
+| `stretch` | `number`          | Stretch from 0 to 1                           |
 
 Call `lead()` once after the target changes, and `advance()` on every frame.
 

@@ -22,7 +22,12 @@ const ROOMS = [
 ] as const;
 
 const html = (a: Args) => {
-  const attributes = [a.look !== 'lines' && `data-look="${a.look}"`, a.scale !== 'm' && `data-scale="${a.scale}"`, a.tone !== 'none' && `data-tone="${a.tone}"`, a.truncate && 'data-truncate'].filter(Boolean);
+  const attributes = [
+    a.look !== 'lines' && `data-look="${a.look}"`,
+    a.scale !== 'm' && `data-scale="${a.scale}"`,
+    a.tone !== 'none' && `data-tone="${a.tone}"`,
+    a.truncate && 'data-truncate',
+  ].filter(Boolean);
   return `<ul role="list" data-tk="list" aria-label="Rooms"${attributes.map((x) => ` ${x}`).join('')}>
 ${ROOMS.map(([name, note, end], i) => {
   const content = `${a.icons ? (i ? CLOCK : HOME) : ''}${body(name, a.notes ? note : '')}<span data-part="end">${end}</span>`;
@@ -64,17 +69,31 @@ export const Playground: StoryObj<Args> = {
     truncate: flag('Content', 'Long text stays on one line and ends with an ellipsis.', false),
   },
   render: (args) => framed(html(args)),
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } } },
+  parameters: {
+    docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } },
+  },
   play: async ({ canvasElement, args }) => {
     const list = within(canvasElement).getByRole('list', { name: 'Rooms' });
     await expect(within(list).getAllByRole('listitem')).toHaveLength(3);
-    if (args.rows === 'links') await expect(within(list).getByRole('link', { name: /Kitchen/ })).toHaveAttribute('aria-current', 'page');
+    if (args.rows === 'links')
+      await expect(within(list).getByRole('link', { name: /Kitchen/ })).toHaveAttribute('aria-current', 'page');
   },
 };
 
 export const Tasks: StoryObj = {
   render: () =>
-    framed(`<ul role="list" data-tk="list" aria-label="To do">${[['Buy grout', true], ['Cut the corner tile', false], ['Call Ann about the window', false]].map(([name, done]) => `<li><label data-part="row"><input type="checkbox" data-tk="checkbox"${done ? ' checked' : ''}>${body(String(name))}</label></li>`).join('')}</ul>`),
+    framed(
+      `<ul role="list" data-tk="list" aria-label="To do">${[
+        ['Buy grout', true],
+        ['Cut the corner tile', false],
+        ['Call Ann about the window', false],
+      ]
+        .map(
+          ([name, done]) =>
+            `<li><label data-part="row"><input type="checkbox" data-tk="checkbox"${done ? ' checked' : ''}>${body(String(name))}</label></li>`,
+        )
+        .join('')}</ul>`,
+    ),
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);
     const box = view.getByRole('checkbox', { name: 'Cut the corner tile' });
@@ -101,16 +120,29 @@ export const Selection: StoryObj = {
 
 export const Actions: StoryObj = {
   render: () =>
-    framed(`<ul role="list" data-tk="list" data-look="cards" aria-label="Walls">${['Kitchen', 'Hall'].map((name) => `<li><a data-part="row" href="#open">${body(name, 'Opens the wall')}</a><button type="button" data-tk="button" data-look="plain" data-scale="s" data-icon aria-label="Add a tile to ${name}">${PLUS}</button></li>`).join('')}</ul>`),
+    framed(
+      `<ul role="list" data-tk="list" data-look="cards" aria-label="Walls">${['Kitchen', 'Hall'].map((name) => `<li><a data-part="row" href="#open">${body(name, 'Opens the wall')}</a><button type="button" data-tk="button" data-look="plain" data-scale="s" data-icon aria-label="Add a tile to ${name}">${PLUS}</button></li>`).join('')}</ul>`,
+    ),
 };
 
 export const Numbered: StoryObj = {
-  render: () => framed(`<ol role="list" data-tk="list" data-tone="c" aria-label="Steps">${[['Lay the base', 'Two hours'], ['Set the tiles', 'One day'], ['Fill the seams', 'After 24 hours']].map(([name, note]) => `<li data-part="row">${body(name!, note)}</li>`).join('')}</ol>`),
+  render: () =>
+    framed(
+      `<ol role="list" data-tk="list" data-tone="c" aria-label="Steps">${[
+        ['Lay the base', 'Two hours'],
+        ['Set the tiles', 'One day'],
+        ['Fill the seams', 'After 24 hours'],
+      ]
+        .map(([name, note]) => `<li data-part="row">${body(name!, note)}</li>`)
+        .join('')}</ol>`,
+    ),
 };
 
 export const Empty: StoryObj = {
   render: () => {
-    const element = framed('<ul role="list" data-tk="list" aria-label="Guests"></ul><p data-part="empty">No guests yet</p><div><button type="button" data-tk="button" data-look="line">Add a guest</button></div>');
+    const element = framed(
+      '<ul role="list" data-tk="list" aria-label="Guests"></ul><p data-part="empty">No guests yet</p><div><button type="button" data-tk="button" data-look="line">Add a guest</button></div>',
+    );
     const list = element.querySelector('ul')!;
     element.querySelector('button')!.addEventListener('click', () => {
       const li = document.createElement('li');

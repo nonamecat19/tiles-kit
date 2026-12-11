@@ -15,4 +15,18 @@ import type { Preset } from '../types';
 
 export { masonry, pearl, noon, device, porcelain, silicone, tickets, remote, paper, keys, silence, flaps, tone };
 
-export const presets: Readonly<Record<string, Preset>> = { masonry, pearl, noon, device, porcelain, silicone, tickets, remote, paper, keys, silence, flaps, tone };
+export const presets: Readonly<Record<string, Preset>> = {
+  masonry,
+  pearl,
+  noon,
+  device,
+  porcelain,
+  silicone,
+  tickets,
+  remote,
+  paper,
+  keys,
+  silence,
+  flaps,
+  tone,
+};

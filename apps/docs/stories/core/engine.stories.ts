@@ -1,5 +1,22 @@
 import {
-  DEFAULTS, createModel, createMotion, dragTo, drop, frames, hitTile, pickUp, plan, pressKey, reorder, resize, resolveSettings, retarget, select, setEditing, step, toggleFocus,
+  DEFAULTS,
+  createModel,
+  createMotion,
+  dragTo,
+  drop,
+  frames,
+  hitTile,
+  pickUp,
+  plan,
+  pressKey,
+  reorder,
+  resize,
+  resolveSettings,
+  retarget,
+  select,
+  setEditing,
+  step,
+  toggleFocus,
 } from '@tiles-kit/core';
 import type { CornerStyle, LayoutName, Plan, Settings, TileSpec } from '@tiles-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
@@ -18,7 +35,15 @@ const meta: Meta<Args> = {
   id: 'core-engine',
   tags: ['!autodocs'],
   parameters: { tilesKit: { surface: 'lab' } },
-  args: { gap: defaults.gap, r: defaults.r, corner: defaults.corner, layout: defaults.layout, stiff: defaults.stiff, damp: defaults.damp, stretch: defaults.stretch },
+  args: {
+    gap: defaults.gap,
+    r: defaults.r,
+    corner: defaults.corner,
+    layout: defaults.layout,
+    stiff: defaults.stiff,
+    damp: defaults.damp,
+    stretch: defaults.stretch,
+  },
   argTypes: {
     ...pickArgTypes('gap', 'r', 'corner', 'stiff', 'damp', 'stretch'),
     layout: choice('Layout', 'How tiles are placed into cells.', ['dense', 'flow', 'columns', 'rows'], DEFAULTS.layout),
@@ -48,7 +73,13 @@ export const Lab: StoryObj<Args> = {
     let drawn = 0;
     const motion = createMotion();
     const hint = uid('hint');
-    const surface = h('canvas', { class: 'lab-surface', tabindex: 0, role: 'application', 'aria-label': 'Wall on a canvas', 'aria-describedby': hint });
+    const surface = h('canvas', {
+      class: 'lab-surface',
+      tabindex: 0,
+      role: 'application',
+      'aria-label': 'Wall on a canvas',
+      'aria-describedby': hint,
+    });
     const box = h('div', { class: 'lab-surface-box' }, surface);
     const status = h('p', { class: 'lab-note', role: 'status' });
     const readout = facts();
@@ -83,7 +114,7 @@ export const Lab: StoryObj<Args> = {
         pen.fillText(frame.id, 16, 28);
         pen.restore();
       }
-      readout.set({ 'Motion': moving ? 'running' : 'settled', 'Tiles redrawn': drawn, 'Width': `${round(width)} px` });
+      readout.set({ Motion: moving ? 'running' : 'settled', 'Tiles redrawn': drawn, Width: `${round(width)} px` });
     };
     const clock = loop((dt) => {
       const on = step(motion, dt, settings);
@@ -113,9 +144,28 @@ export const Lab: StoryObj<Args> = {
       corner.set(settings.corner);
       aim();
     };
-    const columns = slider({ label: 'Columns', value: cols, min: 4, max: 10, onInput: (value) => { cols = value; aim(); } });
-    const layout = segment<LayoutName>({ label: 'layout', value: settings.layout, options: ['dense', 'flow', 'columns', 'rows'], onChange: (value) => change({ layout: value }) });
-    const corner = segment<CornerStyle>({ label: 'corner', value: settings.corner, options: ['round', 'squircle', 'bevel'], onChange: (value) => change({ corner: value }) });
+    const columns = slider({
+      label: 'Columns',
+      value: cols,
+      min: 4,
+      max: 10,
+      onInput: (value) => {
+        cols = value;
+        aim();
+      },
+    });
+    const layout = segment<LayoutName>({
+      label: 'layout',
+      value: settings.layout,
+      options: ['dense', 'flow', 'columns', 'rows'],
+      onChange: (value) => change({ layout: value }),
+    });
+    const corner = segment<CornerStyle>({
+      label: 'corner',
+      value: settings.corner,
+      options: ['round', 'squircle', 'bevel'],
+      onChange: (value) => change({ corner: value }),
+    });
 
     const spot = (event: PointerEvent) => {
       const rect = surface.getBoundingClientRect();
@@ -149,7 +199,10 @@ export const Lab: StoryObj<Args> = {
       edit(next);
     });
 
-    const nextTile = () => edit(select(model, current.order[(current.order.indexOf(model.selected ?? '') + 1) % current.order.length] ?? null));
+    const nextTile = () =>
+      edit(
+        select(model, current.order[(current.order.indexOf(model.selected ?? '') + 1) % current.order.length] ?? null),
+      );
     const resetAll = () => edit(setEditing(createModel(), IDS, true));
 
     const size = new ResizeObserver(([entry]) => {
@@ -174,9 +227,24 @@ export const Lab: StoryObj<Args> = {
           columns.element,
           layout.element,
           corner.element,
-          h('div', { class: 'lab-row' }, button('Next tile', nextTile), button('Expand', () => edit(toggleFocus(model, model.selected))), button('Reset', resetAll, true)),
+          h(
+            'div',
+            { class: 'lab-row' },
+            button('Next tile', nextTile),
+            button('Expand', () => edit(toggleFocus(model, model.selected))),
+            button('Reset', resetAll, true),
+          ),
         ],
-        stage: [box, h('p', { class: 'lab-note', id: hint }, 'Drag a tile to change the order. On the keyboard: arrows change the order, Shift and arrows change the size, Escape collapses the tile.'), status, readout.element],
+        stage: [
+          box,
+          h(
+            'p',
+            { class: 'lab-note', id: hint },
+            'Drag a tile to change the order. On the keyboard: arrows change the order, Shift and arrows change the size, Escape collapses the tile.',
+          ),
+          status,
+          readout.element,
+        ],
         output: [sizes.element],
       }),
       update: change,
@@ -190,7 +258,9 @@ export const Lab: StoryObj<Args> = {
   }),
   play: async ({ canvasElement }) => {
     const surface = canvasElement.querySelector('canvas')!;
-    const order = () => (JSON.parse(canvasElement.querySelector('.lab-code code')!.textContent || '{"order":[]}') as { order: string[] }).order;
+    const order = () =>
+      (JSON.parse(canvasElement.querySelector('.lab-code code')!.textContent || '{"order":[]}') as { order: string[] })
+        .order;
     await waitFor(() => expect(order().length).toBe(IDS.length));
     const before = order().join();
     surface.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));

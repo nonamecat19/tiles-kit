@@ -11,7 +11,8 @@ export interface PageContext {
   modeChoice(): HTMLElement;
 }
 
-export const setGlobalMode = (mode: Mode): void => void addons.getChannel().emit('updateGlobals', { globals: { mode } });
+export const setGlobalMode = (mode: Mode): void =>
+  void addons.getChannel().emit('updateGlobals', { globals: { mode } });
 
 export function page(build: (context: PageContext) => readonly (Node | string)[]): HTMLElement {
   const tells: ((mode: Mode) => void)[] = [];

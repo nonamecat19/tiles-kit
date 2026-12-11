@@ -23,7 +23,9 @@ export const THEME_NOTES: Record<string, ThemeNotes> = {
   device: {
     about: 'Raised panels, screens, stiff motion without bounce.',
     look: 'Guest tiles lie on top of the host like buttons on a panel. Tone `a` is a screen: numbers on it have their own color.',
-    issues: ['In the dark version, the check mark of a completed task has the same color as that of an open one. Only the struck-through text shows the state.'],
+    issues: [
+      'In the dark version, the check mark of a completed task has the same color as that of an open one. Only the struck-through text shows the state.',
+    ],
   },
   porcelain: {
     about: 'A single white mass. Only light shows the shape; cobalt marks actions.',

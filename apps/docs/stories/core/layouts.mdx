@@ -17,14 +17,14 @@ The numbers on a tile and in empty cells are the `x, y` coordinates. The fields 
 
 ## Six layouts
 
-| `layout` | Rule | List order |
-| --- | --- | --- |
-| `dense` | First free spot from the top | May change on screen |
-| `flow` | Next spot after the previous tile | Kept |
-| `columns` | Spot where the columns are shortest | May change on screen |
-| `rows` | Rows of equal height with no holes across the width | Kept |
-| `areas` | A plan made of letters | Has no effect |
-| `rail` | Fixed rows, the wall grows to the right | May change on screen |
+| `layout`  | Rule                                                | List order           |
+| --------- | --------------------------------------------------- | -------------------- |
+| `dense`   | First free spot from the top                        | May change on screen |
+| `flow`    | Next spot after the previous tile                   | Kept                 |
+| `columns` | Spot where the columns are shortest                 | May change on screen |
+| `rows`    | Rows of equal height with no holes across the width | Kept                 |
+| `areas`   | A plan made of letters                              | Has no effect        |
+| `rail`    | Fixed rows, the wall grows to the right             | May change on screen |
 
 After placement, `fill: true` stretches tiles right and then down while there are free cells. A tile with a cut on that side is not stretched.
 
@@ -55,19 +55,19 @@ function parseCuts(text: string | null | undefined): Cuts;
 function parseAreas(text: string): Record<number, string[]>;
 ```
 
-| `PackOptions` field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `layout` | `LayoutName` | `'dense'` | Layout |
-| `fill` | `boolean` | `false` | Stretch tiles into free cells |
-| `rows` | `number` | `4` | Rows for `rail` |
-| `areas` | `Record<number, string[]>` | none | Plans for `areas` |
+| `PackOptions` field | Type                       | Default   | Description                   |
+| ------------------- | -------------------------- | --------- | ----------------------------- |
+| `layout`            | `LayoutName`               | `'dense'` | Layout                        |
+| `fill`              | `boolean`                  | `false`   | Stretch tiles into free cells |
+| `rows`              | `number`                   | `4`       | Rows for `rail`               |
+| `areas`             | `Record<number, string[]>` | none      | Plans for `areas`             |
 
-| `Board` field | Type | Description |
-| --- | --- | --- |
-| `cols`, `rows` | `number` | Grid size |
-| `items` | `Placed[]` | Placed tiles: `id`, `x`, `y`, `w`, `h`, `cut`, `host` |
-| `missing` | `string[]` | Tiles that were not placed |
-| `at(x, y)` | `string \| undefined` | Which tile takes the cell |
+| `Board` field  | Type                  | Description                                           |
+| -------------- | --------------------- | ----------------------------------------------------- |
+| `cols`, `rows` | `number`              | Grid size                                             |
+| `items`        | `Placed[]`            | Placed tiles: `id`, `x`, `y`, `w`, `h`, `cut`, `host` |
+| `missing`      | `string[]`            | Tiles that were not placed                            |
+| `at(x, y)`     | `string \| undefined` | Which tile takes the cell                             |
 
 `layouts.dense(items, cols)` and its siblings do the same with the layout already chosen.
 

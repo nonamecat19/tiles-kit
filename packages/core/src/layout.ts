@@ -187,11 +187,15 @@ function rows(free: Tile[], cols: number): Grid {
 }
 
 function areas(tiles: Tile[], cols: number, plans: PackOptions['areas']): Grid {
-  const steps = Object.keys(plans ?? {}).map(Number).sort((a, b) => a - b);
+  const steps = Object.keys(plans ?? {})
+    .map(Number)
+    .sort((a, b) => a - b);
   const plan = plans?.[steps.filter((n) => n <= cols).at(-1) ?? steps[0] ?? NaN];
   const width = plan?.[0]?.length ?? 0;
-  if (!plan || !width) throw new Error('tiles-kit: layout "areas" needs a non-empty plan, for example { 4: ["aab", "aac"] }');
-  if (plan.some((row) => row.length !== width)) throw new Error(`tiles-kit: every row of the plan "${plan.join('|')}" must have the same length`);
+  if (!plan || !width)
+    throw new Error('tiles-kit: layout "areas" needs a non-empty plan, for example { 4: ["aab", "aac"] }');
+  if (plan.some((row) => row.length !== width))
+    throw new Error(`tiles-kit: every row of the plan "${plan.join('|')}" must have the same length`);
 
   const grid = new Grid(width);
   const owners = new Map<string, string>();
@@ -201,7 +205,8 @@ function areas(tiles: Tile[], cols: number, plans: PackOptions['areas']): Grid {
     plan.forEach((row, y) => [...row].forEach((name, x) => name === t.area && found.push([x, y])));
     if (!found.length) continue;
     const owner = owners.get(t.area);
-    if (owner !== undefined) throw new Error(`tiles-kit: tiles "${owner}" and "${t.id}" both claim the area "${t.area}"`);
+    if (owner !== undefined)
+      throw new Error(`tiles-kit: tiles "${owner}" and "${t.id}" both claim the area "${t.area}"`);
     owners.set(t.area, t.id);
 
     const xs = found.map((p) => p[0]);
@@ -278,7 +283,19 @@ export function pack(items: readonly Item[], cols: number, options: PackOptions 
     const w = isRail ? whole(item.w, 1) : Math.min(whole(item.w, 1), width);
     const h = isRail ? Math.min(whole(item.h, 1), height) : whole(item.h, 1);
     const cut = cleanCuts(item.cut, w, h);
-    return { id: item.id, w, h, cut, slot: item.slot, area: item.area, x: 0, y: 0, set: false, host: undefined, guests: [] };
+    return {
+      id: item.id,
+      w,
+      h,
+      cut,
+      slot: item.slot,
+      area: item.area,
+      x: 0,
+      y: 0,
+      set: false,
+      host: undefined,
+      guests: [],
+    };
   });
 
   let grid: Grid;

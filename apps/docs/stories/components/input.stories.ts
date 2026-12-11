@@ -31,7 +31,11 @@ const meta: Meta<Args> = {
 
 export default meta;
 
-const text = (description: string) => ({ control: 'text' as const, description, table: { category: 'Content', type: { summary: 'string' } } });
+const text = (description: string) => ({
+  control: 'text' as const,
+  description,
+  table: { category: 'Content', type: { summary: 'string' } },
+});
 
 const mounted = <A extends object>(markup: (args: A) => string) =>
   live<A>((args) => {
@@ -44,11 +48,24 @@ const mounted = <A extends object>(markup: (args: A) => string) =>
       fields = [...element.querySelectorAll<HTMLElement>('[data-tk="field"]')].map((f) => field(f));
     };
     paint(args);
-    return { element, update: (changed, all) => void (Object.keys(changed).length && paint(all)), destroy: () => fields.forEach((f) => f.destroy()) };
+    return {
+      element,
+      update: (changed, all) => void (Object.keys(changed).length && paint(all)),
+      destroy: () => fields.forEach((f) => f.destroy()),
+    };
   });
 
 export const Playground: StoryObj<Args> = {
-  args: { label: 'Email', type: 'email', placeholder: 'ann@example.com', hint: 'We send receipts here', scale: 'm', required: true, readonly: false, disabled: false },
+  args: {
+    label: 'Email',
+    type: 'email',
+    placeholder: 'ann@example.com',
+    hint: 'We send receipts here',
+    scale: 'm',
+    required: true,
+    readonly: false,
+    disabled: false,
+  },
   argTypes: {
     label: text('Label text. It is always visible.'),
     placeholder: text('An example of a value. It does not replace the label.'),
@@ -60,7 +77,9 @@ export const Playground: StoryObj<Args> = {
     disabled: flag('State', 'The native `disabled`.', false),
   },
   render: mounted(html),
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } } },
+  parameters: {
+    docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } },
+  },
   play: async ({ canvasElement, args }) => {
     if (args.type !== 'email' || args.disabled || args.readonly) return;
     const input = within(canvasElement).getByLabelText<HTMLInputElement>(args.label);

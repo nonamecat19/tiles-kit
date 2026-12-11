@@ -75,7 +75,15 @@ One message needs only markup and the stylesheet.
     <p data-part="title"><span data-part="word">Warning: </span>Storage is almost full</p>
     <p data-part="text">There is room for three more walls.</p>
   </div>
-  <button type="button" data-part="close" data-tk="button" data-look="plain" data-scale="s" data-icon aria-label="Close">
+  <button
+    type="button"
+    data-part="close"
+    data-tk="button"
+    data-look="plain"
+    data-scale="s"
+    data-icon
+    aria-label="Close"
+  >
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
   </button>
 </div>
@@ -99,42 +107,42 @@ Pass `words` to translate them: `notifications({ words: { done: 'Fertig' }, labe
 
 ## API
 
-| Option of `notifications()` | Default | Meaning |
-| --- | --- | --- |
-| `root` | first `[data-theme]` | Where the stack is added |
-| `place` | `bottom-end` | `top` or `bottom`, alone or with `-start` or `-end` |
-| `max` | `3` | How many are visible |
-| `duration` | by length | Time for all messages, in milliseconds |
-| `tone` | `c` | Tone for all messages |
-| `label` | `Notifications` | Name of the landmark |
-| `closeLabel` | `Close` | Name of the close button |
-| `words` | English words | Names of the kinds |
+| Option of `notifications()` | Default              | Meaning                                             |
+| --------------------------- | -------------------- | --------------------------------------------------- |
+| `root`                      | first `[data-theme]` | Where the stack is added                            |
+| `place`                     | `bottom-end`         | `top` or `bottom`, alone or with `-start` or `-end` |
+| `max`                       | `3`                  | How many are visible                                |
+| `duration`                  | by length            | Time for all messages, in milliseconds              |
+| `tone`                      | `c`                  | Tone for all messages                               |
+| `label`                     | `Notifications`      | Name of the landmark                                |
+| `closeLabel`                | `Close`              | Name of the close button                            |
+| `words`                     | English words        | Names of the kinds                                  |
 
-| Member | Meaning |
-| --- | --- |
+| Member          | Meaning                                      |
+| --------------- | -------------------------------------------- |
 | `show(message)` | Shows a message, returns `{ close, update }` |
-| `focus()` | Moves focus to the newest message |
-| `clear()` | Closes all, also the waiting ones |
-| `destroy()` | Removes the stack |
+| `focus()`       | Moves focus to the newest message            |
+| `clear()`       | Closes all, also the waiting ones            |
+| `destroy()`     | Removes the stack                            |
 
-| Field of a message | Meaning |
-| --- | --- |
-| `title` | Main text, required |
-| `text` | Second line |
-| `kind` | `info`, `done`, `warning`, `error` |
-| `tone` | `a`, `b`, `c`, `d` |
-| `actions` | A list of `{ text, onClick }` |
-| `duration` | Time in milliseconds, `0` for no limit |
-| `urgent` | Read at once and shown without waiting |
-| `onClose` | Runs when the message closes for any reason |
+| Field of a message | Meaning                                     |
+| ------------------ | ------------------------------------------- |
+| `title`            | Main text, required                         |
+| `text`             | Second line                                 |
+| `kind`             | `info`, `done`, `warning`, `error`          |
+| `tone`             | `a`, `b`, `c`, `d`                          |
+| `actions`          | A list of `{ text, onClick }`               |
+| `duration`         | Time in milliseconds, `0` for no limit      |
+| `urgent`           | Read at once and shown without waiting      |
+| `onClose`          | Runs when the message closes for any reason |
 
 ## Theme variables
 
-| Variable | Used for |
-| --- | --- |
-| `--tk-body`, `--tk-ink`, `--tk-mu` | Colors with a tone |
-| `--tk-rim`, `--tk-ring`, `--tk-shadow` | Edge and shadow with a tone |
-| `--tk-tint` | Body without a tone |
-| `--tk-r`, `--tk-corner` | Corners with a tone, at most 28 px |
-| `--tk-button-r`, `--tk-r-in` | Corners without a tone |
-| `--tk-stiff`, `--tk-damp`, `--tk-quant` | Motion |
+| Variable                                | Used for                           |
+| --------------------------------------- | ---------------------------------- |
+| `--tk-body`, `--tk-ink`, `--tk-mu`      | Colors with a tone                 |
+| `--tk-rim`, `--tk-ring`, `--tk-shadow`  | Edge and shadow with a tone        |
+| `--tk-tint`                             | Body without a tone                |
+| `--tk-r`, `--tk-corner`                 | Corners with a tone, at most 28 px |
+| `--tk-button-r`, `--tk-r-in`            | Corners without a tone             |
+| `--tk-stiff`, `--tk-damp`, `--tk-quant` | Motion                             |

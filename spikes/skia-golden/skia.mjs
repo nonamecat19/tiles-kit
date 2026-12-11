@@ -18,7 +18,11 @@ export function color(css) {
 export function shape(tile, corner = 'squircle', r = 34, gap = 12) {
   const { w, h, cut } = tile;
   const spec = {
-    W: w, H: h, corner, mouth: r, r: { tl: r, tr: r, br: r, bl: r },
+    W: w,
+    H: h,
+    corner,
+    mouth: r,
+    r: { tl: r, tr: r, br: r, bl: r },
     cut: cut ? { br: [cut[0], cut[1], offset(r, gap, corner), gap] } : {},
   };
   return { path: outline(spec), ring: (n) => outline(spec) + outline({ ...spec, inset: n }) };
@@ -34,14 +38,17 @@ export function evenOdd(d) {
 }
 
 function stops(list, length) {
-  const flat = list.flatMap(([c, ...at]) => (at.length ? at : [null]).map((p) => [c, p === null ? null : typeof p === 'string' ? parseFloat(p) / length : p]));
+  const flat = list.flatMap(([c, ...at]) =>
+    (at.length ? at : [null]).map((p) => [c, p === null ? null : typeof p === 'string' ? parseFloat(p) / length : p]),
+  );
   if (flat[0][1] === null) flat[0][1] = 0;
   if (flat.at(-1)[1] === null) flat.at(-1)[1] = 1;
   for (let i = 1; i < flat.length; i++) {
     if (flat[i][1] !== null) continue;
     let j = i;
     while (flat[j][1] === null) j++;
-    for (let n = i; n < j; n++) flat[n][1] = flat[i - 1][1] + ((flat[j][1] - flat[i - 1][1]) * (n - i + 1)) / (j - i + 1);
+    for (let n = i; n < j; n++)
+      flat[n][1] = flat[i - 1][1] + ((flat[j][1] - flat[i - 1][1]) * (n - i + 1)) / (j - i + 1);
   }
   return { colors: flat.map((s) => color(s[0])), pos: flat.map((s) => s[1]) };
 }
@@ -54,7 +61,15 @@ export function linear(angle, list, { w, h, x = 0, y = 0, period = 0, flags = PR
   const p = [x + w / 2 - (s * length) / 2, y + h / 2 - (c * length) / 2];
   const span = period || length;
   const g = stops(list, span);
-  return K.Shader.MakeLinearGradient(p, [p[0] + s * span, p[1] + c * span], g.colors, g.pos, period ? T.Repeat : T.Clamp, undefined, flags);
+  return K.Shader.MakeLinearGradient(
+    p,
+    [p[0] + s * span, p[1] + c * span],
+    g.colors,
+    g.pos,
+    period ? T.Repeat : T.Clamp,
+    undefined,
+    flags,
+  );
 }
 
 export function radial(cx, cy, rx, ry, list, flags = PREMUL) {
@@ -65,7 +80,15 @@ export function radial(cx, cy, rx, ry, list, flags = PREMUL) {
 
 export function conic(from, cx, cy, list) {
   const g = stops(list, 1);
-  return K.Shader.MakeSweepGradient(cx, cy, g.colors, g.pos, T.Clamp, K.Matrix.rotated(((from - 90) * Math.PI) / 180, cx, cy), PREMUL);
+  return K.Shader.MakeSweepGradient(
+    cx,
+    cy,
+    g.colors,
+    g.pos,
+    T.Clamp,
+    K.Matrix.rotated(((from - 90) * Math.PI) / 180, cx, cy),
+    PREMUL,
+  );
 }
 
 export function paint(fill, filter) {
@@ -88,7 +111,10 @@ export const pattern = (w, h, draw) =>
   record(w, h, draw).makeShader(T.Repeat, T.Repeat, K.FilterMode.Linear, undefined, K.XYWHRect(0, 0, w, h));
 
 export const dropShadow = (list, k = 1) =>
-  list.reduce((input, [dx, dy, blur, c]) => K.ImageFilter.MakeDropShadow(dx, dy, blur * k, blur * k, color(c), input), null);
+  list.reduce(
+    (input, [dx, dy, blur, c]) => K.ImageFilter.MakeDropShadow(dx, dy, blur * k, blur * k, color(c), input),
+    null,
+  );
 
 export function layer(canvas, filter, draw) {
   canvas.saveLayer(paint(null, filter));
@@ -107,10 +133,26 @@ export function cssMatrix(saturate, brightness) {
   const s = saturate;
   const b = brightness;
   return [
-    (0.213 + 0.787 * s) * b, (0.715 - 0.715 * s) * b, (0.072 - 0.072 * s) * b, 0, 0,
-    (0.213 - 0.213 * s) * b, (0.715 + 0.285 * s) * b, (0.072 - 0.072 * s) * b, 0, 0,
-    (0.213 - 0.213 * s) * b, (0.715 - 0.715 * s) * b, (0.072 + 0.928 * s) * b, 0, 0,
-    0, 0, 0, 1, 0,
+    (0.213 + 0.787 * s) * b,
+    (0.715 - 0.715 * s) * b,
+    (0.072 - 0.072 * s) * b,
+    0,
+    0,
+    (0.213 - 0.213 * s) * b,
+    (0.715 + 0.285 * s) * b,
+    (0.072 - 0.072 * s) * b,
+    0,
+    0,
+    (0.213 - 0.213 * s) * b,
+    (0.715 - 0.715 * s) * b,
+    (0.072 + 0.928 * s) * b,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
   ];
 }
 
@@ -128,7 +170,13 @@ export function render(ground, draw) {
   canvas.scale(DPR, DPR);
   draw(canvas);
   surface.flush();
-  const px = canvas.readPixels(0, 0, { width: W, height: H, colorType: K.ColorType.RGBA_8888, alphaType: K.AlphaType.Unpremul, colorSpace: K.ColorSpace.SRGB });
+  const px = canvas.readPixels(0, 0, {
+    width: W,
+    height: H,
+    colorType: K.ColorType.RGBA_8888,
+    alphaType: K.AlphaType.Unpremul,
+    colorSpace: K.ColorSpace.SRGB,
+  });
   const data = Buffer.from(px);
   surface.delete();
   return { width: W, height: H, data };

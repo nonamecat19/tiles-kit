@@ -19,14 +19,14 @@ Switch `layout`: the wall stays the same, so the tiles travel to their new place
 <Canvas of={Stories.All} />
 <Controls of={Stories.All} />
 
-| `layout` | How it places tiles | When it fits |
-| --- | --- | --- |
-| `dense` | Each tile in the first free place from the top. A small tile can end up above the previous one | Dashboards where holes are a problem |
-| `flow` | The next tile goes only after the previous one | Order matters more than density |
-| `columns` | Where the columns are shortest. Tiles do not hide under an overhang | Feeds of cards with different heights |
-| `rows` | Collects a row, stretches it to the full width, the row shares one height | Even rows |
-| `areas` | By a plan made of letters | An exact layout |
-| `rail` | A fixed number of rows, the wall grows to the right | A horizontal rail |
+| `layout`  | How it places tiles                                                                            | When it fits                          |
+| --------- | ---------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `dense`   | Each tile in the first free place from the top. A small tile can end up above the previous one | Dashboards where holes are a problem  |
+| `flow`    | The next tile goes only after the previous one                                                 | Order matters more than density       |
+| `columns` | Where the columns are shortest. Tiles do not hide under an overhang                            | Feeds of cards with different heights |
+| `rows`    | Collects a row, stretches it to the full width, the row shares one height                      | Even rows                             |
+| `areas`   | By a plan made of letters                                                                      | An exact layout                       |
+| `rail`    | A fixed number of rows, the wall grows to the right                                            | A horizontal rail                     |
 
 ## fill
 

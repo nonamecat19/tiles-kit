@@ -14,7 +14,9 @@ export function evalNum(n: PointerNum, inputs: Inputs, size = 0): number {
     const at = n.pointer === 'x' ? inputs.px : inputs.py;
     return at ?? evalNum(n.rest, inputs, size);
   }
-  return n.base + ((n.pct ?? 0) * size) / 100 + (n.mx ?? 0) * inputs.mx + (n.my ?? 0) * inputs.my + (n.hue ?? 0) * inputs.hue;
+  return (
+    n.base + ((n.pct ?? 0) * size) / 100 + (n.mx ?? 0) * inputs.mx + (n.my ?? 0) * inputs.my + (n.hue ?? 0) * inputs.hue
+  );
 }
 
 export type Rgba = [r: number, g: number, b: number, a: number];

@@ -1,5 +1,31 @@
 import { StrictMode, useEffect, useState } from 'react';
-import { Bars, Button, Checkbox, Choices, Dialog, DialogClose, Field, Input, List, ListRow, ListTask, Notifications, Progress, Radio, Ring, Select, Slider, Switch, Tabs, Textarea, Theme, Tile, Tooltip, Wall, useNotifications } from '../src/index';
+import {
+  Bars,
+  Button,
+  Checkbox,
+  Choices,
+  Dialog,
+  DialogClose,
+  Field,
+  Input,
+  List,
+  ListRow,
+  ListTask,
+  Notifications,
+  Progress,
+  Radio,
+  Ring,
+  Select,
+  Slider,
+  Switch,
+  Tabs,
+  Textarea,
+  Theme,
+  Tile,
+  Tooltip,
+  Wall,
+  useNotifications,
+} from '../src/index';
 
 const log = (text: string) => ((globalThis as { log?: string[] }).log ??= []).push(text);
 const SIZES: Record<string, string> = { clock: '2x2', mail: '2x1', map: '1x1', notes: '1x1', extra: '1x1' };
@@ -10,7 +36,14 @@ function Walls() {
   const [gap, setGap] = useState(12);
   return (
     <section id="walls">
-      <Wall options={{ cols: 4, gap }} editing={opened === null} opened={opened} onOrder={setOrder} onOpened={setOpened} style={{ width: 600 }}>
+      <Wall
+        options={{ cols: 4, gap }}
+        editing={opened === null}
+        opened={opened}
+        onOrder={setOrder}
+        onOpened={setOpened}
+        style={{ width: 600 }}
+      >
         {order.map((id) => (
           <Tile key={id} id={id} size={SIZES[id]} tone="c">
             {id}
@@ -47,7 +80,15 @@ function Form() {
         <Input type="password" reveal="Show" />
       </Field>
       <Field label="Volume">
-        <Slider value={volume} onChange={(event) => setVolume(Math.min(80, event.target.valueAsNumber))} format={(v) => `${v} of 100`} marks={[{ value: 0, label: 'Off' }, { value: 100, label: 'Full' }]} />
+        <Slider
+          value={volume}
+          onChange={(event) => setVolume(Math.min(80, event.target.valueAsNumber))}
+          format={(v) => `${v} of 100`}
+          marks={[
+            { value: 0, label: 'Off' },
+            { value: 100, label: 'Full' },
+          ]}
+        />
       </Field>
       <Field label="Note">
         <Textarea count max={10} rows={2} value={note} onChange={(event) => setNote(event.target.value)} />
@@ -124,7 +165,12 @@ function Greeting() {
     return () => one.close();
   }, [show]);
   return (
-    <Button id="notify" onClick={() => show({ title: 'Saved', text: '<b>not html</b>', actions: [{ text: 'Undo', onClick: () => log('undo') }] })}>
+    <Button
+      id="notify"
+      onClick={() =>
+        show({ title: 'Saved', text: '<b>not html</b>', actions: [{ text: 'Undo', onClick: () => log('undo') }] })
+      }
+    >
       Notify
     </Button>
   );
@@ -134,7 +180,10 @@ function Data() {
   const [tab, setTab] = useState('size');
   const [items, setItems] = useState(['size', 'color', 'share']);
   const [value, setValue] = useState<number | null>(30);
-  const [data, setData] = useState([{ label: 'Mon', value: 3 }, { label: 'Tue', value: 8 }]);
+  const [data, setData] = useState([
+    { label: 'Mon', value: 3 },
+    { label: 'Tue', value: 8 },
+  ]);
   return (
     <section id="data">
       <Tabs
@@ -146,7 +195,12 @@ function Data() {
           if (id !== 'share') setTab(id);
         }}
       />
-      <Tabs id="free" label="Free" items={items.map((id) => ({ id, label: `free ${id}`, content: `${id} free content` }))} defaultSelected="color" />
+      <Tabs
+        id="free"
+        label="Free"
+        items={items.map((id) => ({ id, label: `free ${id}`, content: `${id} free content` }))}
+        defaultSelected="color"
+      />
       <button onClick={() => setItems(['color', 'more'])}>other tabs</button>
       <Tooltip text="Copies a link" delay={0}>
         <Button>Share it</Button>
@@ -156,7 +210,17 @@ function Data() {
       <button onClick={() => setValue(75)}>more</button>
       <button onClick={() => setValue(null)}>wait</button>
       <Bars label="Steps" data={data} labels="all" onSelect={(item) => log(`bar ${item.label}`)} />
-      <button onClick={() => setData([{ label: 'Mon', value: 5 }, { label: 'Tue', value: 1 }, { label: 'Wed', value: 9 }])}>new data</button>
+      <button
+        onClick={() =>
+          setData([
+            { label: 'Mon', value: 5 },
+            { label: 'Tue', value: 1 },
+            { label: 'Wed', value: 9 },
+          ])
+        }
+      >
+        new data
+      </button>
       <List aria-label="Rooms">
         <ListRow href="#kitchen" note="Four tiles" current>
           Kitchen

@@ -24,7 +24,10 @@ const SMALL = wallHtml([
   tile('e', { size: '1x1', tone: 'b' }),
 ]);
 
-const clip = (text: string) => text.replace(/path\(((?:evenodd, ?)?)("|&quot;)[^)]*\2\)/g, 'path($1$2…$2)').replace(/ style="[^"]*"/g, (all) => (all.length > 90 ? all.replace(/; /g, ';\n    ') : all));
+const clip = (text: string) =>
+  text
+    .replace(/path\(((?:evenodd, ?)?)("|&quot;)[^)]*\2\)/g, 'path($1$2…$2)')
+    .replace(/ style="[^"]*"/g, (all) => (all.length > 90 ? all.replace(/; /g, ';\n    ') : all));
 
 export const Destroy: StoryObj = {
   name: 'wall() and destroy()',
@@ -37,7 +40,12 @@ export const Destroy: StoryObj = {
       for (const extra of [...copy.children].slice(2)) extra.remove();
       code.set(clip(copy.outerHTML));
     };
-    const made = box({ html: SMALL, options: { cols: 6 }, before: (el) => el.addEventListener('tk-rest', paint), ready: paint });
+    const made = box({
+      html: SMALL,
+      options: { cols: 6 },
+      before: (el) => el.addEventListener('tk-rest', paint),
+      ready: paint,
+    });
     const run = (action: () => void, state: string) => () => {
       action();
       out.set({ wall: state });
@@ -47,7 +55,24 @@ export const Destroy: StoryObj = {
       element: lab({
         label: 'wall() and destroy()',
         stage: [
-          h('div', { class: 'lab-row' }, button('wall(el)', run(() => void made.create(), 'exists')), button('destroy()', run(() => wall(made.el).destroy(), 'none'), true), button('edit()', run(() => wall(made.el).edit(), 'exists'), true)),
+          h(
+            'div',
+            { class: 'lab-row' },
+            button(
+              'wall(el)',
+              run(() => void made.create(), 'exists'),
+            ),
+            button(
+              'destroy()',
+              run(() => wall(made.el).destroy(), 'none'),
+              true,
+            ),
+            button(
+              'edit()',
+              run(() => wall(made.el).edit(), 'exists'),
+              true,
+            ),
+          ),
           made.element,
         ],
         output: [out.element, code.element],
@@ -80,8 +105,16 @@ export const Refresh: StoryObj = {
   parameters: { docs: codeOf(() => "el.style.setProperty('--tk-gap', '24px');\nstage.refresh();", 'ts') },
   render: live(() => {
     const out = facts({ '--tk-gap': '12px', 'info().gap': 12 });
-    const paint = () => out.set({ '--tk-gap': getComputedStyle(made.el).getPropertyValue('--tk-gap'), 'info().gap': made.wall?.info()?.gap ?? '—' });
-    const made = box({ html: wallHtml(NINE), options: { cols: 6 }, before: (el) => el.addEventListener('tk-layout', paint) });
+    const paint = () =>
+      out.set({
+        '--tk-gap': getComputedStyle(made.el).getPropertyValue('--tk-gap'),
+        'info().gap': made.wall?.info()?.gap ?? '—',
+      });
+    const made = box({
+      html: wallHtml(NINE),
+      options: { cols: 6 },
+      before: (el) => el.addEventListener('tk-layout', paint),
+    });
     const gap = slider({
       label: '--tk-gap in style',
       value: 12,
@@ -94,7 +127,12 @@ export const Refresh: StoryObj = {
       },
     });
     return {
-      element: lab({ label: 'refresh()', controls: [gap.element, button('refresh()', () => made.run((api) => api.refresh()))], stage: [made.element], output: [out.element] }),
+      element: lab({
+        label: 'refresh()',
+        controls: [gap.element, button('refresh()', () => made.run((api) => api.refresh()))],
+        stage: [made.element],
+        output: [out.element],
+      }),
       destroy: made.destroy,
     };
   }),
@@ -115,19 +153,45 @@ let added = 0;
 
 export const Tiles: StoryObj = {
   name: 'Tiles come and go',
-  parameters: { docs: codeOf(() => "el.insertAdjacentHTML('beforeend', '<div data-tile=\"new\" data-size=\"2x1\" data-tone=\"b\"><div data-in>new</div></div>');\nel.querySelector('[data-tile=\"new\"]').remove();", 'ts') },
+  parameters: {
+    docs: codeOf(
+      () =>
+        'el.insertAdjacentHTML(\'beforeend\', \'<div data-tile="new" data-size="2x1" data-tone="b"><div data-in>new</div></div>\');\nel.querySelector(\'[data-tile="new"]\').remove();',
+      'ts',
+    ),
+  },
   render: live(() => {
     const out = facts();
     const made = box({
       html: SMALL,
       sizes: true,
       options: { cols: 6 },
-      before: (el) => el.addEventListener('tk-layout', (event) => out.set({ order: (event as CustomEvent<{ order: string[] }>).detail.order.join(', ') })),
+      before: (el) =>
+        el.addEventListener('tk-layout', (event) =>
+          out.set({ order: (event as CustomEvent<{ order: string[] }>).detail.order.join(', ') }),
+        ),
     });
-    const add = () => made.el.insertAdjacentHTML('beforeend', tile(`n${++added}`, { size: `${1 + (added % 3)}x1`, tone: (['a', 'b', 'c', 'd'] as const)[added % 4]! }));
+    const add = () =>
+      made.el.insertAdjacentHTML(
+        'beforeend',
+        tile(`n${++added}`, { size: `${1 + (added % 3)}x1`, tone: (['a', 'b', 'c', 'd'] as const)[added % 4]! }),
+      );
     const remove = () => made.el.querySelector(':scope > [data-tile]:last-of-type')?.remove();
     return {
-      element: lab({ label: 'Tiles come and go', stage: [h('div', { class: 'lab-row' }, button('Add', add), button('Remove the last one', remove, true), button('Move', () => made.run((api) => turn(api, 1)), true)), made.element], output: [out.element] }),
+      element: lab({
+        label: 'Tiles come and go',
+        stage: [
+          h(
+            'div',
+            { class: 'lab-row' },
+            button('Add', add),
+            button('Remove the last one', remove, true),
+            button('Move', () => made.run((api) => turn(api, 1)), true),
+          ),
+          made.element,
+        ],
+        output: [out.element],
+      }),
       destroy: made.destroy,
     };
   }),

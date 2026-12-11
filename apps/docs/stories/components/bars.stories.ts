@@ -61,7 +61,8 @@ const meta: Meta<Args> = {
 
 export default meta;
 
-const FIGURE = (caption: string, extra = '') => `<figure data-tk="bars"${extra}><figcaption>${caption}</figcaption></figure>`;
+const FIGURE = (caption: string, extra = '') =>
+  `<figure data-tk="bars"${extra}><figcaption>${caption}</figcaption></figure>`;
 
 const chart = (caption: string, options: BarsOptions) =>
   live(() => {
@@ -87,7 +88,12 @@ export const Playground: StoryObj<Args> = {
   argTypes: {
     data: object('Data', 'One series. A missing value is `null`.', '{ label: string; value: number | null }[]'),
     look: choice('Look', 'Vertical columns or horizontal rows.', ['columns', 'rows'], 'columns'),
-    labels: choice('Look', 'Which values are printed: the largest and the accent one, all, or none.', ['key', 'all', 'none'], 'key'),
+    labels: choice(
+      'Look',
+      'Which values are printed: the largest and the accent one, all, or none.',
+      ['key', 'all', 'none'],
+      'key',
+    ),
     highlight: choice('Look', 'The one accent bar. In code also an index.', ['none', 'last', 'max'], 'none'),
     short: flag('Numbers', 'Printed values are compact, the exact one shows on hover and focus.', false),
     grid: flag('Axis', 'Grid lines with round numbers.', false),
@@ -110,7 +116,9 @@ export const Playground: StoryObj<Args> = {
       },
     };
   }),
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => code(context.args), language: 'html' } } },
+  parameters: {
+    docs: { source: { transform: (_: string, context: { args: Args }) => code(context.args), language: 'html' } },
+  },
   play: async ({ canvasElement, args }) => {
     if (args.data !== WEEK || args.look !== 'columns') return;
     const list = await within(canvasElement).findByRole('list', { name: 'Steps this week' });
@@ -193,12 +201,24 @@ export const Select: StoryObj = {
 export const InTiles: StoryObj = {
   render: live(() => {
     const element = document.createElement('div');
-    element.innerHTML = `<div data-wall class="demo-tiles">${[['a', '4x3'], ['c', '4x3'], ['b', '2x2'], ['d', '6x2']].map(([tone, size], i) => `<div data-tile="t${i}" data-size="${size}" data-tone="${tone}"><div data-in>${FIGURE(`Steps, tone ${tone}`)}</div></div>`).join('')}</div>`;
+    element.innerHTML = `<div data-wall class="demo-tiles">${[
+      ['a', '4x3'],
+      ['c', '4x3'],
+      ['b', '2x2'],
+      ['d', '6x2'],
+    ]
+      .map(
+        ([tone, size], i) =>
+          `<div data-tile="t${i}" data-size="${size}" data-tone="${tone}"><div data-in>${FIGURE(`Steps, tone ${tone}`)}</div></div>`,
+      )
+      .join('')}</div>`;
     let built: Wall | undefined;
     let charts: Bars[] = [];
     const frame = requestAnimationFrame(() => {
       built = wall(element.querySelector<HTMLElement>('[data-wall]')!);
-      charts = [...element.querySelectorAll<HTMLElement>('figure')].map((el, i) => bars(el, { data: i === 2 ? WEEK.slice(4) : WEEK, highlight: 'last' }));
+      charts = [...element.querySelectorAll<HTMLElement>('figure')].map((el, i) =>
+        bars(el, { data: i === 2 ? WEEK.slice(4) : WEEK, highlight: 'last' }),
+      );
     });
     return {
       element,

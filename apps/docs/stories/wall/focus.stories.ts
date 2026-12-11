@@ -20,9 +20,24 @@ const BREAKS = { 0: 4, 560: 6 };
 const open = (id: string, text: string) => `<button type="button" data-open="${id}">${text}</button>`;
 
 const WALL = wallHtml([
-  tile('news', { size: '3x2 4:4x2', tone: 'a', label: 'News', content: `<div data-in>News ${open('news', 'Expand')}</div>` }),
-  tile('mail', { size: '3x1 4:4x1', tone: 'b', label: 'Mail', content: `<div data-in>Mail ${open('map', 'Open the map')}</div>` }),
-  tile('map', { size: '3x1 4:4x1', tone: 'c', label: 'Map', content: `<div data-in>Map ${open('map', 'Expand')}</div>` }),
+  tile('news', {
+    size: '3x2 4:4x2',
+    tone: 'a',
+    label: 'News',
+    content: `<div data-in>News ${open('news', 'Expand')}</div>`,
+  }),
+  tile('mail', {
+    size: '3x1 4:4x1',
+    tone: 'b',
+    label: 'Mail',
+    content: `<div data-in>Mail ${open('map', 'Open the map')}</div>`,
+  }),
+  tile('map', {
+    size: '3x1 4:4x1',
+    tone: 'c',
+    label: 'Map',
+    content: `<div data-in>Map ${open('map', 'Expand')}</div>`,
+  }),
   tile('chat', { size: '6x1', tone: 'd', label: 'Chat', content: `<div data-in>Chat ${open('chat', 'Expand')}</div>` }),
 ]);
 
@@ -43,7 +58,8 @@ export const Focus: StoryObj = {
   parameters: { docs: codeOf(() => pageCode(WALL, { breaks: BREAKS, aspect: 1.1 }, MORE)) },
   render: live(() => {
     const out = facts({ focused: 'null', 'keyboard focus': '—' });
-    const paint = () => out.set({ focused: made.wall?.focused ?? 'null', 'keyboard focus': nameOf(document.activeElement) });
+    const paint = () =>
+      out.set({ focused: made.wall?.focused ?? 'null', 'keyboard focus': nameOf(document.activeElement) });
     const later = () => requestAnimationFrame(paint);
     const made = box({
       html: WALL,
@@ -60,7 +76,13 @@ export const Focus: StoryObj = {
       element: lab({
         label: 'Expanding a tile',
         stage: [
-          h('div', { class: 'lab-row' }, button("focus('news')", () => made.run((api) => api.focus('news')), true), button("focus('chat')", () => made.run((api) => api.focus('chat')), true), button('focus(null)', () => made.run((api) => api.focus(null)), true)),
+          h(
+            'div',
+            { class: 'lab-row' },
+            button("focus('news')", () => made.run((api) => api.focus('news')), true),
+            button("focus('chat')", () => made.run((api) => api.focus('chat')), true),
+            button('focus(null)', () => made.run((api) => api.focus(null)), true),
+          ),
           made.element,
         ],
         output: [out.element],
@@ -99,7 +121,15 @@ export const Announce: StoryObj = {
     return {
       element: lab({
         label: 'Expanding in edit mode',
-        stage: [h('div', { class: 'lab-row' }, button("focus('news')", () => made.run((api) => api.focus('news')), true), button('focus(null)', () => made.run((api) => api.focus(null)), true)), made.element],
+        stage: [
+          h(
+            'div',
+            { class: 'lab-row' },
+            button("focus('news')", () => made.run((api) => api.focus('news')), true),
+            button('focus(null)', () => made.run((api) => api.focus(null)), true),
+          ),
+          made.element,
+        ],
         output: [said.element],
       }),
       destroy() {

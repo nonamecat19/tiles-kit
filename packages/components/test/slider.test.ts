@@ -35,11 +35,17 @@ describe.each(BROWSERS)('slider in %s', (name) => {
   test.concurrent('links the label and hint, places marks, destroy restores the markup', async () => {
     const page = await open(browser, HTML);
     await page.evaluate(START);
-    expect(await page.evaluate(`[UI.slider(s) === api, s.labels[0].textContent, document.getElementById(s.getAttribute('aria-describedby')).textContent, [...s.list.options].map((o) => o.style.getPropertyValue('--_at')).join()]`)).toEqual([true, 'Volume', 'In percent', '0,0.25,0.75']);
+    expect(
+      await page.evaluate(
+        `[UI.slider(s) === api, s.labels[0].textContent, document.getElementById(s.getAttribute('aria-describedby')).textContent, [...s.list.options].map((o) => o.style.getPropertyValue('--_at')).join()]`,
+      ),
+    ).toEqual([true, 'Volume', 'In percent', '0,0.25,0.75']);
     await page.evaluate(`api.destroy()`);
     expect(await page.evaluate(`document.getElementById('box').outerHTML === before`)).toBe(true);
     await page.evaluate(`void (s.value = '120')`);
-    expect(await page.evaluate(`[s.value, s.hasAttribute('style'), Object.hasOwn(s, 'value'), Object.hasOwn(s, 'stepUp')]`)).toEqual(['120', false, false, false]);
+    expect(
+      await page.evaluate(`[s.value, s.hasAttribute('style'), Object.hasOwn(s, 'value'), Object.hasOwn(s, 'stepUp')]`),
+    ).toEqual(['120', false, false, false]);
     await page.close();
   });
 
@@ -52,14 +58,25 @@ describe.each(BROWSERS)('slider in %s', (name) => {
         const box = (await page.locator('input').boundingBox())!;
         const at = { masonry: 15, keys: 24, pearl: 22 }[theme]!;
         const y = box.y + box.height / 2;
-        const spots = (await page.evaluate(`[...s.list.options].map((o) => { const b = o.getBoundingClientRect(); return b.left + b.width / 2; })`)) as number[];
+        const spots = (await page.evaluate(
+          `[...s.list.options].map((o) => { const b = o.getBoundingClientRect(); return b.left + b.width / 2; })`,
+        )) as number[];
         const ends = [box.x + at, box.x + box.width - at];
-        expect(Math.abs(Math.min(...spots) - ends[0]!) + Math.abs(Math.max(...spots) - ends[1]!), `${theme} ${dir} ends`).toBeLessThan(2);
+        expect(
+          Math.abs(Math.min(...spots) - ends[0]!) + Math.abs(Math.max(...spots) - ends[1]!),
+          `${theme} ${dir} ends`,
+        ).toBeLessThan(2);
         const middle = dir === 'ltr' ? 0.25 : 0.75;
-        expect(Math.abs(spots[1]! - (ends[0]! + middle * (ends[1]! - ends[0]!))), `${theme} ${dir} middle`).toBeLessThan(1.5);
+        expect(
+          Math.abs(spots[1]! - (ends[0]! + middle * (ends[1]! - ends[0]!))),
+          `${theme} ${dir} middle`,
+        ).toBeLessThan(1.5);
         for (const [i, value] of [20, 45, 120].entries()) {
           await page.mouse.click(spots[i]!, y);
-          expect(Math.abs(Number(await page.evaluate('s.value')) - value), `${theme} ${dir} ${value}`).toBeLessThanOrEqual(4);
+          expect(
+            Math.abs(Number(await page.evaluate('s.value')) - value),
+            `${theme} ${dir} ${value}`,
+          ).toBeLessThanOrEqual(4);
         }
         await page.mouse.move(spots[1]!, y);
         await page.mouse.down();

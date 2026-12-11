@@ -21,8 +21,18 @@ export const PARTS: Record<Reading['part'], string> = { ink: 'text', mu: 'muted 
 const tile = (tone: Tone, guest: boolean, attributes: Record<string, string>) =>
   h(
     'div',
-    { 'data-tile': guest ? `${tone}-guest` : tone, 'data-label': `Tone ${tone}${guest ? ', guest' : ''}`, 'data-tone': tone, ...attributes },
-    h('div', { 'data-in': true, class: guest ? 'c' : undefined }, h('span', { class: 'n tone-name' }, tone), h('span', {}, h('span', { 'data-read': 'ink' }), h('br'), h('span', { class: 'mu', 'data-read': 'mu' }))),
+    {
+      'data-tile': guest ? `${tone}-guest` : tone,
+      'data-label': `Tone ${tone}${guest ? ', guest' : ''}`,
+      'data-tone': tone,
+      ...attributes,
+    },
+    h(
+      'div',
+      { 'data-in': true, class: guest ? 'c' : undefined },
+      h('span', { class: 'n tone-name' }, tone),
+      h('span', {}, h('span', { 'data-read': 'ink' }), h('br'), h('span', { class: 'mu', 'data-read': 'mu' })),
+    ),
   );
 
 export function readTile(el: Element, mode: Mode, page: string): Reading[] {
@@ -37,7 +47,8 @@ export function readTile(el: Element, mode: Mode, page: string): Reading[] {
   return parts.map(([part, color]) => ({ mode, tone, guest, part, range: contrast(color, grounds) }));
 }
 
-export const text = ({ min, max }: Range): string => (show(min) === show(max) ? show(min) : `${show(min)}–${show(max)}`);
+export const text = ({ min, max }: Range): string =>
+  show(min) === show(max) ? show(min) : `${show(min)}–${show(max)}`;
 export const verdict = (r: Range): string => (passes(r) ? '' : r.max >= AA ? 'too low in places' : 'too low');
 export const passes = (r: Range): boolean => r.min >= AA;
 

@@ -18,11 +18,13 @@ interface Args {
 }
 
 const TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"></path></svg>';
-const LINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"></path></svg>';
+const LINK =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"></path></svg>';
 
 const tip = (id: string, text: string, { side = 'top', tone = 'none' }: { side?: string; tone?: string } = {}) =>
   `<span id="${id}" data-tk="tooltip" popover="manual"${side !== 'top' ? ` data-side="${side}"` : ''}${tone !== 'none' ? ` data-tone="${tone}"` : ''}>${text}</span>`;
-const html = (id: string, a: Pick<Args, 'text' | 'side' | 'tone'>) => `<button type="button" data-tk="button" data-tone="c" aria-describedby="${id}">Share</button>\n${tip(id, a.text, a)}`;
+const html = (id: string, a: Pick<Args, 'text' | 'side' | 'tone'>) =>
+  `<button type="button" data-tk="button" data-tone="c" aria-describedby="${id}">Share</button>\n${tip(id, a.text, a)}`;
 
 const mounted = (content: () => string) =>
   live(() => {
@@ -53,9 +55,23 @@ export default meta;
 export const Playground: StoryObj<Args> = {
   args: { text: 'Copies a link to this wall', side: 'top', tone: 'none', delay: 500 },
   argTypes: {
-    text: { control: 'text', description: 'Text of the tooltip.', table: { category: 'Content', type: { summary: 'string' } } },
-    side: choice('Look', 'Wanted side. If there is no room, the opposite side is used.', ['top', 'bottom', 'start', 'end'], 'top'),
-    tone: choice('Look', 'Paints it like a tile. Without a tone it is inverted against the page.', ['none', 'a', 'b', 'c', 'd'], 'none'),
+    text: {
+      control: 'text',
+      description: 'Text of the tooltip.',
+      table: { category: 'Content', type: { summary: 'string' } },
+    },
+    side: choice(
+      'Look',
+      'Wanted side. If there is no room, the opposite side is used.',
+      ['top', 'bottom', 'start', 'end'],
+      'top',
+    ),
+    tone: choice(
+      'Look',
+      'Paints it like a tile. Without a tone it is inverted against the page.',
+      ['none', 'a', 'b', 'c', 'd'],
+      'none',
+    ),
     delay: range('Behavior', 'Time under the pointer before it appears.', [0, 1500, 50], 500, 'ms'),
   },
   render: live((args) => {
@@ -71,9 +87,17 @@ export const Playground: StoryObj<Args> = {
       api = tooltip(el, { delay: now.delay });
     };
     paint(args);
-    return { element, update: (changed, all) => void (Object.keys(changed).length && paint(all)), destroy: () => api?.destroy() };
+    return {
+      element,
+      update: (changed, all) => void (Object.keys(changed).length && paint(all)),
+      destroy: () => api?.destroy(),
+    };
   }),
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html('share-tip', context.args), language: 'html' } } },
+  parameters: {
+    docs: {
+      source: { transform: (_: string, context: { args: Args }) => html('share-tip', context.args), language: 'html' },
+    },
+  },
   play: async ({ canvasElement }) => {
     const target = within(canvasElement).getByRole('button');
     const box = canvasElement.querySelector<HTMLElement>('[data-tk="tooltip"]')!;
@@ -90,12 +114,18 @@ export const Playground: StoryObj<Args> = {
 export const Toolbar: StoryObj = {
   render: mounted(() => {
     const id = unique('bar');
-    const items = [['Add a tile', PLUS], ['Find a tile', SEARCH], ['Copy the link', LINK], ['Delete the wall', TRASH]] as const;
+    const items = [
+      ['Add a tile', PLUS],
+      ['Find a tile', SEARCH],
+      ['Copy the link', LINK],
+      ['Delete the wall', TRASH],
+    ] as const;
     return `<div class="tooltip-stage"><div class="demo-row" role="group" aria-label="Wall actions">${items.map(([text, icon], i) => `<button type="button" data-tk="button" data-tone="c" data-icon aria-labelledby="${id}-${i}">${icon}</button>${tip(`${id}-${i}`, text)}`).join('')}</div></div>`;
   }),
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);
-    const open = () => [...canvasElement.querySelectorAll('[data-tk="tooltip"]:popover-open')].map((e) => e.textContent).join();
+    const open = () =>
+      [...canvasElement.querySelectorAll('[data-tk="tooltip"]:popover-open')].map((e) => e.textContent).join();
     await userEvent.hover(view.getByRole('button', { name: 'Add a tile' }));
     await waitFor(() => expect(open()).toBe('Add a tile'), { timeout: 2000 });
     await userEvent.hover(view.getByRole('button', { name: 'Find a tile' }));

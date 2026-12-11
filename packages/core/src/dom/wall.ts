@@ -1,5 +1,15 @@
 import {
-  adopt, createModel, load, reorder, resize, save, select, setEditing, syncOrder, toggleFocus, pressKey,
+  adopt,
+  createModel,
+  load,
+  reorder,
+  resize,
+  save,
+  select,
+  setEditing,
+  syncOrder,
+  toggleFocus,
+  pressKey,
 } from '../engine/model';
 import type { Model, Saved } from '../engine/model';
 import { createMotion, dragTo, drop, frames, mark, pickUp, retarget, step, tiltTo } from '../engine/motion';
@@ -73,7 +83,8 @@ const TILE_ATTRIBUTES = ['data-tile', 'data-size', 'data-size-plain', 'data-cut'
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const WALL_ATTRIBUTES = [...SETTING_NAMES.map((n) => `data-${kebab(n)}`), 'data-breaks', 'data-areas'];
 const HOST_ATTRIBUTES = ['data-theme', 'data-mode'];
-const HIDDEN = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+const HIDDEN =
+  'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
 
 const walls = new WeakMap<HTMLElement, Wall>();
 let count = 0;
@@ -124,7 +135,8 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
     el.dispatchEvent(new CustomEvent(name, { detail, cancelable }));
   const fail = (error: unknown) => {
     const e = error instanceof Error ? error : new Error(String(error));
-    if (emit('tk-error', { error: e }, true)) console.warn(e.message.startsWith('tiles-kit') ? e.message : `tiles-kit: ${e.message}`);
+    if (emit('tk-error', { error: e }, true))
+      console.warn(e.message.startsWith('tiles-kit') ? e.message : `tiles-kit: ${e.message}`);
   };
   const say = (text: string) => {
     if (live) live.textContent = text;
@@ -176,7 +188,8 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
       const tile = tiles.get(f.id);
       if (!tile || (!all && !changed.has(f.id) && painted.get(f.id) === f)) continue;
       painted.set(f.id, f);
-      const turn = f.rx || f.ry ? ` perspective(900px) rotateX(${f.rx.toFixed(3)}deg) rotateY(${f.ry.toFixed(3)}deg)` : '';
+      const turn =
+        f.rx || f.ry ? ` perspective(900px) rotateX(${f.rx.toFixed(3)}deg) rotateY(${f.ry.toFixed(3)}deg)` : '';
       const scale = Math.abs(f.scale - 1) > 0.0005 ? ` scale(${f.scale.toFixed(4)})` : '';
       base.style(tile, 'transform', `translate3d(${f.x.toFixed(2)}px,${f.y.toFixed(2)}px,0)${turn}${scale}`);
       base.style(tile, 'width', `${f.w.toFixed(2)}px`);
@@ -191,7 +204,8 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
       hadWindows = windows.size > 0;
     }
     if (grip) {
-      const f = model.editing && model.selected !== null && model.focused === null ? painted.get(model.selected) : undefined;
+      const f =
+        model.editing && model.selected !== null && model.focused === null ? painted.get(model.selected) : undefined;
       base.style(grip, 'display', f ? '' : 'none');
       if (f) base.style(grip, 'transform', `translate3d(${f.x + f.w - 18}px,${f.y + f.h - 18}px,0)`);
     }
@@ -276,7 +290,15 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
     const breaks = own.breaks ?? (el.dataset['breaks'] ? parseBreaks(el.dataset['breaks']) : undefined);
     let p: Plan;
     try {
-      p = plan({ specs: [...tiles.values()].map(readTile), width: size, settings: next, model, cols: own.cols, breaks, areas });
+      p = plan({
+        specs: [...tiles.values()].map(readTile),
+        width: size,
+        settings: next,
+        model,
+        cols: own.cols,
+        breaks,
+        areas,
+      });
     } catch (error) {
       fail(error);
       return false;
@@ -317,7 +339,10 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
   const relevant = (records: MutationRecord[]) =>
     records.some((r) => {
       if (r.type === 'childList')
-        return r.target === el && [...r.addedNodes, ...r.removedNodes].some((n) => n instanceof HTMLElement && n.hasAttribute('data-tile'));
+        return (
+          r.target === el &&
+          [...r.addedNodes, ...r.removedNodes].some((n) => n instanceof HTMLElement && n.hasAttribute('data-tile'))
+        );
       if (r.target === host && HOST_ATTRIBUTES.includes(r.attributeName!)) return true;
       if (r.target === el) return WALL_ATTRIBUTES.includes(r.attributeName!);
       return r.target.parentNode === el && TILE_ATTRIBUTES.includes(r.attributeName!);
@@ -354,7 +379,8 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
     }
     marker.remove();
     domOrder = order;
-    if (active instanceof HTMLElement && el.contains(active) && doc.activeElement !== active) active.focus({ preventScroll: true });
+    if (active instanceof HTMLElement && el.contains(active) && doc.activeElement !== active)
+      active.focus({ preventScroll: true });
     observer.takeRecords();
     if (pending) update('markup');
   };
@@ -404,8 +430,11 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
     motion.run();
   };
 
-  const listen = <K extends keyof HTMLElementEventMap>(name: K, run: (e: HTMLElementEventMap[K]) => void, capture = false) =>
-    el.addEventListener(name, run, { signal: off.signal, capture });
+  const listen = <K extends keyof HTMLElementEventMap>(
+    name: K,
+    run: (e: HTMLElementEventMap[K]) => void,
+    capture = false,
+  ) => el.addEventListener(name, run, { signal: off.signal, capture });
 
   listen('pointerdown', (e) => {
     if (!model.editing || model.focused !== null || e.button > 0 || !settings) return;
@@ -440,9 +469,13 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
     if (!state.drag) settle();
   });
   const outside = <K extends 'pointermove' | 'pointerup' | 'pointercancel'>(name: K, run: (e: PointerEvent) => void) =>
-    doc.addEventListener(name, (e) => {
-      if (state.drag && e.pointerId === held) run(e);
-    }, { signal: off.signal });
+    doc.addEventListener(
+      name,
+      (e) => {
+        if (state.drag && e.pointerId === held) run(e);
+      },
+      { signal: off.signal },
+    );
   outside('pointermove', (e) => {
     const drag = state.drag;
     if (!drag || !now) return;
@@ -452,20 +485,25 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
     if (!drag.live) return;
     if (!was) el.setPointerCapture(e.pointerId);
     if (action) {
-      model = action.type === 'resize'
-        ? resize(model, action.id, action.w, action.h, now.cols)
-        : reorder(model, ids(), action.id, action.to);
+      model =
+        action.type === 'resize'
+          ? resize(model, action.id, action.w, action.h, now.cols)
+          : reorder(model, ids(), action.id, action.to);
       update('edit');
     }
     motion.run();
   });
   outside('pointerup', release);
   outside('pointercancel', release);
-  listen('click', (e) => {
-    if (!model.editing || (e.target as Element).closest('[data-free]')) return;
-    e.preventDefault();
-    e.stopPropagation();
-  }, true);
+  listen(
+    'click',
+    (e) => {
+      if (!model.editing || (e.target as Element).closest('[data-free]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true,
+  );
   listen('keydown', (e) => {
     const tile = e.target as HTMLElement;
     if (!model.editing || !now || state.drag || tile.parentElement !== el || !e.key.startsWith('Arrow')) return;
@@ -509,10 +547,14 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
     if (tile) base.attr(tile, 'data-mark', null);
     paint();
   });
-  doc.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.defaultPrevented || model.focused === null) return;
-    if (e.target === doc.body || el.contains(e.target as Node)) api.focus(null);
-  }, { signal: off.signal });
+  doc.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || model.focused === null) return;
+      if (e.target === doc.body || el.contains(e.target as Node)) api.focus(null);
+    },
+    { signal: off.signal },
+  );
 
   const showTools = () => {
     grip = el.querySelector<HTMLElement>(':scope > [data-grip]');

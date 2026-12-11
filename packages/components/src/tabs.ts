@@ -19,7 +19,8 @@ export interface TabsChange {
 }
 
 const known = new WeakMap<HTMLElement, Tabs>();
-const FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,iframe,audio[controls],video[controls],[contenteditable],[tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,iframe,audio[controls],video[controls],[contenteditable],[tabindex]:not([tabindex="-1"])';
 const PEEK = 36;
 let count = 0;
 
@@ -30,12 +31,14 @@ export function tabs(el: HTMLElement, options: TabsOptions = {}): Tabs {
   const list = el.querySelector<HTMLElement>(':scope>[data-part="list"]');
   const buttons = [...(list?.querySelectorAll<HTMLElement>('[data-part="tab"]') ?? [])];
   const found = [...el.querySelectorAll<HTMLElement>(':scope>[data-part="panel"]')];
-  const target = (tab: HTMLElement) => tab.getAttribute('aria-controls') ?? /^#(.+)/.exec(tab.getAttribute('href') ?? '')?.[1];
+  const target = (tab: HTMLElement) =>
+    tab.getAttribute('aria-controls') ?? /^#(.+)/.exec(tab.getAttribute('href') ?? '')?.[1];
   const panels = buttons.map((tab, i) => {
     const id = target(tab);
     return id ? found.find((panel) => panel.id === decodeURIComponent(id)) : found[i];
   });
-  if (!list || !buttons.length || panels.some((panel) => !panel)) throw new Error('tiles-kit: tabs need a list and one panel for every tab');
+  if (!list || !buttons.length || panels.some((panel) => !panel))
+    throw new Error('tiles-kit: tabs need a list and one panel for every tab');
 
   const { manual = false, onChange } = options;
   const uid = `tk-tabs-${++count}`;
@@ -47,7 +50,15 @@ export function tabs(el: HTMLElement, options: TabsOptions = {}): Tabs {
     keep(el, 'data-live'),
     keep(list, 'role', 'aria-orientation'),
     ...items.flatMap(({ tab, panel }) => [
-      keep(tab, 'id', 'role', 'aria-selected', 'aria-controls', 'tabindex', ...(tab.tagName === 'BUTTON' ? ['type'] : [])),
+      keep(
+        tab,
+        'id',
+        'role',
+        'aria-selected',
+        'aria-controls',
+        'tabindex',
+        ...(tab.tagName === 'BUTTON' ? ['type'] : []),
+      ),
       keep(panel, 'id', 'role', 'aria-labelledby', 'tabindex', 'hidden'),
     ]),
   ];
@@ -87,7 +98,11 @@ export function tabs(el: HTMLElement, options: TabsOptions = {}): Tabs {
     const start = tab.offsetLeft - PEEK;
     const end = tab.offsetLeft + tab.offsetWidth + PEEK - list.clientWidth;
     const left = list.scrollLeft > start ? start : list.scrollLeft < end ? end : null;
-    if (left !== null) list.scrollTo({ left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
+    if (left !== null)
+      list.scrollTo({
+        left,
+        behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
+      });
   };
 
   const render = () => {
@@ -135,53 +150,91 @@ export function tabs(el: HTMLElement, options: TabsOptions = {}): Tabs {
 
   const itemOf = (node: EventTarget | null) => items.find(({ tab }) => tab.contains(node as Node | null));
 
-  list.addEventListener('click', (e) => {
-    const item = itemOf(e.target);
-    if (!item || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    if (enabled(item.tab)) change(item);
-  }, { signal });
-  list.addEventListener('keydown', (e) => {
-    const item = itemOf(e.target);
-    if (!item || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.key === ' ' && item.tab.tagName !== 'BUTTON') {
+  list.addEventListener(
+    'click',
+    (e) => {
+      const item = itemOf(e.target);
+      if (!item || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      item.tab.click();
-      return;
-    }
-    const rtl = getComputedStyle(list).direction === 'rtl';
-    const [back, forward] = vertical ? ['ArrowUp', 'ArrowDown'] : rtl ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
-    const open = items.filter(({ tab }) => enabled(tab));
-    const at = open.indexOf(item);
-    const to = e.key === 'Home' ? 0 : e.key === 'End' ? open.length - 1 : e.key === back ? at - 1 : e.key === forward ? at + 1 : null;
-    if (to === null || !open.length) return;
-    e.preventDefault();
-    const next = open[(to + open.length) % open.length]!;
-    next.tab.focus({ preventScroll: true });
-    if (!manual) change(next);
-  }, { signal });
-  list.addEventListener('focusin', (e) => {
-    const item = itemOf(e.target);
-    if (!item) return;
-    for (const { tab } of items) tab.tabIndex = tab === item.tab ? 0 : -1;
-    reveal(item.tab, true);
-  }, { signal });
-  list.addEventListener('focusout', (e) => {
-    if (list.contains(e.relatedTarget as Node | null)) return;
-    for (const { tab } of items) tab.tabIndex = tab === now.tab ? 0 : -1;
-  }, { signal });
+      if (enabled(item.tab)) change(item);
+    },
+    { signal },
+  );
+  list.addEventListener(
+    'keydown',
+    (e) => {
+      const item = itemOf(e.target);
+      if (!item || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key === ' ' && item.tab.tagName !== 'BUTTON') {
+        e.preventDefault();
+        item.tab.click();
+        return;
+      }
+      const rtl = getComputedStyle(list).direction === 'rtl';
+      const [back, forward] = vertical
+        ? ['ArrowUp', 'ArrowDown']
+        : rtl
+          ? ['ArrowRight', 'ArrowLeft']
+          : ['ArrowLeft', 'ArrowRight'];
+      const open = items.filter(({ tab }) => enabled(tab));
+      const at = open.indexOf(item);
+      const to =
+        e.key === 'Home'
+          ? 0
+          : e.key === 'End'
+            ? open.length - 1
+            : e.key === back
+              ? at - 1
+              : e.key === forward
+                ? at + 1
+                : null;
+      if (to === null || !open.length) return;
+      e.preventDefault();
+      const next = open[(to + open.length) % open.length]!;
+      next.tab.focus({ preventScroll: true });
+      if (!manual) change(next);
+    },
+    { signal },
+  );
+  list.addEventListener(
+    'focusin',
+    (e) => {
+      const item = itemOf(e.target);
+      if (!item) return;
+      for (const { tab } of items) tab.tabIndex = tab === item.tab ? 0 : -1;
+      reveal(item.tab, true);
+    },
+    { signal },
+  );
+  list.addEventListener(
+    'focusout',
+    (e) => {
+      if (list.contains(e.relatedTarget as Node | null)) return;
+      for (const { tab } of items) tab.tabIndex = tab === now.tab ? 0 : -1;
+    },
+    { signal },
+  );
   for (const item of items) {
-    item.panel.addEventListener('beforematch', () => {
-      if (!change(item)) requestAnimationFrame(() => !signal.aborted && render());
-    }, { signal });
+    item.panel.addEventListener(
+      'beforematch',
+      () => {
+        if (!change(item)) requestAnimationFrame(() => !signal.aborted && render());
+      },
+      { signal },
+    );
   }
-  addEventListener('hashchange', () => {
-    const item = inPanel(hash());
-    if (!item || item === now || !change(item)) return;
-    el.ownerDocument.getElementById(hash())?.scrollIntoView();
-  }, { signal });
+  addEventListener(
+    'hashchange',
+    () => {
+      const item = inPanel(hash());
+      if (!item || item === now || !change(item)) return;
+      el.ownerDocument.getElementById(hash())?.scrollIntoView();
+    },
+    { signal },
+  );
 
-  const measure = () => `${list.clientWidth} ${items.map(({ tab }) => `${tab.offsetWidth}x${tab.offsetHeight}`).join()}`;
+  const measure = () =>
+    `${list.clientWidth} ${items.map(({ tab }) => `${tab.offsetWidth}x${tab.offsetHeight}`).join()}`;
   let size = measure();
   const watch = new ResizeObserver(() => {
     const next = measure();

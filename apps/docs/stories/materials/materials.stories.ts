@@ -29,11 +29,21 @@ function scenic(child: HTMLElement, style = ''): HTMLElement {
 }
 
 const SHORT_SCENE = '<div data-scene="back" aria-hidden="true">\n  <div data-depth style="--d: -16">…</div>\n</div>';
-const page = (wall: string, more = '') => `<section style="position: relative; isolation: isolate">\n${`${SHORT_SCENE}\n${wall}`.split('\n').map((line) => `  ${line}`).join('\n')}\n</section>${more}`;
+const page = (wall: string, more = '') =>
+  `<section style="position: relative; isolation: isolate">\n${`${SHORT_SCENE}\n${wall}`
+    .split('\n')
+    .map((line) => `  ${line}`)
+    .join('\n')}\n</section>${more}`;
 
 const ALL = wallHtml([
   tile('glass', { size: '3x2', cut: 'br:1x1', tone: 'a', mat: 'glass', content: '<div data-in>glass</div>' }),
-  tile('dot', { size: '1x1', slot: 'glass', tone: 'b', mat: 'glass', content: '<button data-in type="button" aria-label="Add">+</button>' }),
+  tile('dot', {
+    size: '1x1',
+    slot: 'glass',
+    tone: 'b',
+    mat: 'glass',
+    content: '<button data-in type="button" aria-label="Add">+</button>',
+  }),
   tile('frost', { size: '3x1', tone: 'b', mat: 'frost', content: '<div data-in>frost</div>' }),
   tile('smoke', { size: '3x1', tone: 'c', mat: 'smoke', content: '<div data-in>smoke</div>' }),
   tile('line', { size: '3x1', tone: 'd', mat: 'line', content: '<div data-in>line</div>' }),
@@ -44,18 +54,32 @@ interface BlurArgs {
   blur: number;
 }
 
-const blurType = range('Material', 'The `--tk-blur` variable. `frost` multiplies it by 2.4, `smoke` by 1.6.', [0, 40, 1], 14, 'px');
+const blurType = range(
+  'Material',
+  'The `--tk-blur` variable. `frost` multiplies it by 2.4, `smoke` by 1.6.',
+  [0, 40, 1],
+  14,
+  'px',
+);
 
 export const Materials: StoryObj<BlurArgs> = {
   name: 'Glass, frosted glass, smoke, line',
   args: { blur: 14 },
   argTypes: { blur: blurType },
-  parameters: { docs: codeOf<BlurArgs>(({ blur }) => page(ALL.replace('<div data-wall>', `<div data-wall style="--tk-blur: ${blur}px">`))) },
+  parameters: {
+    docs: codeOf<BlurArgs>(({ blur }) =>
+      page(ALL.replace('<div data-wall>', `<div data-wall style="--tk-blur: ${blur}px">`)),
+    ),
+  },
   render: live<BlurArgs>((args) => {
     const made = box({ html: ALL, options: { cols: 6 } });
     const apply = (blur: number) => made.el.style.setProperty('--tk-blur', `${blur}px`);
     apply(args.blur);
-    return { element: lab({ label: 'Materials', stage: [scenic(made.element)] }), update: (_, all) => apply(all.blur), destroy: made.destroy };
+    return {
+      element: lab({ label: 'Materials', stage: [scenic(made.element)] }),
+      update: (_, all) => apply(all.blur),
+      destroy: made.destroy,
+    };
   }),
   play: async ({ canvasElement, args }) => {
     const { el } = await ready(canvasElement);
@@ -68,26 +92,49 @@ interface OneArgs extends BlurArgs {
   mat: Mat;
 }
 
-const oneWall = (mat: Mat) => wallHtml([tile('a', { size: '4x2', cut: 'br:2x1', mat }), tile('b', { size: '2x1', slot: 'a', mat }), tile('c', { size: '2x1', mat }), tile('d', { size: '2x1', mat })]);
+const oneWall = (mat: Mat) =>
+  wallHtml([
+    tile('a', { size: '4x2', cut: 'br:2x1', mat }),
+    tile('b', { size: '2x1', slot: 'a', mat }),
+    tile('c', { size: '2x1', mat }),
+    tile('d', { size: '2x1', mat }),
+  ]);
 
 export const One: StoryObj<OneArgs> = {
   name: 'One material',
   args: { mat: 'glass', blur: 14 },
   argTypes: { mat: choice('Material', 'Value of `data-mat` on every tile.', MATS), blur: blurType },
-  parameters: { docs: codeOf<OneArgs>(({ mat, blur }) => page(oneWall(mat).replace('<div data-wall>', `<div data-wall style="--tk-blur: ${blur}px">`))) },
+  parameters: {
+    docs: codeOf<OneArgs>(({ mat, blur }) =>
+      page(oneWall(mat).replace('<div data-wall>', `<div data-wall style="--tk-blur: ${blur}px">`)),
+    ),
+  },
   render: live<OneArgs>((args) => {
-    const made = box({ html: oneWall(args.mat).replace('<div data-wall>', `<div data-wall>${windowsScene(uid())}`), options: { cols: 6 } });
+    const made = box({
+      html: oneWall(args.mat).replace('<div data-wall>', `<div data-wall>${windowsScene(uid())}`),
+      options: { cols: 6 },
+    });
     const apply = ({ mat, blur }: OneArgs) => {
       made.el.style.setProperty('--tk-blur', `${blur}px`);
       for (const node of made.el.querySelectorAll<HTMLElement>('[data-tile]')) node.dataset['mat'] = mat;
     };
     apply(args);
-    return { element: lab({ label: 'One material', stage: [scenic(made.element)] }), update: (_, all) => apply(all), destroy: made.destroy };
+    return {
+      element: lab({ label: 'One material', stage: [scenic(made.element)] }),
+      update: (_, all) => apply(all),
+      destroy: made.destroy,
+    };
   }),
 };
 
 const WINDOWS = wallHtml([
-  tile('a', { size: '4x3', cut: 'br:2x1', tone: 'a', mat: 'window', content: '<div data-in style="color:#fff">window</div>' }),
+  tile('a', {
+    size: '4x3',
+    cut: 'br:2x1',
+    tone: 'a',
+    mat: 'window',
+    content: '<div data-in style="color:#fff">window</div>',
+  }),
   tile('b', { size: '2x1', slot: 'a', tone: 'b' }),
   tile('c', { size: '2x1', tone: 'c' }),
   tile('d', { size: '2x2', tone: 'd', mat: 'window', content: '<div data-in style="color:#fff">window</div>' }),
@@ -96,11 +143,24 @@ const WINDOWS = wallHtml([
 export const Windows: StoryObj = {
   name: 'Windows into one scene',
   parameters: {
-    docs: codeOf(() => pageCode(WINDOWS.replace('<div data-wall>', '<div data-wall>\n  <div data-scene="windows" aria-hidden="true">\n    <div data-depth style="--d: -26; position: absolute; inset: -70px">…</div>\n    <div data-depth style="--d: -54; position: absolute; inset: -70px">…</div>\n    <div data-depth style="--d: -96; position: absolute; inset: -90px">…</div>\n  </div>'), { cols: 6 }, 'scene(el);').replace('import { wall }', 'import { scene, wall }')),
+    docs: codeOf(() =>
+      pageCode(
+        WINDOWS.replace(
+          '<div data-wall>',
+          '<div data-wall>\n  <div data-scene="windows" aria-hidden="true">\n    <div data-depth style="--d: -26; position: absolute; inset: -70px">…</div>\n    <div data-depth style="--d: -54; position: absolute; inset: -70px">…</div>\n    <div data-depth style="--d: -96; position: absolute; inset: -90px">…</div>\n  </div>',
+        ),
+        { cols: 6 },
+        'scene(el);',
+      ).replace('import { wall }', 'import { scene, wall }'),
+    ),
   },
   render: live(() => {
     let stage: { destroy(): void } | undefined;
-    const made = box({ html: WINDOWS.replace('<div data-wall>', `<div data-wall>${windowsScene(uid())}`), options: { cols: 6 }, ready: (api) => (stage = scene(api.element)) });
+    const made = box({
+      html: WINDOWS.replace('<div data-wall>', `<div data-wall>${windowsScene(uid())}`),
+      options: { cols: 6 },
+      ready: (api) => (stage = scene(api.element)),
+    });
     return {
       element: lab({ label: 'Windows', stage: [made.element] }),
       destroy() {
@@ -120,7 +180,11 @@ interface SceneArgs {
   stiff: number;
 }
 
-const LAYERS = [['#1E6062', -16], ['#964A32', -40], ['#8C2F3E', -80]] as const;
+const LAYERS = [
+  ['#1E6062', -16],
+  ['#964A32', -40],
+  ['#8C2F3E', -80],
+] as const;
 const LAYER_CODE = `<section class="stage" style="--tk-deep: DEEP; position: relative">
   <div data-scene>
 ${LAYERS.map(([, d]) => `    <div data-depth style="--d: ${d}">…</div>`).join('\n')}
@@ -140,14 +204,32 @@ export const Scene: StoryObj<SceneArgs> = {
     deep: range('Scene', 'The `--tk-deep` variable: a depth multiplier for all layers.', [0, 3, 0.1], 1),
     stiff: range('Scene', 'Stiffness of the spring that moves the scene after the pointer.', [10, 300, 5], 60),
   },
-  parameters: { docs: codeOf<SceneArgs>(({ deep, stiff }) => LAYER_CODE.replace('DEEP', String(deep)).replace('STIFF', String(stiff))) },
+  parameters: {
+    docs: codeOf<SceneArgs>(({ deep, stiff }) =>
+      LAYER_CODE.replace('DEEP', String(deep)).replace('STIFF', String(stiff)),
+    ),
+  },
   render: live<SceneArgs>((args) => {
     const layers = LAYERS.map(([color, d], i) =>
-      h('div', { 'data-depth': true, style: `--d:${d};position:absolute;left:${10 + i * 24}%;top:${14 + i * 14}%;width:34%;height:48%;border-radius:8px;background:${color};color:#fff;padding:10px;font:400 14px/1.4 var(--lab-mono);inset-inline-end:auto` }, `--d: ${d}`),
+      h(
+        'div',
+        {
+          'data-depth': true,
+          style: `--d:${d};position:absolute;left:${10 + i * 24}%;top:${14 + i * 14}%;width:34%;height:48%;border-radius:8px;background:${color};color:#fff;padding:10px;font:400 14px/1.4 var(--lab-mono);inset-inline-end:auto`,
+        },
+        `--d: ${d}`,
+      ),
     );
-    const root = h('div', { class: 'wk-stage', style: 'position:relative;height:340px;background:#0f4148' }, h('div', { 'data-scene': true, 'aria-hidden': 'true' }, ...layers));
+    const root = h(
+      'div',
+      { class: 'wk-stage', style: 'position:relative;height:340px;background:#0f4148' },
+      h('div', { 'data-scene': true, 'aria-hidden': 'true' }, ...layers),
+    );
     const out = facts();
-    const paint = () => out.set(Object.fromEntries(['--tk-mx', '--tk-my', '--tk-sy'].map((name) => [name, root.style.getPropertyValue(name)])));
+    const paint = () =>
+      out.set(
+        Object.fromEntries(['--tk-mx', '--tk-my', '--tk-sy'].map((name) => [name, root.style.getPropertyValue(name)])),
+      );
     const observer = new MutationObserver(paint);
     let view = scene(root, { stiff: args.stiff });
     const apply = (all: SceneArgs) => root.style.setProperty('--tk-deep', String(all.deep));
@@ -180,12 +262,19 @@ export const Scene: StoryObj<SceneArgs> = {
   },
 };
 
-const CLIP = wallHtml([tile('a', { size: '3x2', mat: 'glass' }), tile('b', { size: '1x1', mat: 'glass' }), tile('c', { size: '1x1', mat: 'glass' })]);
+const CLIP = wallHtml([
+  tile('a', { size: '3x2', mat: 'glass' }),
+  tile('b', { size: '1x1', mat: 'glass' }),
+  tile('c', { size: '1x1', mat: 'glass' }),
+]);
 
 export const Clip: StoryObj = {
   name: 'Rounded scene with glass',
   parameters: {
-    docs: codeOf(() => `<section style="position: relative; border-radius: 40px; overflow: hidden">\n  <div data-scene>…</div>\n  <div data-wall>…</div>\n</section>\n\n<section style="position: relative">\n  <div data-scene style="border-radius: 40px">…</div>\n  <div data-wall>…</div>\n</section>`),
+    docs: codeOf(
+      () =>
+        `<section style="position: relative; border-radius: 40px; overflow: hidden">\n  <div data-scene>…</div>\n  <div data-wall>…</div>\n</section>\n\n<section style="position: relative">\n  <div data-scene style="border-radius: 40px">…</div>\n  <div data-wall>…</div>\n</section>`,
+    ),
   },
   render: live(() => {
     const wrong = box({ html: CLIP, options: { cols: 4 } });
@@ -195,7 +284,17 @@ export const Clip: StoryObj = {
     return {
       element: lab({
         label: 'Rounded scene with glass',
-        stage: [h('div', { class: 'wk-grid' }, figure('Wrong: `border-radius` and `overflow: hidden` on the parent of the wall', scenic(wrong.element, 'border-radius:40px;overflow:hidden')), figure('Right: `border-radius` on the scene itself', good))],
+        stage: [
+          h(
+            'div',
+            { class: 'wk-grid' },
+            figure(
+              'Wrong: `border-radius` and `overflow: hidden` on the parent of the wall',
+              scenic(wrong.element, 'border-radius:40px;overflow:hidden'),
+            ),
+            figure('Right: `border-radius` on the scene itself', good),
+          ),
+        ],
       }),
       destroy() {
         wrong.destroy();

@@ -41,7 +41,11 @@ const meta: Meta<Args> = {
 
 export default meta;
 
-const text = (description: string) => ({ control: 'text' as const, description, table: { category: 'Content', type: { summary: 'string' } } });
+const text = (description: string) => ({
+  control: 'text' as const,
+  description,
+  table: { category: 'Content', type: { summary: 'string' } },
+});
 
 const mounted = <A extends object>(markup: (args: A) => string) =>
   live<A>((args) => {
@@ -54,24 +58,45 @@ const mounted = <A extends object>(markup: (args: A) => string) =>
       stop = start(element);
     };
     paint(args);
-    return { element, update: (changed, all) => void (Object.keys(changed).length && paint(all)), destroy: () => stop() };
+    return {
+      element,
+      update: (changed, all) => void (Object.keys(changed).length && paint(all)),
+      destroy: () => stop(),
+    };
   });
 
 export const Playground: StoryObj<Args> = {
-  args: { label: 'Note', placeholder: 'What is this wall for?', hint: 'People you invite see this note', rows: 3, scale: 'm', maxlength: 120, required: false, readonly: false, disabled: false },
+  args: {
+    label: 'Note',
+    placeholder: 'What is this wall for?',
+    hint: 'People you invite see this note',
+    rows: 3,
+    scale: 'm',
+    maxlength: 120,
+    required: false,
+    readonly: false,
+    disabled: false,
+  },
   argTypes: {
     label: text('Label text. It is always visible.'),
     placeholder: text('An example of a value. It does not replace the label.'),
     hint: text('Help under the textarea.'),
     rows: range('Textarea', '`data-rows`: the smallest height in lines.', [1, 10, 1], 3),
     scale: choice('Textarea', 'Text size and spacing, as in the input.', ['s', 'm', 'l'], 'm'),
-    maxlength: range('Textarea', 'The native `maxlength`. The counter uses it. Zero removes both in this example.', [0, 400, 10], 0),
+    maxlength: range(
+      'Textarea',
+      'The native `maxlength`. The counter uses it. Zero removes both in this example.',
+      [0, 400, 10],
+      0,
+    ),
     required: flag('State', 'The native `required`.', false),
     readonly: flag('State', 'The native `readonly`.', false),
     disabled: flag('State', 'The native `disabled`.', false),
   },
   render: mounted(html),
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } } },
+  parameters: {
+    docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } },
+  },
   play: async ({ canvasElement, args, step }) => {
     if (args.readonly || args.disabled || args.maxlength !== 120) return;
     const area = within(canvasElement).getByLabelText<HTMLTextAreaElement>(args.label);

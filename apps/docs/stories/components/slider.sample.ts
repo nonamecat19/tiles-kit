@@ -10,6 +10,8 @@ export const sample = (): string => {
 };
 
 export const start = (root: HTMLElement): (() => void) => {
-  const all = [...root.querySelectorAll<HTMLInputElement>('[data-tk="slider"]')].map((el, i) => slider(el, i ? {} : { format: (v) => `${v} %` }));
+  const all = [...root.querySelectorAll<HTMLInputElement>('[data-tk="slider"]')].map((el, i) =>
+    slider(el, i ? {} : { format: (v) => `${v} %` }),
+  );
   return () => all.forEach((s) => s.destroy());
 };

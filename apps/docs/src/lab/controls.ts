@@ -17,7 +17,15 @@ export interface SliderOptions {
   onInput?: (value: number) => void;
 }
 
-export function slider({ label, value, min, max, step = 1, unit = '', onInput }: SliderOptions): Field<number> & { limit(min: number, max: number): void } {
+export function slider({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  unit = '',
+  onInput,
+}: SliderOptions): Field<number> & { limit(min: number, max: number): void } {
   const id = uid('slider');
   const input = h('input', { type: 'range', id, min, max, step });
   const output = h('output', { for: id });
@@ -78,7 +86,15 @@ export function segment<T extends string>({ label, value, options, onChange }: S
   };
 }
 
-export function toggle({ label, value, onChange }: { label: string; value: boolean; onChange?: (value: boolean) => void }): Field<boolean> {
+export function toggle({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  onChange?: (value: boolean) => void;
+}): Field<boolean> {
   const input = h('input', { type: 'checkbox', role: 'switch' });
   input.checked = value;
   input.addEventListener('change', () => onChange?.(input.checked));
@@ -99,7 +115,14 @@ export interface TextOptions {
 
 export function textField({ label, value, placeholder, hideLabel, onInput }: TextOptions): Field<string> {
   const id = uid('text');
-  const input = h('input', { type: 'text', id, placeholder, spellcheck: 'false', autocomplete: 'off', 'aria-label': hideLabel ? label : null });
+  const input = h('input', {
+    type: 'text',
+    id,
+    placeholder,
+    spellcheck: 'false',
+    autocomplete: 'off',
+    'aria-label': hideLabel ? label : null,
+  });
   input.value = value;
   input.addEventListener('input', () => onInput?.(input.value));
   return {

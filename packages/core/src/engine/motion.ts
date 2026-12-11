@@ -70,7 +70,8 @@ export interface MotionState {
   moving: boolean;
 }
 
-export type DragAction = { type: 'resize'; id: string; w: number; h: number } | { type: 'reorder'; id: string; to: string };
+export type DragAction =
+  { type: 'resize'; id: string; w: number; h: number } | { type: 'reorder'; id: string; to: string };
 
 export interface FrameSet {
   frames: Frame[];
@@ -193,7 +194,14 @@ function createTile(target: Target): MotionTile {
   };
 }
 
-export function retarget(state: MotionState, plan: Plan, motion: MotionSettings, jump = false, shift = 0, ride = false): void {
+export function retarget(
+  state: MotionState,
+  plan: Plan,
+  motion: MotionSettings,
+  jump = false,
+  shift = 0,
+  ride = false,
+): void {
   const old = state.tiles;
   const fresh: string[] = [];
   const riding = new Set<string>();
@@ -282,8 +290,8 @@ export function retarget(state: MotionState, plan: Plan, motion: MotionSettings,
   });
 
   if (jump) state.rest = 0;
-  state.moving = state.tiles.some(
-    (t) => [...t.e, ...t.rel, ...t.r, ...t.c[0]!, ...t.c[1]!, ...t.c[2]!, ...t.c[3]!, t.m, t.s, t.rx, t.ry].some(awake),
+  state.moving = state.tiles.some((t) =>
+    [...t.e, ...t.rel, ...t.r, ...t.c[0]!, ...t.c[1]!, ...t.c[2]!, ...t.c[3]!, t.m, t.s, t.rx, t.ry].some(awake),
   );
 }
 
@@ -465,8 +473,21 @@ export function pickUp(state: MotionState, id: string, x: number, y: number, gri
   if (!tile) return null;
   const [l, t, r, b] = tile.e as [Spring, Spring, Spring, Spring];
   state.drag = {
-    id: tile.id, size: grip, live: false, startX: x, startY: y, x, y, px: x, py: y,
-    l: l.x, t: t.x, W: r.x - l.x, H: b.x - t.x, at: null, asked: [tile.span[0], tile.span[1]],
+    id: tile.id,
+    size: grip,
+    live: false,
+    startX: x,
+    startY: y,
+    x,
+    y,
+    px: x,
+    py: y,
+    l: l.x,
+    t: t.x,
+    W: r.x - l.x,
+    H: b.x - t.x,
+    at: null,
+    asked: [tile.span[0], tile.span[1]],
   };
   touch(state, tile.id);
   return tile.id;

@@ -26,7 +26,10 @@ export interface Settings {
   ring: number;
 }
 
-export type MotionSettings = Pick<Settings, 'corner' | 'stiff' | 'damp' | 'stretch' | 'travel' | 'quant' | 'tilt' | 'ring'>;
+export type MotionSettings = Pick<
+  Settings,
+  'corner' | 'stiff' | 'damp' | 'stretch' | 'travel' | 'quant' | 'tilt' | 'ring'
+>;
 
 export const DEFAULTS: Readonly<Settings> = {
   gap: 12,
@@ -56,6 +59,11 @@ export const BREAKS: Readonly<Record<number, number>> = { 0: 4, 560: 6, 740: 8, 
 export const resolveSettings = (partial: Partial<Settings> = {}): Settings => ({ ...DEFAULTS, ...partial });
 
 export function columnsFor(width: number, breaks: Readonly<Record<number, number>> = BREAKS): number {
-  const from = Math.max(0, ...Object.keys(breaks).map(Number).filter((n) => n <= width));
+  const from = Math.max(
+    0,
+    ...Object.keys(breaks)
+      .map(Number)
+      .filter((n) => n <= width),
+  );
   return breaks[from] || 4;
 }

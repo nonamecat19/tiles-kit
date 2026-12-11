@@ -2,9 +2,14 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { PRESETS, launch, lowContrast, open } from './browser.helpers';
 
-const STYLE = '<style>.tile,.page{position:relative;width:420px;padding:22px;margin:10px 0}.tile{border-radius:20px;background:var(--tk-body);color:var(--tk-ink)}.row{display:flex;gap:24px;align-items:center;margin-bottom:16px}*,*::before,*::after{transition:none!important}</style>';
+const STYLE =
+  '<style>.tile,.page{position:relative;width:420px;padding:22px;margin:10px 0}.tile{border-radius:20px;background:var(--tk-body);color:var(--tk-ink)}.row{display:flex;gap:24px;align-items:center;margin-bottom:16px}*,*::before,*::after{transition:none!important}</style>';
 const places = (make: (where: string) => string) =>
-  STYLE + `<div class="page">${make('page')}</div>` + ['a', 'b', 'c', 'd'].map((t) => `<div class="tile" data-tk="surface" data-tone="${t}">${make(`tile ${t}`)}</div>`).join('');
+  STYLE +
+  `<div class="page">${make('page')}</div>` +
+  ['a', 'b', 'c', 'd']
+    .map((t) => `<div class="tile" data-tk="surface" data-tone="${t}">${make(`tile ${t}`)}</div>`)
+    .join('');
 
 const words = places(
   (w) => `<fieldset data-tk="choices"><legend><span data-text="${w} legend">Rooms</span></legend>
@@ -14,14 +19,25 @@ const words = places(
 );
 
 const shapes = places(
-  (w) => `<div class="row">${['checkbox', 'radio', 'switch']
-    .flatMap((kind) => ['off', 'on', ...(kind === 'checkbox' ? ['mixed'] : [])].map((state) => `<input aria-label="${kind}" type="${kind === 'radio' ? 'radio' : 'checkbox'}" data-tk="${kind}" data-shape="${w} ${kind} ${state}"${state === 'on' ? ' checked' : ''}>`))
-    .join('')}</div>`,
+  (w) =>
+    `<div class="row">${['checkbox', 'radio', 'switch']
+      .flatMap((kind) =>
+        ['off', 'on', ...(kind === 'checkbox' ? ['mixed'] : [])].map(
+          (state) =>
+            `<input aria-label="${kind}" type="${kind === 'radio' ? 'radio' : 'checkbox'}" data-tk="${kind}" data-shape="${w} ${kind} ${state}"${state === 'on' ? ' checked' : ''}>`,
+        ),
+      )
+      .join('')}</div>`,
 );
 
 const PARTS = [
   ['body', '[data-shape]{opacity:0!important}', 0.1, '1'],
-  ['mark', '[data-shape]:not([data-tk=switch])::before{visibility:hidden}', 0.06, `!e.matches('[data-tk=switch]') && (e.checked || e.indeterminate)`],
+  [
+    'mark',
+    '[data-shape]:not([data-tk=switch])::before{visibility:hidden}',
+    0.06,
+    `!e.matches('[data-tk=switch]') && (e.checked || e.indeterminate)`,
+  ],
   ['thumb', '[data-tk=switch]::after{visibility:hidden}', 0.04, `e.matches('[data-tk=switch]')`],
 ] as const;
 

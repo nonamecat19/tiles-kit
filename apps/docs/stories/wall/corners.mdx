@@ -12,13 +12,13 @@ The wall draws each tile as one outline. A corner at the edge of the wall or at 
 <Canvas of={Stories.Corners} />
 <Controls of={Stories.Corners} />
 
-| Setting | What it sets |
-| --- | --- |
-| `r` | Radius of the outer corners. Not larger than half of the shorter side of a cell |
-| `gap` | Distance between tiles, and also the width of the seam around a guest |
-| `corner` | Corner shape |
-| `joint` | Radius of the corners next to a neighbor |
-| `ring` | Rim thickness. `--tk-rim` sets the rim color, without it the rim is not visible |
+| Setting  | What it sets                                                                    |
+| -------- | ------------------------------------------------------------------------------- |
+| `r`      | Radius of the outer corners. Not larger than half of the shorter side of a cell |
+| `gap`    | Distance between tiles, and also the width of the seam around a guest           |
+| `corner` | Corner shape                                                                    |
+| `joint`  | Radius of the corners next to a neighbor                                        |
+| `ring`   | Rim thickness. `--tk-rim` sets the rim color, without it the rim is not visible |
 
 The concave corner of a cut is larger than the corner of the guest by the width of the seam. This keeps the seam equally wide on straight parts and on turns. The number is in `info().concave`.
 

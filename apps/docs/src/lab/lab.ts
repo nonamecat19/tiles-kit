@@ -33,7 +33,9 @@ interface Entry {
 
 const entries = new WeakMap<Element, Entry>();
 
-export function live<A extends object>(mount: (args: A, context: StoryContext<A>) => Mounted<A>): (args: A, context: StoryContext<A>) => HTMLElement {
+export function live<A extends object>(
+  mount: (args: A, context: StoryContext<A>) => Mounted<A>,
+): (args: A, context: StoryContext<A>) => HTMLElement {
   return (args, context) => {
     const key = context.canvasElement as Element;
     const known = entries.get(key);
@@ -41,7 +43,9 @@ export function live<A extends object>(mount: (args: A, context: StoryContext<A>
     if (known && known.id !== context.id) unmount(key, known.id);
     else if (known) {
       const before = known.args as A;
-      const changed = Object.fromEntries(Object.entries(args).filter(([name, value]) => !Object.is(before[name as keyof A], value))) as Partial<A>;
+      const changed = Object.fromEntries(
+        Object.entries(args).filter(([name, value]) => !Object.is(before[name as keyof A], value)),
+      ) as Partial<A>;
       known.args = { ...args };
       const moved = known.globals !== globals;
       known.globals = globals;

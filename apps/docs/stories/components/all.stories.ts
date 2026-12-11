@@ -70,7 +70,9 @@ const meta: Meta<Args> = {
   id: 'components-all',
   tags: ['!autodocs'],
   args: { place: 'c' },
-  argTypes: { place: choice('Place', 'Tile tone behind the components, or the page itself.', ['a', 'b', 'c', 'd', 'page']) },
+  argTypes: {
+    place: choice('Place', 'Tile tone behind the components, or the page itself.', ['a', 'b', 'c', 'd', 'page']),
+  },
 };
 
 export default meta;

@@ -1,7 +1,14 @@
 import { cloneElement, createContext, use, useId, useMemo, useRef } from 'react';
 import type { ComponentProps, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
 import { dialog, notifications, tooltip } from '@tiles-kit/components';
-import type { Dialog as DialogApi, NotificationHandle, NotificationMessage, Notifications as NotificationsApi, NotificationsOptions, Tooltip as TooltipApi } from '@tiles-kit/components';
+import type {
+  Dialog as DialogApi,
+  NotificationHandle,
+  NotificationMessage,
+  Notifications as NotificationsApi,
+  NotificationsOptions,
+  Tooltip as TooltipApi,
+} from '@tiles-kit/components';
 import { Button } from './controls';
 import type { ButtonProps } from './controls';
 import type { Scale, Tone } from './theme';
@@ -22,7 +29,21 @@ export interface DialogProps extends Omit<ComponentProps<'dialog'>, 'open' | 'ti
   api?: Ref<DialogApi> | undefined;
 }
 
-export function Dialog({ open, onClose, title, actions, tone = 'c', scale, dismiss = true, form = true, onSubmit, api: outer, ref, children, ...rest }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  actions,
+  tone = 'c',
+  scale,
+  dismiss = true,
+  form = true,
+  onSubmit,
+  api: outer,
+  ref,
+  children,
+  ...rest
+}: DialogProps) {
   const id = useId();
   const [node, attach] = useNode<HTMLDialogElement>(ref);
   const api = useRef<DialogApi | null>(null);
@@ -33,12 +54,20 @@ export function Dialog({ open, onClose, title, actions, tone = 'c', scale, dismi
     const off = new AbortController();
     const created = dialog(el, { dismiss });
     api.current = created;
-    el.addEventListener('close', (event) => {
-      if (event.target === el && latest.current.open) latest.current.onClose(el.returnValue);
-    }, { signal: off.signal });
-    el.addEventListener('submit', (event) => {
-      if ((event.target as Element).parentElement === el) latest.current.onSubmit?.(event);
-    }, { signal: off.signal, capture: true });
+    el.addEventListener(
+      'close',
+      (event) => {
+        if (event.target === el && latest.current.open) latest.current.onClose(el.returnValue);
+      },
+      { signal: off.signal },
+    );
+    el.addEventListener(
+      'submit',
+      (event) => {
+        if ((event.target as Element).parentElement === el) latest.current.onSubmit?.(event);
+      },
+      { signal: off.signal, capture: true },
+    );
     return () => {
       off.abort();
       created.destroy();
@@ -71,7 +100,14 @@ export function Dialog({ open, onClose, title, actions, tone = 'c', scale, dismi
   );
   return (
     <DialogContext value={close}>
-      <dialog aria-labelledby={title != null && !rest['aria-label'] ? `${id}-title` : undefined} {...rest} data-tk="dialog" data-tone={tone} data-scale={scale} ref={attach}>
+      <dialog
+        aria-labelledby={title != null && !rest['aria-label'] ? `${id}-title` : undefined}
+        {...rest}
+        data-tk="dialog"
+        data-tone={tone}
+        data-scale={scale}
+        ref={attach}
+      >
         {form ? (
           <form method="dialog" data-part="panel">
             {inside}
@@ -136,7 +172,16 @@ export function Tooltip({ text, children, label = false, side, tone, delay, ref,
   return (
     <>
       {cloneElement(children, { [name]: [children.props[name], id].filter(Boolean).join(' ') })}
-      <span {...rest} id={id} data-tk="tooltip" data-side={side} data-tone={tone} role="tooltip" popover="manual" ref={attach}>
+      <span
+        {...rest}
+        id={id}
+        data-tk="tooltip"
+        data-side={side}
+        data-tone={tone}
+        role="tooltip"
+        popover="manual"
+        ref={attach}
+      >
         {text}
       </span>
     </>
@@ -166,7 +211,8 @@ export function Notifications({ children, ...options }: NotificationsProps) {
   const notify = useMemo<Notify>(() => {
     const get = () => {
       if (api.current) return api.current;
-      if (!node.current) throw new Error('tiles-kit: show notifications from an event handler or an effect, not while rendering');
+      if (!node.current)
+        throw new Error('tiles-kit: show notifications from an event handler or an effect, not while rendering');
       const root = node.current.closest<HTMLElement>('[data-theme]') ?? node.current.ownerDocument.body;
       return (api.current = notifications({ ...latest.current, root }));
     };

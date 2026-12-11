@@ -48,7 +48,15 @@ export const Motion: StoryObj<Args> = {
     return {
       element: lab({
         label: 'Motion settings',
-        stage: [h('div', { class: 'lab-row' }, button('Shuffle', () => move(shuffle)), button('Move the first three', () => move((api) => turn(api)), true)), made.element],
+        stage: [
+          h(
+            'div',
+            { class: 'lab-row' },
+            button('Shuffle', () => move(shuffle)),
+            button('Move the first three', () => move((api) => turn(api)), true),
+          ),
+          made.element,
+        ],
         output: [out.element],
       }),
       update: made.set,
@@ -60,7 +68,8 @@ export const Motion: StoryObj<Args> = {
     let rests = 0;
     el.addEventListener('tk-rest', () => rests++);
     turn(api);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) await waitFor(() => expect(rests).toBe(1), { timeout: 8000 });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      await waitFor(() => expect(rests).toBe(1), { timeout: 8000 });
     await settled(el);
   },
 };
@@ -76,7 +85,11 @@ function together(all: readonly Box[]): (action: 'shuffle' | 'turn') => void {
   };
 }
 
-const slowed = (options: WallOptions): WallOptions => ({ ...options, stiff: (options.stiff ?? 180) / 16, stagger: (options.stagger ?? 0) * 4 });
+const slowed = (options: WallOptions): WallOptions => ({
+  ...options,
+  stiff: (options.stiff ?? 180) / 16,
+  stagger: (options.stagger ?? 0) * 4,
+});
 
 const COMPARE: readonly (readonly [string, WallOptions])[] = [
   ['`damp: 1`, no oscillation', { damp: 1, stretch: 0 }],
@@ -87,20 +100,40 @@ const COMPARE: readonly (readonly [string, WallOptions])[] = [
 
 export const Compare: StoryObj = {
   name: 'Slow motion comparison',
-  parameters: { docs: codeOf(() => COMPARE.map(([, options]) => `<div data-wall ${Object.entries(options).map(([key, value]) => `data-${key}="${value}"`).join(' ')}>…</div>`).join('\n')) },
+  parameters: {
+    docs: codeOf(() =>
+      COMPARE.map(
+        ([, options]) =>
+          `<div data-wall ${Object.entries(options)
+            .map(([key, value]) => `data-${key}="${value}"`)
+            .join(' ')}>…</div>`,
+      ).join('\n'),
+    ),
+  },
   render: live(() => {
-    const all = COMPARE.map(([caption, options]) => ({ caption, options, made: box({ html: WALL, options: { cols: 6, r: 14, gap: 8, ...slowed(options) } }) }));
+    const all = COMPARE.map(([caption, options]) => ({
+      caption,
+      options,
+      made: box({ html: WALL, options: { cols: 6, r: 14, gap: 8, ...slowed(options) } }),
+    }));
     const play = together(all.map(({ made }) => made));
     const slow = toggle({
       label: 'Four times slower',
       value: true,
-      onChange: (on) => all.forEach(({ made, options }) => made.set(on ? slowed(options) : { stiff: 180, stagger: 0, ...options })),
+      onChange: (on) =>
+        all.forEach(({ made, options }) => made.set(on ? slowed(options) : { stiff: 180, stagger: 0, ...options })),
     });
     return {
       element: lab({
         label: 'Motion comparison',
         stage: [
-          h('div', { class: 'lab-row' }, button('Shuffle all', () => play('shuffle')), button('Move the first three', () => play('turn'), true), slow.element),
+          h(
+            'div',
+            { class: 'lab-row' },
+            button('Shuffle all', () => play('shuffle')),
+            button('Move the first three', () => play('turn'), true),
+            slow.element,
+          ),
           h('div', { class: 'wk-grid wk-small' }, ...all.map(({ caption, made }) => figure(caption, made.element))),
         ],
       }),
@@ -113,16 +146,32 @@ export const Travel: StoryObj<Pick<WallOptions, 'stiff' | 'quant'>> = {
   name: 'Travel: glide, lift, fold',
   args: { stiff: 90, quant: 0 },
   argTypes: pickArgTypes('stiff', 'quant'),
-  parameters: { docs: codeOf(() => ['glide', 'lift', 'fold'].map((name) => `<div data-wall data-travel="${name}">…</div>`).join('\n')) },
+  parameters: {
+    docs: codeOf(() =>
+      ['glide', 'lift', 'fold'].map((name) => `<div data-wall data-travel="${name}">…</div>`).join('\n'),
+    ),
+  },
   render: live<Pick<WallOptions, 'stiff' | 'quant'>>((args) => {
-    const all = (['glide', 'lift', 'fold'] as const).map((travel) => ({ travel, made: box({ html: WALL, options: { cols: 6, r: 14, gap: 8, travel, ...args } }) }));
+    const all = (['glide', 'lift', 'fold'] as const).map((travel) => ({
+      travel,
+      made: box({ html: WALL, options: { cols: 6, r: 14, gap: 8, travel, ...args } }),
+    }));
     const play = together(all.map(({ made }) => made));
     return {
       element: lab({
         label: 'Travel',
         stage: [
-          h('div', { class: 'lab-row' }, button('Shuffle all', () => play('shuffle')), button('Move the first three', () => play('turn'), true)),
-          h('div', { class: 'wk-grid wk-small' }, ...all.map(({ travel, made }) => figure(`\`${travel}\``, made.element))),
+          h(
+            'div',
+            { class: 'lab-row' },
+            button('Shuffle all', () => play('shuffle')),
+            button('Move the first three', () => play('turn'), true),
+          ),
+          h(
+            'div',
+            { class: 'wk-grid wk-small' },
+            ...all.map(({ travel, made }) => figure(`\`${travel}\``, made.element)),
+          ),
         ],
       }),
       update: (changed) => all.forEach(({ made }) => made.set(changed)),
@@ -137,12 +186,27 @@ export const Reduced: StoryObj = {
   render: live(() => {
     const query = matchMedia('(prefers-reduced-motion: reduce)');
     const out = facts();
-    const paint = () => out.set({ 'prefers-reduced-motion': query.matches ? 'reduce' : 'no-preference', behavior: query.matches ? 'tiles take their places at once' : 'tiles move' });
+    const paint = () =>
+      out.set({
+        'prefers-reduced-motion': query.matches ? 'reduce' : 'no-preference',
+        behavior: query.matches ? 'tiles take their places at once' : 'tiles move',
+      });
     const made = box({ html: WALL, options: { cols: 6 } });
     query.addEventListener('change', paint);
     paint();
     return {
-      element: lab({ label: 'Reduced motion', stage: [h('div', { class: 'lab-row' }, button('Shuffle', () => made.run(shuffle))), made.element], output: [out.element] }),
+      element: lab({
+        label: 'Reduced motion',
+        stage: [
+          h(
+            'div',
+            { class: 'lab-row' },
+            button('Shuffle', () => made.run(shuffle)),
+          ),
+          made.element,
+        ],
+        output: [out.element],
+      }),
       destroy() {
         query.removeEventListener('change', paint);
         made.destroy();

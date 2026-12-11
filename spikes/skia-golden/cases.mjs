@@ -1,4 +1,23 @@
-import { B, K, T, clipped, color, conic, cssMatrix, dropShadow, evenOdd, filters, layer, linear, paint, pattern, radial, record, shape, svgPath } from './skia.mjs';
+import {
+  B,
+  K,
+  T,
+  clipped,
+  color,
+  conic,
+  cssMatrix,
+  dropShadow,
+  evenOdd,
+  filters,
+  layer,
+  linear,
+  paint,
+  pattern,
+  radial,
+  record,
+  shape,
+  svgPath,
+} from './skia.mjs';
 
 const X = 40;
 const Y = 40;
@@ -8,7 +27,10 @@ const s = shape(tile);
 const P = svgPath(s.path);
 const RECT = K.XYWHRect(0, 0, w, h);
 
-const box = (body, { ring = '', rim = '', filter = '', behind = '', path = s.path, x = X, y = Y, bw = w, bh = h } = {}) =>
+const box = (
+  body,
+  { ring = '', rim = '', filter = '', behind = '', path = s.path, x = X, y = Y, bw = w, bh = h } = {},
+) =>
   `<div style="position:absolute;left:0;top:0;width:${bw}px;height:${bh}px;transform:translate3d(${x}px,${y}px,0);isolation:isolate;filter:${filter || 'none'}">` +
   `<div style="position:absolute;inset:0;clip-path:path('${path}');background:${body};${behind ? `backdrop-filter:${behind}` : ''}"></div>` +
   (ring ? `<div style="position:absolute;inset:0;clip-path:path(evenodd,'${ring}');background:${rim}"></div>` : '') +
@@ -22,7 +44,7 @@ const at = (draw) => (c) => {
 };
 const fills = (...shaders) => ({
   'clipPath + drawRect': at((c) => clipped(c, P, () => shaders.forEach((f) => c.drawRect(RECT, paint(f))))),
-  'drawPath': at((c) => shaders.forEach((f) => c.drawPath(P, paint(f)))),
+  drawPath: at((c) => shaders.forEach((f) => c.drawPath(P, paint(f)))),
 });
 const one = (name, ground, css, ...shaders) => ({ name, ground, html: box(css), draw: fills(...shaders) });
 
@@ -33,7 +55,8 @@ const shadowed = (name, ground, body, list) => {
   const css = list.map(([x, y, b, c]) => `drop-shadow(${x}px ${y}px ${b}px ${c})`).join(' ');
   const draw = (k) => at((c) => layer(c, dropShadow(list, k), () => c.drawPath(P, paint(body))));
   const out = { 'sigma = blur': draw(1), 'sigma = blur / 2': draw(0.5) };
-  if (list.length === 1) out['filter on the path paint, sigma = blur'] = at((c) => c.drawPath(P, paint(body, dropShadow(list, 1))));
+  if (list.length === 1)
+    out['filter on the path paint, sigma = blur'] = at((c) => c.drawPath(P, paint(body, dropShadow(list, 1))));
   return { name, ground, html: box(body, { filter: css }), draw: out };
 };
 
@@ -99,39 +122,136 @@ const wall = (c, draw) => {
   c.restore();
 };
 
-const dots = pattern(5, 5, (c) => c.drawRect(K.XYWHRect(0, 0, 5, 5), paint(radial(2.5, 2.5, 1.5, 1.5, [['#151614', 0, 1 / 1.5], ['transparent', 1]]))));
+const dots = pattern(5, 5, (c) =>
+  c.drawRect(
+    K.XYWHRect(0, 0, 5, 5),
+    paint(
+      radial(2.5, 2.5, 1.5, 1.5, [
+        ['#151614', 0, 1 / 1.5],
+        ['transparent', 1],
+      ]),
+    ),
+  ),
+);
 const dash = (angle, bw, bh) =>
-  linear(angle, [['#DCE2E4', '0px', '6px'], ['transparent', '6px', '12px']], { w: bw, h: bh, period: 12 });
-const punch = (x) => radial(x, h / 2, 9.5, 9.5, [['#DCE2E4', 0, 9 / 9.5], ['transparent', 1]]);
+  linear(
+    angle,
+    [
+      ['#DCE2E4', '0px', '6px'],
+      ['transparent', '6px', '12px'],
+    ],
+    { w: bw, h: bh, period: 12 },
+  );
+const punch = (x) =>
+  radial(x, h / 2, 9.5, 9.5, [
+    ['#DCE2E4', 0, 9 / 9.5],
+    ['transparent', 1],
+  ]);
 
 const oklch = [
-  ['oklch(.36 .1 202.4)', 'tone a'], ['oklch(.74 .135 202.4)', 'tone b'], ['oklch(.62 .19 352.4)', 'hot'],
-  ['oklch(.74 .135 40)', 'tone b, hue 40'], ['oklch(.62 .19 140)', 'hot, hue 140'], ['oklch(.62 .19 264)', 'hot, hue 264'],
+  ['oklch(.36 .1 202.4)', 'tone a'],
+  ['oklch(.74 .135 202.4)', 'tone b'],
+  ['oklch(.62 .19 352.4)', 'hot'],
+  ['oklch(.74 .135 40)', 'tone b, hue 40'],
+  ['oklch(.62 .19 140)', 'hot, hue 140'],
+  ['oklch(.62 .19 264)', 'hot, hue 264'],
 ];
 
 export const cases = [
   one('solid', '#D5DCD8', '#10201A', '#10201A'),
-  one('linear 165deg (porcelain c)', '#E4E8EB', 'linear-gradient(165deg,#FCFDFD,#E9EDF0)', linear(165, [['#FCFDFD'], ['#E9EDF0']], tile)),
-  one('linear 170deg, 3 stops (porcelain a)', '#E4E8EB', 'linear-gradient(170deg,#C9D1D8,#DDE3E7 34%,#E3E8EC)', linear(170, [['#C9D1D8'], ['#DDE3E7', 0.34], ['#E3E8EC']], tile)),
-  one('linear hard stops over solid (flaps split)', '#C5C9C8',
+  one(
+    'linear 165deg (porcelain c)',
+    '#E4E8EB',
+    'linear-gradient(165deg,#FCFDFD,#E9EDF0)',
+    linear(165, [['#FCFDFD'], ['#E9EDF0']], tile),
+  ),
+  one(
+    'linear 170deg, 3 stops (porcelain a)',
+    '#E4E8EB',
+    'linear-gradient(170deg,#C9D1D8,#DDE3E7 34%,#E3E8EC)',
+    linear(170, [['#C9D1D8'], ['#DDE3E7', 0.34], ['#E3E8EC']], tile),
+  ),
+  one(
+    'linear hard stops over solid (flaps split)',
+    '#C5C9C8',
     'linear-gradient(transparent calc(50% - 1px),rgba(0,0,0,.75) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(rgba(255,255,255,.07),rgba(0,0,0,.16) 50%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0)),#1B1D1E',
     '#1B1D1E',
-    linear(180, [['rgba(255,255,255,.07)'], ['rgba(0,0,0,.16)', 0.5], ['rgba(255,255,255,.08)', 0.5], ['rgba(255,255,255,0)']], tile),
-    linear(180, [['transparent', '99px'], ['rgba(0,0,0,.75)', '99px', '101px'], ['transparent', '101px']], tile)),
-  one('radial % ellipse (silicone a)', '#D8DED6', 'radial-gradient(130% 130% at 30% 0,#55634B,#414D39)', radial(0.3 * w, 0, 1.3 * w, 1.3 * h, [['#55634B'], ['#414D39']])),
-  one('radial % 3 stops (remote slot c)', '#CFD1CC', 'radial-gradient(120% 120% at 34% 20%,#E9785B,#CC4A2D 52%,#A4341B)', radial(0.34 * w, 0.2 * h, 1.2 * w, 1.2 * h, [['#E9785B'], ['#CC4A2D', 0.52], ['#A4341B']])),
-  one('radial px circle, alpha', '#8090A0', RIM, radial(0.2 * w, 0, 320, 320, [['#fff'], ['rgba(255,255,255,.35)', 0.7]])),
-  one('conic 210deg at 78% 112% (pearl a)', '#E9E8EE', `conic-gradient(from 210deg at 78% 112%,${PEARL.join()})`, conic(210, 0.78 * w, 1.12 * h, PEARL.map((c) => [c]))),
-  one('conic, live rotation 247.3deg', '#E9E8EE', `conic-gradient(from 247.3deg at 78% 112%,${PEARL.join()})`, conic(247.3, 0.78 * w, 1.12 * h, PEARL.map((c) => [c]))),
-  one('premultiplied: white to transparent', '#2348C6', 'linear-gradient(165deg,rgba(255,255,255,.65),transparent 45%)', linear(165, [['rgba(255,255,255,.65)'], ['transparent', 0.45]], tile)),
+    linear(
+      180,
+      [['rgba(255,255,255,.07)'], ['rgba(0,0,0,.16)', 0.5], ['rgba(255,255,255,.08)', 0.5], ['rgba(255,255,255,0)']],
+      tile,
+    ),
+    linear(
+      180,
+      [
+        ['transparent', '99px'],
+        ['rgba(0,0,0,.75)', '99px', '101px'],
+        ['transparent', '101px'],
+      ],
+      tile,
+    ),
+  ),
+  one(
+    'radial % ellipse (silicone a)',
+    '#D8DED6',
+    'radial-gradient(130% 130% at 30% 0,#55634B,#414D39)',
+    radial(0.3 * w, 0, 1.3 * w, 1.3 * h, [['#55634B'], ['#414D39']]),
+  ),
+  one(
+    'radial % 3 stops (remote slot c)',
+    '#CFD1CC',
+    'radial-gradient(120% 120% at 34% 20%,#E9785B,#CC4A2D 52%,#A4341B)',
+    radial(0.34 * w, 0.2 * h, 1.2 * w, 1.2 * h, [['#E9785B'], ['#CC4A2D', 0.52], ['#A4341B']]),
+  ),
+  one(
+    'radial px circle, alpha',
+    '#8090A0',
+    RIM,
+    radial(0.2 * w, 0, 320, 320, [['#fff'], ['rgba(255,255,255,.35)', 0.7]]),
+  ),
+  one(
+    'conic 210deg at 78% 112% (pearl a)',
+    '#E9E8EE',
+    `conic-gradient(from 210deg at 78% 112%,${PEARL.join()})`,
+    conic(
+      210,
+      0.78 * w,
+      1.12 * h,
+      PEARL.map((c) => [c]),
+    ),
+  ),
+  one(
+    'conic, live rotation 247.3deg',
+    '#E9E8EE',
+    `conic-gradient(from 247.3deg at 78% 112%,${PEARL.join()})`,
+    conic(
+      247.3,
+      0.78 * w,
+      1.12 * h,
+      PEARL.map((c) => [c]),
+    ),
+  ),
+  one(
+    'premultiplied: white to transparent',
+    '#2348C6',
+    'linear-gradient(165deg,rgba(255,255,255,.65),transparent 45%)',
+    linear(165, [['rgba(255,255,255,.65)'], ['transparent', 0.45]], tile),
+  ),
   {
-    ...one('CONTROL: same, unpremultiplied', '#2348C6', 'linear-gradient(165deg,rgba(255,255,255,.65),transparent 45%)', linear(165, [['rgba(255,255,255,.65)'], ['transparent', 0.45]], { ...tile, flags: 0 })),
+    ...one(
+      'CONTROL: same, unpremultiplied',
+      '#2348C6',
+      'linear-gradient(165deg,rgba(255,255,255,.65),transparent 45%)',
+      linear(165, [['rgba(255,255,255,.65)'], ['transparent', 0.45]], { ...tile, flags: 0 }),
+    ),
     control: true,
   },
   {
     name: 'repeating + position/size + punch (tickets slot)',
     ground: '#DCE2E4',
-    html: box('repeating-linear-gradient(90deg,#DCE2E4 0 6px,transparent 6px 12px) 0 0/100% 3px no-repeat,repeating-linear-gradient(0deg,#DCE2E4 0 6px,transparent 6px 12px) 0 0/3px 100% no-repeat,radial-gradient(circle at 0 50%,#DCE2E4 0 9px,transparent 9.5px),radial-gradient(circle at 100% 50%,#DCE2E4 0 9px,transparent 9.5px),#23345A'),
+    html: box(
+      'repeating-linear-gradient(90deg,#DCE2E4 0 6px,transparent 6px 12px) 0 0/100% 3px no-repeat,repeating-linear-gradient(0deg,#DCE2E4 0 6px,transparent 6px 12px) 0 0/3px 100% no-repeat,radial-gradient(circle at 0 50%,#DCE2E4 0 9px,transparent 9.5px),radial-gradient(circle at 100% 50%,#DCE2E4 0 9px,transparent 9.5px),#23345A',
+    ),
     draw: {
       'one drawRect per layer, Repeat linear': at((c) =>
         clipped(c, P, () => {
@@ -140,25 +260,36 @@ export const cases = [
           c.drawRect(RECT, paint(punch(0)));
           c.drawRect(K.XYWHRect(0, 0, 3, h), paint(dash(0, 3, h)));
           c.drawRect(K.XYWHRect(0, 0, w, 3), paint(dash(90, w, 3)));
-        })),
+        }),
+      ),
     },
   },
   {
     name: 'dot raster 5px (paper d)',
     ground: '#D3D4CF',
-    html: box('linear-gradient(100deg,#E8E9E4 74%,transparent),radial-gradient(circle,#151614 0 1px,transparent 1.5px) 0 0/5px 5px,#E8E9E4'),
+    html: box(
+      'linear-gradient(100deg,#E8E9E4 74%,transparent),radial-gradient(circle,#151614 0 1px,transparent 1.5px) 0 0/5px 5px,#E8E9E4',
+    ),
     draw: {
       'picture shader, Repeat': at((c) =>
         clipped(c, P, () => {
           c.drawRect(RECT, paint('#E8E9E4'));
           c.drawRect(RECT, paint(dots));
           c.drawRect(RECT, paint(linear(100, [['#E8E9E4', 0.74], ['transparent']], tile)));
-        })),
+        }),
+      ),
     },
   },
   shadowed('drop-shadow 0 10 14 (pearl)', '#E9E8EE', '#FFB9D6', [[0, 10, 14, 'rgba(70,60,110,.14)']]),
-  shadowed('drop-shadow x2 (porcelain)', '#E4E8EB', '#F2F5F6', [[-5, -6, 7, 'rgba(255,255,255,.95)'], [7, 10, 11, 'rgba(84,104,124,.3)']]),
-  shadowed('drop-shadow x3, zero blur (keys)', '#AEB9B5', '#F27A56', [[0, 4, 0, '#B4472A'], [0, 4, 0, '#B4472A'], [0, 5, 4, 'rgba(20,34,30,.32)']]),
+  shadowed('drop-shadow x2 (porcelain)', '#E4E8EB', '#F2F5F6', [
+    [-5, -6, 7, 'rgba(255,255,255,.95)'],
+    [7, 10, 11, 'rgba(84,104,124,.3)'],
+  ]),
+  shadowed('drop-shadow x3, zero blur (keys)', '#AEB9B5', '#F27A56', [
+    [0, 4, 0, '#B4472A'],
+    [0, 4, 0, '#B4472A'],
+    [0, 5, 4, 'rgba(20,34,30,.32)'],
+  ]),
   {
     name: 'one hard shadow for the wall (noon)',
     ground: '#F1C7B0',

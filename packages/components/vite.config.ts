@@ -17,7 +17,12 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       emptyOutDir: !iife,
       lib: iife
-        ? { entry: 'src/index.ts', name: 'TilesKitComponents', formats: ['iife' as const], fileName: () => 'tiles-kit-components.iife.js' }
+        ? {
+            entry: 'src/index.ts',
+            name: 'TilesKitComponents',
+            formats: ['iife' as const],
+            fileName: () => 'tiles-kit-components.iife.js',
+          }
         : { entry: 'src/index.ts', formats: ['es' as const], fileName: () => 'index.js' },
       rolldownOptions: iife ? {} : { external: [/^@tiles-kit\//] },
     },

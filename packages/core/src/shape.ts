@@ -40,7 +40,12 @@ export const seatRadius = (R: number, inset: number, seat: Seat, W: number, H: n
 function vertices(s: OutlineSpec): Vertex[] {
   const { W, H, r, cut = {}, mouth = 0 } = s;
   const convex = (x: number, y: number, leg: number): Vertex => ({ x, y, leg, concave: false, seam: 0 });
-  const corner = (key: Corner, x: number, y: number, build: (w: number, h: number) => [Vertex, [number, number], Vertex]) => {
+  const corner = (
+    key: Corner,
+    x: number,
+    y: number,
+    build: (w: number, h: number) => [Vertex, [number, number], Vertex],
+  ) => {
     const c = cut[key];
     if (!c || c[0] <= 0.5 || c[1] <= 0.5) return [convex(x, y, r[key])];
     const [before, [ix, iy], after] = build(c[0], c[1]);
@@ -142,7 +147,8 @@ export function outline(s: OutlineSpec): string {
     const b = sides[i]!;
     const px = x + p.x + (-e.y - b.y) * inset;
     const py = y + p.y + (e.x + b.x) * inset;
-    const at = (a: number, c: number) => `${(px - e.x * a + b.x * c).toFixed(2)} ${(py - e.y * a + b.y * c).toFixed(2)}`;
+    const at = (a: number, c: number) =>
+      `${(px - e.x * a + b.x * c).toFixed(2)} ${(py - e.y * a + b.y * c).toFixed(2)}`;
     const full = p.leg * squeeze[i]!;
     const shift = corner === 'bevel' ? inset * BEVEL : inset;
     const leg = Math.max(0, full + (p.concave ? shift : -shift));

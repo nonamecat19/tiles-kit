@@ -94,14 +94,26 @@ export interface TileAttrs {
   content?: string;
 }
 
-const NAMES = { size: 'size', plain: 'size-plain', cut: 'cut', slot: 'slot', area: 'area', tone: 'tone', mat: 'mat', label: 'label' } as const;
+const NAMES = {
+  size: 'size',
+  plain: 'size-plain',
+  cut: 'cut',
+  slot: 'slot',
+  area: 'area',
+  tone: 'tone',
+  mat: 'mat',
+  label: 'label',
+} as const;
 
 export function tile(id: string, attrs: TileAttrs = {}): string {
-  const list = (Object.keys(NAMES) as (keyof typeof NAMES)[]).flatMap((key) => (attrs[key] ? [`data-${NAMES[key]}="${attrs[key]}"`] : []));
+  const list = (Object.keys(NAMES) as (keyof typeof NAMES)[]).flatMap((key) =>
+    attrs[key] ? [`data-${NAMES[key]}="${attrs[key]}"`] : [],
+  );
   return `  <div ${[`data-tile="${id}"`, ...list].join(' ')}>\n    ${attrs.content ?? `<div data-in>${id.toUpperCase()}</div>`}\n  </div>`;
 }
 
-export const wallHtml = (tiles: readonly string[], attributes = ''): string => `<div data-wall${attributes && ` ${attributes}`}>\n${tiles.join('\n')}\n</div>`;
+export const wallHtml = (tiles: readonly string[], attributes = ''): string =>
+  `<div data-wall${attributes && ` ${attributes}`}>\n${tiles.join('\n')}\n</div>`;
 
 export const NINE: readonly string[] = [
   tile('a', { size: '3x2 4:2x2', tone: 'a' }),

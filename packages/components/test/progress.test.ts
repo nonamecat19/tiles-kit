@@ -16,10 +16,20 @@ describe.each(BROWSERS)('progress in %s', (name) => {
 
   test.concurrent('writes the value, the text and the paint, and restores the markup', async () => {
     const page = await open(browser, HTML);
-    await page.evaluate(`window.before = document.getElementById('root').innerHTML; window.bar = UI.progress(p); window.same = UI.progress(p) === bar; bar.set(64)`);
-    expect(await page.evaluate(`[same, p.value, p.getAttribute('aria-valuetext'), p.previousElementSibling.textContent, p.style.getPropertyValue('--tk-progress')]`)).toEqual([true, 64, '64%', '64%', '0.64']);
+    await page.evaluate(
+      `window.before = document.getElementById('root').innerHTML; window.bar = UI.progress(p); window.same = UI.progress(p) === bar; bar.set(64)`,
+    );
+    expect(
+      await page.evaluate(
+        `[same, p.value, p.getAttribute('aria-valuetext'), p.previousElementSibling.textContent, p.style.getPropertyValue('--tk-progress')]`,
+      ),
+    ).toEqual([true, 64, '64%', '64%', '0.64']);
     await page.evaluate(`bar.set(null)`);
-    expect(await page.evaluate(`[bar.value, p.matches(':indeterminate'), p.hasAttribute('aria-valuetext')]`)).toEqual([null, true, false]);
+    expect(await page.evaluate(`[bar.value, p.matches(':indeterminate'), p.hasAttribute('aria-valuetext')]`)).toEqual([
+      null,
+      true,
+      false,
+    ]);
     await page.evaluate(`bar.set(300)`);
     expect(await page.evaluate(`[bar.value, p.position]`)).toEqual([100, 1]);
     await page.evaluate(`bar.destroy()`);
@@ -30,7 +40,11 @@ describe.each(BROWSERS)('progress in %s', (name) => {
   test.concurrent('the ring keeps ARIA values in step', async () => {
     const page = await open(browser, HTML);
     await page.evaluate(`window.ring = UI.progress(r, { format: (v, max) => v + ' of ' + max }); ring.set(3)`);
-    expect(await page.evaluate(`['aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-valuetext'].map((n) => r.getAttribute(n)).concat(r.textContent)`)).toEqual(['3', '0', '4', '3 of 4', '3 of 4']);
+    expect(
+      await page.evaluate(
+        `['aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-valuetext'].map((n) => r.getAttribute(n)).concat(r.textContent)`,
+      ),
+    ).toEqual(['3', '0', '4', '3 of 4', '3 of 4']);
     await page.evaluate(`ring.set(null)`);
     expect(await page.evaluate(`r.hasAttribute('aria-valuenow')`)).toBe(false);
     await page.close();
@@ -41,7 +55,9 @@ describe.each(BROWSERS)('progress in %s', (name) => {
     const page = await open(browser, HTML);
     await page.evaluate(`window.bar = UI.progress(p)`);
     await page.waitForTimeout(500);
-    const seen = (await page.evaluate(`(async () => { bar.set(90); const all = []; for (let i = 0; i < 12; i++) { await new Promise(requestAnimationFrame); all.push(${shown}); } return all; })()`)) as number[];
+    const seen = (await page.evaluate(
+      `(async () => { bar.set(90); const all = []; for (let i = 0; i < 12; i++) { await new Promise(requestAnimationFrame); all.push(${shown}); } return all; })()`,
+    )) as number[];
     expect(seen.some((v) => v > 0.21 && v < 0.89)).toBe(true);
     await page.close();
     const calm = await open(browser, HTML, { reducedMotion: 'reduce' });

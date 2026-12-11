@@ -29,7 +29,11 @@ const meta: Meta<Args> = {
 
 export default meta;
 
-const text = (description: string) => ({ control: 'text' as const, description, table: { category: 'Content', type: { summary: 'string' } } });
+const text = (description: string) => ({
+  control: 'text' as const,
+  description,
+  table: { category: 'Content', type: { summary: 'string' } },
+});
 
 export const Playground: StoryObj<Args> = {
   args: { text: 'Snap to the grid', hint: '', side: 'start', scale: 'm', checked: false, disabled: false },
@@ -47,7 +51,9 @@ export const Playground: StoryObj<Args> = {
     element.innerHTML = html(args);
     return element;
   },
-  parameters: { docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } } },
+  parameters: {
+    docs: { source: { transform: (_: string, context: { args: Args }) => html(context.args), language: 'html' } },
+  },
   play: async ({ canvasElement, args }) => {
     if (args.disabled) return;
     const view = within(canvasElement);
@@ -89,16 +95,38 @@ export const Settings: StoryObj = {
 export const Tones: StoryObj = {
   render: () =>
     `<div class="switch-tones">${['a', 'b', 'c', 'd']
-      .map((tone) => `<div class="switch-tile" data-tk="surface" data-tone="${tone}"><label data-tk="choice"><span>Tone ${tone}, on</span><input type="checkbox" role="switch" data-tk="switch" checked></label><label data-tk="choice"><span>Tone ${tone}, off</span><input type="checkbox" role="switch" data-tk="switch"></label></div>`)
+      .map(
+        (tone) =>
+          `<div class="switch-tile" data-tk="surface" data-tone="${tone}"><label data-tk="choice"><span>Tone ${tone}, on</span><input type="checkbox" role="switch" data-tk="switch" checked></label><label data-tk="choice"><span>Tone ${tone}, off</span><input type="checkbox" role="switch" data-tk="switch"></label></div>`,
+      )
       .join('')}</div>`,
 };
 
 export const Sizes: StoryObj = {
   render: () =>
-    `<div class="demo-row">${[['s', '36 px'], ['m', '44 px'], ['l', '56 px']].map(([scale, name]) => `<label data-tk="choice"${scale === 'm' ? '' : ` data-scale="${scale}"`}><input type="checkbox" role="switch" data-tk="switch" checked><span>${name}</span></label>`).join('')}</div>`,
+    `<div class="demo-row">${[
+      ['s', '36 px'],
+      ['m', '44 px'],
+      ['l', '56 px'],
+    ]
+      .map(
+        ([scale, name]) =>
+          `<label data-tk="choice"${scale === 'm' ? '' : ` data-scale="${scale}"`}><input type="checkbox" role="switch" data-tk="switch" checked><span>${name}</span></label>`,
+      )
+      .join('')}</div>`,
 };
 
 export const States: StoryObj = {
   render: () =>
-    `<div class="demo-row">${[['Off', ''], ['On', 'checked'], ['Disabled', 'disabled'], ['Disabled, on', 'disabled checked']].map(([name, attributes]) => `<label data-tk="choice"><input type="checkbox" role="switch" data-tk="switch" ${attributes}><span>${name}</span></label>`).join('')}</div>`,
+    `<div class="demo-row">${[
+      ['Off', ''],
+      ['On', 'checked'],
+      ['Disabled', 'disabled'],
+      ['Disabled, on', 'disabled checked'],
+    ]
+      .map(
+        ([name, attributes]) =>
+          `<label data-tk="choice"><input type="checkbox" role="switch" data-tk="switch" ${attributes}><span>${name}</span></label>`,
+      )
+      .join('')}</div>`,
 };

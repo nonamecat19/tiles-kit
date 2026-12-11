@@ -1,7 +1,15 @@
 import { useId, useRef, useState } from 'react';
 import type { ComponentProps, CSSProperties, ReactNode, Ref } from 'react';
 import { bars, progress, tabs } from '@tiles-kit/components';
-import type { Bars as BarsApi, BarsItem, BarsOptions, Progress as ProgressApi, ProgressOptions, Tabs as TabsApi, TabsChange } from '@tiles-kit/components';
+import type {
+  Bars as BarsApi,
+  BarsItem,
+  BarsOptions,
+  Progress as ProgressApi,
+  ProgressOptions,
+  Tabs as TabsApi,
+  TabsChange,
+} from '@tiles-kit/components';
 import { Checkbox } from './controls';
 import type { CheckboxProps } from './controls';
 import type { Scale } from './theme';
@@ -26,7 +34,19 @@ export interface TabsProps extends Omit<ComponentProps<'div'>, 'onChange' | 'chi
   scale?: Scale | undefined;
 }
 
-export function Tabs({ items, label, selected, defaultSelected, onChange, manual = false, vertical, look, scale, ref, ...rest }: TabsProps) {
+export function Tabs({
+  items,
+  label,
+  selected,
+  defaultSelected,
+  onChange,
+  manual = false,
+  vertical,
+  look,
+  scale,
+  ref,
+  ...rest
+}: TabsProps) {
   const uid = useId();
   const [node, attach] = useNode<HTMLDivElement>(ref);
   const api = useRef<TabsApi | null>(null);
@@ -66,7 +86,14 @@ export function Tabs({ items, label, selected, defaultSelected, onChange, manual
   }, [selected]);
 
   return (
-    <div {...rest} data-tk="tabs" data-look={look} data-scale={scale} data-vertical={vertical ? '' : undefined} ref={attach}>
+    <div
+      {...rest}
+      data-tk="tabs"
+      data-look={look}
+      data-scale={scale}
+      data-vertical={vertical ? '' : undefined}
+      ref={attach}
+    >
       <div data-part="list" aria-label={label}>
         {items.map((item) => (
           <button key={item.id} type="button" data-part="tab" aria-controls={panel(item.id)} disabled={item.disabled}>
@@ -92,7 +119,10 @@ interface Measured {
   scale?: Scale | undefined;
 }
 
-const useProgress = <T extends HTMLElement>(ref: Ref<T> | undefined, { value, max = 100, format, locale, waiting }: Measured) => {
+const useProgress = <T extends HTMLElement>(
+  ref: Ref<T> | undefined,
+  { value, max = 100, format, locale, waiting }: Measured,
+) => {
   const [node, attach] = useNode<T>(ref);
   const api = useRef<ProgressApi | null>(null);
   const latest = useLatest(format);
@@ -100,7 +130,8 @@ const useProgress = <T extends HTMLElement>(ref: Ref<T> | undefined, { value, ma
 
   useBrowserEffect(() => {
     const now = latest.current;
-    const words = typeof now === 'function' ? (at: number, top: number) => (latest.current as typeof now)(at, top) : now;
+    const words =
+      typeof now === 'function' ? (at: number, top: number) => (latest.current as typeof now)(at, top) : now;
     const created = progress(node.current!, {
       ...(words === undefined ? {} : { format: words }),
       ...(locale === undefined ? {} : { locale }),
@@ -127,7 +158,15 @@ export function Progress({ value, max = 100, label, format, locale, waiting, sca
     <div data-tk="measure">
       <label htmlFor={id ?? own}>{label}</label>
       <span data-part="value" />
-      <progress {...rest} id={id ?? own} data-tk="progress" data-scale={scale} max={max} value={value ?? undefined} ref={attach} />
+      <progress
+        {...rest}
+        id={id ?? own}
+        data-tk="progress"
+        data-scale={scale}
+        max={max}
+        value={value ?? undefined}
+        ref={attach}
+      />
     </div>
   );
 }
@@ -148,7 +187,9 @@ export function Ring({ value, max = 100, label, format, locale, waiting, scale, 
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value ?? undefined}
-      style={value === null ? style : ({ '--tk-progress': Math.min(1, Math.max(0, value / max)), ...style } as CSSProperties)}
+      style={
+        value === null ? style : ({ '--tk-progress': Math.min(1, Math.max(0, value / max)), ...style } as CSSProperties)
+      }
       ref={attach}
     >
       <span data-part="value" />
@@ -235,7 +276,8 @@ export const ListTask = ({ note, end, children, ...rest }: ListTaskProps) => (
   </li>
 );
 
-export interface BarsProps extends Omit<ComponentProps<'figure'>, 'onSelect' | 'children'>, Omit<BarsOptions, 'data' | 'label' | 'onSelect'> {
+export interface BarsProps
+  extends Omit<ComponentProps<'figure'>, 'onSelect' | 'children'>, Omit<BarsOptions, 'data' | 'label' | 'onSelect'> {
   data: readonly BarsItem[];
   label: ReactNode;
   scale?: Scale | undefined;
@@ -243,17 +285,43 @@ export interface BarsProps extends Omit<ComponentProps<'figure'>, 'onSelect' | '
   api?: Ref<BarsApi> | undefined;
 }
 
-export function Bars({ data, label, look, format, short, labels, min, max, highlight, grid, mark, empty, locale, onSelect, scale, api: outer, ref, ...rest }: BarsProps) {
+export function Bars({
+  data,
+  label,
+  look,
+  format,
+  short,
+  labels,
+  min,
+  max,
+  highlight,
+  grid,
+  mark,
+  empty,
+  locale,
+  onSelect,
+  scale,
+  api: outer,
+  ref,
+  ...rest
+}: BarsProps) {
   const [node, attach] = useNode<HTMLElement>(ref);
   const api = useRef<BarsApi | null>(null);
   const latest = useLatest(onSelect);
   const selectable = onSelect !== undefined;
-  const picked = Object.fromEntries(Object.entries({ data, look, format, short, labels, min, max, highlight, grid, mark, empty, locale }).filter(([, value]) => value !== undefined)) as BarsOptions;
+  const picked = Object.fromEntries(
+    Object.entries({ data, look, format, short, labels, min, max, highlight, grid, mark, empty, locale }).filter(
+      ([, value]) => value !== undefined,
+    ),
+  ) as BarsOptions;
   const given = useRef(picked);
   const top = Math.max(1e-9, max ?? 0, ...data.map((item) => item.value ?? 0));
 
   useBrowserEffect(() => {
-    const created = bars(node.current!, { ...given.current, ...(selectable ? { onSelect: (item, index) => latest.current?.(item, index) } : {}) });
+    const created = bars(node.current!, {
+      ...given.current,
+      ...(selectable ? { onSelect: (item, index) => latest.current?.(item, index) } : {}),
+    });
     api.current = created;
     return () => {
       created.destroy();

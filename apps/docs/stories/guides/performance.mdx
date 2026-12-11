@@ -20,11 +20,11 @@ When all springs have settled, the frame loop stops. The `wall.test.ts` test che
 
 A wall of 40 tiles, 12 columns, a 1280×900 window. The CPU is slowed down four times through CDP. 10 reorders, during which almost the whole wall moves.
 
-| Material | Median frame | p95 | Longest | Motion |
-| --- | --- | --- | --- | --- |
-| no material | 16.7 ms | 16.8 ms | 50.0 ms | 0.90 s |
-| `glass` | 33.3 ms | 50.1 ms | 116.6 ms | 1.05 s |
-| `frost` | 49.9 ms | 66.8 ms | 116.6 ms | 1.25 s |
+| Material    | Median frame | p95     | Longest  | Motion |
+| ----------- | ------------ | ------- | -------- | ------ |
+| no material | 16.7 ms      | 16.8 ms | 50.0 ms  | 0.90 s |
+| `glass`     | 33.3 ms      | 50.1 ms | 116.6 ms | 1.05 s |
+| `frost`     | 49.9 ms      | 66.8 ms | 116.6 ms | 1.25 s |
 
 Measured on December 23, 2026 in headless Chromium 161 on an AMD Ryzen AI 7 PRO 350. The tiles have a plain background and one line of text. A headless browser may render without the graphics card, so the numbers for glass can be different on a screen. Phones were not measured.
 

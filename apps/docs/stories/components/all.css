@@ -1,5 +1,29 @@
-.all>.sheet{columns:340px;column-gap:20px}
-.all .card{break-inside:avoid;margin:0 0 20px;position:relative}
-.all .card>h2{margin:0 0 10px;font:inherit;font-size:.9em}
-.all .card>div{box-sizing:border-box;padding:var(--tk-pad);border-radius:var(--tk-r,24px);corner-shape:var(--tk-corner,round);background:var(--tk-body);color:var(--tk-ink);min-width:0}
-.all[data-place="page"] .card>div{padding:0;background:none;color:inherit;border-radius:0}
+.all > .sheet {
+  columns: 340px;
+  column-gap: 20px;
+}
+.all .card {
+  break-inside: avoid;
+  margin: 0 0 20px;
+  position: relative;
+}
+.all .card > h2 {
+  margin: 0 0 10px;
+  font: inherit;
+  font-size: 0.9em;
+}
+.all .card > div {
+  box-sizing: border-box;
+  padding: var(--tk-pad);
+  border-radius: var(--tk-r, 24px);
+  corner-shape: var(--tk-corner, round);
+  background: var(--tk-body);
+  color: var(--tk-ink);
+  min-width: 0;
+}
+.all[data-place='page'] .card > div {
+  padding: 0;
+  background: none;
+  color: inherit;
+  border-radius: 0;
+}

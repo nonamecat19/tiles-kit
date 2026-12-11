@@ -56,26 +56,26 @@ This example stops the browser's own message with `preventDefault()` on the `inv
 
 ## Attributes
 
-| Attribute | On | Meaning |
-| --- | --- | --- |
-| `data-tk="checkbox"` | `<input type="checkbox">` | Turns the styles on |
-| `data-tk="radio"` | `<input type="radio">` | Turns the styles on |
-| `data-tk="choice"` | `<label>` | Row with a box and text |
-| `data-tk="choices"` | `<fieldset>` | Group with a legend and an error |
-| `data-scale` | row or box | `s` or `l`: 36 or 56 px instead of 44 |
-| `data-part="hint"` | in a row or a group | A quiet second line |
-| `data-part="error"` | in a group | Text of the error |
-| `aria-invalid` | box | `true` shows the error state |
+| Attribute            | On                        | Meaning                               |
+| -------------------- | ------------------------- | ------------------------------------- |
+| `data-tk="checkbox"` | `<input type="checkbox">` | Turns the styles on                   |
+| `data-tk="radio"`    | `<input type="radio">`    | Turns the styles on                   |
+| `data-tk="choice"`   | `<label>`                 | Row with a box and text               |
+| `data-tk="choices"`  | `<fieldset>`              | Group with a legend and an error      |
+| `data-scale`         | row or box                | `s` or `l`: 36 or 56 px instead of 44 |
+| `data-part="hint"`   | in a row or a group       | A quiet second line                   |
+| `data-part="error"`  | in a group                | Text of the error                     |
+| `aria-invalid`       | box                       | `true` shows the error state          |
 
 ## Theme variables
 
-| Variable | Meaning | Without it |
-| --- | --- | --- |
-| `--tk-check` | Fill of an empty box | none |
-| `--tk-check-on` | Fill of a checked box | The text color |
-| `--tk-check-r` | Corner radius, if it is larger than the default one. At most 32% of the box | 40% of the button radius, at most 7 px |
-| `--tk-check-line` | Outline width, if it is over 2 px | 2 px |
-| `--tk-check-shadow` | Shadow, usually an inner one | none |
-| `--tk-stiff`, `--tk-damp` | Speed and bounce of the mark | The spring of the wall |
+| Variable                  | Meaning                                                                     | Without it                             |
+| ------------------------- | --------------------------------------------------------------------------- | -------------------------------------- |
+| `--tk-check`              | Fill of an empty box                                                        | none                                   |
+| `--tk-check-on`           | Fill of a checked box                                                       | The text color                         |
+| `--tk-check-r`            | Corner radius, if it is larger than the default one. At most 32% of the box | 40% of the button radius, at most 7 px |
+| `--tk-check-line`         | Outline width, if it is over 2 px                                           | 2 px                                   |
+| `--tk-check-shadow`       | Shadow, usually an inner one                                                | none                                   |
+| `--tk-stiff`, `--tk-damp` | Speed and bounce of the mark                                                | The spring of the wall                 |
 
 The mark is dark or light, whichever reads better on the fill. `--tk-check-display` does not hide the box: it only affects the marks in the theme demos. Browsers without relative colors use the text color for the fill.

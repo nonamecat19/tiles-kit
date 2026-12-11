@@ -27,8 +27,7 @@ export function adopt(model: Model, before: readonly string[], now: readonly str
   if (!model.order || (before.length === now.length && before.every((id, i) => id === now[i]))) return model;
   const survivors = now.filter((id) => before.includes(id));
   let next = 0;
-  const order = syncOrder(model, [...model.order, ...before])
-    .filter((id) => now.includes(id) || !before.includes(id));
+  const order = syncOrder(model, [...model.order, ...before]).filter((id) => now.includes(id) || !before.includes(id));
   const moved = before.filter((id) => now.includes(id)).some((id, i) => id !== survivors[i]);
   const placed = moved ? order.map((id) => (survivors.includes(id) ? survivors[next++]! : id)) : order;
   now.forEach((id, i) => {
@@ -52,7 +51,10 @@ export const resize = (model: Model, id: string, w: number, h: number, cols: num
   sizes: { ...model.sizes, [id]: [Math.max(1, Math.min(cols, w)), Math.max(1, Math.min(MAX_ROWS, h))] },
 });
 
-export const toggleFocus = (model: Model, id: string | null): Model => ({ ...model, focused: model.focused === id ? null : id });
+export const toggleFocus = (model: Model, id: string | null): Model => ({
+  ...model,
+  focused: model.focused === id ? null : id,
+});
 
 export const select = (model: Model, id: string | null): Model => ({ ...model, selected: id });
 
