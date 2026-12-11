@@ -2,15 +2,18 @@
   display: grid;
   gap: 18px;
   max-width: 560px;
-}
-.demo-bars output {
-  min-height: 1.4em;
-}
-.demo-bars .fill {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.demo-bars .fill figure {
-  flex: 1;
+
+  output {
+    min-height: 1.4em;
+  }
+
+  .fill {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .fill figure {
+    flex: 1;
+  }
 }

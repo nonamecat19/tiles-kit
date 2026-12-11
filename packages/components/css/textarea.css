@@ -15,53 +15,71 @@ textarea[data-tk='input'] {
   scrollbar-color: color-mix(in srgb, var(--_field-ink) 62%, transparent) transparent;
   overflow-wrap: break-word;
 }
+
 textarea[data-tk='input'][data-rows='1'] {
   --_rows: 1;
 }
+
 textarea[data-tk='input'][data-rows='2'] {
   --_rows: 2;
 }
+
 textarea[data-tk='input'][data-rows='3'] {
   --_rows: 3;
 }
+
 textarea[data-tk='input'][data-rows='4'] {
   --_rows: 4;
 }
+
 textarea[data-tk='input'][data-rows='5'] {
   --_rows: 5;
 }
+
 textarea[data-tk='input'][data-rows='6'] {
   --_rows: 6;
 }
+
 textarea[data-tk='input'][data-rows='7'] {
   --_rows: 7;
 }
+
 textarea[data-tk='input'][data-rows='8'] {
   --_rows: 8;
 }
+
 textarea[data-tk='input'][data-rows='9'] {
   --_rows: 9;
 }
+
 textarea[data-tk='input'][data-rows='10'] {
   --_rows: 10;
 }
+
 textarea[data-tk='input']:disabled {
   resize: none;
 }
+
 textarea[data-tk='input']:read-only:not(:disabled) {
   --_field-ink: var(--tk-ink, var(--tk-ink0, CanvasText));
   --tk-field-shadow: 0 0 transparent;
 }
-[data-part='box']:has(> textarea) {
-  align-items: end;
+
+[data-part='box'] {
+  &:has(> textarea) {
+    align-items: end;
+  }
+
+  > textarea[data-tk='input'] {
+    min-height: calc(var(--_rows) * 1.4em + 2 * var(--_y));
+    resize: none;
+  }
+
+  &:has(> textarea) > :is([data-tk='button'], [data-part='affix']) {
+    margin-bottom: 4px;
+  }
 }
-[data-part='box'] > textarea[data-tk='input'] {
-  min-height: calc(var(--_rows) * 1.4em + 2 * var(--_y));
-  resize: none;
-}
-[data-part='box']:has(> textarea) > :is([data-tk='button'], [data-part='affix']) {
-  margin-bottom: 4px;
-}
+
 [data-part='count'] {
   margin: 0;
   justify-self: start;
@@ -69,16 +87,19 @@ textarea[data-tk='input']:read-only:not(:disabled) {
   line-height: 1.35;
   color: var(--tk-mu, inherit);
   font-variant-numeric: tabular-nums;
+
+  &:empty {
+    display: none;
+  }
+
+  &[data-over] {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
-[data-part='count']:empty {
-  display: none;
-}
-[data-part='count'][data-over] {
-  color: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
+
 [data-part='say'] {
   position: absolute;
   width: 1px;
@@ -88,6 +109,7 @@ textarea[data-tk='input']:read-only:not(:disabled) {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
 [data-tk='field']:has(> [data-part='say']) {
   position: relative;
 }

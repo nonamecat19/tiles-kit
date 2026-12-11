@@ -2,9 +2,10 @@
   display: grid;
   gap: 18px;
   max-width: 420px;
-}
-.demo-list h3 {
-  margin: 0;
-  font: inherit;
-  font-size: 1.2em;
+
+  h3 {
+    margin: 0;
+    font: inherit;
+    font-size: 1.2em;
+  }
 }

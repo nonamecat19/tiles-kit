@@ -70,6 +70,20 @@ The core styles are required. Themes are not: without a theme, set at least `--t
 }
 ```
 
+### Your own styles on top
+
+The library has no cascade layers of its own. To make your styles win without longer selectors, import all of its CSS into one layer:
+
+```css
+@layer tiles-kit;
+
+@import '@tiles-kit/core/css' layer(tiles-kit);
+@import '@tiles-kit/themes/css/all.css' layer(tiles-kit);
+@import '@tiles-kit/components/css' layer(tiles-kit);
+```
+
+Any style outside a layer now beats the library. This includes old CSS resets such as `button { padding: 0 }`, so put them in an earlier layer.
+
 ## 4. Let the user reorder tiles
 
 ```ts

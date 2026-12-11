@@ -2,10 +2,12 @@
   display: grid;
   gap: 28px;
   max-width: 640px;
+
+  p {
+    margin: 0;
+  }
 }
-.tabs-demo p {
-  margin: 0;
-}
+
 .tabs-tile {
   box-sizing: border-box;
   position: relative;
@@ -17,6 +19,7 @@
   color: var(--tk-ink);
   --tk-r-in: max(0px, calc(var(--tk-r) - var(--tk-pad)));
 }
+
 .tabs-code {
   white-space: pre-wrap;
   margin: 0;

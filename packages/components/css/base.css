@@ -12,16 +12,14 @@
   font: inherit;
   line-height: 1.2;
   letter-spacing: inherit;
-}
-[data-tk='button'][data-scale='s'],
-[data-tk='input'][data-scale='s'],
-[data-part='box'][data-scale='s'] {
-  --_h: 36px;
-  font-size: 0.88em;
-}
-[data-tk='button'][data-scale='l'],
-[data-tk='input'][data-scale='l'],
-[data-part='box'][data-scale='l'] {
-  --_h: 56px;
-  font-size: 1.12em;
+
+  &[data-scale='s'] {
+    --_h: 36px;
+    font-size: 0.88em;
+  }
+
+  &[data-scale='l'] {
+    --_h: 56px;
+    font-size: 1.12em;
+  }
 }

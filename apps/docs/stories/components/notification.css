@@ -3,6 +3,7 @@
   gap: 16px;
   max-width: 420px;
 }
+
 .notification-tile {
   padding: var(--tk-pad);
   border-radius: var(--tk-r);
@@ -10,7 +11,8 @@
   background: var(--tk-body);
   color: var(--tk-ink);
   --tk-r-in: max(0px, calc(var(--tk-r) - var(--tk-pad)));
-}
-.notification-tile > p {
-  margin: 0 0 14px;
+
+  > p {
+    margin: 0 0 14px;
+  }
 }
