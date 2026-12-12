@@ -9,7 +9,7 @@
     "test": "pnpm -r test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @tiles-kit/core test:dist"
+    "check": "pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @tiles-kit/core --filter @tiles-kit/native test:dist"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -232,7 +232,7 @@ export function themePage(name: string) {
 
           h('h2', {}, 'JSON for native'),
           p(
-            'A native package is planned and does not exist yet. The themes package already builds JSON for it: the same values, parsed into numbers, colors and layers.',
+            'The themes package builds JSON for apps without CSS: the same values, parsed into numbers, colors and layers. `@tiles-kit/native` is only an engine and does not paint tiles, so your code has to apply these values.',
           ),
           code(
             `import theme from '@tiles-kit/themes/json/${name}.json';\n\ntheme.preset;\ntheme.light;\ntheme.dark;`,

@@ -140,6 +140,8 @@ importers:
         specifier: ^1.66.1
         version: 1.66.1
 
+  packages/native: {}
+
   packages/react:
     dependencies:
       '@tiles-kit/components':

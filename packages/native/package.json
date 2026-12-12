@@ -1,0 +1,27 @@
+{
+  "name": "@tiles-kit/native",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DOM-free tiles-kit engine for Expo and React Native. An engine only, without components.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./worklet": {
+      "types": "./dist/types/worklet.d.ts",
+      "default": "./dist/worklet.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build && vite build --mode worklet && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.pure.json",
+    "test": "vitest run",
+    "test:dist": "node --test test/dist.test.mjs"
+  }
+}

@@ -246,7 +246,7 @@ export const Own: StoryObj = {
           ),
         ),
         p(
-          'A native package is planned. To keep your theme suitable for it, write colors as `#rrggbb`, `rgba()` or `oklch()`, and sizes in px. `resolveTheme` throws an error if it cannot read a value.',
+          '`resolveTheme` turns a theme into data for apps without CSS. To keep your theme suitable for it, write colors as `#rrggbb`, `rgba()` or `oklch()`, and sizes in px. `resolveTheme` throws an error if it cannot read a value.',
         ),
       ];
     }),
