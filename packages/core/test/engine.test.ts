@@ -24,7 +24,8 @@ import {
   toggleFocus,
 } from '../src/pure';
 import type { Model, MotionState, Plan, Settings } from '../src/pure';
-import { DEMO, planOf, prototypeWall } from './engine.helpers';
+import { DEMO, planOf } from './engine.helpers';
+import saved from './saved/engine.json';
 
 const WIDTHS: [number, number][] = [
   [324, 4],
@@ -57,23 +58,24 @@ describe('settings', () => {
   });
 });
 
-describe('plan matches the prototype wall', () => {
+describe('plan matches the saved walls', () => {
   for (const nest of ['cut', 'inset', 'plain'] as const) {
     for (const [width, cols] of WIDTHS) {
       test(`${nest} at ${cols} columns`, () => {
         const now = planOf(width, { nest });
-        const old = prototypeWall(width, { nest });
+        const old = saved.plans[`${nest} ${width}` as keyof typeof saved.plans];
+        const tiles: Record<string, { box: number[]; r: number[]; cut: number[][]; mouth: number }> = old.tiles;
         expect(now.cols).toBe(cols);
-        expect([now.cols, now.rows, now.cw, now.R, now.J]).toEqual([old.cols, old.board.rows, old.cw, old.R, old.J]);
+        expect([now.cols, now.rows, now.cw, now.R, now.J]).toEqual(old.grid);
         expect(now.targets.map((t) => t.id)).toEqual(IDS);
         for (const t of now.targets) {
-          const T = old.tiles.get(t.id);
-          t.box.forEach((v, i) => expect(v, `${t.id} edge ${i}`).toBeCloseTo(T.e['ltrb'[i]!].x, 6));
+          const T = tiles[t.id]!;
+          t.box.forEach((v, i) => expect(v, `${t.id} edge ${i}`).toBeCloseTo(T.box[i]!, 6));
           CORNERS.forEach((k, i) => {
-            expect(t.r[i], `${t.id} ${k}`).toBeCloseTo(T.r[k].x, 6);
-            T.c[k].forEach((s: any, n: number) => expect(t.cut[i]![n]).toBeCloseTo(s.x, 6));
+            expect(t.r[i], `${t.id} ${k}`).toBeCloseTo(T.r[i]!, 6);
+            T.cut[i]!.forEach((v, n) => expect(t.cut[i]![n]).toBeCloseTo(v, 6));
           });
-          expect(t.mouth).toBe(T.m.x);
+          expect(t.mouth).toBe(T.mouth);
         }
       });
     }
@@ -81,23 +83,21 @@ describe('plan matches the prototype wall', () => {
 
   test.each(['dense', 'flow', 'columns', 'rows', 'rail'] as const)('layout %s', (layout) => {
     const now = planOf(1152, { layout, rows: 4, joint: 'gap' });
-    const old = prototypeWall(1152, { layout, rows: 4, joint: 'gap' });
+    const old: Record<string, number[]> = saved.layouts[layout];
     for (const t of now.targets) {
-      t.box.forEach((v, i) => expect(v).toBeCloseTo(old.tiles.get(t.id).e['ltrb'[i]!].x, 6));
+      t.box.forEach((v, i) => expect(v).toBeCloseTo(old[t.id]![i]!, 6));
     }
   });
 
-  test('a moving wall follows the prototype frame by frame', () => {
+  test('a moving wall follows the saved frames', () => {
     const settings = resolveSettings({ stiff: 170, damp: 0.76, stretch: 0.9 });
-    const old = prototypeWall(1152, { ...settings, fill: 0 });
     const state = start(planOf(1152, settings), settings);
-    old.resizeTo(600);
     retarget(state, planOf(600, settings), settings);
     for (let i = 0; i < 60; i++) {
-      old.tick(1 / 60);
       step(state, 1 / 60, settings);
-      for (const t of state.tiles)
-        t.e.forEach((s, n) => expect(Math.abs(s.x - old.tiles.get(t.id).e['ltrb'[n]!].x)).toBeLessThan(0.1));
+      state.tiles.forEach((t, k) =>
+        t.e.forEach((s, n) => expect(Math.abs(s.x - saved.motion[i]![k * 4 + n]!)).toBeLessThan(0.1)),
+      );
     }
   });
 });

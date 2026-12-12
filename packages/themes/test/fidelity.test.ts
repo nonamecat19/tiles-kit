@@ -9,20 +9,7 @@ import { boxes, color, drops, fill, num } from './model-css';
 const TONES: Tone[] = ['a', 'b', 'c', 'd'];
 const MODES: Mode[] = ['light', 'dark'];
 const SIZE = { width: 1330, height: 1500 };
-const CHANGED: Record<string, readonly [string, string]> = {
-  noon: ['#6A78C4', '#6471B9'],
-  keys: ['#D3DFD8', '#DCE7E0'],
-};
-const ref = (file: string) => {
-  const css = readFileSync(new URL(`../../../reference/themes/${file}.css`, import.meta.url), 'utf8').replaceAll(
-    '--kl-',
-    '--tk-',
-  );
-  const change = CHANGED[file];
-  if (!change) return css;
-  if (css.split(change[0]).length !== 2) throw new Error(`${file}: ${change[0]} must appear once in the reference`);
-  return css.replace(...change);
-};
+const ref = (file: string) => readFileSync(new URL(`./original/${file}.css`, import.meta.url), 'utf8');
 
 const REST = { vol: 64, hue: 202.4, mx: 0, my: 0 };
 const MOVED = { vol: 40, hue: 116, mx: 0.5, my: -0.3, px: 37, py: 12 };
@@ -201,7 +188,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await browser.close();
-  process.stdout.write(`largest channel difference, model against reference: ${JSON.stringify(worst)}\n`);
+  process.stdout.write(`largest channel difference, model against the original CSS: ${JSON.stringify(worst)}\n`);
 });
 
 async function show(page: Page, css: string, body: string) {
@@ -246,7 +233,7 @@ describe.each(Object.keys(presets))('%s', (name) => {
       ['at rest', REST],
       ['with live inputs', MOVED],
     ] as [string, Point][]) {
-      test(`${mode} ${label}: CSS and model equal the reference`, async () => {
+      test(`${mode} ${label}: CSS and model equal the original CSS`, async () => {
         const none = () => '';
         await show(
           refPage,
@@ -276,7 +263,7 @@ describe.each(Object.keys(presets))('%s', (name) => {
   }
 });
 
-test('pressed state equals the reference', async () => {
+test('pressed state equals the original CSS', async () => {
   const state = (page: Page) =>
     page.evaluate(() =>
       [...document.querySelectorAll('[data-tile]')].map((t) => {
@@ -319,9 +306,9 @@ test('pressed state equals the reference', async () => {
   }
 });
 
-test('thumb offsets equal the reference margins', () => {
+test('thumb offsets equal the original margins', () => {
   for (const [name, preset] of Object.entries(presets)) {
-    const margin = /slider-thumb\{margin-top:(-?\d+)px\}/.exec(ref(name));
+    const margin = /slider-thumb\s*\{\s*margin-top:\s*(-?\d+)px/.exec(ref(name));
     const { thumb, track } = resolveTheme(preset).tones.a.tile.controls;
     if (margin) expect((track.height - thumb.h) / 2 + thumb.y, name).toBe(Number(margin[1]));
     else expect(thumb.y, name).toBe(0);

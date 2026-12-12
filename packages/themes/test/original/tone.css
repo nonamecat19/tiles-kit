@@ -1,0 +1,102 @@
+/* Тон: уся тема з одного числа. --hue задає відтінок, решта рахується в oklch. Стіна як віяло зразків фарби */
+[data-theme='tone'] {
+  --hue: calc(var(--vol, 64) * 3.6 - 28);
+  --h: calc(var(--hue) + var(--tk-mx, 0) * 14);
+  --tk-nest: plain;
+  --tk-gap: 3px;
+  --tk-r: 36px;
+  --tk-corner: round;
+  --tk-joint: gap;
+  --tk-stiff: 260;
+  --tk-damp: 1;
+  --tk-stretch: 0.2;
+  --tk-stagger: 18;
+  --pad: 24px;
+  --ground: oklch(0.985 0.006 var(--h));
+  --ink0: oklch(0.24 0.06 var(--h));
+  --hot: oklch(0.62 0.19 calc(var(--h) + 150));
+  --onhot: oklch(0.18 0.05 calc(var(--h) + 150));
+  --pick: var(--ink0);
+  --num: 'Manrope', sans-serif;
+  --txt: 'Manrope', 'Segoe UI', sans-serif;
+  --nw: 500;
+  --ls: -0.085em;
+  --nk: 0.9;
+  --tr: 14px;
+  --tr-r: 7px;
+  --tw: 36px;
+  --thh: 36px;
+  --tb-r: 18px;
+  --tb: var(--ink0);
+  --tx: 0;
+  --sw-r: 8px;
+  --bar-r: 3px;
+  --track: oklch(0.8 0.06 var(--h));
+  font-size: 16px;
+  font-weight: 500;
+}
+[data-theme='tone'] .rg {
+  height: 44px;
+}
+[data-theme='tone'] .rg::-webkit-slider-thumb {
+  margin-top: -11px;
+}
+[data-theme='tone'] [data-tone='a'] {
+  --body: oklch(0.36 0.1 var(--h));
+  --ink: oklch(0.97 0.02 var(--h));
+  --on: oklch(0.36 0.1 var(--h));
+}
+[data-theme='tone'] [data-tone='b'] {
+  --body: oklch(0.74 0.135 var(--h));
+  --ink: oklch(0.2 0.06 var(--h));
+  --on: oklch(0.95 0.04 var(--h));
+}
+[data-theme='tone'] [data-tone='c'] {
+  --body: oklch(0.945 0.03 var(--h));
+  --ink: oklch(0.24 0.06 var(--h));
+  --mu: oklch(0.43 0.06 var(--h));
+}
+[data-theme='tone'] [data-tone='d'] {
+  --body: oklch(0.86 0.07 var(--h));
+  --ink: oklch(0.24 0.07 var(--h));
+  --mu: oklch(0.36 0.07 var(--h));
+}
+/* Сусідні зразки одного тону трохи різняться, як на віялі */
+[data-theme='tone'] [data-tone='a'][data-slot] {
+  --body: oklch(0.46 0.115 var(--h));
+}
+[data-theme='tone'] [data-tone='c']:nth-child(3n + 1) {
+  --body: oklch(0.915 0.045 var(--h));
+}
+[data-theme='tone'][data-mode='dark'] {
+  --ground: oklch(0.13 0.02 var(--h));
+  --ink0: oklch(0.96 0.02 var(--h));
+  --track: oklch(0.4 0.06 var(--h));
+  --hot: oklch(0.72 0.16 calc(var(--h) + 150));
+}
+[data-theme='tone'][data-mode='dark'] [data-tone='a'] {
+  --body: oklch(0.9 0.06 var(--h));
+  --ink: oklch(0.22 0.06 var(--h));
+  --on: oklch(0.95 0.03 var(--h));
+}
+[data-theme='tone'][data-mode='dark'] [data-tone='a'][data-slot] {
+  --body: oklch(0.82 0.09 var(--h));
+}
+[data-theme='tone'][data-mode='dark'] [data-tone='b'] {
+  --body: oklch(0.68 0.135 var(--h));
+  --ink: oklch(0.16 0.05 var(--h));
+  --on: oklch(0.9 0.06 var(--h));
+}
+[data-theme='tone'][data-mode='dark'] [data-tone='c'] {
+  --body: oklch(0.25 0.05 var(--h));
+  --ink: oklch(0.96 0.02 var(--h));
+  --mu: oklch(0.8 0.05 var(--h));
+}
+[data-theme='tone'][data-mode='dark'] [data-tone='c']:nth-child(3n + 1) {
+  --body: oklch(0.29 0.06 var(--h));
+}
+[data-theme='tone'][data-mode='dark'] [data-tone='d'] {
+  --body: oklch(0.36 0.08 var(--h));
+  --ink: oklch(0.96 0.02 var(--h));
+  --mu: oklch(0.86 0.05 var(--h));
+}

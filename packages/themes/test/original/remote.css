@@ -1,0 +1,122 @@
+/* Пульт: матовий корпус і опуклі круглі кнопки. Вставка завжди кругла, незалежно від кутів корпусу */
+[data-theme='remote'] {
+  --tk-nest: inset;
+  --tk-inset: 14px;
+  --tk-seat: round;
+  --tk-gap: 10px;
+  --tk-r: 26px;
+  --tk-corner: round;
+  --tk-stiff: 420;
+  --tk-damp: 0.9;
+  --tk-stretch: 0.05;
+  --tk-stagger: 10;
+  --tk-ring: 1.2px;
+  --pad: 24px;
+  --ground: #cfd1cc;
+  --ink0: #17181a;
+  --hot: #cf4a2c;
+  --onhot: #fff;
+  --pick: #17181a;
+  --num: 'Golos Text', sans-serif;
+  --txt: 'Golos Text', 'Segoe UI', sans-serif;
+  --nw: 400;
+  --ls: -0.075em;
+  --nk: 0.94;
+  --tr: 12px;
+  --tr-r: 6px;
+  --tw: 46px;
+  --thh: 46px;
+  --tb-r: 23px;
+  --tb: radial-gradient(circle at 36% 26%, #55585b, #26282a 58%, #17181a);
+  --tb-s: 0 4px 6px rgba(0, 0, 0, 0.35);
+  --tx: 0;
+  --sw-r: 22px;
+  --bar-r: 20px;
+  --track: #b9bbb5;
+  font-size: 16px;
+  font-weight: 500;
+}
+[data-theme='remote'] .rg {
+  height: 50px;
+}
+[data-theme='remote'] .rg::-webkit-slider-thumb {
+  margin-top: -17px;
+}
+[data-theme='remote'] [data-tile] {
+  --rim: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.12));
+  --shadow: drop-shadow(0 3px 4px rgba(24, 26, 24, 0.22));
+}
+[data-theme='remote'] [data-tone='a'] {
+  --body: #222426;
+  --ink: #f3f3ef;
+  --on: #222426;
+  --rim: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0) 40%);
+}
+[data-theme='remote'] [data-tone='b'] {
+  --body: #e3ab33;
+  --ink: #241800;
+  --on: #f6dda3;
+}
+[data-theme='remote'] [data-tone='c'] {
+  --body: #f4f3ef;
+  --ink: #17181a;
+  --mu: #55585a;
+}
+[data-theme='remote'] [data-tone='d'] {
+  --body: #dfe0da;
+  --ink: #17181a;
+  --mu: #4b4e50;
+}
+/* Опуклість: світла пляма вгорі, темний низ, канавка навколо */
+[data-theme='remote'] [data-slot] {
+  --rim: none;
+  --shadow: drop-shadow(0 0 1px rgba(0, 0, 0, 0.65)) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.3));
+}
+[data-theme='remote'] [data-slot][data-tone='a'] {
+  --body: radial-gradient(120% 120% at 34% 20%, #5c6063, #292b2d 52%, #141516);
+}
+[data-theme='remote'] [data-slot][data-tone='b'] {
+  --body: radial-gradient(120% 120% at 34% 14%, #ffde8e, #e8ae34 52%, #c68b14);
+}
+[data-theme='remote'] [data-slot][data-tone='c'] {
+  --body: radial-gradient(120% 120% at 34% 20%, #e9785b, #cc4a2d 52%, #a4341b);
+  --ink: #fff;
+}
+[data-theme='remote'] [data-tile]:has(button[data-in]:active) {
+  --shadow: drop-shadow(0 0 1px rgba(0, 0, 0, 0.7));
+}
+[data-theme='remote'][data-mode='dark'] {
+  --ground: #0c0d0d;
+  --ink0: #f3f3ef;
+  --pick: #e3ab33;
+  --track: #0c0d0d;
+  --tb: radial-gradient(circle at 36% 26%, #fff, #deddd7 58%, #b9b8b1);
+}
+[data-theme='remote'][data-mode='dark'] [data-tile] {
+  --rim: linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 40%);
+}
+[data-theme='remote'][data-mode='dark'] [data-tone='a'] {
+  --body: #ecebe6;
+  --ink: #17181a;
+  --on: #ecebe6;
+}
+[data-theme='remote'][data-mode='dark'] [data-tone='c'] {
+  --body: #232527;
+  --ink: #f3f3ef;
+  --mu: #b6b8b6;
+}
+[data-theme='remote'][data-mode='dark'] [data-tone='d'] {
+  --body: #34373a;
+  --ink: #f3f3ef;
+  --mu: #cbcdca;
+}
+[data-theme='remote'][data-mode='dark'] [data-slot] {
+  --rim: none;
+}
+[data-theme='remote'][data-mode='dark'] [data-slot][data-tone='a'] {
+  --body: radial-gradient(120% 120% at 34% 20%, #fff, #e4e3dd 52%, #bdbcb5);
+}
+[data-theme='remote'][data-mode='dark'] [data-slot][data-tone='c'] {
+  --body: radial-gradient(120% 120% at 34% 20%, #e9785b, #cc4a2d 52%, #a4341b);
+  --ink: #fff;
+}

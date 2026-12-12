@@ -1,0 +1,82 @@
+/* Силікон: м'який матовий корпус, кнопки-вставки сидять у ньому. Рух гумовий */
+[data-theme='silicone'] {
+  --tk-nest: inset;
+  --tk-inset: 14px;
+  --tk-gap: 12px;
+  --tk-r: 42px;
+  --tk-corner: squircle;
+  --tk-stiff: 190;
+  --tk-damp: 0.48;
+  --tk-stretch: 0.9;
+  --tk-stagger: 14;
+  --tk-ring: 5px;
+  --pad: 26px;
+  --ground: #d8ded6;
+  --ink0: #1b2318;
+  --hot: #f0c64b;
+  --onhot: #2a2000;
+  --pick: #1b2318;
+  --num: 'Rubik', sans-serif;
+  --txt: 'Rubik', 'Segoe UI', sans-serif;
+  --nw: 400;
+  --ls: -0.065em;
+  --tr-r: 26px;
+  --sw-r: 22px;
+  --bar-r: 22px;
+  font-size: 16px;
+  font-weight: 400;
+}
+[data-theme='silicone'] [data-tile] {
+  --rim: linear-gradient(170deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04) 45%, rgba(0, 0, 0, 0.09));
+  --shadow: drop-shadow(0 7px 8px rgba(40, 56, 36, 0.2));
+}
+/* Вставка має темну борозну навколо, тому видно, що вона лежить у корпусі */
+[data-theme='silicone'] [data-slot] {
+  --tk-ring: 3px;
+  --shadow: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.5)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.22));
+}
+[data-theme='silicone'] [data-tone='a'] {
+  --body: radial-gradient(130% 130% at 30% 0, #55634b, #414d39);
+  --ink: #f6f8f1;
+  --on: #414d39;
+}
+[data-theme='silicone'] [data-tone='b'] {
+  --body: radial-gradient(130% 130% at 30% 0, #f9db7c, #efc450);
+  --ink: #2a2000;
+  --on: #fbe9b0;
+}
+[data-theme='silicone'] [data-tone='c'] {
+  --body: radial-gradient(130% 130% at 30% 0, #f8faf5, #eaeee5);
+  --ink: #1b2318;
+  --mu: #52604b;
+  --on: #fff;
+}
+[data-theme='silicone'] [data-tone='d'] {
+  --body: radial-gradient(130% 130% at 30% 0, #c6d3ba, #b0c0a2);
+  --ink: #1b2318;
+  --mu: #33422b;
+}
+[data-theme='silicone'][data-mode='dark'] {
+  --ground: #10140e;
+  --ink0: #f1f5ec;
+  --pick: #f0c64b;
+}
+[data-theme='silicone'][data-mode='dark'] [data-tile] {
+  --rim: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 45%, rgba(0, 0, 0, 0.2));
+}
+[data-theme='silicone'][data-mode='dark'] [data-tone='a'] {
+  --body: radial-gradient(130% 130% at 30% 0, #e9f0df, #d2ddc6);
+  --ink: #1b2318;
+  --on: #e9f0df;
+}
+[data-theme='silicone'][data-mode='dark'] [data-tone='c'] {
+  --body: radial-gradient(130% 130% at 30% 0, #2c3427, #21281d);
+  --ink: #f1f5ec;
+  --mu: #b3c0a9;
+  --on: #21281d;
+}
+[data-theme='silicone'][data-mode='dark'] [data-tone='d'] {
+  --body: radial-gradient(130% 130% at 30% 0, #4b5941, #3a4632);
+  --ink: #f1f5ec;
+  --mu: #cedac4;
+}

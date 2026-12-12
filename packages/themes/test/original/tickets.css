@@ -1,0 +1,91 @@
+/* Квитки: кольоровий папір з просічками, а вкладений блок є відривним корінцем */
+[data-theme='tickets'] {
+  --tk-nest: inset;
+  --tk-inset: 0px;
+  --tk-gap: 9px;
+  --tk-r: 14px;
+  --tk-corner: round;
+  --tk-stiff: 340;
+  --tk-damp: 0.82;
+  --tk-stretch: 0.1;
+  --tk-stagger: 20;
+  --tk-ring: 0px;
+  --pad: 24px;
+  --ground: #dce2e4;
+  --ink0: #1d2a44;
+  --hot: #ef5136;
+  --onhot: #2b0500;
+  --pick: #1d2a44;
+  --num: 'Bitter', serif;
+  --txt: 'Bitter', Georgia, serif;
+  --nw: 500;
+  --ls: -0.06em;
+  --nk: 0.94;
+  --tr: 36px;
+  --tr-r: 4px;
+  --thh: 20px;
+  --sw-r: 6px;
+  --bar-r: 2px;
+  font-size: 16px;
+  font-weight: 500;
+  --punch:
+    radial-gradient(circle at 0 50%, var(--ground) 0 9px, transparent 9.5px),
+    radial-gradient(circle at 100% 50%, var(--ground) 0 9px, transparent 9.5px);
+}
+[data-theme='tickets'] [data-wall] {
+  filter: drop-shadow(0 2px 2px rgba(29, 42, 68, 0.2));
+}
+[data-theme='tickets'] [data-tone='a'] {
+  --paper: #23345a;
+  --ink: #f5f7fc;
+  --on: #23345a;
+}
+[data-theme='tickets'] [data-tone='b'] {
+  --paper: #f9b9c3;
+  --ink: #3a0d18;
+  --on: #fde3e7;
+}
+[data-theme='tickets'] [data-tone='c'] {
+  --paper: #fcfcf9;
+  --ink: #1d2a44;
+  --mu: #4d5a74;
+}
+[data-theme='tickets'] [data-tone='d'] {
+  --paper: #b9dfcc;
+  --ink: #12301f;
+  --mu: #2a4c39;
+}
+[data-theme='tickets'] [data-tile] {
+  --body: var(--punch), var(--paper);
+}
+/* Лінія відриву йде лівим і верхнім краєм корінця */
+[data-theme='tickets'] [data-slot] {
+  --body:
+    repeating-linear-gradient(90deg, var(--ground) 0 6px, transparent 6px 12px) 0 0/100% 3px no-repeat,
+    repeating-linear-gradient(0deg, var(--ground) 0 6px, transparent 6px 12px) 0 0/3px 100% no-repeat, var(--paper);
+}
+[data-theme='tickets'][data-mode='dark'] {
+  --ground: #10141c;
+  --ink0: #f5f7fc;
+  --pick: #f9b9c3;
+}
+[data-theme='tickets'][data-mode='dark'] [data-tone='a'] {
+  --paper: #edeff4;
+  --ink: #1d2a44;
+  --on: #edeff4;
+}
+[data-theme='tickets'][data-mode='dark'] [data-tone='b'] {
+  --paper: #e493a1;
+  --ink: #2b0610;
+  --on: #fbd9df;
+}
+[data-theme='tickets'][data-mode='dark'] [data-tone='c'] {
+  --paper: #242c3e;
+  --ink: #f5f7fc;
+  --mu: #b7c0d3;
+}
+[data-theme='tickets'][data-mode='dark'] [data-tone='d'] {
+  --paper: #2c5743;
+  --ink: #f1faf5;
+  --mu: #c5ddd0;
+}

@@ -30,16 +30,8 @@ export const library = () =>
     },
   }).then((out) => ((Array.isArray(out) ? out[0] : out) as { output: { code: string }[] }).output[0]!.code));
 
-const renamed = (path: string) =>
-  read(path)
-    .replaceAll('Kladka', 'TilesKit')
-    .replace(/\bkl(?=-)/g, 'tk');
-export const demo = () => /<main[\s\S]*<\/main>/.exec(renamed('../../../reference/demo.html'))![0];
+export const demo = () => read('./saved/demo.html').trim();
 export const coreCss = () => read('../css/core.css');
-export const prototype = () => ({
-  css: renamed('../../../reference/core/core.css'),
-  js: ['layout', 'shape', 'motion', 'scene', 'wall'].map((f) => renamed(`../../../reference/core/${f}.js`)).join('\n'),
-});
 
 export async function open(
   browser: Browser,
@@ -49,17 +41,15 @@ export async function open(
     width?: number;
     dir?: 'ltr' | 'rtl';
     reducedMotion?: 'reduce' | 'no-preference';
-    old?: boolean;
     start?: string;
   } = {},
 ): Promise<Page> {
-  const { html = demo(), css = '', width = 1000, reducedMotion = 'no-preference', old = false } = options;
+  const { html = demo(), css = '', width = 1000, reducedMotion = 'no-preference' } = options;
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion });
-  const core = old ? prototype() : { css: coreCss(), js: await library() };
   await page.setContent(
-    `<!doctype html><style>body{margin:0}button{font:inherit}${core.css}${css}</style><div id="root" data-theme="t">${html}</div>`,
+    `<!doctype html><style>body{margin:0}button{font:inherit}${coreCss()}${css}</style><div id="root" data-theme="t">${html}</div>`,
   );
-  await page.addScriptTag({ content: core.js });
+  await page.addScriptTag({ content: await library() });
   await page.evaluate(
     options.start ?? `window.el = document.querySelector('[data-wall]'); window.wall = TilesKit.wall(el)`,
   );

@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { advance, offset, outline, pack, parseCuts, parseSize, spring } from '../src/pure';
 import type { Item } from '../src/pure';
-import { LAYOUTS, check, plainSizes, random } from './helpers';
+import { LAYOUTS, check, random } from './helpers';
+import plainSizes from './saved/plain-sizes.json';
 
 const DEMO: [id: string, size: string, cut?: string, slot?: string][] = [
   ['clock', '6x3', 'br:2x1'],
@@ -108,7 +109,7 @@ test('random walls never overlap', () => {
 
 test('plain sizes fill every breakpoint', () => {
   for (const cols of [4, 6, 8, 12]) {
-    const items = Object.entries(plainSizes()).map(([id, size]): Item => {
+    const items = Object.entries(plainSizes).map(([id, size]): Item => {
       const [w, h] = parseSize(size, cols);
       return { id, w, h };
     });

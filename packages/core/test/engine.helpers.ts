@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { createModel, plan, resolveSettings } from '../src/pure';
 import type { Model, PlanInput, Settings, TileSpec } from '../src/pure';
 
@@ -27,50 +25,3 @@ export const planOf = (
   specs: TileSpec[] = DEMO,
   extra: Partial<PlanInput> = {},
 ) => plan({ specs, width, settings: resolveSettings(settings), model: { ...createModel(), ...model }, ...extra });
-
-export function prototypeWall(width: number, opts: Record<string, unknown>): any {
-  const element = (dataset: Record<string, string | undefined>) => ({
-    dataset,
-    clientWidth: width,
-    offsetLeft: 0,
-    offsetWidth: width,
-    tabIndex: 0,
-    style: { setProperty() {} },
-    addEventListener() {},
-    removeEventListener() {},
-    dispatchEvent() {},
-    toggleAttribute() {},
-    removeAttribute() {},
-    closest: () => null,
-    querySelector: () => null,
-    querySelectorAll: () => [] as unknown[],
-  });
-  const tiles = DEMO.map((s) =>
-    element({ tile: s.id, size: s.size, sizePlain: s.sizePlain, cut: s.cut, slot: s.slot }),
-  );
-  const root = element({});
-  root.querySelectorAll = () => tiles;
-  class Observer {
-    observe() {}
-    disconnect() {}
-  }
-  const context: Record<string, unknown> = {
-    ResizeObserver: Observer,
-    MutationObserver: Observer,
-    CustomEvent: class {},
-    performance,
-    requestAnimationFrame: () => 1,
-    matchMedia: () => ({ matches: false }),
-    getComputedStyle: () => ({ getPropertyValue: () => '' }),
-  };
-  for (const file of ['layout', 'shape', 'motion', 'wall']) {
-    runInNewContext(readFileSync(new URL(`../../../reference/core/${file}.js`, import.meta.url), 'utf8'), context);
-  }
-  const wall = (context['Kladka'] as any).wall(root, opts);
-  return Object.assign(wall, {
-    resizeTo: (w: number) => {
-      root.clientWidth = w;
-      wall.update('resize');
-    },
-  });
-}

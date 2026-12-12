@@ -1,0 +1,84 @@
+/* Тиша: прості блоки без тіней і обідків. Один чорний, один сигнальний колір */
+[data-theme='silence'] {
+  --tk-nest: plain;
+  --tk-gap: 10px;
+  --tk-r: 32px;
+  --tk-corner: squircle;
+  --tk-stiff: 240;
+  --tk-damp: 0.95;
+  --tk-stretch: 0.35;
+  --tk-stagger: 10;
+  --pad: 24px;
+  --ground: #ffffff;
+  --ink0: #0e0e0e;
+  --hot: #ff4b1f;
+  --onhot: #fff;
+  --pick: #0e0e0e;
+  --num: 'Onest', sans-serif;
+  --txt: 'Onest', 'Segoe UI', sans-serif;
+  --nw: 400;
+  --ls: -0.075em;
+  --nk: 0.94;
+  --tr: 8px;
+  --tr-r: 4px;
+  --tw: 28px;
+  --thh: 28px;
+  --tb-r: 14px;
+  --tb: #0e0e0e;
+  --tx: 0;
+  --sw-r: 22px;
+  --bar-r: 12px;
+  font-size: 16px;
+}
+[data-theme='silence'] .rg {
+  height: 44px;
+}
+[data-theme='silence'] .rg::-webkit-slider-thumb {
+  margin-top: -10px;
+}
+[data-theme='silence'] [data-tone='a'] {
+  --body: #0e0e0e;
+  --ink: #fff;
+  --on: #0e0e0e;
+}
+[data-theme='silence'] [data-tone='b'] {
+  --body: #e2e2df;
+  --ink: #0e0e0e;
+  --on: #fff;
+}
+[data-theme='silence'] [data-tone='c'] {
+  --body: #f4f4f2;
+  --ink: #0e0e0e;
+  --mu: #5f5f5b;
+}
+[data-theme='silence'] [data-tone='d'] {
+  --body: #ecece9;
+  --ink: #0e0e0e;
+  --mu: #5a5a56;
+}
+[data-theme='silence'][data-mode='dark'] {
+  --ground: #000;
+  --ink0: #fff;
+  --pick: #fff;
+  --tb: #fff;
+}
+[data-theme='silence'][data-mode='dark'] [data-tone='a'] {
+  --body: #f4f4f2;
+  --ink: #0e0e0e;
+  --on: #f4f4f2;
+}
+[data-theme='silence'][data-mode='dark'] [data-tone='b'] {
+  --body: #333331;
+  --ink: #fff;
+  --on: #0e0e0e;
+}
+[data-theme='silence'][data-mode='dark'] [data-tone='c'] {
+  --body: #141413;
+  --ink: #fff;
+  --mu: #a5a5a0;
+}
+[data-theme='silence'][data-mode='dark'] [data-tone='d'] {
+  --body: #1f1f1d;
+  --ink: #fff;
+  --mu: #b0b0aa;
+}

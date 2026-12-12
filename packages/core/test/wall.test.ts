@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
 import { BROWSERS, demo, geometry, launch, open, rest } from './browser.helpers';
+import walls from './saved/wall.json';
+
+const saved = walls as unknown as Record<string, { overflow: number; tiles: Awaited<ReturnType<typeof geometry>> }>;
 
 const FIVE = `<main data-wall>${['a', 'b', 'c', 'd', 'e']
   .map(
@@ -24,23 +27,22 @@ describe.each(BROWSERS)('%s', (name) => {
   }, 60000);
   afterAll(() => browser.close());
 
-  test.concurrent.each([390, 768, 1280, 1920])(
-    'demo wall lands where the prototype puts it at %i px',
-    async (width) => {
-      const css = ':root{--tk-gap:10px;--tk-r:30px;--tk-corner:round;--tk-ring:2}';
-      const [next, old] = await Promise.all([open(browser, { width, css }), open(browser, { width, css, old: true })]);
-      const [a, b] = await Promise.all([geometry(next), geometry(old)]);
-      expect(Object.keys(a).sort()).toEqual(Object.keys(b).sort());
-      for (const id of Object.keys(a)) {
-        for (let i = 0; i < 4; i++)
-          expect(Math.abs((a[id]![i] as number) - (b[id]![i] as number)), `${id} ${i}`).toBeLessThan(0.02);
-        expect(a[id]![4]).toBe(b[id]![4]);
-      }
-      const overflow = 'document.documentElement.scrollWidth - document.documentElement.clientWidth';
-      expect(await next.evaluate(overflow)).toBeLessThanOrEqual((await old.evaluate(overflow)) as number);
-      await Promise.all([next.close(), old.close()]);
-    },
-  );
+  test.concurrent.each([390, 768, 1280, 1920])('demo wall lands in its saved places at %i px', async (width) => {
+    const css = ':root{--tk-gap:10px;--tk-r:30px;--tk-corner:round;--tk-ring:2}';
+    const page = await open(browser, { width, css });
+    const a = await geometry(page);
+    const { tiles: b, overflow } = saved[width]!;
+    expect(Object.keys(a).sort()).toEqual(Object.keys(b).sort());
+    for (const id of Object.keys(a)) {
+      for (let i = 0; i < 4; i++)
+        expect(Math.abs((a[id]![i] as number) - (b[id]![i] as number)), `${id} ${i}`).toBeLessThan(0.02);
+      expect(a[id]![4]).toBe(b[id]![4]);
+    }
+    expect(
+      await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth'),
+    ).toBeLessThanOrEqual(overflow);
+    await page.close();
+  });
 
   test.concurrent('settings follow set, attribute, variable, default', async () => {
     const page = await open(browser, { html: FIVE, css: ':root{--tk-gap:calc(1rem + 4px);--tk-r:1em;--tk-stagger:3}' });

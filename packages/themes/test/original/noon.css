@@ -1,0 +1,81 @@
+/* Полудень: стіни під прямим сонцем. Курсор і є сонцем, тверда тінь падає в протилежний бік */
+[data-theme='noon'] {
+  --tk-gap: 22px;
+  --tk-r: 8px;
+  --tk-corner: round;
+  --tk-stiff: 200;
+  --tk-damp: 0.94;
+  --tk-stretch: 0.45;
+  --tk-stagger: 20;
+  --tk-ring: 0px;
+  --ground: #f1c7b0;
+  --ink0: #34120f;
+  --hot: #c42a5e;
+  --onhot: #fff;
+  --pick: #34120f;
+  --sh: rgba(120, 42, 34, 0.42);
+  --num: 'Montserrat', sans-serif;
+  --txt: 'Montserrat', 'Segoe UI', sans-serif;
+  --nw: 600;
+  --ls: -0.075em;
+  --nk: 0.86;
+  --tr-r: 0;
+  --sw-r: 4px;
+  --bar-r: 0;
+  font-size: 15px;
+  font-weight: 600;
+  --sx: calc(9px - var(--tk-mx, 0) * 13px);
+  --sy: calc(11px - var(--tk-my, 0) * 9px);
+}
+/* Одна тінь на всю стіну: вона ніколи не лягає на сусідній блок */
+[data-theme='noon'] [data-wall] {
+  filter: drop-shadow(var(--sx) var(--sy) 0 var(--sh));
+}
+[data-theme='noon'] [data-tone='a'] {
+  --body: linear-gradient(170deg, #ce3368, #bd2558);
+  --ink: #fff;
+  --on: #bd2558;
+  --hot: #ffc24d;
+}
+[data-theme='noon'] [data-tone='b'] {
+  --body: linear-gradient(170deg, #ffb843, #f6a425);
+  --ink: #34120f;
+  --on: #ffb843;
+}
+[data-theme='noon'] [data-tone='c'] {
+  --body: linear-gradient(170deg, #fffaf4, #fbefe4);
+  --ink: #34120f;
+  --mu: #74463c;
+  --on: #fffaf4;
+}
+[data-theme='noon'] [data-tone='d'] {
+  --body: linear-gradient(170deg, #a9b8ea, #97a8e0);
+  --ink: #171c48;
+  --mu: #2b326b;
+}
+[data-theme='noon'][data-mode='dark'] {
+  --ground: #262a52;
+  --ink0: #f6efff;
+  --pick: #ffb843;
+  --sh: rgba(6, 8, 28, 0.62);
+  --hot: #ffb843;
+  --onhot: #34120f;
+}
+[data-theme='noon'][data-mode='dark'] [data-tone='a'] {
+  --body: linear-gradient(170deg, #a32b5c, #8c2150);
+}
+[data-theme='noon'][data-mode='dark'] [data-tone='b'] {
+  --body: linear-gradient(170deg, #e09a3a, #cc8527);
+  --ink: #260b08;
+}
+[data-theme='noon'][data-mode='dark'] [data-tone='c'] {
+  --body: linear-gradient(170deg, #4a5088, #3f4579);
+  --ink: #f8f4ff;
+  --mu: #d4d2f0;
+  --on: #3f4579;
+}
+[data-theme='noon'][data-mode='dark'] [data-tone='d'] {
+  --body: linear-gradient(170deg, #6471b9, #5a67b0);
+  --ink: #fff;
+  --mu: #fff;
+}

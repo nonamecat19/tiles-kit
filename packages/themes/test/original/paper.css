@@ -1,0 +1,80 @@
+/* Е-папір: чорнило й растр, без тіней; рух кроками по 12 px, як оновлення екрана */
+[data-theme='paper'] {
+  --tk-nest: plain;
+  --tk-gap: 9px;
+  --tk-r: 14px;
+  --tk-corner: round;
+  --tk-stiff: 620;
+  --tk-damp: 1;
+  --tk-stretch: 0;
+  --tk-stagger: 16;
+  --tk-travel: glide;
+  --tk-quant: 12;
+  --tk-ring: 1.5px;
+  --ground: #d3d4cf;
+  --sheet: #e8e9e4;
+  --inkc: #151614;
+  --ink0: var(--inkc);
+  --ink: var(--inkc);
+  --mu: var(--inkc);
+  --on: var(--sheet);
+  --hot: var(--inkc);
+  --onhot: var(--sheet);
+  --pick: var(--inkc);
+  --num: 'Literata', serif;
+  --txt: 'Literata', Georgia, serif;
+  --nw: 400;
+  --ls: -0.05em;
+  --tr: 30px;
+  --tr-r: 6px;
+  --thh: 18px;
+  --sw-r: 6px;
+  --bar-r: 3px;
+  font-size: 17px;
+  font-weight: 500;
+  --dot: radial-gradient(circle, var(--inkc) 0 1px, transparent 1.5px) 0 0/5px 5px;
+  --track: var(--dot), var(--sheet);
+}
+[data-theme='paper'] [data-tone='a'] {
+  --body: var(--inkc);
+  --ink: var(--sheet);
+  --mu: var(--sheet);
+  --on: var(--inkc);
+}
+[data-theme='paper'] [data-tone='b'] {
+  --body: #b4b6af;
+  --on: #e8e9e4;
+}
+[data-theme='paper'] [data-tone='c'] {
+  --body: var(--sheet);
+}
+[data-theme='paper'] [data-tone='d'] {
+  --body: linear-gradient(100deg, var(--sheet) 74%, transparent), var(--dot), var(--sheet);
+}
+[data-theme='paper'] [data-tone='a'] .bars i {
+  background: radial-gradient(circle, var(--sheet) 0 1px, transparent 1.5px) 0 0/5px 5px;
+  box-shadow: inset 0 0 0 1.5px var(--sheet);
+}
+[data-theme='paper'] [data-tone='a'] .bars i:last-child {
+  background: var(--sheet);
+}
+[data-theme='paper'] .wv i {
+  border-radius: 0;
+}
+[data-theme='paper'] .bx {
+  display: block;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+[data-theme='paper'] [aria-pressed='true'] > .bx {
+  background: currentColor;
+}
+[data-theme='paper'][data-mode='dark'] {
+  --ground: #0e0f0e;
+  --sheet: #1d1f1d;
+  --inkc: #e6e7e1;
+}
+[data-theme='paper'][data-mode='dark'] [data-tone='b'] {
+  --body: #474a45;
+  --on: #1d1f1d;
+}

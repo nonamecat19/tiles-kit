@@ -1,0 +1,56 @@
+/* Мурування: вирізи, squircle, пружне розтягування */
+[data-theme='masonry'] {
+  --tk-gap: 12px;
+  --tk-r: 34px;
+  --tk-corner: squircle;
+  --tk-stiff: 170;
+  --tk-damp: 0.76;
+  --tk-stretch: 0.9;
+  --tk-stagger: 14;
+  --ground: #d5dcd8;
+  --ink0: #10201a;
+  --hot: #bdeb5e;
+  --onhot: #15230a;
+  --pick: #10201a;
+}
+[data-theme='masonry'] [data-tone='a'] {
+  --body: #10201a;
+  --ink: #f1f6f2;
+  --on: #10201a;
+}
+[data-theme='masonry'] [data-tone='b'] {
+  --body: #bdeb5e;
+  --ink: #15230a;
+  --on: #bdeb5e;
+}
+[data-theme='masonry'] [data-tone='c'] {
+  --body: #fbfcfa;
+  --ink: #10201a;
+  --mu: #4c5c54;
+}
+[data-theme='masonry'] [data-tone='d'] {
+  --body: #b9c6bf;
+  --ink: #10201a;
+  --mu: #33423b;
+}
+[data-theme='masonry'][data-mode='dark'] {
+  --ground: #0b110e;
+  --ink0: #eaf2ed;
+  --pick: #bdeb5e;
+}
+[data-theme='masonry'][data-mode='dark'] [data-tone='a'] {
+  --body: #e9f0ec;
+  --ink: #10201a;
+  --on: #e9f0ec;
+}
+[data-theme='masonry'][data-mode='dark'] [data-tone='c'] {
+  --body: #1c2722;
+  --ink: #eaf2ed;
+  --mu: #a9b8b0;
+  --on: #1c2722;
+}
+[data-theme='masonry'][data-mode='dark'] [data-tone='d'] {
+  --body: #33433b;
+  --ink: #edf4f0;
+  --mu: #bfcdc5;
+}

@@ -1,0 +1,104 @@
+/* Прилад: рельєфні панелі, екрани, жорсткий рух без пружності */
+[data-theme='device'] {
+  --tk-nest: inset;
+  --tk-inset: 10px;
+  --tk-gap: 10px;
+  --tk-r: 12px;
+  --tk-corner: round;
+  --tk-stiff: 520;
+  --tk-damp: 1;
+  --tk-stretch: 0;
+  --tk-stagger: 9;
+  --tk-ring: 1.5px;
+  --pad: 18px;
+  --ground: #c9cbca;
+  --ink0: #1a1d1f;
+  --hot: #ff4a2e;
+  --onhot: #1a1d1f;
+  --pick: #c92a16;
+  --num: 'Handjet', 'Martian Mono', monospace;
+  --txt: 'Martian Mono', ui-monospace, monospace;
+  --nw: 500;
+  --ls: 0;
+  --tr: 14px;
+  --tr-r: 4px;
+  --tw: 26px;
+  --thh: 46px;
+  --tb-r: 6px;
+  --tb: linear-gradient(90deg, #2b2f31 44%, #ff4a2e 44% 56%, #2b2f31 56%);
+  --tb-s: 0 3px 5px rgba(0, 0, 0, 0.4);
+  --tx: 0;
+  --bar-r: 0;
+  --sw-r: 6px;
+  --track: #0b0d0e;
+  font-size: 14px;
+  font-weight: 400;
+}
+[data-theme='device'] .rg {
+  height: 46px;
+}
+[data-theme='device'] .rg::-webkit-slider-thumb {
+  margin-top: -16px;
+}
+[data-theme='device'] .bx {
+  display: block;
+  border-radius: 50%;
+  background: #b4b7b6;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+[data-theme='device'] [aria-pressed='true'] > .bx {
+  background: #c92a16;
+}
+[data-theme='device'] [data-tile] {
+  --shadow: drop-shadow(0 2px 1px rgba(20, 24, 26, 0.35)) drop-shadow(0 7px 7px rgba(20, 24, 26, 0.16));
+  --rim: linear-gradient(#fff, rgba(255, 255, 255, 0.35) 30%, rgba(0, 0, 0, 0.12));
+}
+[data-theme='device'] :is([data-tone='c'], [data-tone='d']) {
+  --body: linear-gradient(#ecedeb, #dadcda);
+  --ink: #1a1d1f;
+  --mu: #4f5557;
+  --on: #ecedeb;
+}
+[data-theme='device'] [data-tone='a'] {
+  --body: #0b0d0e;
+  --ink: #e8eae8;
+  --rim: linear-gradient(#000, #3a3f42);
+}
+[data-theme='device'] [data-tone='a'] .n {
+  color: #ff5a40;
+}
+[data-theme='device'] [data-tone='b'] {
+  --body: linear-gradient(#d23019, #bc2612);
+  --ink: #fff;
+  --on: #c92a16;
+  --rim: linear-gradient(rgba(255, 255, 255, 0.5), rgba(0, 0, 0, 0.2));
+}
+[data-theme='device'] button[data-in]:active {
+  transform: translateY(2px);
+}
+[data-theme='device'] {
+  --nk: 0.86;
+}
+[data-theme='device'][data-mode='dark'] {
+  --ground: #121415;
+  --ink0: #eceeec;
+  --pick: #ff5a40;
+  --tb: linear-gradient(90deg, #e4e6e3 44%, #e0361c 44% 56%, #e4e6e3 56%);
+}
+[data-theme='device'][data-mode='dark'] [data-tile] {
+  --shadow: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.7)) drop-shadow(0 8px 8px rgba(0, 0, 0, 0.35));
+  --rim: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05) 30%, rgba(0, 0, 0, 0.5));
+}
+[data-theme='device'][data-mode='dark'] :is([data-tone='c'], [data-tone='d']) {
+  --body: linear-gradient(#33393c, #262a2d);
+  --ink: #eceeec;
+  --mu: #aeb5b7;
+  --on: #262a2d;
+}
+[data-theme='device'][data-mode='dark'] [data-tone='a'] {
+  --body: #060708;
+  --rim: linear-gradient(#000, #3a3f42);
+}
+[data-theme='device'][data-mode='dark'] .bx {
+  background: #111314;
+}

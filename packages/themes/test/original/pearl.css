@@ -1,0 +1,132 @@
+/* Перламутр: колір залежить від кута, під яким дивляться; переливи йдуть за курсором */
+[data-theme='pearl'] {
+  --tk-gap: 14px;
+  --tk-r: 38px;
+  --tk-corner: squircle;
+  --tk-stiff: 95;
+  --tk-damp: 0.84;
+  --tk-stretch: 0.8;
+  --tk-stagger: 26;
+  --tk-tilt: 3;
+  --tk-ring: 2px;
+  --pad: 24px;
+  --ground: #e9e8ee;
+  --ink0: #1d1b2b;
+  --ink: #1d1b2b;
+  --mu: #46435a;
+  --on: #fff;
+  --hot: #1d1b2b;
+  --onhot: #fff;
+  --pick: #1d1b2b;
+  --num: 'Unbounded', sans-serif;
+  --txt: 'Onest', 'Segoe UI', sans-serif;
+  --nw: 300;
+  --ls: -0.07em;
+  --nk: 0.7;
+  --tr: 44px;
+  --tr-r: 22px;
+  --tw: 36px;
+  --thh: 36px;
+  --tb-r: 18px;
+  --tb: #fff;
+  --tx: -4px;
+  --sw-r: 20px;
+  --bar-r: 16px;
+  font-size: 16px;
+  font-weight: 400;
+  --turn: calc(var(--tk-mx, 0) * 70deg + var(--tk-my, 0) * 40deg);
+}
+[data-theme='pearl'] [data-tile] {
+  --rim: radial-gradient(320px circle at var(--tk-px, 20%) var(--tk-py, 0%), #fff, rgba(255, 255, 255, 0.35) 70%);
+  --shadow: drop-shadow(0 10px 14px rgba(70, 60, 110, 0.14));
+}
+[data-theme='pearl'] [data-tone='a'] {
+  --body: conic-gradient(
+    from calc(210deg + var(--turn)) at 78% 112%,
+    #b9c8ff,
+    #d9b8ff,
+    #ffb9d6,
+    #ffd6b0,
+    #c4f3da,
+    #aee6ff,
+    #b9c8ff
+  );
+}
+[data-theme='pearl'] [data-tone='b'] {
+  --body: conic-gradient(from calc(30deg + var(--turn)) at 110% 0, #ffd9b8, #ffbfcb, #e6c2ff, #ffd9b8);
+}
+[data-theme='pearl'] [data-tone='c'] {
+  --body: conic-gradient(
+    from calc(120deg + var(--turn)) at 0 110%,
+    #ffffff,
+    #eef6ff,
+    #f8edff,
+    #fff5ec,
+    #edfff7,
+    #ffffff
+  );
+}
+[data-theme='pearl'] [data-tone='d'] {
+  --body: conic-gradient(from calc(300deg + var(--turn)) at 100% 100%, #bdf0e2, #bfdfff, #d8ccff, #f9cde9, #bdf0e2);
+}
+[data-theme='pearl'] .bars i {
+  background: rgba(29, 27, 43, 0.18);
+}
+[data-theme='pearl'] .bars i:last-child {
+  background: #1d1b2b;
+}
+/* Чорна перлина */
+[data-theme='pearl'][data-mode='dark'] {
+  --ground: #0e0d15;
+  --ink0: #f7f5ff;
+  --ink: #f7f5ff;
+  --mu: #d2cee4;
+  --on: #17151f;
+  --hot: #f7f5ff;
+  --onhot: #17151f;
+  --pick: #f7f5ff;
+  --tb: #17151f;
+}
+[data-theme='pearl'][data-mode='dark'] [data-tile] {
+  --rim: radial-gradient(
+    320px circle at var(--tk-px, 20%) var(--tk-py, 0%),
+    rgba(255, 255, 255, 0.75),
+    rgba(255, 255, 255, 0.1) 70%
+  );
+  --shadow: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
+}
+[data-theme='pearl'][data-mode='dark'] [data-tone='a'] {
+  --body: conic-gradient(
+    from calc(210deg + var(--turn)) at 78% 112%,
+    #36407f,
+    #5b3a86,
+    #833b62,
+    #7a4b32,
+    #2c6b58,
+    #28607f,
+    #36407f
+  );
+}
+[data-theme='pearl'][data-mode='dark'] [data-tone='b'] {
+  --body: conic-gradient(from calc(30deg + var(--turn)) at 110% 0, #7a4b32, #833b58, #593e86, #7a4b32);
+}
+[data-theme='pearl'][data-mode='dark'] [data-tone='c'] {
+  --body: conic-gradient(
+    from calc(120deg + var(--turn)) at 0 110%,
+    #24222f,
+    #232c3c,
+    #30263d,
+    #332a2a,
+    #22312f,
+    #24222f
+  );
+}
+[data-theme='pearl'][data-mode='dark'] [data-tone='d'] {
+  --body: conic-gradient(from calc(300deg + var(--turn)) at 100% 100%, #1f5e54, #264f7d, #443a7c, #6b3a5e, #1f5e54);
+}
+[data-theme='pearl'][data-mode='dark'] .bars i {
+  background: rgba(255, 255, 255, 0.24);
+}
+[data-theme='pearl'][data-mode='dark'] .bars i:last-child {
+  background: #f7f5ff;
+}

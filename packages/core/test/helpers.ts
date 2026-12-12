@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { expect } from 'vitest';
 import { cells } from '../src/pure';
 import type { Board, CornerStyle, Item, LayoutName } from '../src/pure';
@@ -28,15 +26,3 @@ export function random(seed: number): (n: number) => number {
 
 export const LAYOUTS: LayoutName[] = ['dense', 'flow', 'columns', 'rows', 'rail'];
 export const CORNER_STYLES: CornerStyle[] = ['round', 'squircle', 'bevel'];
-
-const root = new URL('../../../reference/', import.meta.url);
-
-export function loadReference(): any {
-  const context: Record<string, unknown> = { structuredClone };
-  for (const file of ['layout', 'shape', 'motion'])
-    runInNewContext(readFileSync(new URL(`core/${file}.js`, root), 'utf8'), context);
-  return context['Kladka'];
-}
-
-export const plainSizes = (): Record<string, string> =>
-  JSON.parse(readFileSync(new URL('test/plain.json', root), 'utf8'));

@@ -1,13 +1,14 @@
+import { createHash } from 'node:crypto';
 import { expect, test } from 'vitest';
 import { CORNERS, advance, offset, outline, pack, spring } from '../src/pure';
 import type { Cuts, Item, OutlineCut } from '../src/pure';
-import { CORNER_STYLES, LAYOUTS, loadReference, random } from './helpers';
+import { CORNER_STYLES, LAYOUTS, random } from './helpers';
+import saved from './saved/parity.json';
 
-const K = loadReference();
-const plain = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+const mark = (v: string) => createHash('sha256').update(v).digest('hex').slice(0, 8);
 const tidy = (d: string) => d.replaceAll('-0.00', '0.00');
 
-test('5000 walls land exactly where the prototype puts them', () => {
+test('5000 walls land exactly in their saved places', () => {
   const R = random(11);
   for (let k = 0; k < 5000; k++) {
     const layout = LAYOUTS[k % 5]!;
@@ -25,16 +26,14 @@ test('5000 walls land exactly where the prototype puts them', () => {
     }
     const cols = 1 + R(12);
     const fill = !!R(2);
-    const old = plain(items) as any[];
-    const oldBoard = K.pack(old, cols, { layout, rows, fill });
     const now = pack(items, cols, { layout, rows, fill });
-    const pick = (i: any) => ({ id: i.id, x: i.x, y: i.y, w: i.w, h: i.h, cut: plain(i.cut) });
-    expect(now.items.map(pick), `${layout} ${cols}`).toEqual(old.map(pick));
-    expect([now.cols, now.rows]).toEqual([oldBoard.cols, oldBoard.rows]);
+    const places = now.items.map((i) => [i.id, i.x, i.y, i.w, i.h, CORNERS.map((c) => i.cut?.[c] ?? null)]);
+    const wall = JSON.stringify([now.cols, now.rows, places]);
+    expect(mark(wall), `wall ${k}, ${layout}, ${cols} columns: ${wall}`).toBe(saved.walls[k]);
   }
 });
 
-test('outlines match the prototype wherever the squircle seam is not involved', () => {
+test('outlines match the saved ones wherever the squircle seam is not involved', () => {
   const R = random(23);
   for (let k = 0; k < 3000; k++) {
     const corner = CORNER_STYLES[k % 3]!;
@@ -45,16 +44,16 @@ test('outlines match the prototype wherever the squircle seam is not involved', 
       ? { [CORNERS[R(4)]!]: [20 + R(W - 40), 20 + R(H - 40), offset(R(30), 12, corner)] as OutlineCut }
       : {};
     const spec = { W, H, r, cut, mouth: R(30), corner, inset: corner === 'squircle' ? 0 : R(4), x: R(10), y: R(10) };
-    expect(tidy(outline(spec))).toBe(tidy(K.outline(spec)));
+    const d = tidy(outline(spec));
+    expect(mark(d), `outline ${k}: ${d}`).toBe(saved.outlines[k]);
   }
 });
 
-test('springs move exactly like the prototype', () => {
+test('springs move exactly as saved', () => {
   const a = spring(0);
-  const b = K.spring(0);
-  a.to = b.to = 320;
-  for (let i = 0; i < 120; i++) {
-    expect(advance(a, 1 / 60, 170, 0.76)).toBe(K.advance(b, 1 / 60, 170, 0.76));
-    expect(a.x).toBe(b.x);
+  a.to = 320;
+  for (const [moving, x] of saved.spring) {
+    expect(advance(a, 1 / 60, 170, 0.76)).toBe(moving);
+    expect(a.x).toBeCloseTo(x as number, 9);
   }
 });

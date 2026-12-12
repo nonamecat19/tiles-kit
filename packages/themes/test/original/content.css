@@ -1,0 +1,191 @@
+/* Спільна розмітка вмісту. Теми керують нею через змінні. */
+.k {
+  --pad: 22px;
+  --num: 'Inter Tight', sans-serif;
+  --nw: 500;
+  --ls: -0.06em;
+  --txt: 'Inter Tight', 'Segoe UI', sans-serif;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink0);
+  font: 500 17px/1.3 var(--txt);
+  transition: background-color 0.4s;
+}
+.k * {
+  box-sizing: border-box;
+}
+.k [data-in] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.k .n {
+  font-family: var(--num);
+  font-weight: var(--nw);
+  letter-spacing: var(--ls);
+  line-height: 0.86;
+  font-variant-numeric: lining-nums;
+}
+.k .ro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.k .mu {
+  color: var(--mu, inherit);
+}
+.k button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.k button[data-in] {
+  border: 0;
+  background: none;
+}
+.k .c {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0;
+}
+.k .bare {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.k .bare[aria-pressed='true'] span {
+  text-decoration: line-through;
+}
+.k .bx {
+  display: none;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.k .ic {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.k .wv {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 54px;
+  width: calc(100% - 97px);
+}
+.k .wv i {
+  flex: 1;
+  border-radius: 3px;
+  background: currentColor;
+}
+.k .bars {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+  align-items: end;
+  padding-top: 20px;
+}
+.k .bars i {
+  border-radius: var(--bar-r, 14px);
+  background: var(--bar, color-mix(in srgb, currentColor 28%, transparent));
+}
+.k .bars i:last-child {
+  background: var(--hot);
+}
+.k .th {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.k .th button {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sw-r, min(22px, var(--tk-r-in)));
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  display: grid;
+  place-items: center;
+}
+.k .th button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on, var(--ground));
+}
+.k .rg {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--tr, 52px);
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+.k .rg::-webkit-slider-runnable-track {
+  height: var(--tr, 52px);
+  border-radius: var(--tr-r, var(--tk-r-in));
+  background:
+    linear-gradient(var(--hot), var(--hot)) 0 / var(--v) 100% no-repeat,
+    var(--track, color-mix(in srgb, currentColor 16%, transparent));
+}
+.k .rg::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--tw, 6px);
+  height: var(--thh, 26px);
+  margin-top: calc((var(--tr, 52px) - var(--thh, 26px)) / 2);
+  border-radius: var(--tb-r, 3px);
+  background: var(--tb, var(--onhot));
+  transform: translateX(var(--tx, -12px));
+  box-shadow: var(--tb-s, none);
+}
+.k .rg::-moz-range-track {
+  height: var(--tr, 52px);
+  border-radius: var(--tr-r, var(--tk-r-in));
+  background: var(--track, color-mix(in srgb, currentColor 16%, transparent));
+}
+.k .rg::-moz-range-progress {
+  height: var(--tr, 52px);
+  border-radius: var(--tr-r, var(--tk-r-in));
+  background: var(--hot);
+}
+.k .rg::-moz-range-thumb {
+  width: var(--tw, 6px);
+  height: var(--thh, 26px);
+  border: 0;
+  border-radius: var(--tb-r, 3px);
+  background: var(--tb, var(--onhot));
+}
+.k :focus-visible {
+  outline: 3px solid var(--ink0);
+  outline-offset: -5px;
+}
+.k [data-scene] {
+  display: none;
+}
+@container (max-width:240px) {
+  .w-only {
+    display: none !important;
+  }
+}
+@container (max-height:120px) {
+  .h-only {
+    display: none !important;
+  }
+}

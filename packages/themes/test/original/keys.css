@@ -1,0 +1,107 @@
+/* Клавіші: високі ковпачки з бічною стінкою; натиснутий блок справді опускається */
+[data-theme='keys'] {
+  --tk-nest: plain;
+  --tk-gap: 14px;
+  --tk-r: 20px;
+  --tk-corner: squircle;
+  --tk-stiff: 460;
+  --tk-damp: 0.72;
+  --tk-stretch: 0;
+  --tk-stagger: 12;
+  --tk-ring: 2px;
+  --ground: #aeb9b5;
+  --ink0: #1b2422;
+  --hot: #f27a56;
+  --onhot: #2b0a00;
+  --pick: #1b2422;
+  --num: 'Nunito', sans-serif;
+  --txt: 'Nunito', 'Segoe UI', sans-serif;
+  --nw: 700;
+  --ls: -0.05em;
+  --sw-r: 12px;
+  --bar-r: 10px;
+  --tr: 22px;
+  --tr-r: 11px;
+  --tw: 48px;
+  --thh: 40px;
+  --tb-r: 12px;
+  --tb: linear-gradient(#fdfcf8, #e4e1d7);
+  --tb-s: 0 5px 0 #b9b5a8, 0 8px 6px rgba(0, 0, 0, 0.3);
+  --tx: 0;
+  --track: #8b9793;
+  font-size: 17px;
+  font-weight: 700;
+}
+[data-theme='keys'] .rg {
+  height: 50px;
+}
+[data-theme='keys'] .rg::-webkit-slider-thumb {
+  margin-top: -12px;
+}
+[data-theme='keys'] [data-tile] {
+  --rim: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0.3));
+  --shadow: drop-shadow(0 4px 0 var(--side)) drop-shadow(0 4px 0 var(--side))
+    drop-shadow(0 5px 4px rgba(20, 34, 30, 0.32));
+  transition:
+    translate 0.09s,
+    opacity 0.3s;
+}
+[data-theme='keys'] [data-tile]:has(button[data-in]:active) {
+  translate: 0 6px;
+  --shadow: drop-shadow(0 2px 0 var(--side)) drop-shadow(0 1px 2px rgba(20, 34, 30, 0.4));
+}
+[data-theme='keys'] [data-tone='a'] {
+  --side: #1c2322;
+  --body: radial-gradient(110% 120% at 50% 0, #4c5755, #384240);
+  --ink: #f4f5f0;
+  --on: #384240;
+}
+[data-theme='keys'] [data-tone='b'] {
+  --side: #b4472a;
+  --body: radial-gradient(110% 120% at 50% 0, #ff9a78, #f27a56);
+  --ink: #2b0a00;
+  --on: #ff9a78;
+}
+[data-theme='keys'] [data-tone='c'] {
+  --side: #bdb9ac;
+  --body: radial-gradient(110% 120% at 50% 0, #fdfcf8, #efece2);
+  --ink: #1b2422;
+  --mu: #55605c;
+  --on: #fdfcf8;
+}
+[data-theme='keys'] [data-tone='d'] {
+  --side: #7f958b;
+  --body: radial-gradient(110% 120% at 50% 0, #cfddd5, #b5c8be);
+  --ink: #16211d;
+  --mu: #33443d;
+}
+[data-theme='keys'][data-mode='dark'] {
+  --ground: #141817;
+  --ink0: #f1f3ee;
+  --pick: #ff9a78;
+  --track: #0c0f0e;
+  --tb: linear-gradient(#5b6764, #424c4a);
+  --tb-s: 0 5px 0 #262d2c, 0 8px 6px rgba(0, 0, 0, 0.5);
+}
+[data-theme='keys'][data-mode='dark'] [data-tile] {
+  --rim: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.1));
+}
+[data-theme='keys'][data-mode='dark'] [data-tone='a'] {
+  --side: #a8a598;
+  --body: radial-gradient(110% 120% at 50% 0, #fbfaf5, #e6e3d8);
+  --ink: #1b2422;
+  --on: #fbfaf5;
+}
+[data-theme='keys'][data-mode='dark'] [data-tone='c'] {
+  --side: #1a1f1e;
+  --body: radial-gradient(110% 120% at 50% 0, #3e4745, #2f3735);
+  --ink: #f1f3ee;
+  --mu: #b7c1bc;
+  --on: #2f3735;
+}
+[data-theme='keys'][data-mode='dark'] [data-tone='d'] {
+  --side: #293a33;
+  --body: radial-gradient(110% 120% at 50% 0, #56705f, #435a4d);
+  --ink: #f4f7f3;
+  --mu: #dce7e0;
+}
