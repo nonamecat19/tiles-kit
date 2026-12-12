@@ -6,12 +6,15 @@ import {
   columnsFor,
   createModel,
   createMotion,
+  createPlanner,
   dragTo,
   drop,
   frames,
   hitTile,
   load,
+  movingTiles,
   pickUp,
+  plan,
   pressKey,
   reorder,
   resize,
@@ -141,6 +144,75 @@ describe('plan', () => {
     ]);
     expect(p.targets.map((t) => t.inside?.corner ?? null)).toEqual([null, 'tl', 'br', null]);
     expect(p.owners.filter((o) => o === 'h')).toHaveLength(12);
+  });
+});
+
+describe('planner', () => {
+  const s = resolveSettings();
+
+  test('gives the same plans as plan() while the width changes', () => {
+    const planner = createPlanner();
+    for (const nest of ['cut', 'inset', 'plain'] as const) {
+      for (let width = 1160; width > 500; width -= 7) {
+        const input = { specs: DEMO, width, settings: { ...s, nest }, model: createModel() };
+        expect(planner(input)).toEqual(planOf(width, { nest }));
+      }
+    }
+  });
+
+  test('notices areas and breaks changed in place', () => {
+    const planner = createPlanner();
+    const areas: Record<number, string[]> = { 4: ['aabb'] };
+    const breaks: Record<number, number> = { 0: 4 };
+    const specs = [
+      { id: 'a', area: 'a' },
+      { id: 'b', area: 'b' },
+    ];
+    const settings = resolveSettings({ layout: 'areas' });
+    const input = { specs, width: 400, settings, model: createModel(), areas, breaks };
+    expect(planner(input).targets[0]!.span).toEqual([2, 1]);
+    areas[4] = ['aaab'];
+    expect(planner(input).targets[0]!.span).toEqual([3, 1]);
+    const dense = { ...input, settings: s };
+    expect(planner(dense).cols).toBe(4);
+    breaks[0] = 6;
+    expect(planner(dense).cols).toBe(6);
+  });
+
+  test('notices specs, settings and the model changed in place', () => {
+    const planner = createPlanner();
+    const specs = [
+      { id: 'a', size: '1x1' },
+      { id: 'b', size: '1x1' },
+    ];
+    const model: Model = { ...createModel(), order: ['a', 'b'] };
+    const input = { specs, width: 600, settings: resolveSettings(), model };
+    const agree = () => {
+      const got = planner(input);
+      expect(got).toEqual(plan(input));
+      return got;
+    };
+    agree();
+    specs[0]!.size = '3x2';
+    expect(agree().targets[0]!.span).toEqual([3, 2]);
+    specs.push({ id: 'c', size: '2x2' });
+    expect(agree().targets).toHaveLength(3);
+    input.settings.layout = 'columns';
+    agree();
+    model.sizes['b'] = [2, 1];
+    expect(agree().targets[1]!.span).toEqual([2, 1]);
+    model.order!.reverse();
+    expect(agree().order).toEqual(['b', 'a', 'c']);
+  });
+
+  test('a changed result does not leak into the next one', () => {
+    const planner = createPlanner();
+    const input = { specs: DEMO, width: 600, settings: s, model: createModel() };
+    const first = planner(input);
+    first.order.reverse();
+    first.owners.fill(null);
+    first.missing.push('ghost');
+    expect(planner(input)).toEqual(plan(input));
   });
 });
 
@@ -350,6 +422,25 @@ describe('motion', () => {
     tiltTo(state, null, l, t, s.tilt);
     run(state, s);
     expect(frames(state, s).frames[0]).toMatchObject({ rx: 0, ry: 0 });
+  });
+
+  test('moving tiles are those that travel or are dragged, not those that only lean', () => {
+    const s = resolveSettings({ nest: 'inset', tilt: 3 });
+    const state = start(planOf(1152, s), s);
+    tiltTo(state, 'sky', 10, 10, s.tilt);
+    expect(state.moving).toBe(true);
+    expect(movingTiles(state).size).toBe(0);
+    pickUp(state, 'clock', 50, 50);
+    expect(movingTiles(state).size).toBe(0);
+    dragTo(state, 60, 60, 0);
+    expect([...movingTiles(state)]).toEqual(['clock', 'date']);
+    run(state, s);
+    expect([...movingTiles(state)]).toEqual(['clock', 'date']);
+    drop(state, s);
+    run(state, s);
+    expect(movingTiles(state).size).toBe(0);
+    retarget(state, planOf(600, s), s);
+    expect(movingTiles(state).size).toBeGreaterThan(10);
   });
 
   test('state and plan are plain JSON', () => {

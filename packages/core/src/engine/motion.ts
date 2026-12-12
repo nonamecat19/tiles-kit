@@ -1,8 +1,8 @@
-import { outline } from '../shape';
+import { outlineWithRing } from '../shape';
 import type { OutlineCut } from '../shape';
 import { advance, lead, spring } from '../spring';
 import type { Spring } from '../spring';
-import type { Corner } from '../types';
+import type { Corner, CornerStyle } from '../types';
 import type { Box, GridInfo, Plan, Target } from './plan';
 import type { MotionSettings } from './settings';
 
@@ -118,8 +118,40 @@ function carry(s: Spring, to: number): void {
   } else go(s, to, true);
 }
 
+const indexes = new WeakMap<readonly MotionTile[], Map<string, MotionTile>>();
+
+function indexOf(tiles: readonly MotionTile[]): Map<string, MotionTile> {
+  let index = indexes.get(tiles);
+  if (!index) {
+    index = new Map();
+    for (const tile of tiles) if (!index.has(tile.id)) index.set(tile.id, tile);
+    indexes.set(tiles, index);
+  }
+  return index;
+}
+
 function findTile(state: MotionState, id: string | null): MotionTile | undefined {
-  return id === null ? undefined : state.tiles.find((t) => t.id === id);
+  return id === null ? undefined : indexOf(state.tiles).get(id);
+}
+
+const leans = (tile: MotionTile) => awake(tile.rx) || awake(tile.ry);
+
+const travels = (tile: MotionTile) =>
+  tile.e.some(awake) ||
+  tile.rel.some(awake) ||
+  tile.r.some(awake) ||
+  tile.c.some((cut) => cut.some(awake)) ||
+  awake(tile.m) ||
+  awake(tile.s);
+
+export function movingTiles(state: MotionState): Set<string> {
+  const held = state.drag?.live ? state.drag.id : null;
+  const out = new Set<string>();
+  if (!state.moving && held === null) return out;
+  for (const tile of state.tiles) {
+    if (travels(tile) || (held !== null && (tile.id === held || (tile.anchor && tile.host === held)))) out.add(tile.id);
+  }
+  return out;
 }
 
 function follow(tile: MotionTile, host: MotionTile): void {
@@ -202,24 +234,23 @@ export function retarget(
   shift = 0,
   ride = false,
 ): void {
-  const old = state.tiles;
-  const fresh: string[] = [];
+  const old = indexOf(state.tiles);
+  const fresh = new Set<string>();
   const riding = new Set<string>();
   state.grid = { cols: plan.cols, rows: plan.rows, cw: plan.cw, ch: plan.ch, gap: plan.gap, owners: plan.owners };
   state.focused = plan.focused;
-  if (state.drag && !plan.targets.some((t) => t.id === state.drag!.id)) state.drag = null;
-  const drag = state.drag;
-
   state.tiles = plan.targets.map((target) => {
-    const known = old.find((o) => o.id === target.id);
+    const known = old.get(target.id);
     if (known) return known;
-    fresh.push(target.id);
+    fresh.add(target.id);
     return createTile(target);
   });
+  if (state.drag && !findTile(state, state.drag.id)) state.drag = null;
+  const drag = state.drag;
 
   state.tiles.forEach((tile, i) => {
     const target = plan.targets[i]!;
-    const now = jump || fresh.includes(tile.id);
+    const now = jump || fresh.has(tile.id);
     const anchor = target.inside ? target.inside.corner : null;
     const same = tile.host === target.host && tile.anchor === anchor && tile.span.every((v, n) => v === target.span[n]);
     const rides = ride && !now && same;
@@ -262,7 +293,7 @@ export function retarget(
     const inside = plan.targets[i]!.inside;
     const host = inside && findTile(state, inside.host);
     if (!inside || !host) return;
-    const now = jump || fresh.includes(tile.id);
+    const now = jump || fresh.has(tile.id);
     const left = inside.corner[1] === 'l';
     const top = inside.corner[0] === 't';
     const l = left ? inside.inset : -inside.inset - inside.W;
@@ -290,9 +321,13 @@ export function retarget(
   });
 
   if (jump) state.rest = 0;
-  state.moving = state.tiles.some((t) =>
-    [...t.e, ...t.rel, ...t.r, ...t.c[0]!, ...t.c[1]!, ...t.c[2]!, ...t.c[3]!, t.m, t.s, t.rx, t.ry].some(awake),
-  );
+  state.moving = state.tiles.some((tile) => travels(tile) || leans(tile));
+}
+
+function nudge(tile: MotionTile, s: Spring, stiff: number, damp: number): boolean {
+  if (!awake(s)) return false;
+  tile.dirty = true;
+  return advance(s, STEP, stiff, damp);
 }
 
 function stepTile(tile: MotionTile, held: boolean, motion: MotionSettings): boolean {
@@ -301,20 +336,15 @@ function stepTile(tile: MotionTile, held: boolean, motion: MotionSettings): bool
     return true;
   }
   let on = false;
-  const run = (s: Spring, stiff: number, damp: number) => {
-    if (!awake(s)) return;
-    tile.dirty = true;
-    on = advance(s, STEP, stiff, damp) || on;
-  };
   const stiff = held ? 900 : motion.stiff;
   const damp = held ? 1 : motion.damp;
-  for (const s of tile.anchor ? tile.rel : tile.e) run(s, stiff, damp);
-  for (const s of tile.r) run(s, stiff, damp);
-  for (const c of tile.c) for (const s of c) run(s, stiff, damp);
-  run(tile.m, stiff, damp);
-  run(tile.s, tile.next || (tile.s.x < 99 && tile.s.to === 100) ? 520 : 260, 1);
-  run(tile.rx, 160, 0.8);
-  run(tile.ry, 160, 0.8);
+  for (const s of tile.anchor ? tile.rel : tile.e) on = nudge(tile, s, stiff, damp) || on;
+  for (const s of tile.r) on = nudge(tile, s, stiff, damp) || on;
+  for (const c of tile.c) for (const s of c) on = nudge(tile, s, stiff, damp) || on;
+  on = nudge(tile, tile.m, stiff, damp) || on;
+  on = nudge(tile, tile.s, tile.next || (tile.s.x < 99 && tile.s.to === 100) ? 520 : 260, 1) || on;
+  on = nudge(tile, tile.rx, 160, 0.8) || on;
+  on = nudge(tile, tile.ry, 160, 0.8) || on;
   if (tile.next && tile.s.x < 6) {
     const next = tile.next;
     tile.e.forEach((e, i) => go(e, next[i]!, true));
@@ -350,6 +380,33 @@ export function step(state: MotionState, dt: number, motion: MotionSettings): bo
   return state.moving;
 }
 
+interface Drawing {
+  corner: CornerStyle;
+  inputs: number[];
+  path: string;
+  ring: string;
+}
+
+const drawings = new WeakMap<MotionTile, Drawing>();
+
+function drawOutline(tile: MotionTile, W: number, H: number, corner: CornerStyle, ring: number): Drawing {
+  const mouth = Math.max(0, tile.m.x);
+  const [tl, tr, br, bl] = tile.r.map((s) => Math.max(0, s.x)) as [number, number, number, number];
+  const [ctl, ctr, cbr, cbl] = tile.c.map(([w, h, leg, seam]): OutlineCut => [
+    w!.x,
+    h!.x,
+    leg!.x,
+    Math.max(0, seam!.x),
+  ]) as [OutlineCut, OutlineCut, OutlineCut, OutlineCut];
+  const inputs = [W, H, ring, mouth, tl, tr, br, bl, ...ctl, ...ctr, ...cbr, ...cbl] as number[];
+  const last = drawings.get(tile);
+  if (last?.corner === corner && last.inputs.every((v, i) => v === inputs[i])) return last;
+  const spec = { W, H, corner, mouth, r: { tl, tr, br, bl }, cut: { tl: ctl, tr: ctr, br: cbr, bl: cbl } };
+  const drawing = { corner, inputs, ...outlineWithRing(spec, ring) };
+  drawings.set(tile, drawing);
+  return drawing;
+}
+
 function draw(state: MotionState, tile: MotionTile, host: MotionTile | undefined, motion: MotionSettings): Frame {
   const q = motion.quant;
   const snap = (v: number) => (q && tile.busy ? Math.round(v / q) * q : v);
@@ -376,25 +433,8 @@ function draw(state: MotionState, tile: MotionTile, host: MotionTile | undefined
     y += (y + h / 2 - f.y - f.h / 2) * (scale - 1);
   }
 
-  const cut = (i: number): OutlineCut => {
-    const c = tile.c[i]!;
-    return [c[0]!.x, c[1]!.x, c[2]!.x, Math.max(0, c[3]!.x)];
-  };
-  const shape = {
-    W: w,
-    H: h,
-    corner: motion.corner,
-    mouth: Math.max(0, tile.m.x),
-    r: {
-      tl: Math.max(0, tile.r[0]!.x),
-      tr: Math.max(0, tile.r[1]!.x),
-      br: Math.max(0, tile.r[2]!.x),
-      bl: Math.max(0, tile.r[3]!.x),
-    },
-    cut: { tl: cut(0), tr: cut(1), br: cut(2), bl: cut(3) },
-  };
-  const path = outline(shape);
-  const ring = state.marked === tile.id ? Math.max(MARK, motion.ring) : motion.ring;
+  const width = state.marked === tile.id ? Math.max(MARK, motion.ring) : motion.ring;
+  const { path, ring } = drawOutline(tile, w, h, motion.corner, width);
   let z = speed > 60 ? 2 : 0;
   if (tile.anchor) z = state.drag !== null && state.drag.id === tile.host ? 6 : 3;
   else if (held) z = 5;
@@ -407,7 +447,7 @@ function draw(state: MotionState, tile: MotionTile, host: MotionTile | undefined
     w,
     h,
     path,
-    ring: ring > 0 ? path + outline({ ...shape, inset: ring }) : '',
+    ring,
     scale,
     rx: tile.rx.x / TILT,
     ry: tile.ry.x / TILT,

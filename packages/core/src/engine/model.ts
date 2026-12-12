@@ -19,8 +19,11 @@ export const MAX_ROWS = 8;
 export const createModel = (): Model => ({ order: null, sizes: {}, focused: null, editing: false, selected: null });
 
 export function syncOrder(model: Model, ids: readonly string[]): string[] {
-  const kept = (model.order ?? []).filter((id) => ids.includes(id));
-  return [...kept, ...ids.filter((id) => !kept.includes(id))];
+  if (!model.order) return [...ids];
+  const known = new Set(ids);
+  const kept = model.order.filter((id) => known.has(id));
+  const placed = new Set(kept);
+  return [...kept, ...ids.filter((id) => !placed.has(id))];
 }
 
 export function adopt(model: Model, before: readonly string[], now: readonly string[]): Model {
@@ -86,14 +89,14 @@ export function pressKey(model: Model, plan: Plan, tile: string | null, key: str
   if (key === 'Escape') return model.focused === null ? model : { ...model, focused: null };
   const arrow = ARROWS[key];
   if (!model.editing || !arrow || tile === null) return model;
-  const own = plan.targets.find((t) => t.id === tile);
-  const id = own?.host ?? tile;
-  const target = plan.targets.find((t) => t.id === id);
+  const targets = new Map(plan.targets.map((t) => [t.id, t]));
+  const id = targets.get(tile)?.host ?? tile;
+  const target = targets.get(id);
   if (!target) return model;
   const picked = select(model, id);
   if (shift) return resize(picked, id, target.span[0] + arrow[0], target.span[1] + arrow[1], plan.cols);
   const ids = plan.order;
-  const leads = ids.filter((other) => !plan.targets.some((t) => t.id === other && t.host !== null));
+  const leads = ids.filter((other) => (targets.get(other)?.host ?? null) === null);
   const next = leads[leads.indexOf(id) + arrow[0] + arrow[1]];
   return next === undefined ? picked : reorder(picked, ids, id, next);
 }

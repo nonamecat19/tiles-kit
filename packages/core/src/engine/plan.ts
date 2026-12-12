@@ -2,7 +2,7 @@ import { pack } from '../layout';
 import { parseCuts, parseSize } from '../parse';
 import { jointRadius, offset, seatRadius } from '../shape';
 import { CORNERS } from '../types';
-import type { Corner, Item, PackOptions, Size } from '../types';
+import type { Board, Corner, Item, PackOptions, Placed, Size } from '../types';
 import { syncOrder } from './model';
 import type { Model } from './model';
 import { columnsFor } from './settings';
@@ -81,51 +81,108 @@ interface Seat {
   size: Size;
 }
 
-function insetSeats(items: readonly Item[]): Seat[] {
-  const seats: Seat[] = [];
-  const cutsOf = (item: Item) => Object.entries(item.cut ?? {}) as [Corner, Size][];
-  const wants = (item: Item) => item.slot !== item.id && items.some((h) => h.id === item.slot && cutsOf(h).length > 0);
+interface CornerFit {
+  touches: boolean;
+  cut: Size | undefined;
+  joined: boolean;
+}
+
+interface Fit {
+  place: Placed;
+  corners: CornerFit[];
+}
+
+interface Arrangement {
+  board: Board;
+  order: string[];
+  known: ReadonlySet<string>;
+  fits: ReadonlyMap<string, Fit>;
+  seats: ReadonlyMap<string, Seat>;
+  owners: (string | null)[];
+}
+
+const isLeft = (corner: Corner) => corner[1] === 'l';
+const isTop = (corner: Corner) => corner[0] === 't';
+const blank = (): CutTarget => [0, 0, 0, 0];
+
+function insetSeats(items: readonly Item[]): Map<string, Seat> {
+  const seats = new Map<string, Seat>();
+  const cuts = new Map(items.map((item) => [item.id, Object.entries(item.cut ?? {}) as [Corner, Size][]]));
+  const wants = (item: Item) =>
+    item.slot !== undefined && item.slot !== item.id && (cuts.get(item.slot)?.length ?? 0) > 0;
   const done = new Set<string>();
-  const seated = new Set<string>();
   for (const host of [...items.filter((i) => !wants(i)), ...items.filter(wants)]) {
-    if (seated.has(host.id)) continue;
+    if (seats.has(host.id)) continue;
     done.add(host.id);
-    const free = cutsOf(host);
+    const free = [...cuts.get(host.id)!];
     for (const guest of items) {
-      if (guest.slot !== host.id || seated.has(guest.id) || done.has(guest.id)) continue;
+      if (guest.slot !== host.id || seats.has(guest.id) || done.has(guest.id)) continue;
       const spot = free.shift();
       if (!spot) break;
-      seated.add(guest.id);
-      seats.push({ guest: guest.id, host: host.id, corner: spot[0], size: spot[1] });
+      seats.set(guest.id, { guest: guest.id, host: host.id, corner: spot[0], size: spot[1] });
     }
   }
   return seats;
 }
 
-export function plan(input: PlanInput): Plan {
-  const { specs, width, settings: t, model } = input;
+function fitCorners(board: Board, it: Placed): CornerFit[] {
+  const near = (x: number, y: number) => {
+    const other = board.at(x, y);
+    return other !== undefined && other !== it.id;
+  };
+  return CORNERS.map((corner) => {
+    const left = isLeft(corner);
+    const top = isTop(corner);
+    const x = left ? it.x : it.x + it.w - 1;
+    const y = top ? it.y : it.y + it.h - 1;
+    const cut = it.cut[corner];
+    return {
+      touches: near(x + (left ? -1 : 1), y) || near(x, y + (top ? -1 : 1)),
+      cut,
+      joined:
+        !!cut && near(left ? it.x + cut[0] - 1 : it.x + it.w - cut[0], top ? it.y + cut[1] - 1 : it.y + it.h - cut[1]),
+    };
+  });
+}
+
+const columnsOf = (input: PlanInput) => input.cols || columnsFor(input.width, input.breaks);
+
+function arrange(input: PlanInput): Arrangement {
+  const { specs, settings: t, model } = input;
   const flat = t.nest === 'plain';
-  const wanted = input.cols || columnsFor(width, input.breaks);
+  const inset = t.nest === 'inset';
+  const wanted = columnsOf(input);
+  const byId = new Map(specs.map((s) => [s.id, s]));
   const order = syncOrder(
     model,
     specs.map((s) => s.id),
   );
-  const byId = new Map(specs.map((s) => [s.id, s]));
   const items = order.map((id): Item => {
     const s = byId.get(id)!;
     const [w, h] = model.sizes[id] ?? parseSize((flat && s.sizePlain) || s.size, wanted);
     return { id, w, h, cut: flat ? {} : parseCuts(s.cut), slot: flat ? undefined : s.slot, area: s.area };
   });
 
-  const seats = t.nest === 'inset' ? insetSeats(items) : [];
-  const packed =
-    t.nest === 'inset'
-      ? items.filter((i) => !seats.some((s) => s.guest === i.id)).map((i): Item => ({ ...i, cut: {}, slot: undefined }))
-      : items;
+  const seats = inset ? insetSeats(items) : new Map<string, Seat>();
+  const packed = inset
+    ? items.filter((i) => !seats.has(i.id)).map((i): Item => ({ ...i, cut: {}, slot: undefined }))
+    : items;
   const options: PackOptions = { layout: t.layout, fill: t.fill, rows: t.rows };
   if (input.areas) options.areas = input.areas;
   const board = pack(packed, wanted, options);
+  const { cols, rows } = board;
+  const fits = new Map(
+    board.items.map((place): [string, Fit] => [place.id, { place, corners: fitCorners(board, place) }]),
+  );
+  const owners = Array.from({ length: cols * rows }, (_, i) => {
+    const id = board.at(i % cols, Math.floor(i / cols));
+    return id === undefined ? null : (fits.get(id)?.place.host ?? id);
+  });
+  return { board, order, known: new Set(byId.keys()), fits, seats, owners };
+}
 
+function place(arranged: Arrangement, { width, settings: t, model }: PlanInput): Plan {
+  const { board, order, known, fits, seats, owners } = arranged;
   const { cols, rows } = board;
   const g = t.gap;
   const cw = t.layout === 'rail' ? t.cell || 60 : (width - (cols - 1) * g) / cols;
@@ -134,83 +191,66 @@ export function plan(input: PlanInput): Plan {
   const py = (n: number) => n * (ch + g);
   const R = Math.max(0, Math.min(t.r, cw / 2, ch / 2));
   const J = jointRadius(R, g, t.joint);
+  const concave = offset(J, g, t.corner);
   const height = Math.max(0, py(rows) - g);
   const outer: Box = [0, 0, px(cols) - g, height];
-  const focused = model.focused !== null && byId.has(model.focused) ? model.focused : null;
-  const blank = (): CutTarget => [0, 0, 0, 0];
+  const focused = model.focused !== null && known.has(model.focused) ? model.focused : null;
 
-  const placed = new Map(board.items.map((it) => [it.id, it]));
-  const targets: Target[] = [];
-  for (const id of order) {
+  const placeOwn = (id: string, { place: it, corners }: Fit): Target => {
     const full = focused === id;
-    const away = focused !== null && !full;
-    const it = placed.get(id);
-    if (it) {
-      const near = (x: number, y: number) => {
-        const o = board.at(x, y);
-        return o !== undefined && o !== id;
-      };
-      const corners = CORNERS.map((k) => {
-        const left = k[1] === 'l';
-        const top = k[0] === 't';
-        const x = left ? it.x : it.x + it.w - 1;
-        const y = top ? it.y : it.y + it.h - 1;
-        const c = full ? undefined : it.cut[k];
-        const joined =
-          !!c && near(left ? it.x + c[0] - 1 : it.x + it.w - c[0], top ? it.y + c[1] - 1 : it.y + it.h - c[1]);
-        return {
-          r: !full && (near(x + (left ? -1 : 1), y) || near(x, y + (top ? -1 : 1))) ? J : R,
-          cut: c ? ([px(c[0]), py(c[1]), joined ? offset(J, g, t.corner) : R, joined ? g : 0] as CutTarget) : blank(),
-        };
-      });
-      targets.push({
-        id,
-        host: it.host ?? null,
-        cell: [it.x, it.y],
-        span: [it.w, it.h],
-        box: full ? outer : [px(it.x), py(it.y), px(it.x + it.w) - g, py(it.y + it.h) - g],
-        r: corners.map((c) => c.r) as Target['r'],
-        cut: corners.map((c) => c.cut) as Target['cut'],
-        mouth: J,
-        inside: null,
-        wait: ((it.x + it.y * 1.4) * t.stagger) / 1000,
-        full,
-        away,
-      });
-      continue;
-    }
-    const seat = seats.find((s) => s.guest === id);
-    const host = seat && placed.get(seat.host);
-    if (!seat || !host) continue;
-    const left = seat.corner[1] === 'l';
-    const top = seat.corner[0] === 't';
-    const w = Math.min(seat.size[0], Math.max(1, host.w - 1));
-    const h = Math.min(seat.size[1], host.h);
+    const cutTarget = ({ cut, joined }: CornerFit): CutTarget =>
+      full || !cut ? blank() : [px(cut[0]), py(cut[1]), joined ? concave : R, joined ? g : 0];
+    return {
+      id,
+      host: it.host ?? null,
+      cell: [it.x, it.y],
+      span: [it.w, it.h],
+      box: full ? outer : [px(it.x), py(it.y), px(it.x + it.w) - g, py(it.y + it.h) - g],
+      r: corners.map((c) => (!full && c.touches ? J : R)) as Target['r'],
+      cut: corners.map(cutTarget) as Target['cut'],
+      mouth: J,
+      inside: null,
+      wait: ((it.x + it.y * 1.4) * t.stagger) / 1000,
+      full,
+      away: focused !== null && !full,
+    };
+  };
+
+  const placeGuest = (id: string, { corner, size }: Seat, host: Placed): Target => {
+    const full = focused === id;
+    const left = isLeft(corner);
+    const top = isTop(corner);
+    const w = Math.min(size[0], Math.max(1, host.w - 1));
+    const h = Math.min(size[1], host.h);
     const W = Math.max(1, px(w) - g - t.inset);
     const H = Math.max(1, Math.min(py(h) - g, py(host.h) - g - t.inset) - t.inset);
     const l = left ? px(host.x) + t.inset : px(host.x + host.w) - g - t.inset - W;
     const u = top ? py(host.y) + t.inset : py(host.y + host.h) - g - t.inset - H;
     const r = full ? R : seatRadius(R, t.inset, t.seat, W, H);
-    targets.push({
+    return {
       id,
-      host: seat.host,
+      host: host.id,
       cell: [host.x + (left ? 0 : host.w - w), host.y + (top ? 0 : host.h - h)],
       span: [w, h],
       box: full ? outer : [l, u, l + W, u + H],
       r: [r, r, r, r],
       cut: [blank(), blank(), blank(), blank()],
       mouth: J,
-      inside: full ? null : { host: seat.host, corner: seat.corner, inset: t.inset, W, H },
+      inside: full ? null : { host: host.id, corner, inset: t.inset, W, H },
       wait: 0,
       full,
-      away,
-    });
-  }
+      away: focused !== null && !full,
+    };
+  };
 
-  const owners = Array.from({ length: cols * rows }, (_, i) => {
-    const id = board.at(i % cols, Math.floor(i / cols));
-    return id === undefined ? null : (placed.get(id)?.host ?? id);
-  });
+  const targets: Target[] = [];
+  for (const id of order) {
+    const own = fits.get(id);
+    const seat = seats.get(id);
+    const host = seat && fits.get(seat.host);
+    if (own) targets.push(placeOwn(id, own));
+    else if (seat && host) targets.push(placeGuest(id, seat, host.place));
+  }
 
   return {
     cols,
@@ -218,15 +258,39 @@ export function plan(input: PlanInput): Plan {
     cw,
     ch,
     gap: g,
-    owners,
+    owners: [...owners],
     width: Math.max(0, outer[2]),
     height,
     R,
     J,
-    concave: offset(J, g, t.corner),
-    order,
+    concave,
+    order: [...order],
     targets,
-    missing: board.missing,
+    missing: [...board.missing],
     focused,
+  };
+}
+
+export const plan = (input: PlanInput): Plan => place(arrange(input), input);
+
+const SPEC_KEYS = ['id', 'size', 'sizePlain', 'cut', 'slot', 'area'] as const;
+
+const arrangementKey = (input: PlanInput): string => {
+  const { specs, settings: t, model, areas } = input;
+  return JSON.stringify([
+    [columnsOf(input), t.nest, t.layout, t.fill, t.rows],
+    specs.map((spec) => SPEC_KEYS.map((key) => spec[key])),
+    model.order,
+    model.sizes,
+    areas,
+  ]);
+};
+
+export function createPlanner(): (input: PlanInput) => Plan {
+  let last: { key: string; arranged: Arrangement } | null = null;
+  return (input) => {
+    const key = arrangementKey(input);
+    if (last?.key !== key) last = { key, arranged: arrange(input) };
+    return place(last.arranged, input);
   };
 }

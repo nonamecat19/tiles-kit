@@ -102,11 +102,25 @@ function meeting(r: number, d: number): number {
   return 0.5;
 }
 
+interface Knots {
+  r: number;
+  d: number;
+  h: number;
+  at: Curve[];
+}
+
+let lastKnots: Knots | undefined;
+
+function knotsFor(r: number, d: number): Knots {
+  if (lastKnots?.r === r && lastKnots.d === d) return lastKnots;
+  const h = meeting(r, d) / HALF_STEPS;
+  lastKnots = { r, d, h, at: Array.from({ length: HALF_STEPS + 1 }, (_, i) => parallel(r, d, i * h)) };
+  return lastKnots;
+}
+
 function softCorner(r: number, d: number, at: (a: number, c: number) => string): string {
   if (Math.abs(d) < 0.005) return `C${at(r * HANDLE, 0)} ${at(0, r * HANDLE)} ${at(0, r)}`;
-  const end = meeting(r, d);
-  const h = end / HALF_STEPS;
-  const knots = Array.from({ length: HALF_STEPS + 1 }, (_, i) => parallel(r, d, i * h));
+  const { h, at: knots } = knotsFor(r, d);
   let out = '';
   for (let i = 0; i < HALF_STEPS; i++) {
     const p = knots[i]!;
@@ -121,36 +135,50 @@ function softCorner(r: number, d: number, at: (a: number, c: number) => string):
   return out;
 }
 
-export function outline(s: OutlineSpec): string {
-  const { corner = 'round', inset = 0, x = 0, y = 0 } = s;
-  const v = vertices(s);
-  const n = v.length;
-  const sides = v.map((p, i) => {
-    const q = v[(i + 1) % n]!;
+interface Side {
+  x: number;
+  y: number;
+  length: number;
+}
+
+interface Skeleton {
+  points: Vertex[];
+  sides: Side[];
+  legs: number[];
+}
+
+function skeleton(s: OutlineSpec): Skeleton {
+  const points = vertices(s);
+  const n = points.length;
+  const sides = points.map((p, i): Side => {
+    const q = points[(i + 1) % n]!;
     const dx = q.x - p.x;
     const dy = q.y - p.y;
     const length = Math.hypot(dx, dy) || 1;
     return { x: dx / length, y: dy / length, length };
   });
-  const squeeze = v.map(() => 1);
+  const squeeze = new Array<number>(n).fill(1);
   sides.forEach((side, i) => {
     const j = (i + 1) % n;
-    const sum = v[i]!.leg + v[j]!.leg;
+    const sum = points[i]!.leg + points[j]!.leg;
     if (sum <= side.length) return;
     squeeze[i] = Math.min(squeeze[i]!, side.length / sum);
     squeeze[j] = Math.min(squeeze[j]!, side.length / sum);
   });
+  return { points, sides, legs: points.map((p, i) => p.leg * squeeze[i]!) };
+}
 
+function write({ points, sides, legs }: Skeleton, corner: CornerStyle, inset: number, x: number, y: number): string {
+  const shift = corner === 'bevel' ? inset * BEVEL : inset;
   let out = '';
-  v.forEach((p, i) => {
-    const e = sides[(i + n - 1) % n]!;
+  points.forEach((p, i) => {
+    const e = sides[(i || sides.length) - 1]!;
     const b = sides[i]!;
     const px = x + p.x + (-e.y - b.y) * inset;
     const py = y + p.y + (e.x + b.x) * inset;
     const at = (a: number, c: number) =>
       `${(px - e.x * a + b.x * c).toFixed(2)} ${(py - e.y * a + b.y * c).toFixed(2)}`;
-    const full = p.leg * squeeze[i]!;
-    const shift = corner === 'bevel' ? inset * BEVEL : inset;
+    const full = legs[i]!;
     const leg = Math.max(0, full + (p.concave ? shift : -shift));
     out += (i ? 'L' : 'M') + at(leg, 0);
     if (leg < 0.05) return;
@@ -164,4 +192,14 @@ export function outline(s: OutlineSpec): string {
     }
   });
   return `${out}Z`;
+}
+
+export const outline = (s: OutlineSpec): string =>
+  write(skeleton(s), s.corner ?? 'round', s.inset ?? 0, s.x ?? 0, s.y ?? 0);
+
+export function outlineWithRing(s: OutlineSpec, ring: number): { path: string; ring: string } {
+  const { corner = 'round', inset = 0, x = 0, y = 0 } = s;
+  const bones = skeleton(s);
+  const path = write(bones, corner, inset, x, y);
+  return { path, ring: ring > 0 ? path + write(bones, corner, inset + ring, x, y) : '' };
 }

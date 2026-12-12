@@ -67,10 +67,10 @@ class Grid {
     return x < 0 || y < 0 || x >= this.cols ? undefined : this.taken.get(y * this.cols + x);
   }
 
-  fits(t: Tile, x: number, y: number): boolean {
-    if (x < 0 || x + t.w > this.cols) return false;
-    const shape = t.guests.length ? { w: t.w, h: t.h } : t;
-    return cells(shape).every(([cx, cy]) => this.at(x + cx, y + cy) === undefined);
+  fits(shape: readonly (readonly [x: number, y: number])[], w: number, x: number, y: number): boolean {
+    if (x < 0 || x + w > this.cols) return false;
+    for (const [cx, cy] of shape) if (this.at(x + cx, y + cy) !== undefined) return false;
+    return true;
   }
 
   put(t: Tile, x: number, y: number): void {
@@ -125,7 +125,8 @@ function firstFit(free: Tile[], cols: number, keepOrder: boolean): Grid {
   for (const t of free) {
     let x = keepOrder ? fromX : 0;
     let y = keepOrder ? fromY : 0;
-    while (!grid.fits(t, x, y)) {
+    const shape = cells(t.guests.length ? { w: t.w, h: t.h } : t);
+    while (!grid.fits(shape, t.w, x, y)) {
       x++;
       if (x + t.w > cols) {
         x = 0;
