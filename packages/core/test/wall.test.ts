@@ -8,7 +8,7 @@ const saved = walls as unknown as Record<string, { overflow: number; tiles: Awai
 const FIVE = `<main data-wall>${['a', 'b', 'c', 'd', 'e']
   .map(
     (id) =>
-      `<div data-tile="${id}" data-size="2x1" data-label="Tile ${id}"><button data-in type="button">${id}</button></div>`,
+      `<div data-tile="${id}" data-w="2" data-label="Tile ${id}"><button data-in type="button">${id}</button></div>`,
   )
   .join('')}</main>`;
 const order = (page: Page) =>
@@ -61,16 +61,16 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test.concurrent('markup changes are noticed, areas included', async () => {
     const page = await open(browser, { html: FIVE.replaceAll('data-tile="', 'data-area="x" data-tile="') });
-    await page.evaluate(`el.insertAdjacentHTML('beforeend', '<div data-tile="f" data-size="3x2"></div>')`);
+    await page.evaluate(`el.insertAdjacentHTML('beforeend', '<div data-tile="f" data-w="3" data-h="2"></div>')`);
     await page.waitForFunction(`wall.info().items.f?.w === 3`);
     await page.evaluate(`el.querySelector('[data-tile="f"]').remove()`);
     await page.waitForFunction(`!wall.info().items.f`);
     await page.evaluate(
-      `(() => { const n = { a: 'a', b: 'b', c: 'c', d: 'd', e: 'e' }; for (const t of el.children) t.dataset.area = n[t.dataset.tile]; el.dataset.layout = 'areas'; el.dataset.areas = '4:aabb|ccde'; })()`,
+      `(() => { const n = { a: 'a', b: 'b', c: 'c', d: 'd', e: 'e' }; for (const t of el.children) t.dataset.area = n[t.dataset.tile]; wall.set({ layout: 'areas', areas: { 4: [['a', 'a', 'b', 'b'], ['c', 'c', 'd', 'e']] } }); })()`,
     );
     await page.waitForFunction(`wall.info().rows === 2`);
     expect(await cellOf(page, 'c')).toEqual([0, 1, 2, 1]);
-    await page.evaluate(`el.dataset.areas = '4:aabb|decc'`);
+    await page.evaluate(`wall.set({ areas: { 4: [['a', 'a', 'b', 'b'], ['d', 'e', 'c', 'c']] } })`);
     await page.waitForFunction(`wall.info().items.c.x === 2`);
     await page.close();
   });
@@ -81,7 +81,7 @@ describe.each(BROWSERS)('%s', (name) => {
       let message = null;
       el.addEventListener('tk-error', (e) => { message = e.detail.error.message; e.preventDefault(); });
       for (const t of el.children) t.dataset.area = t.dataset.tile;
-      wall.set({ layout: 'areas', areas: { 4: ['abaa'] } });
+      wall.set({ layout: 'areas', areas: { 4: [['a', 'b', 'a', 'a']] } });
       return [message, wall.info().rows > 0];
     })()`);
     expect(got).toEqual([expect.any(String), true]);
@@ -163,7 +163,7 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test.concurrent('focus expands a tile, Escape collapses it and focus returns', async () => {
     const page = await open(browser, { html: FIVE });
-    await page.evaluate(`el.querySelector('[data-tile="b"] button').focus(); wall.focus('c')`);
+    await page.evaluate(`el.querySelector('[data-tile="b"] button').focus(); wall.open('c')`);
     await rest(page);
     expect(
       await page.evaluate(
@@ -172,14 +172,14 @@ describe.each(BROWSERS)('%s', (name) => {
     ).toEqual(['c', true]);
     await page.waitForFunction(`getComputedStyle(el.querySelector('[data-tile="a"]')).visibility === 'hidden'`);
     await page.keyboard.press('Escape');
-    expect(await page.evaluate(`[wall.focused, document.activeElement.textContent]`)).toEqual([null, 'b']);
+    expect(await page.evaluate(`[wall.opened, document.activeElement.textContent]`)).toEqual([null, 'b']);
     await page.close();
   });
 
   test.concurrent('save and load round-trip through JSON', async () => {
     const page = await open(browser, { html: FIVE });
     const saved = await page.evaluate(
-      `(() => { wall.load({ order: ['e', 'd', 'c', 'b', 'a'], sizes: { a: [3, 2] } }); const s = JSON.stringify(wall.save()); wall.load(null); if (wall.info().order.join('') !== 'abcde' || wall.info().items.a.w !== 2) return 'not reset'; wall.load(JSON.parse(s)); return s === JSON.stringify(wall.save()); })()`,
+      `(() => { wall.load({ order: ['e', 'd', 'c', 'b', 'a'], sizes: { a: { w: 3, h: 2 } } }); const s = JSON.stringify(wall.save()); wall.load(null); if (wall.info().order.join('') !== 'abcde' || wall.info().items.a.w !== 2) return 'not reset'; wall.load(JSON.parse(s)); return s === JSON.stringify(wall.save()); })()`,
     );
     expect(saved).toBe(true);
     expect(await order(page)).toBe('edcba');
@@ -189,11 +189,11 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test.concurrent('destroy leaves the markup as it was', async () => {
     const page = await open(browser, {
-      start: `window.el = document.querySelector('[data-wall]'); for (const e of document.querySelectorAll('[style]')) e.style.cssText = e.style.cssText; window.before = document.body.innerHTML; window.wall = TileKit.wall(el); window.stage = TileKit.scene(root)`,
+      start: `window.el = document.querySelector('[data-wall]'); for (const e of document.querySelectorAll('[style]')) e.style.cssText = e.style.cssText; window.before = document.body.innerHTML; window.wall = TileKit.wall(el, { tiles: demoTiles }); window.stage = TileKit.scene(root)`,
     });
     await page.mouse.move(400, 300);
     await page.mouse.move(420, 320);
-    await page.evaluate(`wall.edit(true); wall.focus('sky')`);
+    await page.evaluate(`wall.edit(true); wall.open('sky')`);
     await rest(page);
     await page.evaluate(`wall.destroy(); stage.destroy()`);
     expect(
@@ -207,7 +207,7 @@ describe.each(BROWSERS)('%s', (name) => {
   test.concurrent('a destroyed wall ignores further calls', async () => {
     const page = await open(browser, { html: FIVE });
     await page.evaluate(
-      `(() => { wall.destroy(); window.before = document.body.innerHTML; wall.edit(true); wall.focus('a'); wall.set({ gap: 1 }); wall.load({ order: ['b', 'a'] }); })()`,
+      `(() => { wall.destroy(); window.before = document.body.innerHTML; wall.edit(true); wall.open('a'); wall.set({ gap: 1 }); wall.load({ order: ['b', 'a'] }); })()`,
     );
     expect(await page.evaluate('document.body.innerHTML === before')).toBe(true);
     await page.close();
@@ -327,6 +327,467 @@ describe.each(BROWSERS)('%s', (name) => {
     )) as number[];
     const g = (await geometry(page))['b']!;
     box.forEach((v, i) => expect(Math.abs(v - (g[i] as number))).toBeLessThan(0.05));
+    await page.close();
+  });
+
+  const LISTEN = `
+    window.log = [];
+    for (const name of ['tk-layout', 'tk-break', 'tk-open', 'tk-order', 'tk-save', 'tk-rest', 'tk-error'])
+      el.addEventListener(name, (e) => log.push([name.slice(3), e.detail]));
+    window.names = (...only) => log.map(([n]) => n).filter((n) => !only.length || only.includes(n));
+    window.details = (name) => log.filter(([n]) => n === name).map(([, d]) => d);
+    window.errors = () => details('error').map((d) => d.error.message);
+    window.wait = (ms) => new Promise((done) => setTimeout(done, ms));`;
+  const listened = async (options: Parameters<typeof open>[1] = {}) => {
+    const page = await open(browser, { html: FIVE, ...options });
+    await page.evaluate(LISTEN);
+    return page;
+  };
+
+  test.concurrent('tk-open follows open(), Escape and the removal of the opened tile', async () => {
+    const page = await listened();
+    expect(
+      await page.evaluate(`(() => { wall.open('b').open('b'); return [names(), details('open'), wall.opened]; })()`),
+    ).toEqual([['layout', 'open'], [{ id: 'b' }], 'b']);
+    await page.evaluate(`el.querySelector('button').focus(); log.length = 0`);
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(`[names('layout', 'open'), details('open')]`)).toEqual([
+      ['layout', 'open'],
+      [{ id: null }],
+    ]);
+    await page.evaluate(`wall.open('c'); log.length = 0; el.querySelector('[data-tile="c"]').remove()`);
+    expect(await page.evaluate(`[details('open'), wall.opened, el.querySelectorAll('[data-away]').length]`)).toEqual([
+      [{ id: null }],
+      null,
+      0,
+    ]);
+    await page.close();
+  });
+
+  test.concurrent('a tile added in the same task can be opened, an unknown one is reported once', async () => {
+    const page = await listened();
+    const got = await page.evaluate(`(async () => {
+      el.insertAdjacentHTML('beforeend', '<div data-tile="f"></div>');
+      wall.open('f');
+      const first = [wall.opened, names('layout').length];
+      await wait(0);
+      const layouts = names('layout').length;
+      wall.open('ghost').open('ghost');
+      const { error } = details('error')[0];
+      return [first, layouts, wall.opened, names('error').length, error.name, error.code, error.tiles, error.message];
+    })()`);
+    expect(got).toEqual([
+      ['f', 2],
+      2,
+      'f',
+      1,
+      'WallError',
+      'unknown-tile',
+      ['ghost'],
+      'tile-kit: open("ghost"): the wall has no such tile',
+    ]);
+    await page.close();
+  });
+
+  test.concurrent('save and load know a tile added in the same task, also from a tk-layout listener', async () => {
+    const page = await listened();
+    const got = await page.evaluate(`(() => {
+      window.calls = 0;
+      el.addEventListener('tk-layout', () => { calls++; wall.save(); });
+      el.insertAdjacentHTML('beforeend', '<div data-tile="f"></div>');
+      const saved = wall.save().order.join('');
+      el.insertAdjacentHTML('beforeend', '<div data-tile="g"></div>');
+      wall.load({ order: ['g', 'f'] });
+      return [saved, calls, wall.info().order.join('')];
+    })()`);
+    expect(got).toEqual(['abcdef', 3, 'gfabcde']);
+    expect(await order(page)).toBe('gfabcde');
+    await page.close();
+  });
+
+  test.concurrent('tk-save comes once for each arrow key that changes something, after tk-order', async () => {
+    const page = await listened();
+    await page.evaluate(
+      `wall.edit(true); el.querySelector('[data-tile="a"]').focus(); wall.load({ order: ['a', 'b', 'c', 'e', 'd'] }); wall.set({ gap: 3 }).open('b').open(null); log.length = 0`,
+    );
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Shift+ArrowUp');
+    expect(await page.evaluate(`[names('save', 'order'), wall.save().sizes]`)).toEqual([[], {}]);
+    await page.keyboard.press('ArrowRight');
+    expect(await page.evaluate(`names('save', 'order')`)).toEqual(['order', 'save']);
+    await page.keyboard.press('Shift+ArrowDown');
+    expect(await page.evaluate(`[names('save', 'order'), JSON.stringify(details('save').at(-1))]`)).toEqual([
+      ['order', 'save', 'save'],
+      JSON.stringify({ order: ['b', 'a', 'c', 'e', 'd'], sizes: { a: { w: 2, h: 2 } } }),
+    ]);
+    expect(await page.evaluate(`JSON.stringify(details('save').at(-1)) === JSON.stringify(wall.save())`)).toBe(true);
+    await page.close();
+  });
+
+  test.concurrent('tk-save comes once for a drag that changed something', async () => {
+    const page = await listened();
+    await page.evaluate(`wall.edit(true); log.length = 0`);
+    const [ax, ay] = await middle(page, 'a');
+    const [cx, cy] = await middle(page, 'c');
+    await page.mouse.move(ax, ay);
+    await page.mouse.down();
+    await page.mouse.move(cx, cy, { steps: 4 });
+    expect(await page.evaluate(`names('save', 'order')`)).toEqual([]);
+    await page.mouse.up();
+    expect(await page.evaluate(`names('save', 'order')`)).toEqual(['order', 'save']);
+    await page.evaluate(`wall.settled()`);
+    await page.evaluate(`log.length = 0`);
+    const [bx, by] = await middle(page, 'b');
+    await page.mouse.move(bx, by);
+    await page.mouse.down();
+    await page.mouse.move(bx + 12, by + 8, { steps: 3 });
+    await page.mouse.up();
+    expect(await page.evaluate(`names('save', 'order')`)).toEqual([]);
+    await page.close();
+  });
+
+  test.concurrent('a tile sized with the grip is saved, one that returns to its size is not', async () => {
+    const page = await listened();
+    await page.evaluate(`wall.edit(true); log.length = 0`);
+    const grip = async () => {
+      const box = (await page.locator('[data-grip]').boundingBox())!;
+      return [box.x + 18, box.y + 18] as const;
+    };
+    const cell = (await page.evaluate('wall.info().cell')) as number;
+    const [x, y] = await grip();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + cell, y, { steps: 3 });
+    expect(await cellOf(page, 'a')).toEqual([0, 0, 3, 1]);
+    await page.mouse.move(x, y, { steps: 3 });
+    await page.mouse.up();
+    expect(await cellOf(page, 'a')).toEqual([0, 0, 2, 1]);
+    expect(await page.evaluate(`[names('save'), wall.save().sizes]`)).toEqual([[], {}]);
+    await page.evaluate('wall.settled()');
+    await page.mouse.move(...(await grip()));
+    await page.mouse.down();
+    await page.mouse.move(x + cell, y, { steps: 3 });
+    await page.evaluate('wall.edit(false)');
+    expect(await page.evaluate(`[names('save', 'order'), details('save')[0].sizes]`)).toEqual([
+      ['save'],
+      { a: { w: 3, h: 1 } },
+    ]);
+    await page.mouse.up();
+    expect(await page.evaluate(`names('save').length`)).toBe(1);
+    await page.close();
+  });
+
+  test.concurrent('a listener may end the wall or remove a tile during tk-order', async () => {
+    const page = await listened();
+    const faults: string[] = [];
+    page.on('pageerror', (error) => faults.push(error.message));
+    await page.evaluate(
+      `el.addEventListener('tk-order', () => el.querySelector('[data-tile="c"]').remove(), { once: true }); wall.edit(true); el.querySelector('[data-tile="a"]').focus()`,
+    );
+    await page.keyboard.press('ArrowRight');
+    expect(await order(page)).toBe('bade');
+    expect(await page.evaluate(`wall.info().order.join('')`)).toBe('bade');
+    await page.evaluate(`el.addEventListener('tk-order', () => { wall.destroy(); window.before = root.innerHTML; })`);
+    await page.keyboard.press('ArrowRight');
+    await page.evaluate('wait(100)');
+    expect(await page.evaluate(`[root.innerHTML === before, names('save').length]`)).toEqual([true, 1]);
+    expect(faults).toEqual([]);
+    await page.close();
+  });
+
+  test.concurrent('a wrong value is reported once, not while resizing, and again after a fix', async () => {
+    const warned: string[] = [];
+    const page = await listened({ css: '#root{width:900px}' });
+    page.on('console', (message) => message.type() === 'warning' && warned.push(message.text()));
+    const got = await page.evaluate(`(async () => {
+      const clock = el.querySelector('[data-tile="b"]');
+      clock.dataset.w = '3x';
+      await wait(0);
+      const out = [errors()];
+      const { error } = details('error')[0];
+      out.push([error.code, error.tiles]);
+      wall.refresh();
+      root.style.width = '800px';
+      await wait(60);
+      root.style.width = '500px';
+      await wait(60);
+      out.push(errors().length);
+      clock.dataset.w = '3';
+      await wait(0);
+      clock.dataset.w = '3x';
+      await wait(0);
+      out.push(errors().length);
+      el.addEventListener('tk-error', (e) => e.preventDefault());
+      clock.dataset.w = '-1';
+      await wait(0);
+      out.push(errors().at(-1));
+      return out;
+    })()`);
+    const text = (value: string) => `tile-kit: tile "b" has data-w="${value}". Expected a whole number of at least 1.`;
+    expect(got).toEqual([[text('3x')], ['invalid-value', ['b']], 1, 2, text('-1')]);
+    expect(warned).toEqual([text('3x'), text('3x')]);
+    await page.close();
+  });
+
+  test.concurrent('wrong wall settings are named, right ones are not', async () => {
+    const page = await listened({ css: ':root{--tk-corner:bevl;--tk-stiff:200}' });
+    const got = await page.evaluate(`(async () => {
+      wall.refresh();
+      Object.assign(el.dataset, { gap: 'wide', joint: '12px', fill: '', corner: 'round' });
+      await wait(0);
+      el.dataset.joint = 'tight';
+      await wait(0);
+      wall.set({ gap: 5, joint: 'gap' });
+      return [errors(), wall.info().gap, details('error').map((d) => [d.error.code, d.error.tiles])];
+    })()`);
+    expect(got).toEqual([
+      [
+        'tile-kit: the wall has data-gap="wide". Expected a number.',
+        'tile-kit: the wall has data-joint="tight". Expected equal, gap or a number.',
+      ],
+      5,
+      [
+        ['invalid-value', []],
+        ['invalid-value', []],
+      ],
+    ]);
+    await page.close();
+  });
+
+  test.concurrent('errors found at creation reach a listener that was there first', async () => {
+    const page = await open(browser, {
+      html: FIVE.replaceAll('data-tile="b"', 'data-tile="a"'),
+      css: ':root{--tk-corner:bevl}',
+      start: `window.el = document.querySelector('[data-wall]'); window.got = [];
+        el.addEventListener('tk-error', (e) => { e.preventDefault(); got.push([e.detail.error.code, e.detail.error.message, e.detail.error.tiles]); });
+        window.wall = TileKit.wall(el)`,
+    });
+    expect(await page.evaluate('got')).toEqual([
+      ['invalid-value', 'tile-kit: the wall has --tk-corner="bevl". Expected round, squircle or bevel.', []],
+      ['duplicate-id', 'tile-kit: two tiles share the id "a"', ['a']],
+    ]);
+    await page.close();
+  });
+
+  test.concurrent('an area error has a code and the tiles, and comes again after a fix', async () => {
+    const page = await listened();
+    const got = await page.evaluate(`(() => {
+      const good = { 4: [['a', 'b', 'c', null], ['d', 'd', 'e', null]] };
+      const bad = { 4: [['a', 'b', 'a', 'a']] };
+      wall.set({ layout: 'areas', areas: bad });
+      wall.refresh();
+      wall.set({ areas: good });
+      const rows = wall.info().rows;
+      wall.set({ areas: bad });
+      return [rows, details('error').map((d) => [d.error.code, d.error.tiles])];
+    })()`);
+    expect(got).toEqual([
+      2,
+      [
+        ['areas', ['a']],
+        ['areas', ['a']],
+      ],
+    ]);
+    await page.close();
+  });
+
+  test.concurrent('size, plain size and cut follow the user, tiles, attributes, default', async () => {
+    const page = await listened({
+      html: '<main data-wall><div data-tile="a" data-w="2" data-h="2" data-cut="br"></div><div data-tile="b" data-slot="a"></div><div data-tile="constructor"></div><div data-tile="__proto__" data-w="2"></div></main>',
+      options: { tiles: { a: { size: { w: 3, h: 2, upTo: { 6: { w: 2, h: 3 } } }, sizePlain: { w: 4, h: 1 } } } },
+    });
+    const got = await page.evaluate(`(() => {
+      const size = (id) => { const i = wall.info().items[id]; return [i.w, i.h]; };
+      const host = () => wall.info().items.b.host;
+      const out = [size('a'), host(), size('constructor'), size('__proto__')];
+      wall.set({ cols: 6 });
+      out.push(size('a'));
+      wall.set({ cols: undefined, nest: 'plain' });
+      out.push(size('a'));
+      wall.set({ nest: undefined, tiles: JSON.parse('{"a":{"cut":{}},"__proto__":{"size":{"w":1,"h":2}},"gone":{"size":{"w":1,"h":1}}}') });
+      out.push(size('a'), host(), size('__proto__'));
+      wall.load({ sizes: { a: { w: 4, h: 4 } } });
+      out.push(size('a'));
+      wall.load(null).set({ tiles: { a: { size: undefined, cut: undefined } } });
+      out.push(size('a'), host());
+      wall.set({ tiles: undefined, nest: 'plain' });
+      out.push(size('a'), names('error').length);
+      return out;
+    })()`);
+    expect(got).toEqual([
+      [3, 2],
+      'a',
+      [1, 1],
+      [2, 1],
+      [2, 3],
+      [4, 1],
+      [2, 2],
+      null,
+      [1, 2],
+      [4, 4],
+      [2, 2],
+      'a',
+      [2, 2],
+      0,
+    ]);
+    await page.close();
+  });
+
+  test.concurrent(
+    'the record of tiles is read again on refresh, attributes and options in one task lay out once',
+    async () => {
+      const page = await listened();
+      const got = await page.evaluate(`(async () => {
+      const tiles = { a: { size: { w: 3, h: 1 } } };
+      el.children[1].dataset.w = '1';
+      wall.set({ tiles, gap: 4 });
+      await wait(20);
+      const out = [names('layout').length, wall.info().items.a.w, wall.info().items.b.w];
+      tiles.a = { size: { w: 1, h: 2 } };
+      el.children[1].dataset.w = '3';
+      wall.refresh();
+      await wait(20);
+      out.push(names('layout').length, wall.info().items.a.w, wall.info().items.b.w);
+      return out;
+    })()`);
+      expect(got).toEqual([1, 3, 1, 2, 1, 3]);
+      await page.close();
+    },
+  );
+
+  test.concurrent('a wall changed while hidden has the new sizes when it is shown at the same width', async () => {
+    const page = await listened();
+    const got = await page.evaluate(`(async () => {
+      root.style.display = 'none';
+      await wait(50);
+      el.children[0].dataset.w = '3';
+      wall.set({ tiles: { b: { size: { w: 1, h: 2 } } } });
+      el.insertAdjacentHTML('beforeend', '<div data-tile="f" data-w="4"></div>');
+      await wait(50);
+      const hidden = [names('layout').length, wall.save().order.join('')];
+      root.style.display = '';
+      await wait(80);
+      const { a, b, f } = wall.info().items;
+      return [hidden, names('layout').length, a.w, b.h, f.w];
+    })()`);
+    expect(got).toEqual([[0, 'abcdef'], 1, 3, 2, 4]);
+    await page.close();
+  });
+
+  test.concurrent('load() in the creating task does not move the tiles, a later one does', async () => {
+    const page = await open(browser, {
+      html: FIVE,
+      start: `window.el = document.querySelector('[data-wall]'); window.wall = TileKit.wall(el).load({ order: ['b', 'a', 'c', 'd', 'e'] }); window.x = new DOMMatrix(el.querySelector('[data-tile="b"]').style.transform).e; window.moved = el.hasAttribute('data-moving')`,
+    });
+    expect(await page.evaluate('[x, moved]')).toEqual([0, false]);
+    await page.evaluate(`wall.load(null)`);
+    expect(await page.evaluate(`el.hasAttribute('data-moving')`)).toBe(true);
+    await page.close();
+  });
+
+  test.concurrent('settled() waits for motion, resolves at rest and on destroy', async () => {
+    const page = await listened();
+    const got = await page.evaluate(`(async () => {
+      const out = [];
+      await wall.settled();
+      wall.load({ order: ['b', 'a', 'c', 'd', 'e'] });
+      let done = false;
+      const settled = wall.settled().then(() => { done = true; });
+      await wait(30);
+      out.push(done);
+      await settled;
+      out.push(el.hasAttribute('data-moving'), names('rest').length);
+      wall.load(null);
+      const last = wall.settled();
+      wall.destroy();
+      await last;
+      await wall.settled();
+      return out;
+    })()`);
+    expect(got).toEqual([false, false, 1]);
+    await page.close();
+  });
+
+  test.concurrent('settled() waits for the quiet time of a resize that starts no springs', async () => {
+    const page = await listened({ css: '#root{width:900px}' });
+    const got = await page.evaluate(`(async () => {
+      await wait(50);
+      root.style.width = '890px';
+      while (!el.hasAttribute('data-moving')) await wait(1);
+      await wall.settled();
+      return [el.hasAttribute('data-moving'), names('rest').length];
+    })()`);
+    expect(got).toEqual([false, 0]);
+    await page.close();
+  });
+
+  test.concurrent('settled() resolves at once with reduced motion', async () => {
+    const page = await listened({ reducedMotion: 'reduce' });
+    expect(
+      await page.evaluate(
+        `(async () => { wall.load({ order: ['b', 'a', 'c', 'd', 'e'] }); let done = false; wall.settled().then(() => { done = true; }); await null; await null; return done; })()`,
+      ),
+    ).toBe(true);
+    await page.close();
+  });
+
+  test.concurrent('walls and scenes take a selector, have one handle and name a missing element', async () => {
+    const page = await listened();
+    const got = await page.evaluate(`(() => {
+      const fault = (run) => { try { run(); return 'none'; } catch (e) { return e.name + ': ' + e.message; } };
+      const { wall: make, scene } = TileKit;
+      const stage = scene('#root');
+      const before = names('layout').length;
+      const same = make('[data-wall]') === wall && make(el) === wall;
+      const quiet = names('layout').length === before;
+      make(el, { gap: 2 });
+      const again = scene(root, { stiff: 30 }) === stage && stage.set({ stiff: undefined }) === stage && stage.element === root;
+      stage.destroy();
+      stage.destroy();
+      return [same, quiet, wall.info().gap, again, scene(root) !== stage, fault(() => make(null)), fault(() => make('#none')), fault(() => scene(undefined))];
+    })()`);
+    const late = 'Check the selector and that the script runs after the markup.';
+    expect(got).toEqual([
+      true,
+      true,
+      2,
+      true,
+      true,
+      `TypeError: tile-kit: wall() needs an element, got null. ${late}`,
+      'TypeError: tile-kit: wall() found no element for "#none"',
+      `TypeError: tile-kit: scene() needs an element, got undefined. ${late}`,
+    ]);
+    await page.close();
+  });
+
+  test.concurrent('a wall inside a frame of the same page works', async () => {
+    const page = await listened();
+    const got = await page.evaluate(`(async () => {
+      const frame = document.createElement('iframe');
+      document.body.append(frame);
+      frame.contentDocument.body.innerHTML = el.outerHTML;
+      const inner = TileKit.wall(frame.contentDocument.querySelector('[data-wall]'));
+      inner.element.insertAdjacentHTML('beforeend', '<div data-tile="f" data-w="2"></div>');
+      await wait(20);
+      return inner.info().items.f?.w;
+    })()`);
+    expect(got).toBe(2);
+    await page.close();
+  });
+
+  test.concurrent('data-bare removes the look of a button tile, without it nothing changes', async () => {
+    const page = await open(browser, {
+      html: FIVE.replace('data-in type="button">a<', 'data-in data-bare type="button">a<'),
+      css: '[data-tile]{--tk-ink:rgb(9,8,7)}',
+    });
+    const got = await page.evaluate(`[...el.querySelectorAll('button')].slice(0, 2).map((b) => {
+      const css = getComputedStyle(b);
+      return [css.borderTopWidth === '0px', css.color === 'rgb(9, 8, 7)'];
+    })`);
+    expect(got).toEqual([
+      [true, true],
+      [false, false],
+    ]);
     await page.close();
   });
 });

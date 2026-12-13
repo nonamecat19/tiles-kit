@@ -3,7 +3,7 @@ import type { Browser, Page } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
 
 const tile = (id: string, more = '') =>
-  `<div data-tile="${id}" data-size="2x1" ${more}><button data-in type="button">${id}</button></div>`;
+  `<div data-tile="${id}" data-w="2" ${more}><button data-in type="button">${id}</button></div>`;
 const FIVE = `<main data-wall>${['a', 'b', 'c', 'd', 'e'].map((id) => tile(id)).join('')}</main>`;
 const CLEAR = [false, ''];
 
@@ -161,7 +161,8 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test.concurrent('a breakpoint that moves the wall itself causes no jump on the next update', async () => {
     const page = await open(browser, {
-      html: FIVE.replace('data-wall', 'data-wall data-breaks="0:2 700:6"'),
+      html: FIVE,
+      options: { breaks: { 0: 2, 700: 6 } },
       css: '#root{width:900px}main{width:var(--w,720px);margin-left:20px}main[data-cols="2"]{margin-left:80px}',
     });
     await wait(page, 50);
@@ -294,10 +295,10 @@ describe.each(BROWSERS)('%s', (name) => {
   });
 
   const LIT = '[data-tile]{--tk-rim:radial-gradient(320px circle at var(--tk-px,20%) var(--tk-py,0%),#fff,#000 70%)}';
-  const ROW = `<main data-wall data-breaks="0:12">${['a', 'b', 'c', 'd', 'e', 'f'].map((id) => tile(id)).join('')}</main>`;
+  const ROW = `<main data-wall>${['a', 'b', 'c', 'd', 'e', 'f'].map((id) => tile(id)).join('')}</main>`;
 
   test.concurrent('the pointer light follows only tiles within reach and turns the others flat once', async () => {
-    const page = await open(browser, { html: ROW, css: LIT, width: 1800 });
+    const page = await open(browser, { html: ROW, options: { breaks: { 0: 12 } }, css: LIT, width: 1800 });
     const untouched = await look(page, 'a');
     expect(untouched[2]).toContain('20% 0%');
     await page.mouse.move(20, 40);
@@ -325,7 +326,12 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test.concurrent('a tile out of reach is painted as if it had the real pointer distance', async () => {
     const glass = ROW.replace('data-tile="b"', 'data-mat="glass" data-tile="b"');
-    const page = await open(browser, { html: glass, css: `${LIT}body{background:#246}`, width: 1800 });
+    const page = await open(browser, {
+      html: glass,
+      options: { breaks: { 0: 12 } },
+      css: `${LIT}body{background:#246}`,
+      width: 1800,
+    });
     const shot = (id: string) => page.locator(`[data-tile="${id}"]`).screenshot();
     const fallback = await shot('a');
     await page.mouse.move(1780, 40);

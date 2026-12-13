@@ -2,17 +2,18 @@ import { describe, expect, test } from 'vitest';
 import {
   BREAKS,
   CORNERS,
+  DEFAULTS,
   adopt,
+  applyDrag,
   columnsFor,
   createModel,
   createMotion,
-  createPlanner,
   dragTo,
   drop,
   frames,
   hitTile,
   load,
-  movingTiles,
+  openTile,
   pickUp,
   plan,
   pressKey,
@@ -24,9 +25,10 @@ import {
   setEditing,
   step,
   tiltTo,
-  toggleFocus,
-} from '../src/pure';
-import type { Model, MotionState, Plan, Settings } from '../src/pure';
+} from '../src/engine';
+import { movingTiles } from '../src/motion/travel';
+import { createPlanner } from '../src/plan/plan';
+import type { AreaGrid, Model, MotionState, Plan, Settings, Sizes, TileSpec } from '../src/engine';
 import { DEMO, planOf } from './engine.helpers';
 import saved from './saved/engine.json';
 
@@ -40,7 +42,7 @@ const IDS = DEMO.map((s) => s.id);
 
 function start(plan: Plan, settings: Settings): MotionState {
   const state = createMotion();
-  retarget(state, plan, settings, true);
+  retarget(state, plan, settings, { jump: true });
   frames(state, settings);
   return state;
 }
@@ -58,6 +60,10 @@ describe('settings', () => {
     expect([0, 559, 560, 740, 1000, 1500].map((w) => columnsFor(w))).toEqual([4, 4, 6, 8, 12, 16]);
     expect(columnsFor(700, { 0: 2, 600: 5 })).toBe(5);
     expect(BREAKS[0]).toBe(4);
+  });
+
+  test('an undefined setting is the default', () => {
+    expect(resolveSettings({ gap: undefined, r: 3 })).toEqual({ ...DEFAULTS, r: 3 });
   });
 });
 
@@ -115,7 +121,14 @@ describe('plan', () => {
         { id: 'a', area: 'a' },
         { id: 'b', area: 'b' },
       ],
-      { areas: { 4: ['aaaa', 'aaab'] } },
+      {
+        areas: {
+          4: [
+            ['a', 'a', 'a', 'a'],
+            ['a', 'a', 'a', 'b'],
+          ],
+        },
+      },
     );
     expect(p.targets.map((t) => t.span)).toEqual([
       [4, 2],
@@ -126,7 +139,7 @@ describe('plan', () => {
 
   test('focus covers the wall and hides the rest, also for an inset guest', () => {
     for (const nest of ['cut', 'inset'] as const) {
-      const p = planOf(1152, { nest }, { focused: 'date' });
+      const p = planOf(1152, { nest }, { opened: 'date' });
       const date = p.targets.find((t) => t.id === 'date')!;
       expect(date.box).toEqual([0, 0, p.width, p.height]);
       expect(date.full).toBe(true);
@@ -137,10 +150,10 @@ describe('plan', () => {
 
   test('two inset guests get their own corners', () => {
     const p = planOf(400, { nest: 'inset' }, {}, [
-      { id: 'h', size: '4x3', cut: 'tl:1x1 br:2x1' },
-      { id: 'a', size: '1x1', slot: 'h' },
-      { id: 'b', size: '1x1', slot: 'h' },
-      { id: 'c', size: '1x1', slot: 'h' },
+      { id: 'h', size: { w: 4, h: 3 }, cut: { tl: { w: 1, h: 1 }, br: { w: 2, h: 1 } } },
+      { id: 'a', size: { w: 1, h: 1 }, slot: 'h' },
+      { id: 'b', size: { w: 1, h: 1 }, slot: 'h' },
+      { id: 'c', size: { w: 1, h: 1 }, slot: 'h' },
     ]);
     expect(p.targets.map((t) => t.inside?.corner ?? null)).toEqual([null, 'tl', 'br', null]);
     expect(p.owners.filter((o) => o === 'h')).toHaveLength(12);
@@ -162,7 +175,7 @@ describe('planner', () => {
 
   test('notices areas and breaks changed in place', () => {
     const planner = createPlanner();
-    const areas: Record<number, string[]> = { 4: ['aabb'] };
+    const areas: Record<number, AreaGrid> = { 4: [['a', 'a', 'b', 'b']] };
     const breaks: Record<number, number> = { 0: 4 };
     const specs = [
       { id: 'a', area: 'a' },
@@ -171,7 +184,7 @@ describe('planner', () => {
     const settings = resolveSettings({ layout: 'areas' });
     const input = { specs, width: 400, settings, model: createModel(), areas, breaks };
     expect(planner(input).targets[0]!.span).toEqual([2, 1]);
-    areas[4] = ['aaab'];
+    areas[4] = [['a', 'a', 'a', 'b']];
     expect(planner(input).targets[0]!.span).toEqual([3, 1]);
     const dense = { ...input, settings: s };
     expect(planner(dense).cols).toBe(4);
@@ -182,8 +195,8 @@ describe('planner', () => {
   test('notices specs, settings and the model changed in place', () => {
     const planner = createPlanner();
     const specs = [
-      { id: 'a', size: '1x1' },
-      { id: 'b', size: '1x1' },
+      { id: 'a', size: { w: 1, h: 1 } },
+      { id: 'b', size: { w: 1, h: 1 } },
     ];
     const model: Model = { ...createModel(), order: ['a', 'b'] };
     const input = { specs, width: 600, settings: resolveSettings(), model };
@@ -193,13 +206,13 @@ describe('planner', () => {
       return got;
     };
     agree();
-    specs[0]!.size = '3x2';
+    Object.assign(specs[0]!.size, { w: 3, h: 2 });
     expect(agree().targets[0]!.span).toEqual([3, 2]);
-    specs.push({ id: 'c', size: '2x2' });
+    specs.push({ id: 'c', size: { w: 2, h: 2 } });
     expect(agree().targets).toHaveLength(3);
     input.settings.layout = 'columns';
     agree();
-    model.sizes['b'] = [2, 1];
+    Object.assign(model.sizes, { b: { w: 2, h: 1 } });
     expect(agree().targets[1]!.span).toEqual([2, 1]);
     model.order!.reverse();
     expect(agree().order).toEqual(['b', 'a', 'c']);
@@ -318,7 +331,7 @@ describe('motion', () => {
   test('shift keeps tiles where they are seen', () => {
     const state = start(planOf(1152, settings), settings);
     const x = state.tiles[0]!.e[0]!.x;
-    retarget(state, planOf(1152, settings), settings, false, 40);
+    retarget(state, planOf(1152, settings), settings, { shift: 40 });
     expect(state.tiles[0]!.e[0]!.x).toBe(x + 40);
     expect(state.moving).toBe(true);
   });
@@ -336,7 +349,7 @@ describe('motion', () => {
     for (let i = 1; i <= 30; i++) {
       const next = planOf(700 - i * 4, s);
       expect(next.cols).toBe(6);
-      retarget(riding, next, s, false, 0, true);
+      retarget(riding, next, s, { ride: true });
       step(still, 1 / 60, s);
       step(riding, 1 / 60, s);
       riding.tiles.forEach((tile, n) => {
@@ -360,7 +373,7 @@ describe('motion', () => {
     dragTo(state, 180, 160, 0);
     const tile = state.tiles.find((t) => t.id === 'sky')!;
     const to = tile.e.map((e) => e.to);
-    retarget(state, planOf(660, s), s, false, 0, true);
+    retarget(state, planOf(660, s), s, { ride: true });
     expect(tile.e.map((e) => e.to)).toEqual(to);
     drop(state, s);
     run(state, s);
@@ -489,7 +502,8 @@ describe('interaction', () => {
     const pitch = p.cw + p.gap;
     expect(dragTo(state, r + pitch, b, 0)).toEqual({ type: 'resize', id: 'cpu', w: 4, h: 2 });
     expect(dragTo(state, r + pitch + 1, b, 16)).toBeNull();
-    model = resize(model, 'cpu', 4, 2, p.cols);
+    model = applyDrag(model, p, { type: 'resize', id: 'cpu', w: 4, h: 2 });
+    expect(model).toEqual(resize(createModel(), 'cpu', 4, 2, p.cols));
     const next = planOf(1152, s, model);
     retarget(state, next, s);
     const moved = next.targets.find((t) => t.id === 'cpu')!;
@@ -506,11 +520,10 @@ describe('interaction', () => {
     const moved = pressKey(model, p, 'date', 'ArrowRight');
     expect(moved.order!.indexOf('clock')).toBeGreaterThan(moved.order!.indexOf('mail'));
     expect(pressKey(model, p, 'clock', 'ArrowLeft').order).toBeNull();
-    expect(pressKey(model, p, 'cpu', 'ArrowRight', true).sizes).toEqual({ cpu: [4, 2] });
-    expect(pressKey(model, p, 'cpu', 'ArrowUp', true).sizes).toEqual({ cpu: [3, 1] });
+    expect(pressKey(model, p, 'cpu', 'ArrowRight', true).sizes).toEqual({ cpu: { w: 4, h: 2 } });
+    expect(pressKey(model, p, 'cpu', 'ArrowUp', true).sizes).toEqual({ cpu: { w: 3, h: 1 } });
     expect(pressKey(createModel(), p, 'cpu', 'ArrowUp').order).toBeNull();
-    expect(pressKey(toggleFocus(model, 'cpu'), p, 'cpu', 'Escape').focused).toBeNull();
-    expect(toggleFocus(toggleFocus(model, 'cpu'), 'cpu').focused).toBeNull();
+    expect(pressKey(openTile(model, 'cpu'), p, 'cpu', 'Escape').opened).toBeNull();
   });
 
   test('save and load survive JSON', () => {
@@ -518,6 +531,70 @@ describe('interaction', () => {
     const back = load(createModel(), JSON.parse(JSON.stringify(save(model, IDS))));
     expect(planOf(1152, s, back)).toEqual(planOf(1152, s, model));
     expect(load(back, null).order).toBeNull();
+  });
+
+  test('opening is safe to repeat', () => {
+    const open = openTile(createModel(), 'cpu');
+    expect(open.opened).toBe('cpu');
+    expect(openTile(open, 'cpu')).toBe(open);
+    expect(openTile(open, null).opened).toBeNull();
+    const still = createModel();
+    expect(openTile(still, null)).toBe(still);
+  });
+
+  test('applyDrag reorders as reorder does', () => {
+    for (const model of [createModel(), { ...createModel(), order: ['sky', 'clock'] }]) {
+      const p = planOf(1152, s, model);
+      expect(applyDrag(model, p, { type: 'reorder', id: 'sky', to: 'vol' })).toEqual(reorder(model, IDS, 'sky', 'vol'));
+    }
+  });
+
+  test('load keeps only what can be used', () => {
+    const order = ['sky', 'clock', 'sky', 5, null, 'sky', 'gone'];
+    const sizes = {
+      sky: { w: 3, h: 20, extra: true },
+      clock: [3, 2],
+      cpu: { w: 0, h: 1 },
+      vol: { w: 2.5, h: 1 },
+      add: null,
+      new: '2x2',
+    };
+    const back = load(createModel(), JSON.parse(JSON.stringify({ order, sizes })));
+    expect(back.order).toEqual(['sky', 'clock', 'gone']);
+    expect(back.sizes).toEqual({ sky: { w: 3, h: 8 } });
+    const targets = planOf(1152, s, back).targets.map((t) => t.id);
+    expect(targets.slice(0, 2)).toEqual(['sky', 'clock']);
+    expect([...targets].sort()).toEqual([...IDS].sort());
+    for (const broken of [null, undefined, 7, 'text', [], { order: 'sky', sizes: 4 }])
+      expect(load(back, broken as never)).toEqual(createModel());
+  });
+
+  test('ids that are names of object members have no size of their own', () => {
+    const specs: TileSpec[] = ['constructor', '__proto__', 'toString'].map((id) => ({ id, size: { w: 2, h: 1 } }));
+    const ids = specs.map((spec) => spec.id);
+    const spans = (sizes: Sizes) => planOf(400, {}, { sizes }, specs).targets.map((t) => t.span);
+    expect(spans({})).toEqual([
+      [2, 1],
+      [2, 1],
+      [2, 1],
+    ]);
+    const model = resize(createModel(), '__proto__', 1, 1, 4);
+    expect(spans(model.sizes)).toEqual([
+      [2, 1],
+      [1, 1],
+      [2, 1],
+    ]);
+    const back = load(createModel(), JSON.parse(JSON.stringify(save(model, ids))));
+    expect(spans(back.sizes)).toEqual(spans(model.sizes));
+  });
+
+  test('an opened tile that leaves is closed, with and without an order', () => {
+    for (const order of [null, ['a', 'b']]) {
+      const model = { ...createModel(), order, opened: 'a' };
+      expect(adopt(model, ['a', 'b'], ['b']).opened).toBeNull();
+      expect(adopt(model, ['a', 'b'], ['b', 'a']).opened).toBe('a');
+      expect(adopt(model, ['b'], ['b', 'c']).opened).toBe('a');
+    }
   });
 
   test('after a reorder the model still follows tiles that come, go and move in the markup', () => {

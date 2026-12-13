@@ -6,7 +6,7 @@ import { build } from 'vite';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-export const BROWSERS = (process.env['TILES_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
+export const BROWSERS = (process.env['TILE_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
   'chromium' | 'firefox' | 'webkit'
 )[];
 
@@ -30,6 +30,7 @@ export const library = () =>
     },
   }).then((out) => ((Array.isArray(out) ? out[0] : out) as { output: { code: string }[] }).output[0]!.code));
 
+export const demoTiles = () => read('./saved/demo-tiles.json').trim();
 export const demo = () => read('./saved/demo.html').trim();
 export const coreCss = () => read('../css/core.css');
 
@@ -41,6 +42,7 @@ export async function open(
     width?: number;
     dir?: 'ltr' | 'rtl';
     reducedMotion?: 'reduce' | 'no-preference';
+    options?: object;
     start?: string;
   } = {},
 ): Promise<Page> {
@@ -50,8 +52,10 @@ export async function open(
     `<!doctype html><style>body{margin:0}button{font:inherit}${coreCss()}${css}</style><div id="root" data-theme="t">${html}</div>`,
   );
   await page.addScriptTag({ content: await library() });
+  await page.evaluate(`window.demoTiles = ${demoTiles()}`);
   await page.evaluate(
-    options.start ?? `window.el = document.querySelector('[data-wall]'); window.wall = TileKit.wall(el)`,
+    options.start ??
+      `window.el = document.querySelector('[data-wall]'); window.wall = TileKit.wall(el, ${options.html ? JSON.stringify(options.options ?? {}) : '{ tiles: demoTiles }'})`,
   );
   return page;
 }

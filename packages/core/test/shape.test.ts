@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { jointRadius, lead, offset, outline, seatRadius, spring } from '../src/pure';
-import type { CornerStyle } from '../src/pure';
+import { jointRadius, lead, offset, outline, seatRadius, spring } from '../src/engine';
+import type { CornerStyle } from '../src/engine';
 
 type P = [number, number];
 

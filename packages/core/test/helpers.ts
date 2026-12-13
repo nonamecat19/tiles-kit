@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
-import { cells } from '../src/pure';
-import type { Board, CornerStyle, Item, LayoutName } from '../src/pure';
+import { cells } from '../src/engine';
+import type { Board, CornerStyle, Item, LayoutName } from '../src/engine';
 
 export function check(board: Board, items: readonly Item[]): Map<string, string> {
   expect(board.missing).toEqual([]);

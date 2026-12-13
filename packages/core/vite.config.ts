@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 const libraries = {
   iife: { entry: 'src/index.ts', name: 'TileKit', formats: ['iife' as const], fileName: () => 'tile-kit.iife.js' },
-  esm: { entry: { index: 'src/index.ts', pure: 'src/pure.ts' }, formats: ['es' as const] },
+  esm: { entry: { index: 'src/index.ts', engine: 'src/engine.ts' }, formats: ['es' as const] },
 };
 
 export default defineConfig(({ mode }) => {
@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       emptyOutDir: kind === 'esm',
       lib: libraries[kind],
+      rolldownOptions: kind === 'esm' ? { preserveEntrySignatures: 'allow-extension' as const } : {},
     },
   };
 });

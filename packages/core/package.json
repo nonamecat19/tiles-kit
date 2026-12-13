@@ -14,9 +14,9 @@
       "types": "./dist/types/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./pure": {
-      "types": "./dist/types/pure.d.ts",
-      "default": "./dist/pure.js"
+    "./engine": {
+      "types": "./dist/types/engine.d.ts",
+      "default": "./dist/engine.js"
     },
     "./css": {
       "types": "./dist/css.d.ts",
@@ -26,7 +26,7 @@
   },
   "scripts": {
     "build": "vite build && vite build --mode iife && tsc -p tsconfig.build.json && node scripts/css.mjs",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.pure.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.engine.json",
     "test": "vitest run",
     "test:dist": "node --test test/dist.test.mjs"
   },

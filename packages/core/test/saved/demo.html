@@ -68,26 +68,26 @@
     </div>
   </div>
 
-  <div data-tile="clock" data-size="6x3 4:4x3" data-size-plain="6x3 8:5x3 6:4x3 4:4x3" data-cut="br:2x1" data-tone="a">
+  <div data-tile="clock" data-tone="a">
     <div data-in data-dim>
       <span class="n" style="font-size: calc(min(33cqw, 66cqh) * var(--nk, 1)); margin-left: -0.04em">14:05</span
       ><span>середа, Київ</span>
     </div>
   </div>
-  <div data-tile="date" data-size="2x1" data-size-plain="3x1 8:3x1 6:2x1 4:4x1" data-slot="clock" data-tone="b">
+  <div data-tile="date" data-slot="clock" data-tone="b">
     <button type="button" data-in class="c" style="font-size: 1.25em">23 грудня</button>
   </div>
-  <div data-tile="mail" data-size="2x3" data-size-plain="2x3 8:2x2 6:2x2 4:3x2" data-cut="br:1x1" data-tone="b">
+  <div data-tile="mail" data-tone="b">
     <div data-in data-dim style="justify-content: flex-start; gap: 16px">
       <span class="n" style="font-size: calc(min(58cqw, 40cqh) * var(--nk, 1))">7</span><span>нових<br />листів</span>
     </div>
   </div>
-  <div data-tile="new" data-size="1x1" data-size-plain="1x2" data-slot="mail" data-tone="a">
+  <div data-tile="new" data-slot="mail" data-tone="a">
     <button type="button" data-in class="c" aria-label="Написати лист">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
     </button>
   </div>
-  <div data-tile="sky" data-size="4x3 6:4x2" data-size-plain="4x2" data-tone="c">
+  <div data-tile="sky" data-tone="c">
     <div data-in data-dim>
       <div class="ro">
         <span class="n" style="font-size: calc(min(30cqw, 44cqh) * var(--nk, 1))">−3°</span
@@ -96,7 +96,7 @@
       <div class="ro"><span>чт −1°</span><span>пт 0°</span><span>сб 2°</span><span>нд −4°</span></div>
     </div>
   </div>
-  <div data-tile="music" data-size="5x2 8:4x2" data-size-plain="5x2 8:3x2 6:6x2 4:3x2" data-cut="br:1x1" data-tone="d">
+  <div data-tile="music" data-tone="d">
     <div data-in data-dim>
       <div>
         <div style="font-size: 1.7em; line-height: 1.1; letter-spacing: -0.03em">Нічний потяг</div>
@@ -105,20 +105,20 @@
       <div class="wv" id="wave" aria-hidden="true"></div>
     </div>
   </div>
-  <div data-tile="play" data-size="1x1" data-size-plain="1x2" data-slot="music" data-tone="a">
+  <div data-tile="play" data-slot="music" data-tone="a">
     <button type="button" data-in class="c" id="play" aria-label="Пауза">
       <svg class="ic" viewBox="0 0 24 24" style="fill: currentColor; stroke: none" aria-hidden="true">
         <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
       </svg>
     </button>
   </div>
-  <div data-tile="cpu" data-size="3x2 8:2x2" data-size-plain="2x2 8:3x3 6:2x3 4:4x2" data-tone="c">
+  <div data-tile="cpu" data-tone="c">
     <div data-in data-dim>
       <span class="n" style="font-size: calc(min(36cqw, 52cqh) * var(--nk, 1))">38%</span
       ><span class="ro"><span>сервер</span><span class="mu w-only">8 ядер</span></span>
     </div>
   </div>
-  <div data-tile="tasks" data-size="4x3" data-size-plain="3x3 8:4x3 6:3x3 4:3x3" data-cut="br:1x1" data-tone="d">
+  <div data-tile="tasks" data-tone="d">
     <div data-in data-dim style="justify-content: flex-start">
       <div style="font-size: 1.7em; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 10px">4 завдання</div>
       <button type="button" class="bare" data-task aria-pressed="true">
@@ -132,12 +132,12 @@
       </button>
     </div>
   </div>
-  <div data-tile="add" data-size="1x1" data-size-plain="1x1 8:1x3 6:1x3 4:1x3" data-slot="tasks" data-tone="c" data-orn>
+  <div data-tile="add" data-slot="tasks" data-tone="c" data-orn>
     <button type="button" data-in class="c" aria-label="Нове завдання">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
     </button>
   </div>
-  <div data-tile="theme" data-size="3x2 4:4x2" data-size-plain="4x2 8:3x2 6:3x2 4:4x2" data-tone="b">
+  <div data-tile="theme" data-tone="b">
     <div data-in data-dim data-free>
       <span
         >тема<br /><span class="n" style="font-size: 1.9em; line-height: 1.2; letter-spacing: -0.03em" id="name"
@@ -157,7 +157,7 @@
       </div>
     </div>
   </div>
-  <div data-tile="build" data-size="5x3 8:4x3" data-size-plain="5x3 8:5x3 6:6x3 4:4x3" data-tone="a">
+  <div data-tile="build" data-tone="a">
     <div data-in data-dim>
       <div class="ro">
         <span class="n" style="font-size: calc(min(22cqw, 34cqh) * var(--nk, 1))">2:14</span
@@ -169,7 +169,7 @@
       </div>
     </div>
   </div>
-  <div data-tile="vol" data-size="4x2" data-size-plain="3x2 8:8x2 6:3x2 4:4x2" data-tone="c">
+  <div data-tile="vol" data-tone="c">
     <div data-in data-dim>
       <div class="ro">
         <span>гучність</span
@@ -178,7 +178,7 @@
       <input class="rg" aria-label="Гучність" type="range" min="8" max="100" id="vol" value="64" style="--v: 64%" />
     </div>
   </div>
-  <div data-tile="edit" data-size="3x1 4:4x1" data-size-plain="4x1 8:3x1 6:6x1 4:4x1" data-tone="c">
+  <div data-tile="edit" data-tone="c">
     <button type="button" data-in data-free class="c" id="edit" aria-pressed="false" style="font-size: 1.25em">
       Змінити стіну
     </button>

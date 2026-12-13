@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import { expect, test } from 'vitest';
-import { CORNERS, advance, offset, outline, pack, spring } from '../src/pure';
-import type { Cuts, Item, OutlineCut } from '../src/pure';
+import { CORNERS, advance, offset, outline, pack, spring } from '../src/engine';
+import type { Corner, Item, OutlineCut, Size } from '../src/engine';
 import { CORNER_STYLES, LAYOUTS, random } from './helpers';
 import saved from './saved/parity.json';
 
 const mark = (v: string) => createHash('sha256').update(v).digest('hex').slice(0, 8);
+const tuple = (size: Size | undefined) => (size ? [size.w, size.h] : null);
 const tidy = (d: string) => d.replaceAll('-0.00', '0.00');
 
 test('5000 walls land exactly in their saved places', () => {
@@ -17,9 +18,9 @@ test('5000 walls land exactly in their saved places', () => {
     for (let i = 0, n = 3 + R(12); i < n; i++) {
       const w = 1 + R(5);
       const h = 1 + R(5);
-      const cut: Cuts = {};
+      const cut: { [C in Corner]?: Size } = {};
       if (w > 1 && h > 1 && R(2)) {
-        cut[CORNERS[R(4)]!] = [1 + R(w - 1), 1 + R(h - 1)];
+        cut[CORNERS[R(4)]!] = { w: 1 + R(w - 1), h: 1 + R(h - 1) };
         if (R(2)) items.push({ id: `s${i}`, w: 1, h: 1, cut: {}, slot: `t${i}` });
       }
       items.push({ id: `t${i}`, w, h, cut });
@@ -27,7 +28,7 @@ test('5000 walls land exactly in their saved places', () => {
     const cols = 1 + R(12);
     const fill = !!R(2);
     const now = pack(items, cols, { layout, rows, fill });
-    const places = now.items.map((i) => [i.id, i.x, i.y, i.w, i.h, CORNERS.map((c) => i.cut?.[c] ?? null)]);
+    const places = now.items.map((i) => [i.id, i.x, i.y, i.w, i.h, CORNERS.map((c) => tuple(i.cut[c]))]);
     const wall = JSON.stringify([now.cols, now.rows, places]);
     expect(mark(wall), `wall ${k}, ${layout}, ${cols} columns: ${wall}`).toBe(saved.walls[k]);
   }
