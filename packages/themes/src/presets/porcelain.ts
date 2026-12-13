@@ -47,6 +47,7 @@ export const porcelain: Preset = {
       '--tk-on': '#fff',
       '--tk-rim': 'linear-gradient(165deg,#fff,rgba(255,255,255,0) 45%,rgba(120,140,160,.22))',
       '--tk-shadow': 'drop-shadow(-5px -6px 7px rgba(255,255,255,.95)) drop-shadow(7px 10px 11px rgba(84,104,124,.3))',
+      '--tk-move-shadow': 'drop-shadow(5px 7px 0 rgba(84,104,124,.16))',
     },
     d: {
       '--tk-body': 'linear-gradient(165deg,#FCFDFD,#E9EDF0)',
@@ -55,6 +56,7 @@ export const porcelain: Preset = {
       '--tk-on': '#fff',
       '--tk-rim': 'linear-gradient(165deg,#fff,rgba(255,255,255,0) 45%,rgba(120,140,160,.22))',
       '--tk-shadow': 'drop-shadow(-5px -6px 7px rgba(255,255,255,.95)) drop-shadow(7px 10px 11px rgba(84,104,124,.3))',
+      '--tk-move-shadow': 'drop-shadow(5px 7px 0 rgba(84,104,124,.16))',
     },
     a: {
       '--tk-body': 'linear-gradient(170deg,#C9D1D8,#DDE3E7 34%,#E3E8EC)',
@@ -69,6 +71,7 @@ export const porcelain: Preset = {
       '--tk-on': '#1B3DB0',
       '--tk-rim': 'linear-gradient(165deg,rgba(255,255,255,.65),transparent 45%)',
       '--tk-shadow': 'drop-shadow(-4px -5px 6px rgba(255,255,255,.8)) drop-shadow(6px 10px 11px rgba(30,60,160,.38))',
+      '--tk-move-shadow': 'drop-shadow(5px 7px 0 rgba(30,60,160,.2))',
     },
   },
   dark: {
@@ -90,6 +93,7 @@ export const porcelain: Preset = {
         '--tk-on': '#20262B',
         '--tk-rim': 'linear-gradient(165deg,rgba(255,255,255,.22),transparent 45%)',
         '--tk-shadow': 'drop-shadow(-4px -5px 7px rgba(80,95,110,.2)) drop-shadow(7px 10px 11px rgba(0,0,0,.5))',
+        '--tk-move-shadow': 'drop-shadow(5px 7px 0 rgba(0,0,0,.28))',
       },
       d: {
         '--tk-body': 'linear-gradient(165deg,#2F373E,#20262B)',
@@ -98,6 +102,7 @@ export const porcelain: Preset = {
         '--tk-on': '#20262B',
         '--tk-rim': 'linear-gradient(165deg,rgba(255,255,255,.22),transparent 45%)',
         '--tk-shadow': 'drop-shadow(-4px -5px 7px rgba(80,95,110,.2)) drop-shadow(7px 10px 11px rgba(0,0,0,.5))',
+        '--tk-move-shadow': 'drop-shadow(5px 7px 0 rgba(0,0,0,.28))',
       },
       a: {
         '--tk-body': 'linear-gradient(170deg,#0D1013,#171B1F 40%,#1A1F23)',
@@ -109,6 +114,7 @@ export const porcelain: Preset = {
       b: {
         '--tk-rim': 'linear-gradient(165deg,rgba(255,255,255,.4),transparent 45%)',
         '--tk-shadow': 'drop-shadow(6px 10px 11px rgba(0,0,0,.5))',
+        '--tk-move-shadow': 'drop-shadow(5px 7px 0 rgba(0,0,0,.28))',
       },
     },
   },

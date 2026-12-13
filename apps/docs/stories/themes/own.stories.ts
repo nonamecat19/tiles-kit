@@ -88,6 +88,11 @@ const GUEST = `[data-theme="clay"] {
   --tk-body: #4a4038;
 }`;
 
+const MOTION = `[data-theme="clay"] :where([data-tile]) {
+  --tk-shadow: drop-shadow(0 8px 10px rgba(34, 29, 24, .2));
+  --tk-move-shadow: drop-shadow(0 6px 0 rgba(34, 29, 24, .12));
+}`;
+
 const CHANGES: Overrides = {
   vars: { '--tk-gap': '6px', '--tk-r': '20px', '--tk-corner': 'bevel' },
   tones: { d: { '--tk-body': '#C9D4CE' } },
@@ -222,6 +227,17 @@ export const Own: StoryObj = {
           measured(context, 'clay-6', rename(`${step3}\n${own(STRONG)}`, 'clay-6'), 'mu'),
           'Enough contrast',
         ),
+
+        h('h2', {}, '7. Look in motion'),
+        p(
+          'If the theme has blurred shadows or complex gradients, give the tile a cheaper version for the time of motion: `--tk-move-shadow`, `--tk-move-body`, `--tk-move-rim`, and `--tk-move-wall-shadow` for the whole wall. Without them a moving tile looks the same as at rest.',
+        ),
+        code(MOTION, 'Look in motion'),
+        list([
+          'Every tone or guest rule that changes the body, rim or shadow needs its own motion value. Otherwise the tile gets the motion value of the more general rule.',
+          '`extendTheme` does this for you: if you change a value and do not give a motion value, it drops the motion value of the preset.',
+          'In plain CSS after a preset, write `--tk-move-body: initial` next to your `--tk-body`.',
+        ]),
 
         h('h2', {}, 'Limit: a theme inside a theme'),
         p(

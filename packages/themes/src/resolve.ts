@@ -51,6 +51,11 @@ function compute(own: Vars, parent: Env): Env {
     if (raw === undefined) return parent[name];
     if (done.has(name)) return env[name];
     if (busy.has(name)) throw new Error(`tiles-kit: variable ${name} refers to itself`);
+    if (raw.trim() === 'initial') {
+      delete env[name];
+      done.add(name);
+      return undefined;
+    }
     busy.add(name);
     env[name] = substitute(raw, look);
     done.add(name);
@@ -114,6 +119,11 @@ function skin(env: Env): Skin {
     bodyAlt: maybe('--tk-body-alt', parseFill),
     rim: maybe('--tk-rim', parseFill) ?? [],
     shadow,
+    move: {
+      body: maybe('--tk-move-body', parseFill),
+      rim: maybe('--tk-move-rim', parseFill),
+      shadow: maybe('--tk-move-shadow', parseDropShadows),
+    },
     ink,
     mu: own('--tk-mu'),
     on: maybe('--tk-on', parseColor) ?? read('--tk-ground', parseColor),
@@ -167,7 +177,7 @@ export function resolveTheme(preset: Preset, mode: Mode = 'light'): ResolvedThem
   const vars: Vars = { ...WALL_DEFAULTS, ...BASE };
   for (const l of layers(preset, mode)) Object.assign(vars, l.vars);
   const env = compute(vars, {});
-  const { read, oneOf } = reader(env);
+  const { read, maybe, oneOf } = reader(env);
   const fixed = (name: string) => read(name, parseFixed);
   const tones = {} as ResolvedTheme['tones'];
   for (const tone of TONES) {
@@ -209,6 +219,7 @@ export function resolveTheme(preset: Preset, mode: Mode = 'light'): ResolvedThem
       ink: read('--tk-ink0', parseColor),
       pick: read('--tk-pick', parseColor),
       shadow: read('--tk-wall-shadow', parseDropShadows),
+      moveShadow: maybe('--tk-move-wall-shadow', parseDropShadows),
     },
     type: {
       font: read('--tk-font', parseFonts),

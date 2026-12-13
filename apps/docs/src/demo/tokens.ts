@@ -78,6 +78,11 @@ export const PAGE_TOKENS: Group<PageToken> = {
     about: 'One shadow for the whole wall. It does not fall on neighboring tiles.',
     unit: 'chain of `drop-shadow()`',
   },
+  '--tk-move-wall-shadow': {
+    about: 'Shadow of the whole wall while any tile moves.',
+    unit: 'chain of `drop-shadow()`',
+    fallback: '`--tk-wall-shadow`',
+  },
   '--tk-hue': { about: 'Hue from which a theme can compute its colors.', unit: 'degrees, no unit' },
 };
 
@@ -104,6 +109,23 @@ export const TILE_TOKENS: Group<TileToken> = {
   },
   '--tk-rim': { about: 'Rim along the tile outline. `--tk-ring` sets its width.', unit: PAINT, fallback: 'none' },
   '--tk-shadow': { about: 'Tile shadow. Cast by the cut shape.', unit: 'chain of `drop-shadow()`', fallback: 'none' },
+  '--tk-move-body': {
+    about: 'Body of a tile while it moves. Replaces `--tk-body-alt` too.',
+    unit: PAINT,
+    fallback: '`--tk-body-alt` or `--tk-body`',
+  },
+  '--tk-move-rim': { about: 'Rim of a tile while it moves.', unit: PAINT, fallback: '`--tk-rim`' },
+  '--tk-move-shadow': {
+    about: 'Shadow of a tile while it moves.',
+    unit: 'chain of `drop-shadow()`',
+    fallback: '`--tk-shadow`',
+  },
+  '--tk-light': {
+    about:
+      '`1` makes the core write `--tk-px` and `--tk-py` on the tile. Needed only when your own CSS reads them: the core finds them in the body, rim and shadow by itself.',
+    unit: '`1`',
+    fallback: 'off',
+  },
   '--tk-ink': { about: 'Text color in a tile.', unit: COLOR, fallback: 'the theme must set it' },
   '--tk-mu': { about: 'Color of muted text.', unit: COLOR, fallback: '`--tk-ink`' },
   '--tk-on': {
@@ -227,8 +249,8 @@ export const CORE_TOKENS: readonly (readonly [string, string, string])[] = [
   ['--tk-r-in', 'tile', 'Inner radius: `--tk-R` minus `--tk-pad`.'],
   ['--tk-path', 'tile', 'Tile outline for `clip-path`.'],
   ['--tk-ring-path', 'tile', 'Rim outline for `clip-path`.'],
-  ['--tk-px', 'tile', 'Pointer relative to the tile, horizontally.'],
-  ['--tk-py', 'tile', 'Pointer relative to the tile, vertically.'],
+  ['--tk-px', 'tile', 'Pointer relative to the tile, horizontally. Only on tiles that use it.'],
+  ['--tk-py', 'tile', 'Pointer relative to the tile, vertically. Only on tiles that use it.'],
   ['--tk-windows', 'wall', 'Joint outline of the tiles with `data-mat="window"`.'],
   ['--tk-mx', 'scene', 'Pointer relative to the scene, horizontally, from −1 to 1.'],
   ['--tk-my', 'scene', 'Pointer relative to the scene, vertically, from −1 to 1.'],

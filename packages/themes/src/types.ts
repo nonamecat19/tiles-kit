@@ -18,7 +18,8 @@ export type WallToken =
   | '--tk-tilt'
   | '--tk-ring'
   | '--tk-aspect';
-export type PageToken = '--tk-ground' | '--tk-ink0' | '--tk-pick' | '--tk-wall-shadow' | '--tk-hue';
+export type PageToken =
+  '--tk-ground' | '--tk-ink0' | '--tk-pick' | '--tk-wall-shadow' | '--tk-move-wall-shadow' | '--tk-hue';
 export type TypeToken =
   | '--tk-font'
   | '--tk-font-size'
@@ -33,6 +34,10 @@ export type TileToken =
   | '--tk-body-alt'
   | '--tk-rim'
   | '--tk-shadow'
+  | '--tk-move-body'
+  | '--tk-move-rim'
+  | '--tk-move-shadow'
+  | '--tk-light'
   | '--tk-ink'
   | '--tk-mu'
   | '--tk-on'
@@ -197,11 +202,18 @@ export interface Controls {
   waveR: number;
 }
 
+export interface MotionSkin {
+  body: FillLayer[] | null;
+  rim: FillLayer[] | null;
+  shadow: DropShadow[] | null;
+}
+
 export interface Skin {
   body: FillLayer[];
   bodyAlt: FillLayer[] | null;
   rim: FillLayer[];
   shadow: DropShadow[];
+  move: MotionSkin;
   ink: Color;
   mu: Color;
   on: Color;
@@ -218,7 +230,7 @@ export interface ResolvedTheme {
   mode: Mode;
   hue: number;
   wall: WallSettings;
-  page: { ground: Color; ink: Color; pick: Color; shadow: DropShadow[] };
+  page: { ground: Color; ink: Color; pick: Color; shadow: DropShadow[]; moveShadow: DropShadow[] | null };
   type: Typography;
   tones: Record<Tone, { tile: Skin; guest: Skin }>;
 }

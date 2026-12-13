@@ -41,8 +41,10 @@ export const keys: Preset = {
   },
   tile: {
     '--tk-rim': 'linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.12) 55%,rgba(255,255,255,.3))',
+    '--tk-move-rim': 'linear-gradient(179.9deg,rgba(255,255,255,.8),rgba(255,255,255,.12) 55%,rgba(255,255,255,.3))',
     '--tk-shadow':
       'drop-shadow(0 4px 0 var(--tk-side)) drop-shadow(0 4px 0 var(--tk-side)) drop-shadow(0 5px 4px rgba(20,34,30,.32))',
+    '--tk-move-shadow': 'drop-shadow(0 8px 0 var(--tk-side))',
     '--tk-press-time': '.09s',
     '--tk-press-tile': '6px',
     '--tk-press-shadow': 'drop-shadow(0 2px 0 var(--tk-side)) drop-shadow(0 1px 2px rgba(20,34,30,.4))',
@@ -85,6 +87,7 @@ export const keys: Preset = {
     },
     tile: {
       '--tk-rim': 'linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.03) 55%,rgba(255,255,255,.1))',
+      '--tk-move-rim': 'linear-gradient(179.9deg,rgba(255,255,255,.3),rgba(255,255,255,.03) 55%,rgba(255,255,255,.1))',
     },
     tones: {
       a: {

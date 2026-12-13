@@ -28,16 +28,22 @@ export const flaps: Preset = {
     '--tk-bar-r': '2px',
     '--tk-font-size': '16px',
     '--tk-pin': 'var(--tk-ground)',
+    '--tk-hinge':
+      'radial-gradient(circle at 0 50%,var(--tk-pin) 0 5px,transparent 5.5px),radial-gradient(circle at 100% 50%,var(--tk-pin) 0 5px,transparent 5.5px),linear-gradient(transparent calc(50% - 1px),rgba(0,0,0,.75) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))',
     '--tk-split':
-      'radial-gradient(circle at 0 50%,var(--tk-pin) 0 5px,transparent 5.5px),radial-gradient(circle at 100% 50%,var(--tk-pin) 0 5px,transparent 5.5px),linear-gradient(transparent calc(50% - 1px),rgba(0,0,0,.75) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(rgba(255,255,255,.07),rgba(0,0,0,.16) 50%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0))',
+      'var(--tk-hinge),linear-gradient(rgba(255,255,255,.07),rgba(0,0,0,.16) 50%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0))',
   },
   tile: {
     '--tk-rim': 'linear-gradient(rgba(255,255,255,.3),rgba(0,0,0,.2))',
+    '--tk-move-rim': 'none',
     '--tk-shadow': 'drop-shadow(0 2px 2px rgba(0,0,0,.35))',
+    '--tk-move-shadow': 'drop-shadow(0 2px 0 rgba(0,0,0,.28))',
   },
   tones: {
     a: {
       '--tk-body': 'var(--tk-split),#1B1D1E',
+      '--tk-move-body':
+        'var(--tk-hinge),linear-gradient(179.9deg,rgba(255,255,255,.07),rgba(0,0,0,.16) 50%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0)),#1B1D1E',
       '--tk-ink': '#F6F6F1',
       '--tk-on': '#1B1D1E',
     },
@@ -45,9 +51,11 @@ export const flaps: Preset = {
       '--tk-ink': '#1A1400',
       '--tk-on': '#FFE48A',
       '--tk-body': 'linear-gradient(#FFD84F,#FAC71C)',
+      '--tk-move-body': 'linear-gradient(179.9deg,#FFD84F,#FAC71C)',
     },
     c: {
       '--tk-body': 'linear-gradient(#F7F7F3,#E9EAE5)',
+      '--tk-move-body': 'linear-gradient(179.9deg,#F7F7F3,#E9EAE5)',
       '--tk-ink': '#111314',
       '--tk-mu': '#4C5152',
       '--tk-on': '#fff',
@@ -56,6 +64,7 @@ export const flaps: Preset = {
     },
     d: {
       '--tk-body': 'linear-gradient(#383C3E,#2D3032)',
+      '--tk-move-body': 'linear-gradient(179.9deg,#383C3E,#2D3032)',
       '--tk-button-on': '#2D3032',
       '--tk-ink': '#F6F6F1',
       '--tk-mu': '#C6CACA',
@@ -64,6 +73,7 @@ export const flaps: Preset = {
   guestTones: {
     a: {
       '--tk-body': 'linear-gradient(#2A2D2E,#1B1D1E)',
+      '--tk-move-body': 'linear-gradient(179.9deg,#2A2D2E,#1B1D1E)',
     },
   },
   dark: {
@@ -80,6 +90,7 @@ export const flaps: Preset = {
         '--tk-hot': '#FFCF2E',
         '--tk-onhot': '#1A1400',
         '--tk-body': 'linear-gradient(#232627,#191B1C)',
+        '--tk-move-body': 'linear-gradient(179.9deg,#232627,#191B1C)',
       },
     },
   },

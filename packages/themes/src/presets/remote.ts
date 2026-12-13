@@ -43,7 +43,9 @@ export const remote: Preset = {
   },
   tile: {
     '--tk-rim': 'linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 40%,rgba(0,0,0,.12))',
+    '--tk-move-rim': 'none',
     '--tk-shadow': 'drop-shadow(0 3px 4px rgba(24,26,24,.22))',
+    '--tk-move-shadow': 'drop-shadow(0 3px 0 rgba(24,26,24,.16))',
     '--tk-press-shadow': 'drop-shadow(0 0 1px rgba(0,0,0,.7))',
   },
   tones: {
@@ -72,6 +74,7 @@ export const remote: Preset = {
   guest: {
     '--tk-rim': 'none',
     '--tk-shadow': 'drop-shadow(0 0 1px rgba(0,0,0,.65)) drop-shadow(0 4px 4px rgba(0,0,0,.3))',
+    '--tk-move-shadow': 'drop-shadow(0 4px 0 rgba(0,0,0,.24))',
   },
   guestTones: {
     a: {

@@ -51,17 +51,21 @@ export const device: Preset = {
   },
   tile: {
     '--tk-shadow': 'drop-shadow(0 2px 1px rgba(20,24,26,.35)) drop-shadow(0 7px 7px rgba(20,24,26,.16))',
+    '--tk-move-shadow': 'drop-shadow(0 3px 0 rgba(20,24,26,.28))',
     '--tk-rim': 'linear-gradient(#fff,rgba(255,255,255,.35) 30%,rgba(0,0,0,.12))',
+    '--tk-move-rim': 'none',
   },
   tones: {
     c: {
       '--tk-body': 'linear-gradient(#ECEDEB,#DADCDA)',
+      '--tk-move-body': 'linear-gradient(179.9deg,#ECEDEB,#DADCDA)',
       '--tk-ink': '#1A1D1F',
       '--tk-mu': '#4F5557',
       '--tk-on': '#ECEDEB',
     },
     d: {
       '--tk-body': 'linear-gradient(#ECEDEB,#DADCDA)',
+      '--tk-move-body': 'linear-gradient(179.9deg,#ECEDEB,#DADCDA)',
       '--tk-ink': '#1A1D1F',
       '--tk-mu': '#4F5557',
       '--tk-on': '#ECEDEB',
@@ -75,6 +79,7 @@ export const device: Preset = {
     },
     b: {
       '--tk-body': 'linear-gradient(#D23019,#BC2612)',
+      '--tk-move-body': 'linear-gradient(179.9deg,#D23019,#BC2612)',
       '--tk-ink': '#fff',
       '--tk-on': '#C92A16',
       '--tk-rim': 'linear-gradient(rgba(255,255,255,.5),rgba(0,0,0,.2))',
@@ -91,17 +96,20 @@ export const device: Preset = {
     },
     tile: {
       '--tk-shadow': 'drop-shadow(0 2px 1px rgba(0,0,0,.7)) drop-shadow(0 8px 8px rgba(0,0,0,.35))',
+      '--tk-move-shadow': 'drop-shadow(0 3px 0 rgba(0,0,0,.6))',
       '--tk-rim': 'linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.05) 30%,rgba(0,0,0,.5))',
     },
     tones: {
       c: {
         '--tk-body': 'linear-gradient(#33393C,#262A2D)',
+        '--tk-move-body': 'linear-gradient(179.9deg,#33393C,#262A2D)',
         '--tk-ink': '#ECEEEC',
         '--tk-mu': '#AEB5B7',
         '--tk-on': '#262A2D',
       },
       d: {
         '--tk-body': 'linear-gradient(#33393C,#262A2D)',
+        '--tk-move-body': 'linear-gradient(179.9deg,#33393C,#262A2D)',
         '--tk-ink': '#ECEEEC',
         '--tk-mu': '#AEB5B7',
         '--tk-on': '#262A2D',

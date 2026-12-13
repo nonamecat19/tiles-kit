@@ -33,6 +33,7 @@ export const silicone: Preset = {
   tile: {
     '--tk-rim': 'linear-gradient(170deg,rgba(255,255,255,.34),rgba(255,255,255,.04) 45%,rgba(0,0,0,.09))',
     '--tk-shadow': 'drop-shadow(0 7px 8px rgba(40,56,36,.2))',
+    '--tk-move-shadow': 'drop-shadow(0 6px 0 rgba(40,56,36,.12))',
   },
   tones: {
     a: {
@@ -59,6 +60,7 @@ export const silicone: Preset = {
   },
   guest: {
     '--tk-shadow': 'drop-shadow(0 0 1.5px rgba(0,0,0,.5)) drop-shadow(0 3px 3px rgba(0,0,0,.22))',
+    '--tk-move-shadow': 'drop-shadow(0 3px 0 rgba(0,0,0,.18))',
   },
   dark: {
     vars: {

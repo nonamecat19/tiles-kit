@@ -1,4 +1,4 @@
-import { presets } from '@tiles-kit/themes';
+import { motionOf, presets } from '@tiles-kit/themes';
 import type { Layer, Preset, Tone, Vars } from '@tiles-kit/themes';
 import { basePreset, build, overrides } from './state';
 import type { Design } from './state';
@@ -40,8 +40,14 @@ const meets = (a: Rule, b: Rule): boolean => a.level === b.level && (!a.tone || 
 const key = (r: Rule): string => `${r.dark ? 'dark' : 'light'}|${r.selector}`;
 
 export function cssDiff(state: Design): string {
-  const changed = rules({ name: state.base, ...overrides(state) });
   const all = rules(build(state));
+  const changed = rules({ name: state.base, ...overrides(state) }).map((rule) => {
+    const vars = { ...rule.vars };
+    const whole = all.find((r) => key(r) === key(rule))!.vars;
+    for (const name of Object.keys(rule.vars).map(motionOf))
+      if (name && whole[name] !== undefined) vars[name] = whole[name];
+    return { ...rule, vars };
+  });
   const root = `[data-theme="${state.base}"]`;
   return all
     .map((rule, at) => {

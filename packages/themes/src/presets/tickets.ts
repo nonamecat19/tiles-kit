@@ -35,6 +35,7 @@ export const tickets: Preset = {
     '--tk-punch':
       'radial-gradient(circle at 0 50%,var(--tk-ground) 0 9px,transparent 9.5px),radial-gradient(circle at 100% 50%,var(--tk-ground) 0 9px,transparent 9.5px)',
     '--tk-wall-shadow': 'drop-shadow(0 2px 2px rgba(29,42,68,.2))',
+    '--tk-move-wall-shadow': 'drop-shadow(0 2px 0 rgba(29,42,68,.16))',
   },
   tile: {
     '--tk-body': 'var(--tk-punch),var(--tk-paper)',
