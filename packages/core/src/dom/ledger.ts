@@ -4,42 +4,63 @@ export interface Ledger {
   restore(el?: HTMLElement): void;
 }
 
-export function createLedger(): Ledger {
-  const styles = new Map<HTMLElement, Map<string, string>>();
-  const attrs = new Map<HTMLElement, Map<string, string | null>>();
+interface StyleEntry {
+  original: string;
+  written: string | null;
+  stored: string;
+}
 
-  const remember = <T>(book: Map<HTMLElement, Map<string, T>>, el: HTMLElement, name: string, read: () => T) => {
-    let page = book.get(el);
-    if (!page) book.set(el, (page = new Map()));
-    if (!page.has(name)) page.set(name, read());
+interface Page {
+  styles: Map<string, StyleEntry>;
+  attrs: Map<string, string | null>;
+}
+
+export function createLedger(): Ledger {
+  const pages = new Map<HTMLElement, Page>();
+
+  const pageOf = (el: HTMLElement): Page => {
+    let page = pages.get(el);
+    if (!page) pages.set(el, (page = { styles: new Map(), attrs: new Map() }));
+    return page;
   };
 
-  const restoreOne = (el: HTMLElement) => {
-    for (const [name, value] of styles.get(el) ?? []) {
-      if (value) el.style.setProperty(name, value);
+  const restoreOne = (el: HTMLElement, { styles, attrs }: Page) => {
+    for (const [name, { original }] of styles) {
+      if (original) el.style.setProperty(name, original);
       else el.style.removeProperty(name);
     }
-    if (styles.delete(el) && el.getAttribute('style') === '') el.removeAttribute('style');
-    for (const [name, value] of attrs.get(el) ?? []) {
+    if (styles.size && el.getAttribute('style') === '') el.removeAttribute('style');
+    for (const [name, value] of attrs) {
       if (value === null) el.removeAttribute(name);
       else el.setAttribute(name, value);
     }
-    attrs.delete(el);
+    pages.delete(el);
   };
 
   return {
     style(el, name, value) {
-      remember(styles, el, name, () => el.style.getPropertyValue(name));
-      if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+      const { styles } = pageOf(el);
+      const current = el.style.getPropertyValue(name);
+      let entry = styles.get(name);
+      if (!entry) styles.set(name, (entry = { original: current, written: null, stored: current }));
+      if (current === value || (entry.written === value && entry.stored === current)) return;
+      el.style.setProperty(name, value);
+      entry.written = value;
+      entry.stored = el.style.getPropertyValue(name);
     },
     attr(el, name, value) {
-      remember(attrs, el, name, () => el.getAttribute(name));
+      const { attrs } = pageOf(el);
+      const current = el.getAttribute(name);
+      if (!attrs.has(name)) attrs.set(name, current);
+      if (current === value) return;
       if (value === null) el.removeAttribute(name);
-      else if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+      else el.setAttribute(name, value);
     },
     restore(el) {
-      if (el) restoreOne(el);
-      else for (const one of new Set([...styles.keys(), ...attrs.keys()])) restoreOne(one);
+      for (const one of el ? [el] : [...pages.keys()]) {
+        const page = pages.get(one);
+        if (page) restoreOne(one, page);
+      }
     },
   };
 }

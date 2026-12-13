@@ -65,13 +65,13 @@ The wall element dispatches the events. They do not bubble, so listen on that el
 
 <Canvas of={Stories.Events} />
 
-| Event       | `event.detail`                 | When                                                                             | `preventDefault()`               |
-| ----------- | ------------------------------ | -------------------------------------------------------------------------------- | -------------------------------- |
-| `tk-layout` | `WallInfo`                     | After every rebuild, even with the same result                                   | no effect                        |
-| `tk-break`  | `{ from: number, to: number }` | The number of columns changed. Comes after `tk-layout`, not sent during creation | no effect                        |
-| `tk-rest`   | `null`                         | Motion has ended. Not sent after an instant rebuild                              | no effect                        |
-| `tk-order`  | `{ order: string[] }`          | The tile order differs from the DOM: after a drag, an arrow key or `load()`      | The wall does not move the nodes |
-| `tk-error`  | `{ error: Error }`             | An impossible `areas` plan or two identical `id` values                          | No warning in the console        |
+| Event       | `event.detail`                 | When                                                                               | `preventDefault()`               |
+| ----------- | ------------------------------ | ---------------------------------------------------------------------------------- | -------------------------------- |
+| `tk-layout` | `WallInfo`                     | After every rebuild, even with the same result                                     | no effect                        |
+| `tk-break`  | `{ from: number, to: number }` | The number of columns changed. Comes after `tk-layout`, not sent during creation   | no effect                        |
+| `tk-rest`   | `null`                         | Motion has ended. Not sent after an instant rebuild. Waits for the end of a resize | no effect                        |
+| `tk-order`  | `{ order: string[] }`          | The tile order differs from the DOM: after a drag, an arrow key or `load()`        | The wall does not move the nodes |
+| `tk-error`  | `{ error: Error }`             | An impossible `areas` plan or two identical `id` values                            | No warning in the console        |
 
 The event types are collected in `WallEvents`:
 
@@ -121,54 +121,71 @@ el.addEventListener('tk-order', (event) => {
 
 The wall sets these attributes itself. You can use them in CSS, but you should not change them:
 
-| Attribute                | Where | When                                              |
-| ------------------------ | ----- | ------------------------------------------------- |
-| `data-ready`             | wall  | The tiles are placed                              |
-| `data-cols`              | wall  | Number of columns                                 |
-| `data-edit`              | wall  | Editing is on                                     |
-| `data-drag`              | wall  | `move` or `size` during a drag                    |
-| `data-sel`               | tile  | Selected in edit mode                             |
-| `data-mark`              | tile  | Has keyboard focus                                |
-| `data-full`, `data-away` | tile  | Expanded, hidden                                  |
-| `data-alt`               | tile  | Every third item of the wall, for `--tk-body-alt` |
+| Attribute                | Where      | When                                                                             |
+| ------------------------ | ---------- | -------------------------------------------------------------------------------- |
+| `data-ready`             | wall       | The tiles are placed                                                             |
+| `data-cols`              | wall       | Number of columns                                                                |
+| `data-edit`              | wall       | Editing is on                                                                    |
+| `data-drag`              | wall       | `move` or `size` during a drag                                                   |
+| `data-sel`               | tile       | Selected in edit mode                                                            |
+| `data-mark`              | tile       | Has keyboard focus                                                               |
+| `data-full`, `data-away` | tile       | Expanded, hidden                                                                 |
+| `data-moving`            | tile, wall | The tile moves, is dragged or is being resized; on the wall, while any tile does |
+| `data-alt`               | tile       | Every third item of the wall, for `--tk-body-alt`                                |
 
 ## CSS variables the core reads
 
 Besides the settings `--tk-gap`, `--tk-r` and others:
 
-| Variable             | Where              | What it does                                            |
-| -------------------- | ------------------ | ------------------------------------------------------- |
-| `--tk-body`          | tile               | Tile background, any `background` value                 |
-| `--tk-body-alt`      | tile               | Background for `data-alt`                               |
-| `--tk-rim`           | tile               | Rim background                                          |
-| `--tk-shadow`        | tile               | `filter`, usually `drop-shadow()`                       |
-| `--tk-ink`           | tile               | Text color                                              |
-| `--tk-pad`           | tile               | Padding of `[data-in]`, 20 px without the variable      |
-| `--tk-press-tile`    | tile               | Tile shift while `button[data-in]` is pressed           |
-| `--tk-press-content` | tile               | Content shift while pressed                             |
-| `--tk-press-shadow`  | tile               | Shadow while pressed                                    |
-| `--tk-press-time`    | tile               | Press duration                                          |
-| `--tk-pick`          | wall               | Color of the handle and of the rim of the selected tile |
-| `--tk-wall-shadow`   | wall               | `filter` for the whole wall                             |
-| `--tk-behind`        | tile               | `backdrop-filter`                                       |
-| `--tk-blur`          | tile               | Blur for materials, 14 px without the variable          |
-| `--tk-window`        | tile               | `1` makes the tile a window                             |
-| `--tk-deep`          | scene              | Depth multiplier                                        |
-| `--d`                | `data-depth` layer | Layer depth in pixels                                   |
+| Variable                | Where              | What it does                                            |
+| ----------------------- | ------------------ | ------------------------------------------------------- |
+| `--tk-body`             | tile               | Tile background, any `background` value                 |
+| `--tk-body-alt`         | tile               | Background for `data-alt`                               |
+| `--tk-rim`              | tile               | Rim background                                          |
+| `--tk-shadow`           | tile               | `filter`, usually `drop-shadow()`                       |
+| `--tk-ink`              | tile               | Text color                                              |
+| `--tk-pad`              | tile               | Padding of `[data-in]`, 20 px without the variable      |
+| `--tk-press-tile`       | tile               | Tile shift while `button[data-in]` is pressed           |
+| `--tk-press-content`    | tile               | Content shift while pressed                             |
+| `--tk-press-shadow`     | tile               | Shadow while pressed                                    |
+| `--tk-press-time`       | tile               | Press duration                                          |
+| `--tk-pick`             | wall               | Color of the handle and of the rim of the selected tile |
+| `--tk-wall-shadow`      | wall               | `filter` for the whole wall                             |
+| `--tk-move-body`        | tile               | Background while the tile moves                         |
+| `--tk-move-rim`         | tile               | Rim background while the tile moves                     |
+| `--tk-move-shadow`      | tile               | `filter` while the tile moves                           |
+| `--tk-move-wall-shadow` | wall               | `filter` for the whole wall while any tile moves        |
+| `--tk-light`            | tile               | `1` turns on `--tk-px` and `--tk-py` for the tile       |
+| `--tk-behind`           | tile               | `backdrop-filter`                                       |
+| `--tk-blur`             | tile               | Blur for materials, 14 px without the variable          |
+| `--tk-window`           | tile               | `1` makes the tile a window                             |
+| `--tk-deep`             | scene              | Depth multiplier                                        |
+| `--d`                   | `data-depth` layer | Layer depth in pixels                                   |
+
+The `--tk-move-*` variables are described in [Motion](?path=/docs/wall-motion--docs).
 
 ## CSS variables the core writes
 
-| Variable             | Where             | Meaning                                                      |
-| -------------------- | ----------------- | ------------------------------------------------------------ |
-| `--tk-path`          | tile              | Outline as a `path()` for `clip-path`                        |
-| `--tk-ring-path`     | tile              | Rim outline                                                  |
-| `--tk-w`, `--tk-h`   | tile              | Size in cells                                                |
-| `--tk-px`, `--tk-py` | tile              | Pointer position relative to the top left corner of the tile |
-| `--tk-r-in`          | tile              | `--tk-R` minus `--tk-pad`, not less than zero                |
-| `--tk-R`, `--tk-G`   | wall              | Radius and gap after calculation                             |
-| `--tk-windows`       | wall              | Outline of all windows                                       |
-| `--tk-mx`, `--tk-my` | `scene()` element | Pointer position from -1 to 1                                |
-| `--tk-sy`            | `scene()` element | Scroll offset in pixels                                      |
+| Variable             | Where             | Meaning                                                                 |
+| -------------------- | ----------------- | ----------------------------------------------------------------------- |
+| `--tk-path`          | tile              | Outline as a `path()` for `clip-path`                                   |
+| `--tk-ring-path`     | tile              | Rim outline                                                             |
+| `--tk-w`, `--tk-h`   | tile              | Size in cells                                                           |
+| `--tk-px`, `--tk-py` | tile              | Pointer position relative to the top left corner of the tile, see below |
+| `--tk-r-in`          | tile              | `--tk-R` minus `--tk-pad`, not less than zero                           |
+| `--tk-R`, `--tk-G`   | wall              | Radius and gap after calculation                                        |
+| `--tk-windows`       | wall              | Outline of all windows                                                  |
+| `--tk-mx`, `--tk-my` | `scene()` element | Pointer position from -1 to 1                                           |
+| `--tk-sy`            | `scene()` element | Scroll offset in pixels                                                 |
+
+### Pointer light
+
+The wall writes `--tk-px` and `--tk-py` only where they are needed:
+
+- The tile uses them. The wall checks the body, rim and shadow variables of each tile, including the `--tk-move-*` ones. It checks a tile again when the pointer enters it, so a gradient set only in `:hover` works too. If only your own CSS reads the coordinates, or the gradient appears in another state, such as `:focus-within`, set `--tk-light: 1` on the tile.
+- The pointer is at most 320 px from the nearest edge of the tile.
+
+A tile that uses the light but is farther away gets the coordinates `54321px` once, and the wall does not touch it again until the pointer comes near. A gradient with a radius up to 320 px shows its outer color there. Before the first pointer move the variables are not set, so give them a fallback: `var(--tk-px, 20%)`.
 
 ## scene(el, options)
 

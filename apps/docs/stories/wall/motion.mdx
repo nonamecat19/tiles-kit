@@ -41,6 +41,36 @@ Four walls get the same new order. A wall has no time scale. The slow mode here 
 - `lift`: the tile shrinks with speed, by 10% at most.
 - `fold`: if the center of the tile moves farther than 1.2 cells, the tile folds in the old place and unfolds in the new one. Shorter moves still slide.
 
+## Look while moving
+
+A shadow with blur or a complex gradient is slow to repaint on every frame. A theme can give a cheaper replacement for the time of motion:
+
+| Variable                | Without it                                     |
+| ----------------------- | ---------------------------------------------- |
+| `--tk-move-shadow`      | `--tk-shadow`                                  |
+| `--tk-move-wall-shadow` | `--tk-wall-shadow`                             |
+| `--tk-move-body`        | `--tk-body`, or `--tk-body-alt` for `data-alt` |
+| `--tk-move-rim`         | `--tk-rim`                                     |
+
+```css
+[data-tile] {
+  --tk-shadow: drop-shadow(0 7px 8px rgba(40, 56, 36, 0.2));
+  --tk-move-shadow: drop-shadow(0 6px 0 rgba(40, 56, 36, 0.12));
+}
+```
+
+They apply while the element has the `data-moving` attribute. The wall sets it itself:
+
+- On a tile while its springs move, and from the start of a drag until the tile lands.
+- On all tiles while the wall width changes. The mark goes away about 120 ms after the last change.
+- On the wall while any tile has it.
+
+After spring motion the marks are gone by the time of `tk-rest`. A tile that only leans toward the pointer is not marked.
+
+A pressed tile, a tile with keyboard focus and a selected tile keep their usual look. Materials from `data-mat` keep their body and rim.
+
+`--tk-move-body` wins over `--tk-body` even when `--tk-body` is set on the tile itself. If you give a tile its own body, rim or shadow in a theme that has the motion variable, set that variable too. The value `initial` returns the usual look.
+
 ## When there is no motion
 
 - On the first display.
@@ -57,7 +87,7 @@ To check this without changing system settings, open the Rendering tab in Chrome
 
 ## End of motion
 
-When all springs have settled, the wall sends `tk-rest` and stops the frame loop. If the rebuild was instant, there is no `tk-rest`.
+When all springs have settled, the wall sends `tk-rest` and stops the frame loop. If the rebuild was instant, there is no `tk-rest`. If the wall width is still changing, `tk-rest` waits until it stops.
 
 ```ts
 el.addEventListener('tk-rest', () => {

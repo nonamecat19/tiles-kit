@@ -42,6 +42,7 @@ The styles use native CSS nesting without a build step, so older browsers that d
 
 - The wall does not notice a change of a CSS variable, `refresh()` is needed.
 - If the `data-theme` attribute appears on an ancestor after the wall was created, `refresh()` is needed.
+- A theme that sets `--tk-move-body`, `--tk-move-rim` or `--tk-move-shadow` shows it in motion even on a tile with its own `--tk-body`, `--tk-rim` or `--tk-shadow`. [What to do](?path=/docs/wall-motion--docs).
 - After `destroy()` the nodes stay in the changed order.
 
 ## Glass in Chromium

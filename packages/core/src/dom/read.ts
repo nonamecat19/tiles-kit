@@ -1,6 +1,8 @@
-import type { TileSpec } from '../engine/plan';
+import type { PlanInput, TileSpec } from '../engine/plan';
 import { DEFAULTS } from '../engine/settings';
 import type { Settings } from '../engine/settings';
+import { parseAreas, parseBreaks } from '../parse';
+import type { WallOptions } from './contract';
 
 const WORDS: { [K in keyof Settings]?: readonly string[] } = {
   corner: ['round', 'squircle', 'bevel'],
@@ -22,7 +24,7 @@ function parse(name: keyof Settings, raw: string): Settings[keyof Settings] | un
   return Number.isFinite(n) ? n : undefined;
 }
 
-export function readSettings(el: HTMLElement, css: CSSStyleDeclaration, own: Partial<Settings>): Settings {
+function readSettings(el: HTMLElement, css: CSSStyleDeclaration, own: Partial<Settings>): Settings {
   const out: Record<string, unknown> = {};
   for (const name of SETTING_NAMES) {
     const attribute = el.dataset[name];
@@ -36,7 +38,7 @@ export function readSettings(el: HTMLElement, css: CSSStyleDeclaration, own: Par
   return out as unknown as Settings;
 }
 
-export const readTile = (el: HTMLElement): TileSpec => ({
+const readTile = (el: HTMLElement): TileSpec => ({
   id: el.dataset['tile']!,
   size: el.dataset['size'],
   sizePlain: el.dataset['sizePlain'],
@@ -44,6 +46,49 @@ export const readTile = (el: HTMLElement): TileSpec => ({
   slot: el.dataset['slot'],
   area: el.dataset['area'],
 });
+
+const lastParsed = <T>(parseText: (text: string) => T) => {
+  let last: { text: string; value: T } | undefined;
+  return (text: string | undefined): T | undefined => {
+    if (!text) return undefined;
+    if (last?.text !== text) last = { text, value: parseText(text) };
+    return last.value;
+  };
+};
+
+export interface Survey {
+  settings(): Settings;
+  width(settings: Settings | null): number;
+  limits(): Pick<PlanInput, 'cols' | 'breaks' | 'areas'>;
+  tiles(tiles: ReadonlyMap<string, HTMLElement>): TileSpec[];
+  windows(tiles: ReadonlyMap<string, HTMLElement>): Set<string>;
+}
+
+export function createSurvey(el: HTMLElement, own: Readonly<WallOptions>): Survey {
+  const areasOf = lastParsed(parseAreas);
+  const breaksOf = lastParsed(parseBreaks);
+  return {
+    settings: () => readSettings(el, getComputedStyle(el), own as Partial<Settings>),
+    width(settings) {
+      const parent = el.parentElement;
+      if (settings?.layout !== 'rail' || !parent) return el.clientWidth;
+      const css = getComputedStyle(parent);
+      return parent.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    },
+    limits: () => ({
+      cols: own.cols,
+      breaks: own.breaks ?? breaksOf(el.dataset['breaks']),
+      areas: own.areas ?? areasOf(el.dataset['areas']),
+    }),
+    tiles: (tiles) => Array.from(tiles.values(), readTile),
+    windows: (tiles) =>
+      new Set(
+        [...tiles]
+          .filter(([, tile]) => getComputedStyle(tile).getPropertyValue('--tk-window').trim() === '1')
+          .map(([id]) => id),
+      ),
+  };
+}
 
 export function shiftPath(path: string, dx: number, dy: number): string {
   return path.replace(/([MLCA])([^MLCAZ]*)/g, (_, command: string, body: string) => {

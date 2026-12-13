@@ -50,6 +50,10 @@
   &[data-ready] {
     display: block;
   }
+
+  &[data-moving] {
+    filter: var(--tk-move-wall-shadow, var(--tk-wall-shadow, none));
+  }
 }
 
 [data-tile] {
@@ -75,6 +79,20 @@
     color 0.35s,
     translate var(--tk-press-time, 0s),
     filter var(--tk-press-time, 0s);
+
+  &[data-moving] {
+    filter: var(--tk-move-shadow, var(--tk-shadow, none));
+  }
+}
+
+[data-wall][data-moving] > [data-tile] {
+  &:not([data-away]) {
+    transition-duration: 0.3s, 0.35s, var(--tk-press-time, 0s), 0s;
+  }
+
+  &::before {
+    transition-duration: 0s;
+  }
 }
 
 [data-tile] {
@@ -94,6 +112,14 @@
     background: var(--tk-body-alt, var(--tk-body, none));
   }
 
+  &[data-moving]::before {
+    background: var(--tk-move-body, var(--tk-body, none));
+  }
+
+  &[data-moving][data-alt]::before {
+    background: var(--tk-move-body, var(--tk-body-alt, var(--tk-body, none)));
+  }
+
   &::after {
     content: '';
     position: absolute;
@@ -101,6 +127,10 @@
     pointer-events: none;
     clip-path: var(--tk-ring-path);
     background: var(--tk-rim, none);
+  }
+
+  &[data-moving]::after {
+    background: var(--tk-move-rim, var(--tk-rim, none));
   }
 }
 
@@ -140,6 +170,11 @@ button[data-in]:active {
 }
 
 [data-tile] {
+  &:is([data-mat='glass'], [data-mat='frost'], [data-mat='smoke'], [data-mat='window'], [data-mat='line']) {
+    --tk-move-body: initial;
+    --tk-move-rim: initial;
+  }
+
   &[data-mat='glass'] {
     --tk-behind: blur(var(--tk-blur, 14px)) saturate(1.7) brightness(1.08);
     --tk-body: rgba(255, 255, 255, 0.12);
@@ -218,6 +253,7 @@ button[data-in]:active {
 
   > [data-sel] {
     --tk-rim: var(--tk-pick, currentColor);
+    --tk-move-rim: var(--tk-pick, currentColor);
   }
 
   > [data-sel][data-mark]::after {
