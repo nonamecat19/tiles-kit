@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Tile, Wall } from '@tiles-kit/react';
+import { Tile, Wall } from '@tile-kit/react';
 
 interface Item {
   id: string;

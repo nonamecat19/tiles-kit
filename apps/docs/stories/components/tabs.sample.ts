@@ -1,4 +1,4 @@
-import { tabs } from '@tiles-kit/components';
+import { tabs } from '@tile-kit/components';
 import { unique } from './markup.ts';
 
 export const sample = (): string => {

@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { bars } from '@tiles-kit/components';
-import type { Bars, BarsOptions } from '@tiles-kit/components';
-import { wall } from '@tiles-kit/core';
-import type { Wall } from '@tiles-kit/core';
+import { bars } from '@tile-kit/components';
+import type { Bars, BarsOptions } from '@tile-kit/components';
+import { wall } from '@tile-kit/core';
+import type { Wall } from '@tile-kit/core';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag, object } from '../../src/argtypes.ts';
 import { live } from '../../src/lab/index.ts';
@@ -45,7 +45,7 @@ const code = (a: Args) => {
 </figure>
 
 <script type="module">
-import { bars } from '@tiles-kit/components';
+import { bars } from '@tile-kit/components';
 
 bars(document.querySelector('#steps'), {
   ${lines.join(',\n  ')},

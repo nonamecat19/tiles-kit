@@ -19,9 +19,9 @@ beforeAll(async () => {
     define: { 'process.env.NODE_ENV': '"development"' },
     resolve: {
       alias: [
-        { find: /^@tiles-kit\/core$/, replacement: path('../../core/src/index.ts') },
-        { find: /^@tiles-kit\/core\/pure$/, replacement: path('../../core/src/pure.ts') },
-        { find: /^@tiles-kit\/components$/, replacement: path('../../components/src/index.ts') },
+        { find: /^@tile-kit\/core$/, replacement: path('../../core/src/index.ts') },
+        { find: /^@tile-kit\/core\/pure$/, replacement: path('../../core/src/pure.ts') },
+        { find: /^@tile-kit\/components$/, replacement: path('../../components/src/index.ts') },
       ],
     },
     build: {

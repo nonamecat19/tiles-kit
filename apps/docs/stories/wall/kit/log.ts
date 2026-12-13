@@ -1,4 +1,4 @@
-import type { WallInfo } from '@tiles-kit/core';
+import type { WallInfo } from '@tile-kit/core';
 import { button, h } from '../../../src/lab/index.ts';
 
 export const EVENTS = ['tk-layout', 'tk-break', 'tk-rest', 'tk-order', 'tk-error'] as const;

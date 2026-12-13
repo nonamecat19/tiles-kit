@@ -1,6 +1,6 @@
 import type { StorybookConfig } from '@storybook/html-vite';
 import remarkGfm from 'remark-gfm';
-import { alias, tilesKit } from './tiles-kit.ts';
+import { alias, tileKit } from './tile-kit.ts';
 
 const config: StorybookConfig = {
   stories: ['../stories/**/*.mdx', '../stories/**/*.stories.ts'],
@@ -73,7 +73,7 @@ const config: StorybookConfig = {
   core: { disableTelemetry: true, enableCrashReports: false, disableWhatsNewNotifications: true },
   viteFinal: (vite) => ({
     ...vite,
-    plugins: [tilesKit(), ...(vite.plugins ?? [])],
+    plugins: [tileKit(), ...(vite.plugins ?? [])],
     resolve: {
       ...vite.resolve,
       alias: [

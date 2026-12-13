@@ -1,6 +1,6 @@
 import { cloneElement, createContext, use, useId, useMemo, useRef } from 'react';
 import type { ComponentProps, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
-import { dialog, notifications, tooltip } from '@tiles-kit/components';
+import { dialog, notifications, tooltip } from '@tile-kit/components';
 import type {
   Dialog as DialogApi,
   NotificationHandle,
@@ -8,7 +8,7 @@ import type {
   Notifications as NotificationsApi,
   NotificationsOptions,
   Tooltip as TooltipApi,
-} from '@tiles-kit/components';
+} from '@tile-kit/components';
 import { Button } from './controls';
 import type { ButtonProps } from './controls';
 import type { Scale, Tone } from './theme';
@@ -212,7 +212,7 @@ export function Notifications({ children, ...options }: NotificationsProps) {
     const get = () => {
       if (api.current) return api.current;
       if (!node.current)
-        throw new Error('tiles-kit: show notifications from an event handler or an effect, not while rendering');
+        throw new Error('tile-kit: show notifications from an event handler or an effect, not while rendering');
       const root = node.current.closest<HTMLElement>('[data-theme]') ?? node.current.ownerDocument.body;
       return (api.current = notifications({ ...latest.current, root }));
     };
@@ -241,6 +241,6 @@ export function Notifications({ children, ...options }: NotificationsProps) {
 
 export function useNotifications(): Notify {
   const notify = use(NotifyContext);
-  if (!notify) throw new Error('tiles-kit: useNotifications() needs <Notifications> above it');
+  if (!notify) throw new Error('tile-kit: useNotifications() needs <Notifications> above it');
   return notify;
 }

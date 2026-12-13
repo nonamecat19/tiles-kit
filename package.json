@@ -1,5 +1,5 @@
 {
-  "name": "tiles-kit",
+  "name": "tile-kit",
   "private": true,
   "packageManager": "pnpm@9.15.0",
   "scripts": {
@@ -9,7 +9,7 @@
     "test": "pnpm -r test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @tiles-kit/core --filter @tiles-kit/native test:dist"
+    "check": "pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @tile-kit/core --filter @tile-kit/native test:dist"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

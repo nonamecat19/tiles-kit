@@ -20,7 +20,7 @@ function layer(root: string, l: Layer): string {
 
 export function themeToCss(preset: Preset): string {
   if (!/^[a-z0-9_-]+$/i.test(preset.name))
-    throw new Error(`tiles-kit: theme name "${preset.name}" must use letters, digits, "-" or "_"`);
+    throw new Error(`tile-kit: theme name "${preset.name}" must use letters, digits, "-" or "_"`);
   const root = `[data-theme="${preset.name}"]`;
   return layer(root, preset) + (preset.dark ? layer(`${root}:where([data-mode="dark"])`, preset.dark) : '');
 }

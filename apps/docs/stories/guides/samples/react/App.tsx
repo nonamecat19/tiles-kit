@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Field, Slider, Switch, Tile, Wall } from '@tiles-kit/react';
+import { Field, Slider, Switch, Tile, Wall } from '@tile-kit/react';
 
 const TILES = {
   clock: { size: '3x2', tone: 'a', text: '14:05' },

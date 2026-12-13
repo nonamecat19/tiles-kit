@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { tooltip } from '@tiles-kit/components';
-import type { Tooltip } from '@tiles-kit/components';
-import { wall } from '@tiles-kit/core';
-import type { Wall } from '@tiles-kit/core';
+import { tooltip } from '@tile-kit/components';
+import type { Tooltip } from '@tile-kit/components';
+import { wall } from '@tile-kit/core';
+import type { Wall } from '@tile-kit/core';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, range } from '../../src/argtypes.ts';
 import { live } from '../../src/lab/index.ts';

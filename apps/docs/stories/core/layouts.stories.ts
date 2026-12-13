@@ -1,5 +1,5 @@
-import { offset, outline, pack, parseAreas, parseCuts, parseSize } from '@tiles-kit/core';
-import type { Corner, Item, LayoutName, PackOptions, Placed } from '@tiles-kit/core';
+import { offset, outline, pack, parseAreas, parseCuts, parseSize } from '@tile-kit/core';
+import type { Corner, Item, LayoutName, PackOptions, Placed } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { choice, flag, range } from '../../src/argtypes.ts';
@@ -62,7 +62,7 @@ const meta: Meta<Args> = {
   title: 'Core/Layouts',
   id: 'core-layouts',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'lab' } },
+  parameters: { tileKit: { surface: 'lab' } },
   args: { layout: 'dense', cols: 8, fill: false, rows: 4, areas: PLAN },
   argTypes: {
     layout: choice('Parameters', 'How tiles are placed.', NAMES, 'dense'),
@@ -492,7 +492,7 @@ export const Size: StoryObj = {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { pack, parseCuts, parseSize } from '@tiles-kit/core';
+import { pack, parseCuts, parseSize } from '@tile-kit/core';
 
 const cols = 8;
 const [w, h] = parseSize('4x3 4:4x2', cols);

@@ -1,7 +1,7 @@
-import { scene, wall } from '@tiles-kit/core';
-import type { Wall, WallOptions } from '@tiles-kit/core';
-import { presets } from '@tiles-kit/themes';
-import type { Mode } from '@tiles-kit/themes';
+import { scene, wall } from '@tile-kit/core';
+import type { Wall, WallOptions } from '@tile-kit/core';
+import { presets } from '@tile-kit/themes';
+import type { Mode } from '@tile-kit/themes';
 import './demo.css';
 import { backScene, uid, windowsScene } from './scenes';
 import { DEMO_TILES, PAUSE, PLAY, WAVE_LENGTH, WAVE_START, demoTiles } from './tiles';

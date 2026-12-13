@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { wall } from '@tiles-kit/core';
+import { wall } from '@tile-kit/core';
 
 const props = defineProps({ options: { type: Object, default: () => ({}) }, editing: Boolean });
 const emit = defineEmits(['order']);

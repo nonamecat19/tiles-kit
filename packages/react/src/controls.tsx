@@ -1,7 +1,7 @@
 import { createContext, use, useId, useRef } from 'react';
 import type { ComponentProps, CSSProperties, ReactNode, Ref } from 'react';
-import { field, slider, textarea } from '@tiles-kit/components';
-import type { Field as FieldApi, FieldControl, Slider as SliderApi } from '@tiles-kit/components';
+import { field, slider, textarea } from '@tile-kit/components';
+import type { Field as FieldApi, FieldControl, Slider as SliderApi } from '@tile-kit/components';
 import type { Scale, Tone } from './theme';
 import { useApi, useBrowserEffect, useLatest, useNode } from './use';
 

@@ -1,5 +1,5 @@
 {
-  "name": "@tiles-kit/components",
+  "name": "@tile-kit/components",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
       "types": "./dist/css.d.ts",
       "default": "./dist/components.css"
     },
-    "./iife": "./dist/tiles-kit-components.iife.js"
+    "./iife": "./dist/tile-kit-components.iife.js"
   },
   "scripts": {
     "build": "vite build && vite build --mode iife && tsc -p tsconfig.build.json && node scripts/css.mjs",
@@ -26,10 +26,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tiles-kit/core": "workspace:*"
+    "@tile-kit/core": "workspace:*"
   },
   "devDependencies": {
-    "@tiles-kit/themes": "workspace:*",
+    "@tile-kit/themes": "workspace:*",
     "playwright-core": "^1.66.1"
   }
 }

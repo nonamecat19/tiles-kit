@@ -1,5 +1,5 @@
-import { wall } from '@tiles-kit/core';
-import type { Wall, WallInfo, WallOptions } from '@tiles-kit/core';
+import { wall } from '@tile-kit/core';
+import type { Wall, WallInfo, WallOptions } from '@tile-kit/core';
 import { h } from '../../../src/lab/index.ts';
 import './kit.css';
 

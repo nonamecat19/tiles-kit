@@ -1,5 +1,5 @@
-import { motionOf, presets } from '@tiles-kit/themes';
-import type { Layer, Preset, Tone, Vars } from '@tiles-kit/themes';
+import { motionOf, presets } from '@tile-kit/themes';
+import type { Layer, Preset, Tone, Vars } from '@tile-kit/themes';
 import { basePreset, build, overrides } from './state';
 import type { Design } from './state';
 
@@ -79,7 +79,7 @@ function literal(value: unknown, indent: string): string {
 }
 
 export function extendCode(base: string, changes: Partial<Preset>, name: string): string {
-  return `import { extendTheme, presets, themeToCss } from '@tiles-kit/themes';
+  return `import { extendTheme, presets, themeToCss } from '@tile-kit/themes';
 
 export const theme = extendTheme(presets.${base}, ${literal({ name, ...changes }, '')});
 

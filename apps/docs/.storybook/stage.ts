@@ -22,7 +22,7 @@ export const resetStage = ({ canvasElement, id }: { canvasElement: Element; id: 
 export const stage: Decorator = (story, context) => {
   const { canvasElement, globals, parameters, viewMode } = context;
   const args = context.args as Record<string, unknown>;
-  const options = (parameters.tilesKit ?? {}) as {
+  const options = (parameters.tileKit ?? {}) as {
     surface?: 'lab' | 'theme' | 'none';
     pad?: boolean;
     globals?: boolean;

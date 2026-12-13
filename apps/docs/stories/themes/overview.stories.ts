@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { presets } from '@tiles-kit/themes';
+import { presets } from '@tile-kit/themes';
 import { h, note, p, rich } from '../../src/demo/doc';
 import {
   PREVIEW_TILES,

@@ -40,10 +40,10 @@
       <div data-tile="mail" data-label="Mail" data-size="2x1"><div data-in>7 messages</div></div>
       <div data-tile="map" data-label="Map" data-size="2x1"><div data-in>Map</div></div>
     </main>
-    <script src="./tiles-kit.iife.js"></script>
+    <script src="./tile-kit.iife.js"></script>
     <script>
       const el = document.querySelector('[data-wall]');
-      const stage = TilesKit.wall(el);
+      const stage = TileKit.wall(el);
       const edit = document.querySelector('#edit');
 
       edit.addEventListener('click', () => {

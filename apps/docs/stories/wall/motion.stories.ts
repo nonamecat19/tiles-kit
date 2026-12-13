@@ -1,4 +1,4 @@
-import type { Wall, WallOptions } from '@tiles-kit/core';
+import type { Wall, WallOptions } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
 import { pickArgTypes } from '../../src/argtypes.ts';
@@ -13,7 +13,7 @@ const meta: Meta = {
   title: 'Wall/Motion',
   id: 'wall-motion',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'lab' } },
+  parameters: { tileKit: { surface: 'lab' } },
 };
 
 export default meta;
@@ -182,7 +182,7 @@ export const Travel: StoryObj<Pick<WallOptions, 'stiff' | 'quant'>> = {
 
 export const Reduced: StoryObj = {
   name: 'Reduced motion',
-  parameters: { docs: codeOf(() => "import { calm } from '@tiles-kit/core';\n\nconsole.log(calm());", 'ts') },
+  parameters: { docs: codeOf(() => "import { calm } from '@tile-kit/core';\n\nconsole.log(calm());", 'ts') },
   render: live(() => {
     const query = matchMedia('(prefers-reduced-motion: reduce)');
     const out = facts();

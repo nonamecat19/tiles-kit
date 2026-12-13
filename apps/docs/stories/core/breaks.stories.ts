@@ -1,4 +1,4 @@
-import { BREAKS, columnsFor, parseBreaks } from '@tiles-kit/core';
+import { BREAKS, columnsFor, parseBreaks } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { range, show } from '../../src/argtypes.ts';
@@ -20,7 +20,7 @@ const meta: Meta<Args> = {
   title: 'Core/Breakpoints',
   id: 'core-breaks',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'lab' } },
+  parameters: { tileKit: { surface: 'lab' } },
   args: { width: 820, breaks: text(BREAKS) },
   argTypes: {
     width: range('Parameters', 'Width of the wall, not the window.', [200, 2000, 10], undefined, 'px'),
@@ -168,7 +168,7 @@ export const Lab: StoryObj<Args> = {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { BREAKS, columnsFor, parseBreaks } from '@tiles-kit/core';
+import { BREAKS, columnsFor, parseBreaks } from '@tile-kit/core';
 
 console.log('default', BREAKS);
 for (const width of [390, 768, 1280, 1920]) {

@@ -189,7 +189,7 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test.concurrent('destroy leaves the markup as it was', async () => {
     const page = await open(browser, {
-      start: `window.el = document.querySelector('[data-wall]'); for (const e of document.querySelectorAll('[style]')) e.style.cssText = e.style.cssText; window.before = document.body.innerHTML; window.wall = TilesKit.wall(el); window.stage = TilesKit.scene(root)`,
+      start: `window.el = document.querySelector('[data-wall]'); for (const e of document.querySelectorAll('[style]')) e.style.cssText = e.style.cssText; window.before = document.body.innerHTML; window.wall = TileKit.wall(el); window.stage = TileKit.scene(root)`,
     });
     await page.mouse.move(400, 300);
     await page.mouse.move(420, 320);
@@ -217,7 +217,7 @@ describe.each(BROWSERS)('%s', (name) => {
     const page = await open(browser, {
       html: FIVE,
       css: '[data-theme="t"]{--tk-gap:7px}[data-theme="u"]{--tk-gap:19px}',
-      start: `window.el = document.querySelector('[data-wall]'); el.remove(); window.wall = TilesKit.wall(el); root.append(el)`,
+      start: `window.el = document.querySelector('[data-wall]'); el.remove(); window.wall = TileKit.wall(el); root.append(el)`,
     });
     await page.waitForFunction('wall.info()?.gap === 7');
     await page.evaluate(`root.dataset.theme = 'u'`);
@@ -232,7 +232,7 @@ describe.each(BROWSERS)('%s', (name) => {
       window.el = document.querySelector('[data-wall]'); window.frames = 0;
       const raf = requestAnimationFrame.bind(window);
       window.requestAnimationFrame = (f) => raf((t) => { frames++; f(t); });
-      window.wall = TilesKit.wall(el);`,
+      window.wall = TileKit.wall(el);`,
     });
     const got = await page.evaluate(`new Promise((done) => {
       const touched = new Set();

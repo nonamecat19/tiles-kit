@@ -7,7 +7,7 @@ import settings from './samples/react/Settings.tsx?raw';
 
 # React
 
-`@tiles-kit/react` has a component for the wall and for each of the fourteen components. It needs React 19. The package is not on npm yet.
+`@tile-kit/react` has a component for the wall and for each of the fourteen components. It needs React 19. The package is not on npm yet.
 
 The wall below runs in `StrictMode`. Reorder the tiles: React state keeps the order.
 
@@ -20,11 +20,11 @@ The wall below runs in `StrictMode`. Reorder the tiles: React state keeps the or
 The package has no CSS of its own. Import the styles once, in the root file of the app, and put everything inside a `Theme`:
 
 ```tsx
-import '@tiles-kit/core/css';
-import '@tiles-kit/components/css';
-import '@tiles-kit/themes/css/base.css';
-import '@tiles-kit/themes/css/masonry.css';
-import { Theme } from '@tiles-kit/react';
+import '@tile-kit/core/css';
+import '@tile-kit/components/css';
+import '@tile-kit/themes/css/base.css';
+import '@tile-kit/themes/css/masonry.css';
+import { Theme } from '@tile-kit/react';
 
 const page = {
   minHeight: '100vh',

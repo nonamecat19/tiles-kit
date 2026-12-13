@@ -1,7 +1,7 @@
 import { create } from 'storybook/theming/create';
 
 const common = {
-  brandTitle: 'tiles-kit',
+  brandTitle: 'tile-kit',
   brandTarget: '_self' as const,
   fontBase: '"Onest", system-ui, "Segoe UI", sans-serif',
   fontCode: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',

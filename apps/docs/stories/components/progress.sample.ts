@@ -1,5 +1,5 @@
-import { progress } from '@tiles-kit/components';
-import type { Progress } from '@tiles-kit/components';
+import { progress } from '@tile-kit/components';
+import type { Progress } from '@tile-kit/components';
 import { unique } from './markup.ts';
 
 export const sample = (): string => {

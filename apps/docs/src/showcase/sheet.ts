@@ -1,5 +1,5 @@
-import { bars, dialog, field, notifications, progress, slider, tabs, textarea, tooltip } from '@tiles-kit/components';
-import type { BarsOptions, NotificationKind } from '@tiles-kit/components';
+import { bars, dialog, field, notifications, progress, slider, tabs, textarea, tooltip } from '@tile-kit/components';
+import type { BarsOptions, NotificationKind } from '@tile-kit/components';
 
 interface Part {
   title: string;

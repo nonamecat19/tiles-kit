@@ -1,4 +1,4 @@
-import type { LayoutName, WallOptions } from '@tiles-kit/core';
+import type { LayoutName, WallOptions } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, fireEvent, waitFor } from 'storybook/test';
 import { pickArgTypes } from '../../src/argtypes.ts';
@@ -12,7 +12,7 @@ const meta: Meta = {
   title: 'Wall/Layouts',
   id: 'wall-layouts',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'lab' } },
+  parameters: { tileKit: { surface: 'lab' } },
 };
 
 export default meta;

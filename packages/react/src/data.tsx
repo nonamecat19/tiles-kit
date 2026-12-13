@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import type { ComponentProps, CSSProperties, ReactNode, Ref } from 'react';
-import { bars, progress, tabs } from '@tiles-kit/components';
+import { bars, progress, tabs } from '@tile-kit/components';
 import type {
   Bars as BarsApi,
   BarsItem,
@@ -9,7 +9,7 @@ import type {
   ProgressOptions,
   Tabs as TabsApi,
   TabsChange,
-} from '@tiles-kit/components';
+} from '@tile-kit/components';
 import { Checkbox } from './controls';
 import type { CheckboxProps } from './controls';
 import type { Scale } from './theme';

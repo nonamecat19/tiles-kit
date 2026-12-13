@@ -1,4 +1,4 @@
-import { tooltip } from '@tiles-kit/components';
+import { tooltip } from '@tile-kit/components';
 import { PLUS, SEARCH, unique } from './markup.ts';
 
 export const sample = (): string => {

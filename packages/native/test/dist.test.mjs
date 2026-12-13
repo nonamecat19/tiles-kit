@@ -15,8 +15,8 @@ const specs = [
 test('both entries import without window', async () => {
   assert.equal(typeof globalThis.window, 'undefined');
   assert.equal(typeof globalThis.document, 'undefined');
-  const engine = await import('@tiles-kit/native');
-  const worklet = await import('@tiles-kit/native/worklet');
+  const engine = await import('@tile-kit/native');
+  const worklet = await import('@tile-kit/native/worklet');
   assert.equal(engine.pack([{ id: 'a', w: 2, h: 1 }], 4).rows, 1);
   for (const name of Object.keys(worklet)) assert.equal(typeof engine[name], typeof worklet[name], name);
 });

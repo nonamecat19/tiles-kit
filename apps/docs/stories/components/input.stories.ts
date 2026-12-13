@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { field } from '@tiles-kit/components';
-import type { Field } from '@tiles-kit/components';
+import { field } from '@tile-kit/components';
+import type { Field } from '@tile-kit/components';
 import { expect, userEvent, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
 import { live } from '../../src/lab/index.ts';

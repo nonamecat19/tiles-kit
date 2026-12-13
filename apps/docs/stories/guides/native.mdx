@@ -4,14 +4,14 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Expo and React Native
 
-**Status: an engine only.** `@tiles-kit/native` calculates the layout, the outlines and the motion. It has no React Native components: your code draws the tiles. Components are planned.
+**Status: an engine only.** `@tile-kit/native` calculates the layout, the outlines and the motion. It has no React Native components: your code draws the tiles. Components are planned.
 
-| Part                                                      | Status                         |
-| --------------------------------------------------------- | ------------------------------ |
-| Layout, outlines, springs, drag: `@tiles-kit/native`      | available, tested in Node only |
-| Motion for worklets: `@tiles-kit/native/worklet`          | available, tested in Node only |
-| Themes as data: `resolveTheme()` from `@tiles-kit/themes` | available                      |
-| React Native components                                   | planned                        |
+| Part                                                     | Status                         |
+| -------------------------------------------------------- | ------------------------------ |
+| Layout, outlines, springs, drag: `@tile-kit/native`      | available, tested in Node only |
+| Motion for worklets: `@tile-kit/native/worklet`          | available, tested in Node only |
+| Themes as data: `resolveTheme()` from `@tile-kit/themes` | available                      |
+| React Native components                                  | planned                        |
 
 ## What has not been tested
 
@@ -22,7 +22,7 @@ The package has not been run on devices, on iOS or in Hermes. Its speed on a pho
 The engine does not touch the DOM. It takes the tile sizes and the width, and returns rectangles and outline strings in SVG format.
 
 ```ts
-import { createModel, plan, resolveSettings } from '@tiles-kit/native';
+import { createModel, plan, resolveSettings } from '@tile-kit/native';
 
 const result = plan({
   specs: [
@@ -44,8 +44,8 @@ Tile ids must be unique. `plan()` does not check this: a repeated id gets an ent
 `retarget()` gives the springs new goals, `step()` moves them by the elapsed time in seconds, `frames()` returns what to draw. `changed` lists the tiles that were drawn again since the previous call. After `retarget()` that is every tile, even if nothing moved.
 
 ```ts
-import { createMotion, frames, resolveSettings, retarget, step } from '@tiles-kit/native';
-import type { Plan } from '@tiles-kit/native';
+import { createMotion, frames, resolveSettings, retarget, step } from '@tile-kit/native';
+import type { Plan } from '@tile-kit/native';
 
 const settings = resolveSettings({});
 const motion = createMotion();
@@ -60,13 +60,13 @@ export function tick(seconds: number) {
 }
 ```
 
-`@tiles-kit/native/worklet` has the motion and outline functions in one file marked with `'worklet'`, for frames calculated on the UI thread. The state is plain data, so it can be copied between threads.
+`@tile-kit/native/worklet` has the motion and outline functions in one file marked with `'worklet'`, for frames calculated on the UI thread. The state is plain data, so it can be copied between threads.
 
 For accessibility actions and hardware keys, `nudge()` moves or resizes a tile in edit mode.
 
 ## Differences from the web
 
-The web engine in `@tiles-kit/core` and this one are separate packages and do not import each other. Each is tested against its own copy of the same saved layouts.
+The web engine in `@tile-kit/core` and this one are separate packages and do not import each other. Each is tested against its own copy of the same saved layouts.
 
 - `parseAreas`, `parseBreaks` and `pressKey` are missing: they read HTML attributes and browser key names. Pass `areas` and `breaks` as objects.
 - `wall()`, `scene()` and the CSS from this documentation work only in a browser. React Native has no CSS variables, so your code has to apply the theme values.

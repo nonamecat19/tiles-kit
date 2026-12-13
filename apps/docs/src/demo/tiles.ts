@@ -1,4 +1,4 @@
-import type { Tone } from '@tiles-kit/themes';
+import type { Tone } from '@tile-kit/themes';
 
 export type DemoTileId =
   | 'clock'

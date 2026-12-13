@@ -1,7 +1,7 @@
 import type { BoxShadow, Color, DropShadow, FillLayer, Live, Num, Paint, PointerNum, Stop } from './types';
 
 const fail = (what: string, text: string): never => {
-  throw new Error(`tiles-kit: cannot read ${what} "${text}"`);
+  throw new Error(`tile-kit: cannot read ${what} "${text}"`);
 };
 
 export function split(text: string, by: ',' | ' ' | '/'): string[] {

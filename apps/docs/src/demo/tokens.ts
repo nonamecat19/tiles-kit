@@ -1,5 +1,5 @@
-import { DEFAULTS } from '@tiles-kit/core';
-import { baseCss, presets } from '@tiles-kit/themes';
+import { DEFAULTS } from '@tile-kit/core';
+import { baseCss, presets } from '@tile-kit/themes';
 import type {
   ControlToken,
   Layer,
@@ -10,7 +10,7 @@ import type {
   TypeToken,
   Vars,
   WallToken,
-} from '@tiles-kit/themes';
+} from '@tile-kit/themes';
 
 export interface TokenInfo {
   about: string;

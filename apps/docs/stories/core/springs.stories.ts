@@ -1,4 +1,4 @@
-import { DEFAULTS, advance, lead, spring } from '@tiles-kit/core';
+import { DEFAULTS, advance, lead, spring } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { LIMITS, range } from '../../src/argtypes.ts';
@@ -19,7 +19,7 @@ const meta: Meta<Args> = {
   title: 'Core/Springs',
   id: 'core-springs',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'lab' } },
+  parameters: { tileKit: { surface: 'lab' } },
   args: { stiff: DEFAULTS.stiff, damp: DEFAULTS.damp, stretch: DEFAULTS.stretch, distance: 440 },
   argTypes: {
     stiff: range('Parameters', 'Stiffness. A larger number gives faster motion.', LIMITS.stiff, DEFAULTS.stiff),
@@ -240,7 +240,7 @@ while (moving) {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { advance, spring } from '@tiles-kit/core';
+import { advance, spring } from '@tile-kit/core';
 
 const s = spring(0);
 s.to = 100;

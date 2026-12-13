@@ -1,4 +1,4 @@
-import { slider } from '@tiles-kit/components';
+import { slider } from '@tile-kit/components';
 import { unique } from './markup.ts';
 
 export const sample = (): string => {

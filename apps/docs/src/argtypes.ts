@@ -1,5 +1,5 @@
-import { BREAKS, DEFAULTS } from '@tiles-kit/core';
-import type { Settings } from '@tiles-kit/core';
+import { BREAKS, DEFAULTS } from '@tile-kit/core';
+import type { Settings } from '@tile-kit/core';
 
 type Control =
   | { type: 'range'; min: number; max: number; step: number }

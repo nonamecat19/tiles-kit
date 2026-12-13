@@ -1,5 +1,5 @@
-import { advance, lead, spring } from '@tiles-kit/core/pure';
-import type { Spring } from '@tiles-kit/core/pure';
+import { advance, lead, spring } from '@tile-kit/core/pure';
+import type { Spring } from '@tile-kit/core/pure';
 
 export interface Shape {
   left: number;

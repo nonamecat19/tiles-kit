@@ -10,7 +10,7 @@ const meta: Meta = {
   title: 'Wall/Expanding a tile',
   id: 'wall-focus',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'lab' } },
+  parameters: { tileKit: { surface: 'lab' } },
 };
 
 export default meta;

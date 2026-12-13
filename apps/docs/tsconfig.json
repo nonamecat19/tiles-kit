@@ -8,11 +8,11 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "paths": {
-      "@tiles-kit/core": ["../../packages/core/src/index.ts"],
-      "@tiles-kit/core/pure": ["../../packages/core/src/pure.ts"],
-      "@tiles-kit/components": ["../../packages/components/src/index.ts"],
-      "@tiles-kit/react": ["../../packages/react/src/index.ts"],
-      "@tiles-kit/themes": ["../../packages/themes/src/index.ts"]
+      "@tile-kit/core": ["../../packages/core/src/index.ts"],
+      "@tile-kit/core/pure": ["../../packages/core/src/pure.ts"],
+      "@tile-kit/components": ["../../packages/components/src/index.ts"],
+      "@tile-kit/react": ["../../packages/react/src/index.ts"],
+      "@tile-kit/themes": ["../../packages/themes/src/index.ts"]
     }
   },
   "include": ["src", "stories", "test", ".storybook/*", "vitest.config.ts"]

@@ -1,5 +1,5 @@
-import { advance, spring } from '@tiles-kit/core/pure';
-import type { Spring } from '@tiles-kit/core/pure';
+import { advance, spring } from '@tile-kit/core/pure';
+import type { Spring } from '@tile-kit/core/pure';
 import { readMotion } from './grow';
 
 export interface BarsItem {

@@ -1,4 +1,4 @@
-import { bars } from '@tiles-kit/components';
+import { bars } from '@tile-kit/components';
 
 export const WEEK = [
   { label: 'Mon', value: 6200 },

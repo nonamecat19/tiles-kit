@@ -1,4 +1,4 @@
-import { advance, lead, spring } from '@tiles-kit/core/pure';
+import { advance, lead, spring } from '@tile-kit/core/pure';
 import { readMotion } from './grow';
 import type { Motion } from './grow';
 

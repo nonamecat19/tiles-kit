@@ -1,4 +1,4 @@
-import type { Labels } from '@tiles-kit/core';
+import type { Labels } from '@tile-kit/core';
 
 export const CUSTOM_LABELS: Labels = {
   tile: 'card',

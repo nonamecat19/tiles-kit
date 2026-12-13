@@ -1,4 +1,4 @@
-import type { Mode } from '@tiles-kit/themes';
+import type { Mode } from '@tile-kit/themes';
 import './doc.css';
 
 type Child = Node | string | number | null | undefined | false;

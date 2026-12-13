@@ -6,8 +6,8 @@ import * as Stories from './api.stories.ts';
 # API
 
 ```ts
-import { wall, scene } from '@tiles-kit/core';
-import type { Wall, WallOptions, WallInfo, WallEvents, Labels, Settings, Saved } from '@tiles-kit/core';
+import { wall, scene } from '@tile-kit/core';
+import type { Wall, WallOptions, WallInfo, WallEvents, Labels, Settings, Saved } from '@tile-kit/core';
 ```
 
 ## wall(el, options)
@@ -76,7 +76,7 @@ The wall element dispatches the events. They do not bubble, so listen on that el
 The event types are collected in `WallEvents`:
 
 ```ts
-import type { WallEvents } from '@tiles-kit/core';
+import type { WallEvents } from '@tile-kit/core';
 
 el.addEventListener('tk-order', (event) => {
   const { order } = (event as WallEvents['tk-order']).detail;

@@ -1,8 +1,8 @@
 {
-  "name": "@tiles-kit/native",
+  "name": "@tile-kit/native",
   "version": "0.0.0",
   "private": true,
-  "description": "DOM-free tiles-kit engine for Expo and React Native. An engine only, without components.",
+  "description": "DOM-free tile-kit engine for Expo and React Native. An engine only, without components.",
   "type": "module",
   "sideEffects": false,
   "files": [

@@ -1,4 +1,4 @@
-import { wall } from '@tiles-kit/core';
+import { wall } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
 import { button, codeBlock, facts, h, lab, live, slider } from '../../src/lab/index.ts';
@@ -11,7 +11,7 @@ const meta: Meta = {
   title: 'Wall/Lifecycle',
   id: 'wall-lifecycle',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'lab' } },
+  parameters: { tileKit: { surface: 'lab' } },
 };
 
 export default meta;

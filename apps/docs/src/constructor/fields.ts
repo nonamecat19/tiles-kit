@@ -1,4 +1,4 @@
-import type { Token, WallToken } from '@tiles-kit/themes';
+import type { Token, WallToken } from '@tile-kit/themes';
 
 export interface SliderField {
   token: Token;

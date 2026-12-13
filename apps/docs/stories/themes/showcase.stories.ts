@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { presets } from '@tiles-kit/themes';
-import type { Mode } from '@tiles-kit/themes';
+import { presets } from '@tile-kit/themes';
+import type { Mode } from '@tile-kit/themes';
 import { addons } from 'storybook/preview-api';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { THEME_NOTES, demoWall } from '../../src/demo';
@@ -14,7 +14,7 @@ const meta: Meta = {
   title: 'Themes/Showcase',
   id: 'themes-showcase',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'none', pad: false }, controls: { disable: true }, actions: { disable: true } },
+  parameters: { tileKit: { surface: 'none', pad: false }, controls: { disable: true }, actions: { disable: true } },
 };
 
 export default meta;

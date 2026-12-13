@@ -1,5 +1,5 @@
-import { extendTheme, presets } from '@tiles-kit/themes';
-import type { Layer, Mode, Preset, Tone, Vars } from '@tiles-kit/themes';
+import { extendTheme, presets } from '@tile-kit/themes';
+import type { Layer, Mode, Preset, Tone, Vars } from '@tile-kit/themes';
 import { defaultOf, isToken } from '../demo/tokens';
 
 export interface Design {

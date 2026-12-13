@@ -5,8 +5,8 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "paths": {
-      "@tiles-kit/core/pure": ["../core/src/pure.ts"],
-      "@tiles-kit/themes": ["../themes/src/index.ts"]
+      "@tile-kit/core/pure": ["../core/src/pure.ts"],
+      "@tile-kit/themes": ["../themes/src/index.ts"]
     }
   },
   "include": ["src", "test/*.ts", "vite.config.ts"]

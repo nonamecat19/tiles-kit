@@ -11,9 +11,9 @@ function choosePlan(plans: PackOptions['areas'], cols: number): readonly string[
   const plan = plans?.[steps.filter((n) => n <= cols).at(-1) ?? steps[0] ?? NaN];
   const width = plan?.[0]?.length ?? 0;
   if (!plan || !width)
-    throw new Error('tiles-kit: layout "areas" needs a non-empty plan, for example { 4: ["aab", "aac"] }');
+    throw new Error('tile-kit: layout "areas" needs a non-empty plan, for example { 4: ["aab", "aac"] }');
   if (plan.some((row) => row.length !== width))
-    throw new Error(`tiles-kit: every row of the plan "${plan.join('|')}" must have the same length`);
+    throw new Error(`tile-kit: every row of the plan "${plan.join('|')}" must have the same length`);
   return plan;
 }
 
@@ -50,7 +50,7 @@ function shapeBlock(block: Block, area: string, plan: readonly string[], found: 
   block.cut = cleanCuts(cut, block.w, block.h);
   const shape = cells(block);
   if (shape.length !== found.length || !shape.every(([x, y]) => has(x, y)))
-    throw new Error(`tiles-kit: area "${area}" must be a rectangle, optionally with rectangular corners cut out`);
+    throw new Error(`tile-kit: area "${area}" must be a rectangle, optionally with rectangular corners cut out`);
   return [x0, y0];
 }
 
@@ -64,7 +64,7 @@ export function placeAreas(blocks: Block[], cols: number, plans: PackOptions['ar
     if (!block.area || !own) continue;
     const owner = owners.get(block.area);
     if (owner !== undefined)
-      throw new Error(`tiles-kit: tiles "${owner}" and "${block.id}" both claim the area "${block.area}"`);
+      throw new Error(`tile-kit: tiles "${owner}" and "${block.id}" both claim the area "${block.area}"`);
     owners.set(block.area, block.id);
     const [x, y] = shapeBlock(block, block.area, plan, own);
     grid.put(block, x, y);

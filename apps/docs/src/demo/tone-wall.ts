@@ -1,5 +1,5 @@
-import { scene, wall } from '@tiles-kit/core';
-import type { Mode, Tone } from '@tiles-kit/themes';
+import { scene, wall } from '@tile-kit/core';
+import type { Mode, Tone } from '@tile-kit/themes';
 import './demo.css';
 import { AA, contrast, groundColors, show, toRgba } from './contrast';
 import type { Range } from './contrast';

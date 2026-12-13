@@ -38,7 +38,7 @@ export function tabs(el: HTMLElement, options: TabsOptions = {}): Tabs {
     return id ? found.find((panel) => panel.id === decodeURIComponent(id)) : found[i];
   });
   if (!list || !buttons.length || panels.some((panel) => !panel))
-    throw new Error('tiles-kit: tabs need a list and one panel for every tab');
+    throw new Error('tile-kit: tabs need a list and one panel for every tab');
 
   const { manual = false, onChange } = options;
   const uid = `tk-tabs-${++count}`;
@@ -253,7 +253,7 @@ export function tabs(el: HTMLElement, options: TabsOptions = {}): Tabs {
     },
     select(id) {
       const next = items.find(({ panel }) => panel.id === id);
-      if (!next) throw new Error(`tiles-kit: there is no tab panel with the id "${id}"`);
+      if (!next) throw new Error(`tile-kit: there is no tab panel with the id "${id}"`);
       if (!signal.aborted && next !== now) apply(next);
     },
     destroy() {

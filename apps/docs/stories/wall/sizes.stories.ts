@@ -1,5 +1,5 @@
-import { BREAKS, columnsFor } from '@tiles-kit/core';
-import type { WallOptions } from '@tiles-kit/core';
+import { BREAKS, columnsFor } from '@tile-kit/core';
+import type { WallOptions } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
 import { pickArgTypes, range } from '../../src/argtypes.ts';
@@ -13,7 +13,7 @@ const meta: Meta = {
   title: 'Wall/Sizes and breakpoints',
   id: 'wall-sizes',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'lab' } },
+  parameters: { tileKit: { surface: 'lab' } },
 };
 
 export default meta;

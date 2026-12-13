@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { extendTheme, presets, themeToCss } from '@tiles-kit/themes';
-import type { Overrides, Preset } from '@tiles-kit/themes';
+import { extendTheme, presets, themeToCss } from '@tile-kit/themes';
+import type { Overrides, Preset } from '@tile-kit/themes';
 import { extendCode } from '../../src/constructor';
 import { code, h, list, note, p } from '../../src/demo/doc';
 import {
@@ -111,7 +111,7 @@ function sample(
   css: string,
   tiles: readonly DemoTileId[] = SAMPLE_TILES,
 ): HTMLElement {
-  const style = document.head.appendChild(h('style', { 'data-tiles-kit': name }, css));
+  const style = document.head.appendChild(h('style', { 'data-tile-kit': name }, css));
   const demo = demoWall({ theme: name, themeLabel: label, mode: context.mode, tiles, frame: 'small', running: false });
   context.onMode((mode) => demo.demo.setMode(mode));
   return track(h('div', { class: 'doc-stage' }, demo), () => {
@@ -121,7 +121,7 @@ function sample(
 }
 
 function measured(context: PageContext, name: string, css: string, part: Reading['part']): HTMLElement {
-  const style = document.head.appendChild(h('style', { 'data-tiles-kit': name }, css));
+  const style = document.head.appendChild(h('style', { 'data-tile-kit': name }, css));
   const out = h('p', { role: 'status' });
   const made = toneWall(name, context.mode, (all) => {
     const bad = all.filter((r) => r.part === part && !passes(r.range));
@@ -158,7 +158,7 @@ export const Own: StoryObj = {
 
         h('h2', {}, '1. CSS only'),
         p(
-          'Load `@tiles-kit/core/css` and `@tiles-kit/themes/css/base.css`. The second file gives default sizes for the slider, bars and fonts. Then set the colors. Nine variables are enough to start.',
+          'Load `@tile-kit/core/css` and `@tile-kit/themes/css/base.css`. The second file gives default sizes for the slider, bars and fonts. Then set the colors. Nine variables are enough to start.',
         ),
         beside(FIRST, sample(context, 'clay-1', 'Clay', rename(FIRST, 'clay-1')), 'First step'),
         p('There is no dark version yet, so the switch does not change this theme.'),

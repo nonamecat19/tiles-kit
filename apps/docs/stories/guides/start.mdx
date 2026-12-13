@@ -5,7 +5,7 @@ import * as Sizes from '../wall/sizes.stories.ts';
 
 # Quick start
 
-The packages `@tiles-kit/core` and `@tiles-kit/themes` are not published to npm yet. There is no license yet either. The samples below show imports that work now inside this repository.
+The packages `@tile-kit/core` and `@tile-kit/themes` are not published to npm yet. There is no license yet either. The samples below show imports that work now inside this repository.
 
 ## 1. Build the packages
 
@@ -21,8 +21,8 @@ In another package of the same workspace, add a `workspace:*` dependency:
 ```json
 {
   "dependencies": {
-    "@tiles-kit/core": "workspace:*",
-    "@tiles-kit/themes": "workspace:*"
+    "@tile-kit/core": "workspace:*",
+    "@tile-kit/themes": "workspace:*"
   }
 }
 ```
@@ -52,10 +52,10 @@ In another package of the same workspace, add a `workspace:*` dependency:
 ## 3. Add the styles and code
 
 ```ts
-import { wall } from '@tiles-kit/core';
-import '@tiles-kit/core/css';
-import '@tiles-kit/themes/css/base.css';
-import '@tiles-kit/themes/css/masonry.css';
+import { wall } from '@tile-kit/core';
+import '@tile-kit/core/css';
+import '@tile-kit/themes/css/base.css';
+import '@tile-kit/themes/css/masonry.css';
 
 const el = document.querySelector<HTMLElement>('[data-wall]')!;
 const stage = wall(el);
@@ -75,11 +75,11 @@ The core styles are required. Themes are not: without a theme, set at least `--t
 The library has no cascade layers of its own. To make your styles win without longer selectors, import all of its CSS into one layer:
 
 ```css
-@layer tiles-kit;
+@layer tile-kit;
 
-@import '@tiles-kit/core/css' layer(tiles-kit);
-@import '@tiles-kit/themes/css/all.css' layer(tiles-kit);
-@import '@tiles-kit/components/css' layer(tiles-kit);
+@import '@tile-kit/core/css' layer(tile-kit);
+@import '@tile-kit/themes/css/all.css' layer(tile-kit);
+@import '@tile-kit/components/css' layer(tile-kit);
 ```
 
 Any style outside a layer now beats the library. This includes old CSS resets such as `button { padding: 0 }`, so put them in an earlier layer.

@@ -1,6 +1,6 @@
 import { chromium } from 'playwright-core';
 import type { Browser, Page } from 'playwright-core';
-import { extendTheme, presets, themeToCss, baseCss } from '@tiles-kit/themes';
+import { extendTheme, presets, themeToCss, baseCss } from '@tile-kit/themes';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import {
   ALL_TOKENS,

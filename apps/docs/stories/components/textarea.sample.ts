@@ -1,4 +1,4 @@
-import { field, textarea } from '@tiles-kit/components';
+import { field, textarea } from '@tile-kit/components';
 import { unique } from './markup.ts';
 
 export function sample(): string {

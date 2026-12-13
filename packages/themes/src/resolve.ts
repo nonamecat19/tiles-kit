@@ -35,7 +35,7 @@ function substitute(text: string, look: (name: string) => string | undefined): s
     if (isLive(name)) out += `var(${name}${comma < 0 ? '' : body.slice(comma)})`;
     else {
       const value = look(name) ?? (comma < 0 ? undefined : substitute(body.slice(comma + 1).trim(), look));
-      if (value === undefined) throw new Error(`tiles-kit: variable ${name} is not defined`);
+      if (value === undefined) throw new Error(`tile-kit: variable ${name} is not defined`);
       out += value;
     }
     i = end;
@@ -50,7 +50,7 @@ function compute(own: Vars, parent: Env): Env {
     const raw = (own as Env)[name];
     if (raw === undefined) return parent[name];
     if (done.has(name)) return env[name];
-    if (busy.has(name)) throw new Error(`tiles-kit: variable ${name} refers to itself`);
+    if (busy.has(name)) throw new Error(`tile-kit: variable ${name} refers to itself`);
     if (raw.trim() === 'initial') {
       delete env[name];
       done.add(name);
@@ -80,7 +80,7 @@ function tileVars(preset: Preset, mode: Mode, tone: Tone, guest: boolean): Vars 
 function reader(env: Env) {
   const must = (name: string): string => {
     const v = env[name];
-    if (v === undefined) throw new Error(`tiles-kit: theme must set ${name}`);
+    if (v === undefined) throw new Error(`tile-kit: theme must set ${name}`);
     return v;
   };
   const read = <T>(name: string, parse: (text: string) => T): T => {
@@ -95,7 +95,7 @@ function reader(env: Env) {
     env[name] === undefined ? null : read(name, parse);
   const oneOf = <T extends string>(name: string, allowed: readonly T[]): T => {
     const v = must(name) as T;
-    if (!allowed.includes(v)) throw new Error(`tiles-kit: ${name} must be one of ${allowed.join(', ')}, got "${v}"`);
+    if (!allowed.includes(v)) throw new Error(`tile-kit: ${name} must be one of ${allowed.join(', ')}, got "${v}"`);
     return v;
   };
   return { read, maybe, oneOf };

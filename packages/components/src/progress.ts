@@ -19,7 +19,7 @@ export function progress(el: HTMLElement, options: ProgressOptions = {}): Progre
   if (old) return old;
   const native = el instanceof HTMLProgressElement ? el : null;
   if (!native && el.getAttribute('role') !== 'progressbar')
-    throw new Error('tiles-kit: progress needs a <progress> or an element with role="progressbar"');
+    throw new Error('tile-kit: progress needs a <progress> or an element with role="progressbar"');
 
   const format = options.format ?? { style: 'percent', maximumFractionDigits: 0 };
   const locale = options.locale ?? (el.ownerDocument.documentElement.lang || undefined);

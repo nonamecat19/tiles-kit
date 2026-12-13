@@ -1,5 +1,5 @@
-import { presets, resolveTheme } from '@tiles-kit/themes';
-import type { Preset, Token, WallToken } from '@tiles-kit/themes';
+import { presets, resolveTheme } from '@tile-kit/themes';
+import type { Preset, Token, WallToken } from '@tile-kit/themes';
 import { choice, code, codeBlock, copyButton, h, list, note, p, rich, table } from '../../src/demo/doc';
 import {
   ALL_TOKENS,
@@ -205,7 +205,7 @@ export function themePage(name: string) {
 
           h('h2', {}, 'Setup'),
           code(
-            `import '@tiles-kit/core/css';\nimport '@tiles-kit/themes/css/base.css';\nimport '@tiles-kit/themes/css/${name}.css';`,
+            `import '@tile-kit/core/css';\nimport '@tile-kit/themes/css/base.css';\nimport '@tile-kit/themes/css/${name}.css';`,
             'Loading styles',
           ),
           code(
@@ -232,10 +232,10 @@ export function themePage(name: string) {
 
           h('h2', {}, 'JSON for native'),
           p(
-            'The themes package builds JSON for apps without CSS: the same values, parsed into numbers, colors and layers. `@tiles-kit/native` is only an engine and does not paint tiles, so your code has to apply these values.',
+            'The themes package builds JSON for apps without CSS: the same values, parsed into numbers, colors and layers. `@tile-kit/native` is only an engine and does not paint tiles, so your code has to apply these values.',
           ),
           code(
-            `import theme from '@tiles-kit/themes/json/${name}.json';\n\ntheme.preset;\ntheme.light;\ntheme.dark;`,
+            `import theme from '@tile-kit/themes/json/${name}.json';\n\ntheme.preset;\ntheme.light;\ntheme.dark;`,
             'JSON import',
           ),
           h('p', {}, 'Below is the part for the selected version.'),

@@ -1,8 +1,8 @@
 import type { Preview } from '@storybook/html-vite';
-import { presets } from '@tiles-kit/themes';
-import '@tiles-kit/core/css';
-import '@tiles-kit/themes/css/all.css';
-import '@tiles-kit/components/css';
+import { presets } from '@tile-kit/themes';
+import '@tile-kit/core/css';
+import '@tile-kit/themes/css/all.css';
+import '@tile-kit/components/css';
 import './fonts.ts';
 import '../src/lab/lab.css';
 import './preview.css';

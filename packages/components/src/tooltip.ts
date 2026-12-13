@@ -41,7 +41,7 @@ export function tooltip(el: HTMLElement, options: TooltipOptions = {}): Tooltip 
     );
   if (!trigger)
     throw new Error(
-      'tiles-kit: a tooltip needs a trigger with aria-describedby or aria-labelledby, or the trigger option',
+      'tile-kit: a tooltip needs a trigger with aria-describedby or aria-labelledby, or the trigger option',
     );
 
   const { delay = 500, label = false } = options;

@@ -1,5 +1,5 @@
 {
-  "name": "@tiles-kit/react",
+  "name": "@tile-kit/react",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -19,15 +19,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tiles-kit/components": "workspace:*",
-    "@tiles-kit/core": "workspace:*"
+    "@tile-kit/components": "workspace:*",
+    "@tile-kit/core": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@tiles-kit/themes": "workspace:*",
+    "@tile-kit/themes": "workspace:*",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "playwright-core": "^1.66.1",

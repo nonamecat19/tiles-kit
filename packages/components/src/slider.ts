@@ -26,7 +26,7 @@ const describe = (el: object, key: string): PropertyDescriptor | undefined => {
 export function slider(el: HTMLInputElement, options: SliderOptions = {}): Slider {
   const known = sliders.get(el);
   if (known) return known;
-  if (el.type !== 'range') throw new Error('tiles-kit: a slider needs an <input type="range">');
+  if (el.type !== 'range') throw new Error('tile-kit: a slider needs an <input type="range">');
 
   const uid = `tk-slider-${++count}`;
   const doc = el.ownerDocument;

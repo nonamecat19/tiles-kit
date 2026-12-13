@@ -1,5 +1,5 @@
-import { cells, parseCuts, wall } from '@tiles-kit/core';
-import type { Wall, WallInfo } from '@tiles-kit/core';
+import { cells, parseCuts, wall } from '@tile-kit/core';
+import type { Wall, WallInfo } from '@tile-kit/core';
 import { expect, waitFor } from 'storybook/test';
 
 const frame = () => new Promise<number>((done) => requestAnimationFrame(done));

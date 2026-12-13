@@ -8,15 +8,15 @@ const items = [{ id: 'a', w: 2, h: 1 }];
 
 test('ESM entries import without window', async () => {
   assert.equal(typeof globalThis.window, 'undefined');
-  for (const name of ['@tiles-kit/core', '@tiles-kit/core/pure']) {
+  for (const name of ['@tile-kit/core', '@tile-kit/core/pure']) {
     const core = await import(name);
     assert.equal(core.pack(items, 4).rows, 1);
   }
 });
 
-test('IIFE exposes a global TilesKit', () => {
+test('IIFE exposes a global TileKit', () => {
   const context = {};
-  vm.runInNewContext(readFileSync(new URL('tiles-kit.iife.js', dist), 'utf8') + ';this.K = TilesKit', context);
+  vm.runInNewContext(readFileSync(new URL('tile-kit.iife.js', dist), 'utf8') + ';this.K = TileKit', context);
   assert.equal(context.K.pack(items, 4).rows, 1);
 });
 

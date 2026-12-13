@@ -19,7 +19,7 @@ export function field(el: HTMLElement, options: FieldOptions = {}): Field {
   const known = fields.get(el);
   if (known) return known;
   const control = el.querySelector<FieldControl>('[data-tk="input"],[data-tk="select"]');
-  if (!control) throw new Error('tiles-kit: a field needs an element with data-tk="input" or data-tk="select"');
+  if (!control) throw new Error('tile-kit: a field needs an element with data-tk="input" or data-tk="select"');
 
   const uid = `tk-field-${++count}`;
   const off = new AbortController();

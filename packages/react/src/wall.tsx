@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { ComponentProps, Ref } from 'react';
-import { wall } from '@tiles-kit/core';
-import type { Wall as WallApi, WallInfo, WallOptions } from '@tiles-kit/core';
+import { wall } from '@tile-kit/core';
+import type { Wall as WallApi, WallInfo, WallOptions } from '@tile-kit/core';
 import type { Tone } from './theme';
 import { same, useApi, useBrowserEffect, useLatest, useNode } from './use';
 

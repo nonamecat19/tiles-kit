@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 const libraries = {
-  iife: { entry: 'src/index.ts', name: 'TilesKit', formats: ['iife' as const], fileName: () => 'tiles-kit.iife.js' },
+  iife: { entry: 'src/index.ts', name: 'TileKit', formats: ['iife' as const], fileName: () => 'tile-kit.iife.js' },
   esm: { entry: { index: 'src/index.ts', pure: 'src/pure.ts' }, formats: ['es' as const] },
 };
 

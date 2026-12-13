@@ -59,7 +59,7 @@ export function wall(el: HTMLElement, options: WallOptions = {}): Wall {
   const fail = (error: unknown) => {
     const e = error instanceof Error ? error : new Error(String(error));
     if (emit('tk-error', { error: e }, true))
-      console.warn(e.message.startsWith('tiles-kit') ? e.message : `tiles-kit: ${e.message}`);
+      console.warn(e.message.startsWith('tile-kit') ? e.message : `tile-kit: ${e.message}`);
   };
 
   const survey = createSurvey(el, own);

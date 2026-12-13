@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
-import '@tiles-kit/core/css';
-import TilesKitWall from './TilesKitWall.vue';
+import '@tile-kit/core/css';
+import TileKitWall from './TileKitWall.vue';
 
 const TILES = {
   clock: { size: '3x2', text: '14:05' },
@@ -19,11 +19,11 @@ const options = computed(() => ({ cols: 6, gap: gap.value }));
 <template>
   <label><input v-model="editing" type="checkbox" /> Editing</label>
   <label>Gap <input v-model.number="gap" type="range" min="0" max="32" /></label>
-  <TilesKitWall :options="options" :editing="editing" @order="order = $event">
+  <TileKitWall :options="options" :editing="editing" @order="order = $event">
     <div v-for="id in order" :key="id" :data-tile="id" :data-size="TILES[id].size">
       <div data-in>{{ TILES[id].text }}</div>
     </div>
-  </TilesKitWall>
+  </TileKitWall>
 </template>
 
 <style>

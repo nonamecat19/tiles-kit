@@ -1,4 +1,4 @@
-import type { Mode, Tone } from '@tiles-kit/themes';
+import type { Mode, Tone } from '@tile-kit/themes';
 import { change, safeVar } from './state';
 import type { Design, Place } from './state';
 

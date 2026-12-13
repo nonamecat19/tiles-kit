@@ -1,5 +1,5 @@
-import { DEFAULTS } from '@tiles-kit/core';
-import type { Settings, WallOptions } from '@tiles-kit/core';
+import { DEFAULTS } from '@tile-kit/core';
+import type { Settings, WallOptions } from '@tile-kit/core';
 
 type Args = Record<string, unknown>;
 
@@ -35,10 +35,10 @@ const withOptions = (args: Args) => {
 };
 
 export const scriptCode = (args: Args, more = ''): string =>
-  `import { wall } from '@tiles-kit/core';\nimport '@tiles-kit/core/css';\n\nconst el = document.querySelector('[data-wall]');\nconst stage = wall(el${withOptions(args)});${more && `\n${more}`}`;
+  `import { wall } from '@tile-kit/core';\nimport '@tile-kit/core/css';\n\nconst el = document.querySelector('[data-wall]');\nconst stage = wall(el${withOptions(args)});${more && `\n${more}`}`;
 
 export const globalCode = (args: Args): string =>
-  `const el = document.querySelector('[data-wall]');\nTilesKit.wall(el${withOptions(args)});`;
+  `const el = document.querySelector('[data-wall]');\nTileKit.wall(el${withOptions(args)});`;
 
 const areasText = (areas: Readonly<Record<number, readonly string[]>>) =>
   Object.entries(areas)

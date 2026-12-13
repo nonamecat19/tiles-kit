@@ -194,9 +194,9 @@ function areas(tiles: Tile[], cols: number, plans: PackOptions['areas']): Grid {
   const plan = plans?.[steps.filter((n) => n <= cols).at(-1) ?? steps[0] ?? NaN];
   const width = plan?.[0]?.length ?? 0;
   if (!plan || !width)
-    throw new Error('tiles-kit: layout "areas" needs a non-empty plan, for example { 4: ["aab", "aac"] }');
+    throw new Error('tile-kit: layout "areas" needs a non-empty plan, for example { 4: ["aab", "aac"] }');
   if (plan.some((row) => row.length !== width))
-    throw new Error(`tiles-kit: every row of the plan "${plan.join('|')}" must have the same length`);
+    throw new Error(`tile-kit: every row of the plan "${plan.join('|')}" must have the same length`);
 
   const grid = new Grid(width);
   const owners = new Map<string, string>();
@@ -207,7 +207,7 @@ function areas(tiles: Tile[], cols: number, plans: PackOptions['areas']): Grid {
     if (!found.length) continue;
     const owner = owners.get(t.area);
     if (owner !== undefined)
-      throw new Error(`tiles-kit: tiles "${owner}" and "${t.id}" both claim the area "${t.area}"`);
+      throw new Error(`tile-kit: tiles "${owner}" and "${t.id}" both claim the area "${t.area}"`);
     owners.set(t.area, t.id);
 
     const xs = found.map((p) => p[0]);
@@ -230,7 +230,7 @@ function areas(tiles: Tile[], cols: number, plans: PackOptions['areas']): Grid {
     t.cut = cleanCuts(cut, t.w, t.h);
     const shape = cells(t);
     if (shape.length !== found.length || !shape.every(([x, y]) => has(x, y))) {
-      throw new Error(`tiles-kit: area "${t.area}" must be a rectangle, optionally with rectangular corners cut out`);
+      throw new Error(`tile-kit: area "${t.area}" must be a rectangle, optionally with rectangular corners cut out`);
     }
     grid.put(t, x0, y0);
   }

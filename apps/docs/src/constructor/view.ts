@@ -1,5 +1,5 @@
-import { extendTheme, presets, resolveTheme, themeToCss } from '@tiles-kit/themes';
-import type { Mode, Tone } from '@tiles-kit/themes';
+import { extendTheme, presets, resolveTheme, themeToCss } from '@tile-kit/themes';
+import type { Mode, Tone } from '@tile-kit/themes';
 import {
   AA,
   PARTS,
@@ -49,7 +49,7 @@ export interface Constructor {
   load(state: string): void;
 }
 
-const NAME = 'tiles-kit-constructor';
+const NAME = 'tile-kit-constructor';
 const ROOT: Place = { kind: 'vars', mode: 'light' };
 type Output = 'css' | 'ts' | 'json';
 
@@ -89,7 +89,7 @@ export function createConstructor(options: ConstructorOptions): Constructor {
     return button;
   };
 
-  const style = document.head.appendChild(h('style', { 'data-tiles-kit': 'constructor' }));
+  const style = document.head.appendChild(h('style', { 'data-tile-kit': 'constructor' }));
   const demo = demoWall({
     theme: NAME,
     themeLabel: basePreset(past.now).label ?? past.now.base,

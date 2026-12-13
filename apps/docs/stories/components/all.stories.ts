@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { dialog, field } from '@tiles-kit/components';
+import { dialog, field } from '@tile-kit/components';
 import { expect } from 'storybook/test';
 import { choice } from '../../src/argtypes.ts';
 import { h, live } from '../../src/lab/index.ts';

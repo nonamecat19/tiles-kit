@@ -1,5 +1,5 @@
-import { wall as wallOf } from '@tiles-kit/core';
-import type { WallInfo, WallOptions } from '@tiles-kit/core';
+import { wall as wallOf } from '@tile-kit/core';
+import type { WallInfo, WallOptions } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { addons } from 'storybook/preview-api';
 import { expect, waitFor } from 'storybook/test';
@@ -88,7 +88,7 @@ function playground(args: WallOptions): Mounted<WallOptions> {
   const log = eventLog();
   const info = facts();
   const js = codeBlock({ label: 'Module' });
-  const iife = codeBlock({ label: 'Global TilesKit' });
+  const iife = codeBlock({ label: 'Global TileKit' });
   const attributes = codeBlock({ label: 'Attributes' });
   const variables = codeBlock({ label: 'CSS variables' });
   const paint = (all: WallOptions) => {
@@ -150,7 +150,7 @@ const meta: Meta<WallOptions> = {
   id: 'wall-playground',
   tags: ['!autodocs'],
   parameters: {
-    tilesKit: { surface: 'lab' },
+    tileKit: { surface: 'lab' },
     docs: codeOf<WallOptions>((args) => scriptCode(shown(args) as Record<string, unknown>), 'ts'),
   },
   argTypes: wallArgTypes,

@@ -17,8 +17,8 @@ import {
   setEditing,
   step,
   toggleFocus,
-} from '@tiles-kit/core';
-import type { CornerStyle, LayoutName, Plan, Settings, TileSpec } from '@tiles-kit/core';
+} from '@tile-kit/core';
+import type { CornerStyle, LayoutName, Plan, Settings, TileSpec } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
 import { choice, pickArgTypes } from '../../src/argtypes.ts';
@@ -34,7 +34,7 @@ const meta: Meta<Args> = {
   title: 'Core/Engine without the DOM',
   id: 'core-engine',
   tags: ['!autodocs'],
-  parameters: { tilesKit: { surface: 'lab' } },
+  parameters: { tileKit: { surface: 'lab' } },
   args: {
     gap: defaults.gap,
     r: defaults.r,
@@ -277,7 +277,7 @@ export const Lab: StoryObj<Args> = {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { createModel, createMotion, frames, plan, resolveSettings, retarget, step } from '@tiles-kit/core';
+import { createModel, createMotion, frames, plan, resolveSettings, retarget, step } from '@tile-kit/core';
 
 const settings = resolveSettings({ gap: 10, r: 20 });
 const specs = [

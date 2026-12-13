@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { wall } from '@tiles-kit/core';
-import type { Wall } from '@tiles-kit/core';
+import { wall } from '@tile-kit/core';
+import type { Wall } from '@tile-kit/core';
 import { expect, userEvent, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
 import { live } from '../../src/lab/index.ts';

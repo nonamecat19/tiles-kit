@@ -123,7 +123,7 @@ const client = () => {
   const frame = () => new Promise((done) => requestAnimationFrame(done));
   const el = document.querySelector('[data-wall]');
   const box = el.parentElement;
-  const stage = TilesKit.wall(el);
+  const stage = TileKit.wall(el);
 
   const quiet = async () => {
     const started = performance.now();
@@ -214,7 +214,7 @@ const load = async () => {
       build: {
         write: false,
         target: 'es2022',
-        lib: { entry: fileURLToPath(new URL('src/index.ts', core)), name: 'TilesKit', formats: ['iife'] },
+        lib: { entry: fileURLToPath(new URL('src/index.ts', core)), name: 'TileKit', formats: ['iife'] },
       },
     }),
     runnerImport(fileURLToPath(new URL('../../../packages/themes/src/index.ts', import.meta.url)), {
@@ -287,7 +287,7 @@ const viaPlaywright = async (type, settings, prepare = async () => {}) => {
 };
 
 const viaBidi = async (binary) => {
-  const profile = mkdtempSync(join(tmpdir(), 'tiles-kit-perf-'));
+  const profile = mkdtempSync(join(tmpdir(), 'tile-kit-perf-'));
   let child = null;
   let exited = Promise.resolve();
   let socket = null;

@@ -23,7 +23,7 @@ export const library = () =>
       target: 'es2022',
       lib: {
         entry: fileURLToPath(new URL('../src/index.ts', import.meta.url)),
-        name: 'TilesKit',
+        name: 'TileKit',
         formats: ['iife'],
         fileName: () => 'k.js',
       },
@@ -51,7 +51,7 @@ export async function open(
   );
   await page.addScriptTag({ content: await library() });
   await page.evaluate(
-    options.start ?? `window.el = document.querySelector('[data-wall]'); window.wall = TilesKit.wall(el)`,
+    options.start ?? `window.el = document.querySelector('[data-wall]'); window.wall = TileKit.wall(el)`,
   );
   return page;
 }

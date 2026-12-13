@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { progress } from '@tiles-kit/components';
-import type { Progress } from '@tiles-kit/components';
+import { progress } from '@tile-kit/components';
+import type { Progress } from '@tile-kit/components';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag, range } from '../../src/argtypes.ts';
 import { live } from '../../src/lab/index.ts';

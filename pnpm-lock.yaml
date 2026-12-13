@@ -77,16 +77,16 @@ importers:
       '@fontsource/unbounded':
         specifier: ^5.3.1
         version: 5.3.1
-      '@tiles-kit/components':
+      '@tile-kit/components':
         specifier: workspace:*
         version: link:../../packages/components
-      '@tiles-kit/core':
+      '@tile-kit/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@tiles-kit/react':
+      '@tile-kit/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@tiles-kit/themes':
+      '@tile-kit/themes':
         specifier: workspace:*
         version: link:../../packages/themes
     devDependencies:
@@ -123,11 +123,11 @@ importers:
 
   packages/components:
     dependencies:
-      '@tiles-kit/core':
+      '@tile-kit/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@tiles-kit/themes':
+      '@tile-kit/themes':
         specifier: workspace:*
         version: link:../themes
       playwright-core:
@@ -144,14 +144,14 @@ importers:
 
   packages/react:
     dependencies:
-      '@tiles-kit/components':
+      '@tile-kit/components':
         specifier: workspace:*
         version: link:../components
-      '@tiles-kit/core':
+      '@tile-kit/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@tiles-kit/themes':
+      '@tile-kit/themes':
         specifier: workspace:*
         version: link:../themes
       '@types/react':

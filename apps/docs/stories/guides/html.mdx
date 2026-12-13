@@ -10,17 +10,17 @@ After `pnpm build` the ready files are in `packages/core/dist`:
 
 | File                     | What it is for                                         |
 | ------------------------ | ------------------------------------------------------ |
-| `tiles-kit.iife.js`      | A regular `<script>`, creates the global `TilesKit`    |
+| `tile-kit.iife.js`       | A regular `<script>`, creates the global `TileKit`     |
 | `index.js` and `pure.js` | ES modules. `index.js` imports `pure.js`, so copy both |
 | `core.css`               | Core styles                                            |
 
 ## Regular script
 
-Put `core.css` and `tiles-kit.iife.js` next to the page.
+Put `core.css` and `tile-kit.iife.js` next to the page.
 
 <Source code={global} language="html" />
 
-`tiles-kit` contains the same things as the `@tiles-kit/core` module: `TilesKit.wall`, `TilesKit.scene`, `TilesKit.calm` and the core functions.
+`tile-kit` contains the same things as the `@tile-kit/core` module: `TileKit.wall`, `TileKit.scene`, `TileKit.calm` and the core functions.
 
 ## Module
 

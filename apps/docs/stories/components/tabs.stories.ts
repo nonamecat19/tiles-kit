@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { tabs } from '@tiles-kit/components';
-import type { Tabs, TabsChange } from '@tiles-kit/components';
+import { tabs } from '@tile-kit/components';
+import type { Tabs, TabsChange } from '@tile-kit/components';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
 import { live } from '../../src/lab/index.ts';

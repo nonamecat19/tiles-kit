@@ -4,25 +4,25 @@ import type { Plugin } from 'vite';
 
 const file = (path: string) => fileURLToPath(new URL(`../../../packages/${path}`, import.meta.url));
 const CORE_CSS = file('core/css/core.css');
-const EMPTY = '\0tiles-kit-empty';
-const THEME = '\0tiles-kit-theme:';
+const EMPTY = '\0tile-kit-empty';
+const THEME = '\0tile-kit-theme:';
 
 export const alias = [
-  { find: /^@tiles-kit\/core$/, replacement: file('core/src/index.ts') },
-  { find: /^@tiles-kit\/core\/pure$/, replacement: file('core/src/pure.ts') },
-  { find: /^@tiles-kit\/components$/, replacement: file('components/src/index.ts') },
-  { find: /^@tiles-kit\/components\/css$/, replacement: file('components/css/components.css') },
-  { find: /^@tiles-kit\/react$/, replacement: file('react/src/index.ts') },
-  { find: /^@tiles-kit\/themes$/, replacement: file('themes/src/index.ts') },
+  { find: /^@tile-kit\/core$/, replacement: file('core/src/index.ts') },
+  { find: /^@tile-kit\/core\/pure$/, replacement: file('core/src/pure.ts') },
+  { find: /^@tile-kit\/components$/, replacement: file('components/src/index.ts') },
+  { find: /^@tile-kit\/components\/css$/, replacement: file('components/css/components.css') },
+  { find: /^@tile-kit\/react$/, replacement: file('react/src/index.ts') },
+  { find: /^@tile-kit\/themes$/, replacement: file('themes/src/index.ts') },
 ];
 
-export function tilesKit(): Plugin {
+export function tileKit(): Plugin {
   return {
-    name: 'tiles-kit-css',
+    name: 'tile-kit-css',
     enforce: 'pre',
     resolveId(id) {
-      if (id === '@tiles-kit/core/css') return existsSync(CORE_CSS) ? { id: CORE_CSS, moduleSideEffects: true } : EMPTY;
-      const theme = /^@tiles-kit\/themes\/css\/([a-z]+)(\.css)?$/.exec(id);
+      if (id === '@tile-kit/core/css') return existsSync(CORE_CSS) ? { id: CORE_CSS, moduleSideEffects: true } : EMPTY;
+      const theme = /^@tile-kit\/themes\/css\/([a-z]+)(\.css)?$/.exec(id);
       return theme ? { id: THEME + theme[1], moduleSideEffects: true } : undefined;
     },
     load(id) {
@@ -35,8 +35,8 @@ export function tilesKit(): Plugin {
           : name === 'base'
             ? 'baseCss()'
             : `themeToCss(presets[${JSON.stringify(name)}])`;
-      return `import { baseCss, presets, themeToCss } from '@tiles-kit/themes';
-const id = 'tiles-kit-theme-${name}';
+      return `import { baseCss, presets, themeToCss } from '@tile-kit/themes';
+const id = 'tile-kit-theme-${name}';
 const style = document.getElementById(id) ?? document.head.appendChild(Object.assign(document.createElement('style'), { id }));
 style.textContent = ${css};
 if (import.meta.hot) import.meta.hot.accept();`;

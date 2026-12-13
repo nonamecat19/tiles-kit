@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright-core';
 import type { Browser, LaunchOptions, Page } from 'playwright-core';
 import { build } from 'vite';
-import { baseCss, presets, themeToCss } from '@tiles-kit/themes';
+import { baseCss, presets, themeToCss } from '@tile-kit/themes';
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 export const BROWSERS = (process.env['TILES_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
@@ -17,7 +17,7 @@ const library = () =>
   (bundle ??= build({
     configFile: false,
     logLevel: 'silent',
-    resolve: { alias: [{ find: '@tiles-kit/core/pure', replacement: path('../../core/src/pure.ts') }] },
+    resolve: { alias: [{ find: '@tile-kit/core/pure', replacement: path('../../core/src/pure.ts') }] },
     build: {
       write: false,
       target: 'es2022',
