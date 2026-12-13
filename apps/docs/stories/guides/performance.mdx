@@ -12,37 +12,67 @@ import script from '../../test/perf.mjs?raw';
 - Writes styles only on the tiles that changed: `transform`, `width`, `height` and the outline in `--tk-path`.
 - If there are windows, updates the shared outline `--tk-windows`.
 
+While a tile moves it has the `data-moving` attribute, and a theme can give it a [cheaper look](?path=/docs/wall-motion--docs).
+
 A change of width, height and outline makes the browser repaint the tile. So the cost of a frame depends on how many tiles move at the same time and on the content in them.
 
-When all springs have settled, the frame loop stops. The `wall.test.ts` test checks that there are no frames and no style changes after `tk-rest`.
+When all springs have settled, the frame loop stops. The `wall.test.ts` and `look.test.ts` tests check that there are no frames and no style changes after `tk-rest`.
 
 ## Measurements
 
-A wall of 40 tiles, 12 columns, a 1280×900 window. The CPU is slowed down four times through CDP. 10 reorders, during which almost the whole wall moves.
+A wall of 14 tiles in 12 columns, a 1440×1000 window, light mode. The columns show the median frame in milliseconds while the container of the wall changes its width on every frame. "Before" is commit `63e6a77`, without `--tk-move-*` values and with the older engine, "now" is the current version.
 
-| Material    | Median frame | p95     | Longest  | Motion |
-| ----------- | ------------ | ------- | -------- | ------ |
-| no material | 16.7 ms      | 16.8 ms | 50.0 ms  | 0.90 s |
-| `glass`     | 33.3 ms      | 50.1 ms | 116.6 ms | 1.05 s |
-| `frost`     | 49.9 ms      | 66.8 ms | 116.6 ms | 1.25 s |
+| Theme     | Zen, before | Zen, now | Chromium, before | Chromium, now |
+| --------- | ----------- | -------- | ---------------- | ------------- |
+| Masonry   | 4.9         | 3.8      | 16.7             | 16.7          |
+| Pearl     | 42.6        | 18.1     | 16.7             | 16.7          |
+| Noon      | 14.2        | 13.6     | 16.7             | 16.7          |
+| Device    | 69.7        | 14.2     | 33.3             | 16.7          |
+| Porcelain | 24.3        | 12.4     | 16.7             | 16.7          |
+| Silicone  | 28.4        | 19.2     | 16.7             | 16.7          |
+| Tickets   | 22.9        | 13.8     | 16.7             | 16.7          |
+| Remote    | 54.2        | 14.3     | 16.7             | 16.7          |
+| E-paper   | 6.1         | 4.9      | 16.7             | 16.7          |
+| Keys      | 84.4        | 18.1     | 33.3             | 16.7          |
+| Silence   | 4.0         | 3.7      | 16.7             | 16.7          |
+| Flaps     | 67.0        | 16.0     | 16.7             | 16.7          |
+| Tone      | 4.9         | 5.3      | 16.7             | 16.7          |
 
-Measured on December 23, 2026 in headless Chromium 161 on an AMD Ryzen AI 7 PRO 350. The tiles have a plain background and one line of text. A headless browser may render without the graphics card, so the numbers for glass can be different on a screen. Phones were not measured.
+A 16.7 ms frame corresponds to 60 frames per second. In Zen the frame rate is not capped, so the number is the real cost of a frame. In Chromium it is capped by the display rate, so 16.7 is the best possible result.
 
-A 16.7 ms frame corresponds to 60 frames per second. So 40 simple tiles hold this rate, and 40 glass tiles under these conditions do not.
+- **Pearl, Silicone and Keys** are slightly above 16.7 ms in Zen. What remains is mostly the tile shadow and the rim. They stay, because the theme looks different without them.
+- **Some frames are longer than the median.** During a reorder in Zen the slowest 5% of frames take from about 31 ms in Pearl and from 45 to 70 ms in Keys, depending on the run.
+- **Hover in Pearl** takes about 32 ms in Zen, the same as before: the pointer tilts a tile and moves the light on the rims, and tiles keep their full look.
+
+The bare materials without a theme, now:
+
+| Material    | Zen, reorder | Zen, resize | Chromium, reorder | Chromium, resize |
+| ----------- | ------------ | ----------- | ----------------- | ---------------- |
+| no material | 2.0          | 5.0         | 16.7              | 16.7             |
+| `glass`     | 49.9         | 47.0        | 33.4              | 33.3             |
+| `frost`     | 37.5         | 36.4        | 50.0              | 33.4             |
+| `smoke`     | 35.0         | 33.2        | 33.4              | 33.3             |
+
+Measured on December 24, 2026 on an AMD Ryzen AI 7 PRO 350 in headless Zen 1.27.1b and headless Chromium 161, with the Chromium CPU slowed down four times. A headless browser may render without the graphics card, so the numbers on a screen can be different. The same theme differs by about 1 ms between runs. Phones were not measured.
 
 You can repeat the measurement from `apps/docs`:
 
 ```sh
 node test/perf.mjs
-node test/perf.mjs --tiles 80 --slow 6 --runs 20
+node test/perf.mjs --all --mode dark
+node test/perf.mjs --themes keys,pearl --browsers firefox --firefox /path/to/zen-bin
 ```
+
+The script measures a reorder, hover and a resize. It builds the wall and the themes from the sources, so there is no need to build the packages first. By default it uses Chromium and Firefox from Playwright and skips a browser that is not installed. `--firefox` takes any browser of the Firefox family. `--help` lists the other options.
 
 <Source code={script} language="js" />
 
 ## How to lower the cost of a frame
 
-- **Glass on a few tiles, not on all of them.** In the measurements `glass` doubled the median frame and `frost` tripled it.
-- **A smaller `--tk-blur`.** `frost` blurs 2.4 times wider than `glass`, and its frame in the measurements is longer.
+- **Cheaper shadows in motion.** Set [`--tk-move-shadow`](?path=/docs/wall-motion--docs) to one `drop-shadow()` without blur. The ready themes do this.
+- **No exactly vertical gradients in motion.** In Zen `linear-gradient(#fff, #ddd)` on every tile is much slower than the same gradient with an angle of `179.9deg`: 51.0 and 17.4 ms in Device. The eye does not see the difference. The ready themes use this in `--tk-move-body` and `--tk-move-rim`.
+- **No conic gradients in motion.** In Pearl the conic gradient alone raised the frame in Zen from 18 to 43 ms. In motion the theme replaces it with a linear one in the same colors.
+- **Glass on a few tiles, not on all of them.** See the second table.
 - **`stagger` spreads out the start.** Tiles start to move in turn, so the whole motion is longer, but fewer tiles set off in one frame.
 - **Heavy content.** A tile with a table or a chart recalculates its content when its width changes. `travel: 'fold'` suits it: over a long distance the tile folds instead of stretching.
 

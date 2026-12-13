@@ -49,6 +49,10 @@ The styles use native CSS nesting without a build step, so older browsers that d
 
 `border-radius` together with `overflow: hidden` on the parent of the wall breaks the clipping of `backdrop-filter`. Round the scene, not the parent. [Example](?path=/docs/materials--docs).
 
+## Performance
+
+- In Firefox and Zen, `glass`, `frost` and `smoke` on every tile and hover in the Pearl theme do not reach 60 frames per second. [Numbers](?path=/docs/guides-performance--docs).
+
 ## Components
 
 - In browsers without `corner-shape` the components have round corners in every theme.
