@@ -1,14 +1,17 @@
-import type { Model } from '../model';
-import type { Settings } from '../settings';
-import type { Corner, PackOptions } from '../types';
+import type { Model } from '../arrangement/model';
+import type { Areas, Corner, Cuts, TileSize } from '../layout/types';
+import type { Breaks, Settings } from '../settings';
 
-export interface TileSpec {
-  id: string;
-  size?: string | undefined;
-  sizePlain?: string | undefined;
-  cut?: string | undefined;
-  slot?: string | undefined;
-  area?: string | undefined;
+export interface TileOptions {
+  readonly size?: TileSize | undefined;
+  readonly sizePlain?: TileSize | undefined;
+  readonly cut?: Cuts | undefined;
+}
+
+export interface TileSpec extends TileOptions {
+  readonly id: string;
+  readonly slot?: string | undefined;
+  readonly area?: string | undefined;
 }
 
 export type Box = [left: number, top: number, right: number, bottom: number];
@@ -55,7 +58,7 @@ export interface Plan extends GridInfo {
   order: string[];
   targets: Target[];
   missing: string[];
-  focused: string | null;
+  opened: string | null;
 }
 
 export interface PlanInput {
@@ -64,6 +67,6 @@ export interface PlanInput {
   settings: Settings;
   model: Model;
   cols?: number | undefined;
-  breaks?: Readonly<Record<number, number>> | undefined;
-  areas?: PackOptions['areas'] | undefined;
+  breaks?: Breaks | undefined;
+  areas?: Areas | undefined;
 }

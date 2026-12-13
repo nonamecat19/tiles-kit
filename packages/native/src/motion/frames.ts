@@ -1,5 +1,5 @@
-import { contour, trace } from '../contour';
-import type { Geometry } from '../contour';
+import { contour, trace } from '../geometry/contour';
+import type { Geometry } from '../geometry/contour';
 import type { MotionSettings } from '../settings';
 import { TILT_UNITS } from './pointer';
 import type { Frame, FrameSet, MotionState, MotionTile } from './state';
@@ -24,7 +24,7 @@ function isSameGeometry(a: Geometry, b: Geometry, slack: number): boolean {
 function stackOrder(state: MotionState, tile: MotionTile, held: boolean, speed: number): number {
   if (tile.anchor) return state.drag !== null && state.drag.id === tile.host ? 6 : 3;
   if (held) return 5;
-  if (state.focused === tile.id) return 4;
+  if (state.opened === tile.id) return 4;
   return speed > 60 ? 2 : 0;
 }
 

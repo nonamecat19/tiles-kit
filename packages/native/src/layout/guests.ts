@@ -1,4 +1,4 @@
-import type { Corner, Cuts, Size } from '../types';
+import type { Corner, Cuts, Size } from './types';
 import { cutList } from './cuts';
 
 export interface Slotted {

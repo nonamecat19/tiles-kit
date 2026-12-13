@@ -1,9 +1,10 @@
-import type { Board, Item, LayoutName, PackOptions, Placed } from '../types';
+import type { LayoutName } from '../settings';
 import { placeAreas } from './areas';
 import { columns, firstFit, grow, rail, rows } from './arrange';
 import { cleanCuts, whole } from './cuts';
 import type { Block, Grid } from './grid';
 import { seatGuests } from './guests';
+import type { Board, Item, PackOptions, Placed } from './types';
 
 function createBlock(item: Item, maxW: number, maxH: number): Block {
   const w = Math.min(whole(item.w, 1), maxW);

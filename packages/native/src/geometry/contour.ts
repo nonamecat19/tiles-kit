@@ -1,5 +1,5 @@
 import { offset } from './radii';
-import type { CornerStyle } from './types';
+import type { CornerStyle } from '../settings';
 
 export type Geometry = number[];
 

@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import {
   BREAKS,
+  CHOICES,
   CORNERS,
+  DEFAULTS,
   adopt,
+  applyDrag,
   columnsFor,
   createModel,
   createMotion,
@@ -12,6 +15,7 @@ import {
   hitTile,
   load,
   nudge,
+  openTile,
   pickUp,
   plan,
   reorder,
@@ -22,10 +26,10 @@ import {
   setEditing,
   step,
   tiltTo,
-  toggleFocus,
 } from '../src/index';
-import type { Model, MotionState, Plan, Settings } from '../src/index';
+import type { Model, MotionState, Plan, SavedInput, Settings } from '../src/index';
 import { DEMO, planOf } from './engine.helpers';
+import { letters } from './helpers';
 import saved from './saved/engine.json';
 
 const WIDTHS: [number, number][] = [
@@ -38,7 +42,7 @@ const IDS = DEMO.map((s) => s.id);
 
 function start(plan: Plan, settings: Settings): MotionState {
   const state = createMotion();
-  retarget(state, plan, settings, true);
+  retarget(state, plan, settings, { jump: true });
   frames(state, settings);
   return state;
 }
@@ -56,6 +60,15 @@ describe('settings', () => {
     expect([0, 559, 560, 740, 1000, 1500].map((w) => columnsFor(w))).toEqual([4, 4, 6, 8, 12, 16]);
     expect(columnsFor(700, { 0: 2, 600: 5 })).toBe(5);
     expect(BREAKS[0]).toBe(4);
+  });
+
+  test('an undefined value leaves the default', () => {
+    expect(resolveSettings({ gap: undefined, r: 9 })).toEqual({ ...DEFAULTS, r: 9 });
+    expect(resolveSettings()).toEqual(DEFAULTS);
+  });
+
+  test('every default is one of the choices', () => {
+    for (const [name, words] of Object.entries(CHOICES)) expect(words).toContain(DEFAULTS[name as keyof Settings]);
   });
 });
 
@@ -113,7 +126,7 @@ describe('plan', () => {
         { id: 'a', area: 'a' },
         { id: 'b', area: 'b' },
       ],
-      { areas: { 4: ['aaaa', 'aaab'] } },
+      { areas: { 4: letters(['aaaa', 'aaab']) } },
     );
     expect(p.targets.map((t) => t.span)).toEqual([
       [4, 2],
@@ -124,8 +137,8 @@ describe('plan', () => {
 
   test('repeated ids keep an entry each, as in the web engine', () => {
     const specs = [
-      { id: 'a', size: '1x1' },
-      { id: 'a', size: '2x2' },
+      { id: 'a', size: { w: 1, h: 1 } },
+      { id: 'a', size: { w: 2, h: 2 } },
     ];
     const p = plan({ specs, width: 600, settings: resolveSettings(), model: createModel() });
     expect(p.order).toEqual(['a', 'a']);
@@ -133,9 +146,9 @@ describe('plan', () => {
     expect(p.missing).toEqual([]);
   });
 
-  test('focus covers the wall and hides the rest, also for an inset guest', () => {
+  test('an opened tile covers the wall and hides the rest, also for an inset guest', () => {
     for (const nest of ['cut', 'inset'] as const) {
-      const p = planOf(1152, { nest }, { focused: 'date' });
+      const p = planOf(1152, { nest }, { opened: 'date' });
       const date = p.targets.find((t) => t.id === 'date')!;
       expect(date.box).toEqual([0, 0, p.width, p.height]);
       expect(date.full).toBe(true);
@@ -146,13 +159,26 @@ describe('plan', () => {
 
   test('two inset guests get their own corners', () => {
     const p = planOf(400, { nest: 'inset' }, {}, [
-      { id: 'h', size: '4x3', cut: 'tl:1x1 br:2x1' },
-      { id: 'a', size: '1x1', slot: 'h' },
-      { id: 'b', size: '1x1', slot: 'h' },
-      { id: 'c', size: '1x1', slot: 'h' },
+      { id: 'h', size: { w: 4, h: 3 }, cut: { tl: { w: 1, h: 1 }, br: { w: 2, h: 1 } } },
+      { id: 'a', size: { w: 1, h: 1 }, slot: 'h' },
+      { id: 'b', size: { w: 1, h: 1 }, slot: 'h' },
+      { id: 'c', size: { w: 1, h: 1 }, slot: 'h' },
     ]);
     expect(p.targets.map((t) => t.inside?.corner ?? null)).toEqual([null, 'tl', 'br', null]);
     expect(p.owners.filter((o) => o === 'h')).toHaveLength(12);
+  });
+});
+
+describe('plan input', () => {
+  test('a wrong cut never gives a broken box', () => {
+    for (const nest of ['cut', 'inset'] as const) {
+      const p = planOf(400, { nest }, {}, [
+        { id: 'h', size: { w: 4, h: 3 }, cut: { br: { w: NaN, h: 1 } } },
+        { id: 'a', slot: 'h' },
+      ]);
+      expect(p.targets).toHaveLength(2);
+      expect(p.targets.flatMap((t) => [...t.box, ...t.span]).every(Number.isFinite)).toBe(true);
+    }
   });
 });
 
@@ -258,7 +284,7 @@ describe('motion', () => {
   test('shift keeps tiles where they are seen', () => {
     const state = start(planOf(1152, settings), settings);
     const x = state.tiles[0]!.e[0]!.x;
-    retarget(state, planOf(1152, settings), settings, false, 40);
+    retarget(state, planOf(1152, settings), settings, { shift: 40 });
     expect(state.tiles[0]!.e[0]!.x).toBe(x + 40);
     expect(state.moving).toBe(true);
   });
@@ -276,7 +302,7 @@ describe('motion', () => {
     for (let i = 1; i <= 30; i++) {
       const next = planOf(700 - i * 4, s);
       expect(next.cols).toBe(6);
-      retarget(riding, next, s, false, 0, true);
+      retarget(riding, next, s, { ride: true });
       step(still, 1 / 60, s);
       step(riding, 1 / 60, s);
       riding.tiles.forEach((tile, n) => {
@@ -300,7 +326,7 @@ describe('motion', () => {
     dragTo(state, 180, 160, 0);
     const tile = state.tiles.find((t) => t.id === 'sky')!;
     const to = tile.e.map((e) => e.to);
-    retarget(state, planOf(660, s), s, false, 0, true);
+    retarget(state, planOf(660, s), s, { ride: true });
     expect(tile.e.map((e) => e.to)).toEqual(to);
     drop(state, s);
     run(state, s);
@@ -420,18 +446,34 @@ describe('interaction', () => {
     expect(tile.e[2]!.to - tile.e[0]!.to).toBeCloseTo(moved.box[2] - moved.box[0] + 1, 6);
   });
 
-  test('a nudge moves past guests and resizes, and focus clears', () => {
+  test('a nudge moves past guests and resizes', () => {
     const p = planOf(1152, s);
     const model = setEditing(createModel(), IDS, true);
     expect(model.selected).toBe('clock');
     const moved = nudge(model, p, 'date', 1, 0);
     expect(moved.order!.indexOf('clock')).toBeGreaterThan(moved.order!.indexOf('mail'));
     expect(nudge(model, p, 'clock', -1, 0).order).toBeNull();
-    expect(nudge(model, p, 'cpu', 1, 0, true).sizes).toEqual({ cpu: [4, 2] });
-    expect(nudge(model, p, 'cpu', 0, -1, true).sizes).toEqual({ cpu: [3, 1] });
+    expect(nudge(model, p, 'cpu', 1, 0, true).sizes).toEqual({ cpu: { w: 4, h: 2 } });
+    expect(nudge(model, p, 'cpu', 0, -1, true).sizes).toEqual({ cpu: { w: 3, h: 1 } });
     expect(nudge(createModel(), p, 'cpu', 0, -1).order).toBeNull();
-    expect(toggleFocus(toggleFocus(model, 'cpu'), null).focused).toBeNull();
-    expect(toggleFocus(toggleFocus(model, 'cpu'), 'cpu').focused).toBeNull();
+  });
+
+  test('opening is safe to repeat', () => {
+    const open = openTile(createModel(), 'cpu');
+    expect(open.opened).toBe('cpu');
+    expect(openTile(open, 'cpu')).toBe(open);
+    expect(openTile(open, 'sky').opened).toBe('sky');
+    expect(openTile(open, null).opened).toBeNull();
+  });
+
+  test('applyDrag does what reorder and resize do', () => {
+    const p = planOf(1152, s);
+    const model = createModel();
+    expect(applyDrag(model, p, { type: 'reorder', id: 'edit', to: 'clock' })).toEqual(
+      reorder(model, IDS, 'edit', 'clock'),
+    );
+    expect(applyDrag(model, p, { type: 'resize', id: 'cpu', w: 40, h: 40 }).sizes).toEqual({ cpu: { w: 12, h: 8 } });
+    expect(applyDrag(model, p, { type: 'resize', id: 'cpu', w: 4, h: 3 })).toEqual(resize(model, 'cpu', 4, 3, 12));
   });
 
   test('save and load survive JSON', () => {
@@ -439,6 +481,55 @@ describe('interaction', () => {
     const back = load(createModel(), JSON.parse(JSON.stringify(save(model, IDS))));
     expect(planOf(1152, s, back)).toEqual(planOf(1152, s, model));
     expect(load(back, null).order).toBeNull();
+  });
+
+  test('load drops what is damaged and keeps the rest', () => {
+    const read = (value: unknown) => load(createModel(), value as SavedInput);
+    for (const nothing of [null, undefined, 7, 'text', {}, { order: 'clock', sizes: 'big' }, { sizes: null }])
+      expect(read(nothing)).toEqual(createModel());
+    const model = read({
+      order: ['sky', 'clock', 'sky', 5, null, 'gone', 'clock'],
+      sizes: {
+        clock: { w: 3, h: 20, x: 1 },
+        sky: [3, 2],
+        cpu: { w: 0, h: 1 },
+        vol: { w: 1.5, h: 1 },
+        mail: { w: '2', h: 1 },
+        date: null,
+      },
+    });
+    expect(model.order).toEqual(['sky', 'clock', 'gone']);
+    expect(model.sizes).toEqual({ clock: { w: 3, h: 8 } });
+    const { targets } = planOf(1152, s, model);
+    expect(targets.map((t) => t.id).sort()).toEqual([...IDS].sort());
+  });
+
+  test('tiles may be named like members of an object', () => {
+    const ids = ['constructor', '__proto__', 'a'];
+    const specs = ids.map((id) => ({ id, size: { w: 2, h: 1 } }));
+    const spans = (model: Model) => planOf(1152, s, model, specs).targets.map((t) => t.span);
+    expect(spans(createModel())).toEqual([
+      [2, 1],
+      [2, 1],
+      [2, 1],
+    ]);
+    const model = resize(resize(createModel(), 'constructor', 3, 1, 12), '__proto__', 4, 2, 12);
+    const back = load(createModel(), JSON.parse(JSON.stringify(save(model, ids))));
+    for (const one of [model, back])
+      expect(spans(one)).toEqual([
+        [3, 1],
+        [4, 2],
+        [2, 1],
+      ]);
+  });
+
+  test('an opened tile closes when it leaves the wall', () => {
+    for (const order of [null, ['b', 'a', 'c']]) {
+      const model = { ...createModel(), order, opened: 'a' };
+      expect(adopt(model, ['b', 'a', 'c'], ['b', 'c']).opened).toBeNull();
+      expect(adopt(model, ['b', 'a', 'c'], ['c', 'a', 'b']).opened).toBe('a');
+      expect(adopt(model, ['b', 'c'], ['b']).opened).toBe('a');
+    }
   });
 
   test('after a reorder the model still follows tiles that come, go and move in the markup', () => {

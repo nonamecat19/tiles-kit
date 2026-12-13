@@ -46,9 +46,9 @@ const sceneFor = (settings: Settings): Scene[] => {
   const narrow = freeze(planOf(600, settings));
   const moved = freeze(planOf(600, settings, reorder(createModel(), IDS, 'edit', 'clock')));
   return [
-    [(state, s) => retarget(state, wide, s, true), 1],
+    [(state, s) => retarget(state, wide, s, { jump: true }), 1],
     [(state, s) => retarget(state, narrow, s), 25],
-    [(state, s) => retarget(state, planOf(590, s), s, false, 0, true), 10],
+    [(state, s) => retarget(state, planOf(590, s), s, { ride: true }), 10],
     [(state) => void pickUp(state, hitTile(state, 30, 30) ?? 'sky', 30, 30), 1],
     [(state) => void dragTo(state, 200, 260, 0), 8],
     [(state, s) => retarget(state, moved, s), 5],
@@ -100,7 +100,7 @@ describe('motion state', () => {
     const settings = resolveSettings({ stagger: 14 });
     const start = (width: number) => {
       const state = createMotion();
-      retarget(state, planOf(1152, settings), settings, true);
+      retarget(state, planOf(1152, settings), settings, { jump: true });
       retarget(state, planOf(width, settings), settings);
       return state;
     };
@@ -119,7 +119,7 @@ describe('motion state', () => {
   test('a frame handed out never changes, and a tile that only slides keeps its path', () => {
     const settings = resolveSettings();
     const state = createMotion();
-    retarget(state, planOf(1152, settings), settings, true);
+    retarget(state, planOf(1152, settings), settings, { jump: true });
     const rest = frames(state, settings);
     const saved = copy(rest);
     pickUp(state, 'sky', 700, 20);

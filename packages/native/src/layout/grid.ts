@@ -1,4 +1,4 @@
-import type { Corner, Cuts } from '../types';
+import type { Corner, Cuts } from './types';
 import { cells, isLeft, isTop } from './cuts';
 
 export interface Block {
@@ -40,7 +40,7 @@ export class Grid {
   putWithGuests(host: Block, x: number, y: number): void {
     this.put(host, x, y);
     for (const { block, corner } of host.guests) {
-      const [w, h] = host.cut[corner]!;
+      const { w, h } = host.cut[corner]!;
       block.w = w;
       block.h = h;
       this.put(block, x + (isLeft(corner) ? 0 : host.w - w), y + (isTop(corner) ? 0 : host.h - h));

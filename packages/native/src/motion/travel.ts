@@ -1,6 +1,6 @@
 import type { Box } from '../plan/types';
 import type { MotionSettings } from '../settings';
-import { lead, sendTo } from '../spring';
+import { lead, sendTo } from './spring';
 import type { MotionTile } from './state';
 
 export const FULL_SCALE = 100;

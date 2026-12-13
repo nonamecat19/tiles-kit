@@ -1,4 +1,4 @@
-import type { Corner } from '../types';
+import type { Corner } from './types';
 import { cells, cutList } from './cuts';
 import { Grid } from './grid';
 import type { Block } from './grid';
@@ -77,7 +77,7 @@ const MIRROR: Readonly<Record<Corner, Corner>> = { tl: 'tl', br: 'br', tr: 'bl',
 function flip(block: Block): void {
   [block.w, block.h] = [block.h, block.w];
   [block.x, block.y] = [block.y, block.x];
-  block.cut = Object.fromEntries(cutList(block.cut).map(([c, [w, h]]) => [MIRROR[c], [h, w]]));
+  block.cut = Object.fromEntries(cutList(block.cut).map(([c, { w, h }]) => [MIRROR[c], { w: h, h: w }]));
   for (const guest of block.guests) guest.corner = MIRROR[guest.corner];
 }
 

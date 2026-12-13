@@ -24,5 +24,7 @@ export function random(seed: number): (n: number) => number {
   return (n) => (q = (q * 48271) % 2147483647) % n;
 }
 
+export const letters = (rows: readonly string[]): string[][] => rows.map((row) => [...row]);
+
 export const LAYOUTS: LayoutName[] = ['dense', 'flow', 'columns', 'rows', 'rail'];
 export const CORNER_STYLES: CornerStyle[] = ['round', 'squircle', 'bevel'];

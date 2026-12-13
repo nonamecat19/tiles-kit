@@ -1,6 +1,7 @@
 import type { Box, GridInfo } from '../plan/types';
-import type { Spring } from '../spring';
-import type { Corner, CornerStyle } from '../types';
+import type { Spring } from './spring';
+import type { Corner } from '../layout/types';
+import type { CornerStyle } from '../settings';
 
 export interface Frame {
   id: string;
@@ -69,7 +70,7 @@ export interface Drag {
 export interface MotionState {
   tiles: MotionTile[];
   grid: GridInfo;
-  focused: string | null;
+  opened: string | null;
   drag: Drag | null;
   marked: string | null;
   rest: number;
@@ -89,7 +90,7 @@ export function createMotion(): MotionState {
   return {
     tiles: [],
     grid: { cols: 1, rows: 0, cw: 1, ch: 1, gap: 0, owners: [] },
-    focused: null,
+    opened: null,
     drag: null,
     marked: null,
     rest: 0,

@@ -1,4 +1,4 @@
-import type { CornerStyle, Joint, Seat } from './types';
+import type { CornerStyle, Joint, Seat } from '../settings';
 
 const BEVEL = 2 - Math.SQRT2;
 

@@ -1,35 +1,31 @@
 import { expect, test } from 'vitest';
-import { advance, offset, outline, pack, parseCuts, parseSize, spring } from '../src/index';
+import { advance, offset, outline, pack, sizeFor, spring } from '../src/index';
 import type { Item } from '../src/index';
-import { LAYOUTS, check, random } from './helpers';
+import { LAYOUTS, check, letters, random } from './helpers';
 import plainSizes from './saved/plain-sizes.json';
 
-const DEMO: [id: string, size: string, cut?: string, slot?: string][] = [
-  ['clock', '6x3', 'br:2x1'],
-  ['date', '2x1', '', 'clock'],
-  ['mail', '2x3', 'br:1x1'],
-  ['new', '1x1', '', 'mail'],
-  ['sky', '4x3'],
-  ['music', '5x2', 'br:1x1'],
-  ['play', '1x1', '', 'music'],
-  ['cpu', '3x2'],
-  ['tasks', '4x3', 'br:1x1'],
-  ['add', '1x1', '', 'tasks'],
-  ['theme', '3x2'],
-  ['build', '5x3'],
-  ['vol', '4x2'],
-  ['edit', '3x1'],
+const DEMO: Item[] = [
+  { id: 'clock', w: 6, h: 3, cut: { br: { w: 2, h: 1 } } },
+  { id: 'date', w: 2, h: 1, slot: 'clock' },
+  { id: 'mail', w: 2, h: 3, cut: { br: { w: 1, h: 1 } } },
+  { id: 'new', w: 1, h: 1, slot: 'mail' },
+  { id: 'sky', w: 4, h: 3 },
+  { id: 'music', w: 5, h: 2, cut: { br: { w: 1, h: 1 } } },
+  { id: 'play', w: 1, h: 1, slot: 'music' },
+  { id: 'cpu', w: 3, h: 2 },
+  { id: 'tasks', w: 4, h: 3, cut: { br: { w: 1, h: 1 } } },
+  { id: 'add', w: 1, h: 1, slot: 'tasks' },
+  { id: 'theme', w: 3, h: 2 },
+  { id: 'build', w: 5, h: 3 },
+  { id: 'vol', w: 4, h: 2 },
+  { id: 'edit', w: 3, h: 1 },
 ];
-const demo = (cols: number): Item[] =>
-  DEMO.map(([id, size, cut, slot]) => {
-    const [w, h] = parseSize(size, cols);
-    return { id, w, h, cut: parseCuts(cut), slot };
-  });
+const demo = (): Item[] => DEMO.map((item) => ({ ...item }));
 
 for (const layout of LAYOUTS) {
   for (const cols of [4, 6, 8, 12, 16]) {
     test(`${layout} ${cols}: no overlap`, () => {
-      const items = demo(cols);
+      const items = demo();
       check(pack(items, cols, { layout, rows: 4 }), items);
     });
   }
@@ -37,13 +33,13 @@ for (const layout of LAYOUTS) {
 
 for (const cols of [4, 6, 8, 12]) {
   test(`fill ${cols}`, () => {
-    const items = demo(cols);
+    const items = demo();
     check(pack(items, cols, { fill: true }), items);
   });
 }
 
 test('12 cols fills 8 rows exactly', () => {
-  const items = demo(12);
+  const items = demo();
   const board = pack(items, 12);
   expect(check(board, items).size).toBe(96);
   expect(board.rows).toBe(8);
@@ -54,8 +50,8 @@ test('areas derive cuts', () => {
     { id: 'a', area: 'a', w: 1, h: 1 },
     { id: 'b', area: 'b', w: 1, h: 1 },
   ];
-  const board = pack(items, 3, { layout: 'areas', areas: { 3: ['aaa', 'aab'] } });
-  expect(board.items[0]!.cut).toEqual({ br: [1, 1] });
+  const board = pack(items, 3, { layout: 'areas', areas: { 3: letters(['aaa', 'aab']) } });
+  expect(board.items[0]!.cut).toEqual({ br: { w: 1, h: 1 } });
 });
 
 test('concave arc is concentric with the neighbour', () => {
@@ -97,7 +93,7 @@ test('random walls never overlap', () => {
       const h = 1 + R(4);
       const item: Item = { id: `t${i}`, w, h, cut: {} };
       if (w > 1 && h > 1 && R(2)) {
-        item.cut = { [['tl', 'tr', 'br', 'bl'][R(4)]!]: [1 + R(w - 1), 1 + R(h - 1)] };
+        item.cut = { [['tl', 'tr', 'br', 'bl'][R(4)]!]: { w: 1 + R(w - 1), h: 1 + R(h - 1) } };
         if (R(2)) items.push({ id: `s${i}`, w: 1, h: 1, cut: {}, slot: `t${i}` });
       }
       items.push(item);
@@ -109,10 +105,7 @@ test('random walls never overlap', () => {
 
 test('plain sizes fill every breakpoint', () => {
   for (const cols of [4, 6, 8, 12]) {
-    const items = Object.entries(plainSizes).map(([id, size]): Item => {
-      const [w, h] = parseSize(size, cols);
-      return { id, w, h };
-    });
+    const items = Object.entries(plainSizes).map(([id, size]): Item => ({ id, ...sizeFor(size, cols) }));
     const board = pack(items, cols);
     expect(check(board, items).size, `cols ${cols}`).toBe(cols * board.rows);
   }

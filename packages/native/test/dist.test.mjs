@@ -7,9 +7,9 @@ const dist = new URL('../dist/', import.meta.url);
 const code = (name) => readFileSync(new URL(name, dist), 'utf8');
 const alone = (source) => import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const specs = [
-  { id: 'a', size: '2x2', cut: 'br:1x1' },
-  { id: 'b', size: '1x1', slot: 'a' },
-  { id: 'c', size: '4x1' },
+  { id: 'a', size: { w: 2, h: 2 }, cut: { br: { w: 1, h: 1 } } },
+  { id: 'b', size: { w: 1, h: 1 }, slot: 'a' },
+  { id: 'c', size: { w: 4, h: 1 } },
 ];
 
 test('both entries import without window', async () => {
@@ -32,7 +32,7 @@ test('each file works alone, and the worklet moves a wall like the whole engine'
   const plans = [1152, 600].map((width) => engine.plan({ specs, width, settings, model: engine.createModel() }));
   const drawn = [engine, worklet].map((motion) => {
     const state = motion.createMotion();
-    motion.retarget(state, plans[0], settings, true);
+    motion.retarget(state, plans[0], settings, { jump: true });
     const out = [motion.frames(state, settings)];
     motion.retarget(state, plans[1], settings);
     while (motion.step(state, 1 / 60, settings) && out.length < 1000) out.push(motion.frames(state, settings));
@@ -84,7 +84,7 @@ test('the worklet runs in an empty context, with its state copied in and out on 
       if (!on) return;
     }
   };
-  both('retarget', wide, settings, true);
+  both('retarget', wide, settings, { jump: true });
   both('frames', settings);
   both('retarget', narrow, settings);
   run(20);

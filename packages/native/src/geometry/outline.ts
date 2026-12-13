@@ -1,6 +1,7 @@
 import { contour, trace } from './contour';
 import type { Geometry } from './contour';
-import type { Corner, CornerStyle } from './types';
+import type { Corner } from '../layout/types';
+import type { CornerStyle } from '../settings';
 
 export type OutlineCut = readonly [w: number, h: number, leg: number, seam?: number];
 

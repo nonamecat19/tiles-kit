@@ -1,6 +1,6 @@
 import type { MotionSettings } from '../settings';
-import { STEP, advance, sendTo } from '../spring';
-import type { Spring } from '../spring';
+import { STEP, advance, sendTo } from './spring';
+import type { Spring } from './spring';
 import type { MotionState, MotionTile } from './state';
 import { FULL_SCALE, followHost } from './travel';
 

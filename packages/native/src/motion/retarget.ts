@@ -1,7 +1,7 @@
 import type { Inside, Plan, Target } from '../plan/types';
 import type { MotionSettings } from '../settings';
-import { carryTo, isAwake, sendTo, spring } from '../spring';
-import type { Spring } from '../spring';
+import { carryTo, isAwake, sendTo, spring } from './spring';
+import type { Spring } from './spring';
 import { pullDrag } from './drag';
 import type { MotionState, MotionTile } from './state';
 import { FULL_SCALE, followHost, travelTo } from './travel';
@@ -104,20 +104,20 @@ function seatInside(tile: MotionTile, host: MotionTile, inside: Inside, how: num
   followHost(tile, host);
 }
 
-export function retarget(
-  state: MotionState,
-  plan: Plan,
-  motion: MotionSettings,
-  jump = false,
-  shift = 0,
-  ride = false,
-): void {
+export interface RetargetOptions {
+  jump?: boolean | undefined;
+  shift?: number | undefined;
+  ride?: boolean | undefined;
+}
+
+export function retarget(state: MotionState, plan: Plan, motion: MotionSettings, options: RetargetOptions = {}): void {
+  const { jump = false, shift = 0, ride = false } = options;
   const { targets } = plan;
   const known = new Map(state.tiles.map((tile) => [tile.id, tile]));
   const places = new Map<string, number>();
   const hows: number[] = [];
   state.grid = { cols: plan.cols, rows: plan.rows, cw: plan.cw, ch: plan.ch, gap: plan.gap, owners: plan.owners };
-  state.focused = plan.focused;
+  state.opened = plan.opened;
   state.tiles = targets.map((target, i) => {
     const old = known.get(target.id);
     places.set(target.id, i);

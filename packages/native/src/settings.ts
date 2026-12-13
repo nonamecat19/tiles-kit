@@ -1,7 +1,19 @@
-import type { CornerStyle, Joint, LayoutName, Seat } from './types';
+export const CHOICES = {
+  corner: ['round', 'squircle', 'bevel'],
+  joint: ['equal', 'gap'],
+  nest: ['cut', 'inset', 'plain'],
+  seat: ['concentric', 'round'],
+  layout: ['dense', 'flow', 'columns', 'rows', 'areas', 'rail'],
+  travel: ['glide', 'lift', 'fold'],
+} as const;
 
-export type Nest = 'cut' | 'inset' | 'plain';
-export type Travel = 'glide' | 'lift' | 'fold';
+export type CornerStyle = (typeof CHOICES)['corner'][number];
+export type Joint = (typeof CHOICES)['joint'][number] | number;
+export type Nest = (typeof CHOICES)['nest'][number];
+export type Seat = (typeof CHOICES)['seat'][number];
+export type LayoutName = (typeof CHOICES)['layout'][number];
+export type Travel = (typeof CHOICES)['travel'][number];
+export type Breaks = Readonly<Record<number, number>>;
 
 export interface Settings {
   gap: number;
@@ -54,11 +66,14 @@ export const DEFAULTS: Readonly<Settings> = {
   ring: 1.5,
 };
 
-export const BREAKS: Readonly<Record<number, number>> = { 0: 4, 560: 6, 740: 8, 1000: 12, 1500: 16 };
+export const BREAKS: Breaks = { 0: 4, 560: 6, 740: 8, 1000: 12, 1500: 16 };
 
-export const resolveSettings = (partial: Partial<Settings> = {}): Settings => ({ ...DEFAULTS, ...partial });
+export function resolveSettings(partial: { [K in keyof Settings]?: Settings[K] | undefined } = {}): Settings {
+  const given = Object.fromEntries(Object.entries(partial).filter(([, value]) => value !== undefined));
+  return { ...DEFAULTS, ...given };
+}
 
-export function columnsFor(width: number, breaks: Readonly<Record<number, number>> = BREAKS): number {
+export function columnsFor(width: number, breaks: Breaks = BREAKS): number {
   let from = 0;
   for (const key of Object.keys(breaks)) {
     const at = Number(key);

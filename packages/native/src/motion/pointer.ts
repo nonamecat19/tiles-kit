@@ -1,4 +1,4 @@
-import { isAwake } from '../spring';
+import { isAwake } from './spring';
 import { touch } from './state';
 import type { MotionState, MotionTile } from './state';
 

@@ -1,14 +1,14 @@
-import { isLeft, isTop } from '../layout/cuts';
+import { syncOrder } from '../arrangement/model';
+import { jointRadius, offset, seatRadius } from '../geometry/radii';
+import { isLeft, isTop, whole } from '../layout/cuts';
 import { seatGuests } from '../layout/guests';
 import type { Seating } from '../layout/guests';
 import { pack } from '../layout/pack';
-import { parseCuts, parseSize } from '../layout/parse';
-import { syncOrder } from '../model';
-import { jointRadius, offset, seatRadius } from '../radii';
+import { sizeFor } from '../layout/size';
+import { CORNERS } from '../layout/types';
+import type { Board, Corner, Item, PackOptions, Placed } from '../layout/types';
 import { columnsFor } from '../settings';
 import type { Settings } from '../settings';
-import { CORNERS } from '../types';
-import type { Board, Corner, Item, PackOptions, Placed } from '../types';
 import type { Box, CutTarget, Plan, PlanInput, Target, TileSpec } from './types';
 
 interface Metrics {
@@ -21,7 +21,7 @@ interface Metrics {
   outer: Box;
 }
 
-interface Focus {
+interface Cover {
   full: boolean;
   away: boolean;
 }
@@ -53,54 +53,54 @@ function aimCorner(board: Board, m: Metrics, tile: Placed, corner: Corner): { r:
   const r = hasNeighbour(x + (left ? -1 : 1), y) || hasNeighbour(x, y + (top ? -1 : 1)) ? m.J : m.R;
   const size = tile.cut[corner];
   if (!size) return { r, cut: noCut() };
-  const [w, h] = size;
+  const { w, h } = size;
   const joined = hasNeighbour(left ? tile.x + w - 1 : tile.x + tile.w - w, top ? tile.y + h - 1 : tile.y + tile.h - h);
   return { r, cut: [spanX(m, w), spanY(m, h), joined ? m.concave : m.R, joined ? m.gap : 0] };
 }
 
-function aimPlaced(board: Board, m: Metrics, tile: Placed, focus: Focus, stagger: number): Target {
+function aimPlaced(board: Board, m: Metrics, tile: Placed, cover: Cover, stagger: number): Target {
   const { x, y, w, h } = tile;
-  const corners = CORNERS.map((corner) => (focus.full ? { r: m.R, cut: noCut() } : aimCorner(board, m, tile, corner)));
+  const corners = CORNERS.map((corner) => (cover.full ? { r: m.R, cut: noCut() } : aimCorner(board, m, tile, corner)));
   return {
     id: tile.id,
     host: tile.host ?? null,
     cell: [x, y],
     span: [w, h],
-    box: focus.full ? m.outer : [spanX(m, x), spanY(m, y), spanX(m, x + w) - m.gap, spanY(m, y + h) - m.gap],
+    box: cover.full ? m.outer : [spanX(m, x), spanY(m, y), spanX(m, x + w) - m.gap, spanY(m, y + h) - m.gap],
     r: corners.map((c) => c.r) as Target['r'],
     cut: corners.map((c) => c.cut) as Target['cut'],
     mouth: m.J,
     inside: null,
     wait: ((x + y * 1.4) * stagger) / 1000,
-    ...focus,
+    ...cover,
   };
 }
 
-function aimInside(m: Metrics, seating: Seating<Item>, host: Placed, focus: Focus, settings: Settings): Target {
+function aimInside(m: Metrics, seating: Seating<Item>, host: Placed, cover: Cover, settings: Settings): Target {
   const { corner, size } = seating;
   const { inset } = settings;
   const { gap } = m;
   const left = isLeft(corner);
   const top = isTop(corner);
-  const w = Math.min(size[0], Math.max(1, host.w - 1));
-  const h = Math.min(size[1], host.h);
+  const w = Math.min(whole(size.w, 1), Math.max(1, host.w - 1));
+  const h = Math.min(whole(size.h, 1), host.h);
   const W = Math.max(1, spanX(m, w) - gap - inset);
   const H = Math.max(1, Math.min(spanY(m, h) - gap, spanY(m, host.h) - gap - inset) - inset);
   const l = left ? spanX(m, host.x) + inset : spanX(m, host.x + host.w) - gap - inset - W;
   const t = top ? spanY(m, host.y) + inset : spanY(m, host.y + host.h) - gap - inset - H;
-  const r = focus.full ? m.R : seatRadius(m.R, inset, settings.seat, W, H);
+  const r = cover.full ? m.R : seatRadius(m.R, inset, settings.seat, W, H);
   return {
     id: seating.guest.id,
     host: host.id,
     cell: [host.x + (left ? 0 : host.w - w), host.y + (top ? 0 : host.h - h)],
     span: [w, h],
-    box: focus.full ? m.outer : [l, t, l + W, t + H],
+    box: cover.full ? m.outer : [l, t, l + W, t + H],
     r: [r, r, r, r],
     cut: [noCut(), noCut(), noCut(), noCut()],
     mouth: m.J,
-    inside: focus.full ? null : { host: host.id, corner, inset, W, H },
+    inside: cover.full ? null : { host: host.id, corner, inset, W, H },
     wait: 0,
-    ...focus,
+    ...cover,
   };
 }
 
@@ -117,9 +117,10 @@ function findOwners(board: Board, placed: ReadonlyMap<string, Placed>): (string 
 
 function toItem(spec: TileSpec, { settings, model }: PlanInput, cols: number): Item {
   const plain = settings.nest === 'plain';
-  const [w, h] = model.sizes[spec.id] ?? parseSize((plain && spec.sizePlain) || spec.size, cols);
+  const chosen = Object.hasOwn(model.sizes, spec.id) ? model.sizes[spec.id] : undefined;
+  const { w, h } = chosen ?? sizeFor((plain && spec.sizePlain) || spec.size, cols);
   if (plain) return { id: spec.id, w, h, area: spec.area };
-  return { id: spec.id, w, h, cut: parseCuts(spec.cut), slot: spec.slot, area: spec.area };
+  return { id: spec.id, w, h, cut: spec.cut, slot: spec.slot, area: spec.area };
 }
 
 export function plan(input: PlanInput): Plan {
@@ -138,24 +139,28 @@ export function plan(input: PlanInput): Plan {
     settings.nest === 'inset'
       ? items.filter((item) => !inside.has(item.id)).map(({ id, w, h, area }): Item => ({ id, w, h, area }))
       : items;
-  const options: PackOptions = { layout: settings.layout, fill: settings.fill, rows: settings.rows };
-  if (input.areas) options.areas = input.areas;
+  const options: PackOptions = {
+    layout: settings.layout,
+    fill: settings.fill,
+    rows: settings.rows,
+    areas: input.areas,
+  };
   const board = pack(packed, wanted, options);
 
   const m = measure(board, width, settings);
   const placed = new Map(board.items.map((tile) => [tile.id, tile]));
-  const focused = model.focused !== null && byId.has(model.focused) ? model.focused : null;
+  const opened = model.opened !== null && byId.has(model.opened) ? model.opened : null;
   const targets: Target[] = [];
   for (const id of order) {
-    const focus = { full: focused === id, away: focused !== null && focused !== id };
+    const cover = { full: opened === id, away: opened !== null && opened !== id };
     const tile = placed.get(id);
     if (tile) {
-      targets.push(aimPlaced(board, m, tile, focus, settings.stagger));
+      targets.push(aimPlaced(board, m, tile, cover, settings.stagger));
       continue;
     }
     const seating = inside.get(id);
     const host = seating && placed.get(seating.host.id);
-    if (seating && host) targets.push(aimInside(m, seating, host, focus, settings));
+    if (seating && host) targets.push(aimInside(m, seating, host, cover, settings));
   }
 
   return {
@@ -173,6 +178,6 @@ export function plan(input: PlanInput): Plan {
     order,
     targets,
     missing: board.missing,
-    focused,
+    opened,
   };
 }
