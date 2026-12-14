@@ -1,37 +1,41 @@
 import { wall as wallOf } from '@tile-kit/core';
-import type { WallInfo, WallOptions } from '@tile-kit/core';
+import type { AreaGrid, WallOptions } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { addons } from 'storybook/preview-api';
 import { expect, waitFor } from 'storybook/test';
 import { settingArgs, wallArgTypes } from '../../src/argtypes.ts';
-import { demoWall, setGlobalMode } from '../../src/demo/index.ts';
-import { button, codeBlock, facts, h, lab, live, toggle } from '../../src/lab/index.ts';
-import type { Mounted } from '../../src/lab/index.ts';
+import { demoWall } from '../../src/demo/index.ts';
+import { facts, lab } from '../../src/lab/index.ts';
+import { live, setGlobalMode } from '../../src/story/index.ts';
+import type { Mounted } from '../../src/story/index.ts';
+import { button, codeBlock, h, toggle } from '../../src/ui/index.ts';
 import { attributeCode, codeOf, globalCode, scriptCode, variableCode } from './kit/code.ts';
 import { eventLog } from './kit/log.ts';
 import { drag, domOrder, overlaps, ready, settled, tileOf } from './kit/play.ts';
 import { factsOf, followStage, resizable, shuffle } from './kit/tools.ts';
 import './kit/kit.css';
 
-const LETTERS: Record<string, string> = {
-  clock: 'c',
-  date: 'd',
-  mail: 'm',
-  new: 'n',
-  sky: 's',
-  music: 'u',
-  play: 'p',
-  cpu: 'r',
-  tasks: 't',
-  add: 'a',
-  theme: 'h',
-  build: 'b',
-  vol: 'v',
-  edit: 'e',
+const TILES: Record<string, string> = {
+  c: 'clock',
+  d: 'date',
+  m: 'mail',
+  n: 'new',
+  s: 'sky',
+  u: 'music',
+  p: 'play',
+  r: 'cpu',
+  t: 'tasks',
+  a: 'add',
+  h: 'theme',
+  b: 'build',
+  v: 'vol',
+  e: 'edit',
 };
 
+const named = (...rows: string[]): AreaGrid => rows.map((row) => [...row].map((letter) => TILES[letter]!));
+
 const AREAS = {
-  4: [
+  4: named(
     'cccc',
     'cccc',
     'ccdd',
@@ -52,8 +56,8 @@ const AREAS = {
     'vvvv',
     'vvvv',
     'eeee',
-  ],
-  8: [
+  ),
+  8: named(
     'ccccccmm',
     'ccccccmm',
     'ccccddmn',
@@ -65,7 +69,7 @@ const AREAS = {
     'rrhhhvvv',
     'rrhhhvvv',
     'eeeeeeee',
-  ],
+  ),
 };
 
 const shown = (args: WallOptions): WallOptions => {
@@ -82,8 +86,6 @@ function playground(args: WallOptions): Mounted<WallOptions> {
     onMode: setGlobalMode,
   });
   const el = demo.querySelector<HTMLElement>('[data-wall]')!;
-  for (const node of el.querySelectorAll<HTMLElement>('[data-tile]'))
-    node.dataset['area'] = LETTERS[node.dataset['tile']!]!;
   const api = demo.demo.wall;
   const log = eventLog();
   const info = facts();
@@ -100,7 +102,7 @@ function playground(args: WallOptions): Mounted<WallOptions> {
     demo.style.overflowX = all.layout === 'rail' ? 'auto' : '';
   };
   log.watch(el);
-  el.addEventListener('tk-layout', (event) => info.set(factsOf((event as CustomEvent<WallInfo>).detail)));
+  el.addEventListener('tk-layout', (event) => info.set(factsOf(event.detail)));
   const start = api.save();
   const editing = toggle({ label: 'Editing', value: false, onChange: (on) => void api.edit(on) });
   paint(args);
@@ -145,6 +147,8 @@ function playground(args: WallOptions): Mounted<WallOptions> {
   };
 }
 
+const { tiles: _tiles, ...argTypes } = wallArgTypes;
+
 const meta: Meta<WallOptions> = {
   title: 'Wall/Playground',
   id: 'wall-playground',
@@ -153,7 +157,7 @@ const meta: Meta<WallOptions> = {
     tileKit: { surface: 'lab' },
     docs: codeOf<WallOptions>((args) => scriptCode(shown(args) as Record<string, unknown>), 'ts'),
   },
-  argTypes: wallArgTypes,
+  argTypes,
   render: live(playground),
 };
 

@@ -1,29 +1,31 @@
+import { CHOICES, DEFAULTS } from '@tile-kit/core';
+import type { CornerStyle, LayoutName, Settings } from '@tile-kit/core';
 import {
-  DEFAULTS,
+  applyDrag,
   createModel,
   createMotion,
   dragTo,
   drop,
   frames,
   hitTile,
+  openTile,
   pickUp,
   plan,
   pressKey,
-  reorder,
-  resize,
   resolveSettings,
   retarget,
   select,
   setEditing,
   step,
-  toggleFocus,
-} from '@tile-kit/core';
-import type { CornerStyle, LayoutName, Plan, Settings, TileSpec } from '@tile-kit/core';
+} from '@tile-kit/core/engine';
+import type { Plan, TileSpec } from '@tile-kit/core/engine';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
 import { choice, pickArgTypes } from '../../src/argtypes.ts';
-import { button, codeBlock, facts, h, lab, live, loop, round, segment, slider, uid } from '../../src/lab/index.ts';
-import { fact, setRange } from '../../src/lab/play.ts';
+import { facts, lab } from '../../src/lab/index.ts';
+import { live, loop } from '../../src/story/index.ts';
+import { button, codeBlock, h, round, segment, slider, uid } from '../../src/ui/index.ts';
+import { fact, setRange } from '../../src/story/play.ts';
 import { sample } from './sample.ts';
 
 type Args = Pick<Settings, 'gap' | 'r' | 'corner' | 'layout' | 'stiff' | 'damp' | 'stretch'>;
@@ -53,12 +55,12 @@ const meta: Meta<Args> = {
 export default meta;
 
 const SPECS: readonly TileSpec[] = [
-  { id: 'sound', size: '4x3', cut: 'br:2x1' },
-  { id: 'volume', size: '2x1', slot: 'sound' },
-  { id: 'light', size: '2x2' },
-  { id: 'window', size: '2x2' },
-  { id: 'door', size: '3x1' },
-  { id: 'camera', size: '1x1' },
+  { id: 'sound', size: { w: 4, h: 3 }, cut: { br: { w: 2, h: 1 } } },
+  { id: 'volume', size: { w: 2, h: 1 }, slot: 'sound' },
+  { id: 'light', size: { w: 2, h: 2 } },
+  { id: 'window', size: { w: 2, h: 2 } },
+  { id: 'door', size: { w: 3, h: 1 } },
+  { id: 'camera', size: { w: 1, h: 1 } },
 ];
 const IDS = SPECS.map((spec) => spec.id);
 
@@ -128,8 +130,8 @@ export const Lab: StoryObj<Args> = {
       surface.width = Math.round(width * devicePixelRatio);
       surface.height = Math.round(high * devicePixelRatio);
       surface.style.height = `${high}px`;
-      retarget(motion, current, settings, jump, 0, ride);
-      sizes.set(JSON.stringify({ order: current.order, sizes: model.sizes, focused: model.focused }, null, 2));
+      retarget(motion, current, settings, { jump, ride });
+      sizes.set(JSON.stringify({ order: current.order, sizes: model.sizes, opened: model.opened }, null, 2));
       status.textContent = `Selected: ${model.selected ?? 'none'}. Order: ${current.order.join(', ')}.`;
       paint();
       clock.start();
@@ -163,7 +165,7 @@ export const Lab: StoryObj<Args> = {
     const corner = segment<CornerStyle>({
       label: 'corner',
       value: settings.corner,
-      options: ['round', 'squircle', 'bevel'],
+      options: CHOICES.corner,
       onChange: (value) => change({ corner: value }),
     });
 
@@ -183,8 +185,7 @@ export const Lab: StoryObj<Args> = {
       if (!motion.drag) return;
       const [x, y] = spot(event);
       const action = dragTo(motion, x, y, event.timeStamp);
-      if (action?.type === 'reorder') edit(reorder(model, IDS, action.id, action.to));
-      else if (action?.type === 'resize') edit(resize(model, action.id, action.w, action.h, current.cols));
+      if (action) edit(applyDrag(model, current, action));
       clock.start();
     });
     const release = () => {
@@ -231,7 +232,7 @@ export const Lab: StoryObj<Args> = {
             'div',
             { class: 'lab-row' },
             button('Next tile', nextTile),
-            button('Expand', () => edit(toggleFocus(model, model.selected))),
+            button('Expand or collapse', () => edit(openTile(model, model.opened === null ? model.selected : null))),
             button('Reset', resetAll, true),
           ),
         ],
@@ -277,18 +278,18 @@ export const Lab: StoryObj<Args> = {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { createModel, createMotion, frames, plan, resolveSettings, retarget, step } from '@tile-kit/core';
+import { createModel, createMotion, frames, plan, resolveSettings, retarget, step } from '@tile-kit/core/engine';
 
 const settings = resolveSettings({ gap: 10, r: 20 });
 const specs = [
-  { id: 'a', size: '2x2' },
-  { id: 'b', size: '2x1' },
-  { id: 'c', size: '1x1' },
+  { id: 'a', size: { w: 2, h: 2 } },
+  { id: 'b', size: { w: 2, h: 1 } },
+  { id: 'c', size: { w: 1, h: 1 } },
 ];
 const model = createModel();
 const motion = createMotion();
 
-retarget(motion, plan({ specs, width: 400, settings, model, cols: 4 }), settings, true);
+retarget(motion, plan({ specs, width: 400, settings, model, cols: 4 }), settings, { jump: true });
 retarget(motion, plan({ specs, width: 400, settings, model, cols: 3 }), settings);
 
 let count = 0;

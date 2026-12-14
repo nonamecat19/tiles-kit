@@ -5,7 +5,7 @@ import * as Stories from './sizes.stories.ts';
 
 # Sizes and breakpoints
 
-The wall divides its width into equal columns. A tile size is set in cells, not in pixels.
+The wall divides its width into equal columns. A tile size is set in cells, not in pixels: `data-w` is the width, `data-h` is the height.
 
 The number of columns depends on the width of the wall itself, not of the window. A wall in a narrow sidebar has fewer columns than the same wall across the whole page.
 
@@ -26,38 +26,57 @@ Default breakpoints:
 | 1000 px          | 12      |
 | 1500 px          | 16      |
 
-Set your own breakpoints with the `breaks` option or the attribute. They replace the default ones completely.
+Set your own breakpoints with the `breaks` option. They replace the default ones completely.
 
 ```ts
 wall(el, { breaks: { 0: 2, 480: 4, 900: 8 } });
 ```
 
-```html
-<div data-wall data-breaks="0:2 480:4 900:8">…</div>
-```
-
-If no breakpoint matches the current width, the wall uses 4 columns. The `cols` option turns breakpoints off and sets a fixed number. It has no attribute: the wall writes `data-cols` itself.
+If no breakpoint matches the current width, the wall uses 4 columns. The `cols` option turns breakpoints off and sets a fixed number. Neither has an attribute. The wall writes `data-cols` itself.
 
 When the number of columns changes, the wall sends `tk-break` with the fields `from` and `to`.
 
-## data-size syntax
+## Size of a tile
 
-`data-size` is one or more sizes separated by spaces. A size can have a limit in front of it.
+```html
+<div data-wall>
+  <div data-tile="clock" data-w="4" data-h="2">…</div>
+  <div data-tile="mail" data-w="2">…</div>
+</div>
+```
 
-| Value             | Meaning                                            |
-| ----------------- | -------------------------------------------------- |
-| `2x1`             | width 2, height 1                                  |
-| `4:2x2`           | 2×2 when there are 4 columns or fewer              |
-| `4x2 6:3x2 4:2x2` | 2×2 up to 4 columns, 3×2 up to 6 columns, then 4×2 |
+`data-w` and `data-h` are whole numbers from 1. An attribute that is missing is 1. A tile wider than the wall is narrowed to the number of columns.
 
-The wall takes the smallest limit that fits. The order of the entries does not matter. A tile without `data-size` or with a mistake in it is 1×1. A tile wider than the wall is narrowed to the number of columns.
+With a mistake such as `data-w="3x"` the wall sends `tk-error` and uses 1 for that attribute.
+
+## Size for a number of columns
+
+The attributes hold one size. A size that depends on the number of columns goes into the `tiles` option, under the `id` of the tile:
+
+```ts
+wall(el, {
+  tiles: {
+    clock: { size: { w: 4, h: 2, upTo: { 4: { w: 2, h: 2 }, 6: { w: 3, h: 2 } } } },
+  },
+});
+```
+
+| Part of the size       | Meaning                              |
+| ---------------------- | ------------------------------------ |
+| `w: 4, h: 2`           | 4×2 when no limit in `upTo` applies  |
+| `upTo: { 4: … }`       | another size up to 4 columns         |
+| `upTo: { 4: …, 6: … }` | one up to 4 columns, one for 5 and 6 |
+
+The wall takes the smallest limit that fits.
 
 <Canvas of={Stories.Size} />
 <Controls of={Stories.Size} />
 
-`data-size-plain` has the same syntax. Only the `nest: 'plain'` mode uses it, see [Cuts and slots](?path=/docs/wall-nesting--docs).
+A field in `tiles` is used instead of the attribute. A tile that is not in `tiles` keeps its attributes, and an `id` that the wall does not have is ignored. `set({ tiles })` replaces the whole object, `set({ tiles: undefined })` returns to the attributes.
 
-If the user changed the size of a tile in edit mode, that size applies instead of `data-size` for any number of columns.
+`sizePlain` has the same form and exists only in `tiles`. Only the `nest: 'plain'` mode uses it, see [Cuts and slots](?path=/docs/wall-nesting--docs).
+
+If the user changed the size of a tile in edit mode, that size applies for any number of columns.
 
 ## Cell proportions
 

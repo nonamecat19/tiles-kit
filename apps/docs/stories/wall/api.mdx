@@ -7,24 +7,25 @@ import * as Stories from './api.stories.ts';
 
 ```ts
 import { wall, scene } from '@tile-kit/core';
-import type { Wall, WallOptions, WallInfo, WallEvents, Labels, Settings, Saved } from '@tile-kit/core';
+import type { Wall, WallOptions, WallInfo, WallEvents, TileOptions, Labels, Settings, Saved } from '@tile-kit/core';
 ```
 
-## wall(el, options)
+## wall(target, options)
 
-Creates a wall on an element and returns a `Wall`. If the wall already exists, returns it and applies `options`.
+Creates a wall and returns a `Wall`. `target` is an element or a selector. If the wall already exists, returns it and applies `options`.
 
 | Member         | Returns              | What it does                                                                                                         |
 | -------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `element`      | `HTMLElement`        | The wall element                                                                                                     |
 | `editing`      | `boolean`            | Whether editing is on                                                                                                |
-| `focused`      | `string` or `null`   | `id` of the expanded tile                                                                                            |
+| `opened`       | `string` or `null`   | `id` of the expanded tile                                                                                            |
 | `set(options)` | `Wall`               | Changes the options you pass. A key with the value `undefined` goes back to the attribute, variable or default value |
 | `edit(on?)`    | `Wall`               | Turns [editing](?path=/docs/wall-editing--docs) on or off. Toggles it without an argument                            |
-| `focus(id)`    | `Wall`               | [Expands](?path=/docs/wall-focus--docs) a tile, `null` collapses it                                                  |
+| `open(id)`     | `Wall`               | [Expands](?path=/docs/wall-focus--docs) a tile, `null` collapses it                                                  |
 | `save()`       | `Saved`              | The order and the changed sizes                                                                                      |
 | `load(saved)`  | `Wall`               | Applies a [saved state](?path=/docs/wall-saving--docs). `null` restores the original order and sizes                 |
 | `info()`       | `WallInfo` or `null` | The current layout. `null` until the wall has had a width                                                            |
+| `settled()`    | `Promise<void>`      | Resolves when the wall has stopped moving, at once if it does not move                                               |
 | `refresh()`    | `Wall`               | Reads the markup and CSS variables again                                                                             |
 | `destroy()`    | nothing              | Removes the wall and restores the markup, except for the order of the nodes                                          |
 
@@ -33,6 +34,30 @@ Creates a wall on an element and returns a `Wall`. If the wall already exists, r
 <ArgTypes of={Stories.Options} />
 
 There is an example for `labels` on the [Editing](?path=/docs/wall-editing--docs) page.
+
+### tiles
+
+`tiles` holds sizes and cuts by tile `id`. Use it for what attributes cannot hold: a size for each number of columns, a size for `nest: 'plain'` and several cuts.
+
+```ts
+wall(el, {
+  tiles: {
+    clock: {
+      size: { w: 6, h: 3, upTo: { 4: { w: 4, h: 3 } } },
+      sizePlain: { w: 6, h: 3 },
+      cut: { br: { w: 2, h: 1 } },
+    },
+  },
+});
+```
+
+| Field       | Type                                      | Meaning                                                                           |
+| ----------- | ----------------------------------------- | --------------------------------------------------------------------------------- |
+| `size`      | `{ w, h, upTo? }`                         | [Size](?path=/docs/wall-sizes--docs) in cells. `upTo` holds sizes for few columns |
+| `sizePlain` | `{ w, h, upTo? }`                         | Size for `nest: 'plain'`                                                          |
+| `cut`       | `{ tl?, tr?, br?, bl? }`, `{ w, h }` each | [Cuts](?path=/docs/wall-nesting--docs) in the corners. `{}` means no cuts         |
+
+A field that is set here is used instead of the attribute. A size that the user changed in edit mode wins over both.
 
 ## Where a value comes from
 
@@ -50,14 +75,7 @@ The wall skips an attribute with an unknown value, such as `data-corner="oval"`,
 
 Write numbers in attributes without units: `data-gap="16"`. Units are not converted there, `1rem` is read as 1. In CSS variables, `gap`, `r`, `inset`, `cell`, `ring`, `quant` and `joint` accept lengths, including `1rem` and `calc()`.
 
-Every setting has both an attribute and a variable. The exceptions:
-
-| Option   | Attribute                                                       | Variable |
-| -------- | --------------------------------------------------------------- | -------- |
-| `cols`   | none                                                            | none     |
-| `breaks` | `data-breaks="0:4 560:6"`                                       | none     |
-| `areas`  | `data-areas="4:aabb/ccde"`, with a vertical bar in place of `/` | none     |
-| `labels` | none                                                            | none     |
+Every setting has both an attribute and a variable. `cols`, `breaks`, `areas`, `tiles` and `labels` have neither: pass them in JS.
 
 ## Events
 
@@ -65,24 +83,36 @@ The wall element dispatches the events. They do not bubble, so listen on that el
 
 <Canvas of={Stories.Events} />
 
-| Event       | `event.detail`                 | When                                                                               | `preventDefault()`               |
-| ----------- | ------------------------------ | ---------------------------------------------------------------------------------- | -------------------------------- |
-| `tk-layout` | `WallInfo`                     | After every rebuild, even with the same result                                     | no effect                        |
-| `tk-break`  | `{ from: number, to: number }` | The number of columns changed. Comes after `tk-layout`, not sent during creation   | no effect                        |
-| `tk-rest`   | `null`                         | Motion has ended. Not sent after an instant rebuild. Waits for the end of a resize | no effect                        |
-| `tk-order`  | `{ order: string[] }`          | The tile order differs from the DOM: after a drag, an arrow key or `load()`        | The wall does not move the nodes |
-| `tk-error`  | `{ error: Error }`             | An impossible `areas` plan or two identical `id` values                            | No warning in the console        |
+| Event       | `event.detail`                 | When                                                                                                   | `preventDefault()`               |
+| ----------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| `tk-layout` | `WallInfo`                     | After every rebuild, even with the same result                                                         | no effect                        |
+| `tk-break`  | `{ from: number, to: number }` | The number of columns changed. Comes after `tk-layout`, not sent during creation                       | no effect                        |
+| `tk-open`   | `{ id: string \| null }`       | A tile was expanded, or collapsed if `id` is `null`. Comes after `tk-layout`, not sent during creation | no effect                        |
+| `tk-order`  | `{ order: string[] }`          | The tile order differs from the DOM: after a drag, an arrow key or `load()`                            | The wall does not move the nodes |
+| `tk-save`   | `Saved`                        | The user changed the order or a size. Once per drag or key press                                       | no effect                        |
+| `tk-rest`   | `null`                         | Motion has ended. Not sent after an instant rebuild. Waits for the end of a resize                     | no effect                        |
+| `tk-error`  | `{ error: WallError }`         | Something in the markup or the options is wrong, see below                                             | No warning in the console        |
 
-The event types are collected in `WallEvents`:
+TypeScript knows these events on every element:
 
 ```ts
-import type { WallEvents } from '@tile-kit/core';
-
 el.addEventListener('tk-order', (event) => {
-  const { order } = (event as WallEvents['tk-order']).detail;
-  console.log(order);
+  console.log(event.detail.order);
 });
 ```
+
+The types are also collected in `WallEvents`.
+
+### WallError
+
+`error.code` tells what is wrong, `error.tiles` lists the `id` values it is about, and `error.message` explains it in words. The wall keeps working.
+
+| `code`          | When                                                                    | What the wall does          |
+| --------------- | ----------------------------------------------------------------------- | --------------------------- |
+| `duplicate-id`  | Two tiles have the same `data-tile`                                     | Uses the first one          |
+| `invalid-value` | A size, a cut or a setting has a wrong value, for example `data-w="3x"` | Skips the value             |
+| `unknown-tile`  | `open()` got an `id` that the wall does not have                        | Changes nothing             |
+| `areas`         | The `areas` plan is impossible                                          | Keeps the last valid layout |
 
 ### WallInfo
 
@@ -101,23 +131,24 @@ el.addEventListener('tk-order', (event) => {
 
 ## Attributes in the markup
 
-| Attribute         | Where                            | Meaning                                                                 |
-| ----------------- | -------------------------------- | ----------------------------------------------------------------------- |
-| `data-wall`       | container                        | Marks the wall. Before initialization CSS shows it as a plain grid      |
-| `data-tile`       | tile, a direct child of the wall | Unique `id`                                                             |
-| `data-size`       | tile                             | [Size](?path=/docs/wall-sizes--docs), for example `6x3 4:4x2`           |
-| `data-size-plain` | tile                             | Size for `nest: 'plain'`                                                |
-| `data-cut`        | tile                             | [Cuts](?path=/docs/wall-nesting--docs), for example `br:2x1 tl:1x1`     |
-| `data-slot`       | tile                             | `id` of the host                                                        |
-| `data-area`       | tile                             | The character of an area in the [plan](?path=/docs/wall-layouts--docs)  |
-| `data-tone`       | tile                             | `a`, `b`, `c` or `d`. The theme sets their colors                       |
-| `data-mat`        | tile                             | [Material](?path=/docs/materials--docs)                                 |
-| `data-label`      | tile                             | Name for screen readers                                                 |
-| `data-in`         | tile content                     | Fills the whole tile, has `--tk-pad` padding, is clipped to the outline |
-| `data-free`       | inside a tile                    | Works in edit mode too                                                  |
-| `data-grip`       | wall                             | Your own resize handle                                                  |
-| `data-scene`      | background layer                 | `windows` shows the layer only through `window` tiles                   |
-| `data-depth`      | layer in a scene                 | Shifts by `--d`                                                         |
+| Attribute                  | Where                            | Meaning                                                                                     |
+| -------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------- |
+| `data-wall`                | container                        | Marks the wall. Before initialization CSS shows it as a plain grid                          |
+| `data-tile`                | tile, a direct child of the wall | Unique `id`                                                                                 |
+| `data-w`, `data-h`         | tile                             | [Size](?path=/docs/wall-sizes--docs) in cells, 1 without the attribute                      |
+| `data-cut`                 | tile                             | The corner of a [cut](?path=/docs/wall-nesting--docs): `tl`, `tr`, `br` or `bl`             |
+| `data-cut-w`, `data-cut-h` | tile                             | Size of the cut in cells, 1 without the attribute                                           |
+| `data-slot`                | tile                             | `id` of the host                                                                            |
+| `data-area`                | tile                             | Name of its area in the [plan](?path=/docs/wall-layouts--docs), if it differs from the `id` |
+| `data-tone`                | tile                             | `a`, `b`, `c` or `d`. The theme sets their colors                                           |
+| `data-mat`                 | tile                             | [Material](?path=/docs/materials--docs)                                                     |
+| `data-label`               | tile                             | Name for screen readers                                                                     |
+| `data-in`                  | tile content                     | Fills the whole tile, has `--tk-pad` padding, is clipped to the outline                     |
+| `data-bare`                | `button[data-in]`                | Removes the browser's own look of the button                                                |
+| `data-free`                | inside a tile                    | Works in edit mode too                                                                      |
+| `data-grip`                | wall                             | Your own resize handle                                                                      |
+| `data-scene`               | background layer                 | `windows` shows the layer only through `window` tiles                                       |
+| `data-depth`               | layer in a scene                 | Shifts by `--d`                                                                             |
 
 The wall sets these attributes itself. You can use them in CSS, but you should not change them:
 
@@ -187,9 +218,17 @@ The wall writes `--tk-px` and `--tk-py` only where they are needed:
 
 A tile that uses the light but is farther away gets the coordinates `54321px` once, and the wall does not touch it again until the pointer comes near. A gradient with a radius up to 320 px shows its outer color there. Before the first pointer move the variables are not set, so give them a fallback: `var(--tk-px, 20%)`.
 
-## scene(el, options)
+## scene(target, options)
 
-Moves background layers after the pointer and scrolling. Returns an object with one method, `destroy()`. The only option, `stiff`, is 60 by default. There are examples on the [Materials](?path=/docs/materials--docs) page.
+Moves background layers after the pointer and scrolling. `target` is an element or a selector. An element has one scene: a second call returns the same one. The only option, `stiff`, is 60 by default.
+
+| Member         | What it does                             |
+| -------------- | ---------------------------------------- |
+| `element`      | The scene element                        |
+| `set(options)` | Changes the options you pass             |
+| `destroy()`    | Stops the motion and restores the styles |
+
+There are examples on the [Materials](?path=/docs/materials--docs) page.
 
 ## calm()
 

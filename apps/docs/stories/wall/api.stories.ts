@@ -1,9 +1,11 @@
 import type { WallOptions } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
-import { button, facts, h, lab, live, toggle } from '../../src/lab/index.ts';
+import { facts, lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { button, h, toggle } from '../../src/ui/index.ts';
 import { object, wallArgTypes } from '../../src/argtypes.ts';
-import { NINE, box, wallHtml } from './kit/box.ts';
+import { NINE, NINE_TILES, box, wallHtml } from './kit/box.ts';
 import { codeOf } from './kit/code.ts';
 import { eventLog } from './kit/log.ts';
 import { ready } from './kit/play.ts';
@@ -113,13 +115,13 @@ export const Events: StoryObj<WallOptions> = {
   parameters: {
     docs: codeOf(
       () =>
-        "for (const name of ['tk-layout', 'tk-break', 'tk-rest', 'tk-order', 'tk-error']) {\n  el.addEventListener(name, (event) => console.log(name, event.detail));\n}",
+        "for (const name of ['tk-layout', 'tk-break', 'tk-open', 'tk-order', 'tk-save', 'tk-rest', 'tk-error']) {\n  el.addEventListener(name, (event) => console.log(name, event.detail));\n}",
       'ts',
     ),
   },
   render: live<WallOptions>(() => {
     const log = eventLog();
-    const made = box({ html: wallHtml(NINE), before: log.watch });
+    const made = box({ html: wallHtml(NINE), options: { tiles: NINE_TILES }, before: log.watch });
     const editing = toggle({ label: 'Editing', value: false, onChange: (on) => made.run((api) => api.edit(on)) });
     return {
       element: lab({
@@ -139,6 +141,7 @@ export const Events: StoryObj<WallOptions> = {
               () => made.run((api) => api.set({ cols: api.info()!.cols === 4 ? undefined : 4 })),
               true,
             ),
+            button('open(): tk-open', () => made.run((api) => api.open(api.opened === 'd' ? null : 'd')), true),
             button(
               'areas: tk-error',
               () =>
@@ -157,7 +160,7 @@ export const Events: StoryObj<WallOptions> = {
   play: async ({ canvasElement }) => {
     const { el, api } = await ready(canvasElement);
     const got: string[] = [];
-    for (const name of ['tk-layout', 'tk-break', 'tk-order', 'tk-error'])
+    for (const name of ['tk-layout', 'tk-break', 'tk-open', 'tk-order', 'tk-save', 'tk-error'] as const)
       el.addEventListener(name, () => got.push(name));
     const cols = api.info()!.cols;
     api.set({ cols: cols + 1 }).set({ cols: undefined });
@@ -173,6 +176,9 @@ export const Events: StoryObj<WallOptions> = {
     api.load({ ...saved, order: [...saved.order].reverse() });
     await expect(got).toEqual(['tk-layout', 'tk-order']);
     api.load(saved);
+    got.length = 0;
+    api.open('d').open('d').open(null);
+    await expect(got).toEqual(['tk-layout', 'tk-open', 'tk-layout', 'tk-open']);
   },
 };
 

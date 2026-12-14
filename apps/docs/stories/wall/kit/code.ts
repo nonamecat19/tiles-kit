@@ -1,5 +1,6 @@
 import { DEFAULTS } from '@tile-kit/core';
-import type { Settings, WallOptions } from '@tile-kit/core';
+import type { Settings } from '@tile-kit/core';
+import { literal } from '../../../src/ui/index.ts';
 
 type Args = Record<string, unknown>;
 
@@ -14,20 +15,7 @@ export function changed(args: Args): Args {
   );
 }
 
-export function print(value: unknown, indent = ''): string {
-  if (typeof value === 'string') return `'${value.replaceAll("'", "\\'")}'`;
-  if (Array.isArray(value)) return `[${value.map((item) => print(item)).join(', ')}]`;
-  if (value === null || typeof value !== 'object') return String(value);
-  const entries = Object.entries(value);
-  if (!entries.length) return '{}';
-  const parts = entries.map(
-    ([key, item]) => `${/^(\d+|[a-z_]\w*)$/i.test(key) ? key : `'${key}'`}: ${print(item, `${indent}  `)}`,
-  );
-  const line = `{ ${parts.join(', ')} }`;
-  return line.length < 70 ? line : `{\n${parts.map((part) => `${indent}  ${part},`).join('\n')}\n${indent}}`;
-}
-
-export const optionsCode = (args: Args): string => print(changed(args));
+export const optionsCode = (args: Args): string => literal(changed(args));
 
 const withOptions = (args: Args) => {
   const options = optionsCode(args);
@@ -35,28 +23,18 @@ const withOptions = (args: Args) => {
 };
 
 export const scriptCode = (args: Args, more = ''): string =>
-  `import { wall } from '@tile-kit/core';\nimport '@tile-kit/core/css';\n\nconst el = document.querySelector('[data-wall]');\nconst stage = wall(el${withOptions(args)});${more && `\n${more}`}`;
+  `import { wall } from '@tile-kit/core';\nimport '@tile-kit/core/css';\n\nconst stage = wall('[data-wall]'${withOptions(args)});${more && `\n${more}`}`;
 
-export const globalCode = (args: Args): string =>
-  `const el = document.querySelector('[data-wall]');\nTileKit.wall(el${withOptions(args)});`;
+export const globalCode = (args: Args): string => `TileKit.wall('[data-wall]'${withOptions(args)});`;
 
-const areasText = (areas: Readonly<Record<number, readonly string[]>>) =>
-  Object.entries(areas)
-    .map(([cols, rows]) => `${cols}:${rows.join('|')}`)
-    .join(';');
+const JS_ONLY = ['cols', 'breaks', 'areas', 'tiles', 'labels'];
 
 export function attributeCode(args: Args): string {
-  const { cols, areas, breaks, ...rest } = changed(args) as WallOptions & Args;
-  const list = Object.entries(rest).map(([key, value]) => `data-${key}="${value}"`);
-  if (breaks)
-    list.push(
-      `data-breaks="${Object.entries(breaks)
-        .map(([from, count]) => `${from}:${count}`)
-        .join(' ')}"`,
-    );
-  if (areas) list.push(`data-areas="${areasText(areas)}"`);
+  const own = Object.entries(changed(args));
+  const list = own.filter(([key]) => !JS_ONLY.includes(key)).map(([key, value]) => `data-${key}="${value}"`);
+  const missing = own.map(([key]) => key).filter((key) => JS_ONLY.includes(key));
   const body = list.length ? `<div\n  data-wall\n  ${list.join('\n  ')}\n>…</div>` : '<div data-wall>…</div>';
-  return cols === undefined ? body : `${body}\n\nNo attribute, JS only: cols`;
+  return missing.length ? `${body}\n\nNo attribute, JS only: ${missing.join(', ')}` : body;
 }
 
 export function variableCode(args: Args): string {

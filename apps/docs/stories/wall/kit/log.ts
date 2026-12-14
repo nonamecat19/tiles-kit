@@ -1,17 +1,23 @@
-import type { WallInfo } from '@tile-kit/core';
-import { button, h } from '../../../src/lab/index.ts';
+import type { WallEvents } from '@tile-kit/core';
+import { button, h } from '../../../src/ui/index.ts';
 
-export const EVENTS = ['tk-layout', 'tk-break', 'tk-rest', 'tk-order', 'tk-error'] as const;
-export type EventName = (typeof EVENTS)[number];
+export type EventName = keyof WallEvents;
+export const EVENTS: readonly EventName[] = [
+  'tk-layout',
+  'tk-break',
+  'tk-open',
+  'tk-order',
+  'tk-save',
+  'tk-rest',
+  'tk-error',
+];
 
 const KEEP = 60;
 
-function summary(name: string, detail: unknown): string {
-  if (name === 'tk-layout') {
-    const info = detail as WallInfo;
-    return `cols ${info.cols}, rows ${info.rows}, ${Math.round(info.width)}×${Math.round(info.height)} px`;
-  }
-  if (name === 'tk-error') return (detail as { error: Error }).error.message;
+function summary({ detail }: WallEvents[EventName]): string {
+  if (detail && 'cell' in detail)
+    return `cols ${detail.cols}, rows ${detail.rows}, ${Math.round(detail.width)}×${Math.round(detail.height)} px`;
+  if (detail && 'error' in detail) return `${detail.error.code}: ${detail.error.message}`;
   return JSON.stringify(detail);
 }
 
@@ -48,7 +54,7 @@ export function eventLog(names: readonly EventName[] = EVENTS): EventLog {
               { 'data-event': name },
               h('time', {}, `${time} s`),
               h('b', {}, name),
-              h('span', {}, summary(name, (event as CustomEvent).detail)),
+              h('span', {}, summary(event)),
             ),
           );
           while (list.children.length > KEEP) list.lastElementChild!.remove();

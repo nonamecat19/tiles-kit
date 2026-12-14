@@ -1,6 +1,7 @@
 import type { StoryObj } from '@storybook/html-vite';
-import { lab, live, runnable } from '../../src/lab/index.ts';
-import { runsClean } from '../../src/lab/play.ts';
+import { lab, runnable } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { runsClean } from '../../src/story/play.ts';
 
 export const sample = (code: string): StoryObj => ({
   argTypes: {},

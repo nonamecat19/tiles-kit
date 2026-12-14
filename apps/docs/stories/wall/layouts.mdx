@@ -25,7 +25,7 @@ Switch `layout`: the wall stays the same, so the tiles travel to their new place
 | `flow`    | The next tile goes only after the previous one                                                 | Order matters more than density       |
 | `columns` | Where the columns are shortest. Tiles do not hide under an overhang                            | Feeds of cards with different heights |
 | `rows`    | Collects a row, stretches it to the full width, the row shares one height                      | Even rows                             |
-| `areas`   | By a plan made of letters                                                                      | An exact layout                       |
+| `areas`   | By a plan made of tile names                                                                   | An exact layout                       |
 | `rail`    | A fixed number of rows, the wall grows to the right                                            | A horizontal rail                     |
 
 ## fill
@@ -34,35 +34,42 @@ Switch `layout`: the wall stays the same, so the tiles travel to their new place
 
 In CSS and in the attribute, the values `0` and `false` turn `fill` off. Any other value turns it on.
 
-## A plan made of letters
+## A plan made of tile names
 
-Each letter is a cell, a vertical bar separates rows, and a semicolon separates plans for different numbers of columns. `data-area` ties a tile to its letter.
-
-Change the plan in the field. The wall notices the new `data-areas` by itself.
+A plan is an array of rows, and a row is an array of cells. A cell holds the `id` of the tile that takes it, or `null` if it stays empty. Plans exist only in JS.
 
 <Canvas of={Stories.Areas} />
 
-The same in JS:
+A separate plan for each number of columns:
 
 ```ts
 wall(el, {
   layout: 'areas',
   areas: {
-    4: ['aabb', 'aabc', 'ddcc'],
-    6: ['aaabbb', 'aaabcc', 'dddccc'],
+    4: [
+      ['news', 'news', 'mail', 'mail'],
+      ['news', 'news', 'mail', 'map'],
+      ['chat', 'chat', 'chat', 'chat'],
+    ],
+    6: [
+      ['news', 'news', 'news', 'mail', 'mail', 'mail'],
+      ['chat', 'chat', 'map', 'map', 'map', null],
+    ],
   },
 });
 ```
 
+If one plan has to work for different tiles, give the areas their own names and tie a tile to its area with `data-area="main"`. Such a tile is found by the area name, not by its `id`.
+
 Plan rules:
 
-- One cell is one character. You can mark an empty place with a character that no tile has, for example a dot.
 - The wall takes the plan with the largest number that does not exceed the number of columns. If there is none, it takes the smallest.
 - The number of columns in the wall equals the length of a plan row, even if the breakpoint gave another number.
 - All rows of a plan have the same length.
 - An area is a rectangle. Rectangles can be cut from its corners, and then the tile gets a cut.
+- A name that no tile has leaves its cells empty.
 - A tile with no place in the plan is hidden. Its `id` is in `info().missing`.
-- `data-size`, `data-cut` and `data-slot` have no effect in this layout.
+- The size, the cut and `data-slot` of a tile have no effect in this layout.
 
 If the plan is impossible, the wall sends `tk-error` and keeps the last valid layout. Press "Impossible area" to see this. Without a handler the error goes to the console as a warning. `preventDefault()` on the event removes the warning.
 

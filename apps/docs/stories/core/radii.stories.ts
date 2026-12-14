@@ -1,10 +1,12 @@
-import { jointRadius, offset, outline, seatRadius } from '@tile-kit/core';
+import { jointRadius, offset, outline, seatRadius } from '@tile-kit/core/engine';
 import type { CornerStyle, Joint, Seat } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { choice, range } from '../../src/argtypes.ts';
-import { canvas, codeBlock, facts, group, h, lab, live, round, s, segment, slider } from '../../src/lab/index.ts';
-import { fact, setRange } from '../../src/lab/play.ts';
+import { canvas, facts, lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { codeBlock, group, h, round, s, segment, slider } from '../../src/ui/index.ts';
+import { fact, setRange } from '../../src/story/play.ts';
 import { sample } from './sample.ts';
 
 interface Args {
@@ -152,7 +154,7 @@ const inner = Math.max(0, ${R} - ${padding});`);
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { jointRadius, seatRadius } from '@tile-kit/core';
+import { jointRadius, seatRadius } from '@tile-kit/core/engine';
 
 console.log('equal', jointRadius(40, 12, 'equal'));
 console.log('gap', jointRadius(40, 12, 'gap'));

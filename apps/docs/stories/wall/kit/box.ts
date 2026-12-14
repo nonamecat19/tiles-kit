@@ -1,6 +1,6 @@
 import { wall } from '@tile-kit/core';
-import type { Wall, WallInfo, WallOptions } from '@tile-kit/core';
-import { h } from '../../../src/lab/index.ts';
+import type { Corner, Tiles, Wall, WallOptions } from '@tile-kit/core';
+import { h } from '../../../src/ui/index.ts';
 import './kit.css';
 
 export interface BoxOptions {
@@ -32,7 +32,7 @@ export function whenConnected(run: () => void): () => void {
 
 export function showSizes(el: HTMLElement): void {
   el.addEventListener('tk-layout', (event) => {
-    for (const [id, item] of Object.entries((event as CustomEvent<WallInfo>).detail.items)) {
+    for (const [id, item] of Object.entries(event.detail.items)) {
       const inner = el.querySelector(`:scope > [data-tile="${id}"] > [data-in]`);
       if (!inner) continue;
       let note = inner.querySelector(':scope > .wb-size');
@@ -83,9 +83,11 @@ export function box({ html, options = {}, sizes = false, start = true, before, r
 }
 
 export interface TileAttrs {
-  size?: string;
-  plain?: string;
-  cut?: string;
+  w?: number;
+  h?: number;
+  cut?: Corner;
+  cutW?: number;
+  cutH?: number;
   slot?: string;
   area?: string;
   tone?: 'a' | 'b' | 'c' | 'd';
@@ -95,9 +97,11 @@ export interface TileAttrs {
 }
 
 const NAMES = {
-  size: 'size',
-  plain: 'size-plain',
+  w: 'w',
+  h: 'h',
   cut: 'cut',
+  cutW: 'cut-w',
+  cutH: 'cut-h',
   slot: 'slot',
   area: 'area',
   tone: 'tone',
@@ -116,13 +120,18 @@ export const wallHtml = (tiles: readonly string[], attributes = ''): string =>
   `<div data-wall${attributes && ` ${attributes}`}>\n${tiles.join('\n')}\n</div>`;
 
 export const NINE: readonly string[] = [
-  tile('a', { size: '3x2 4:2x2', tone: 'a' }),
-  tile('b', { size: '2x1', tone: 'b' }),
-  tile('c', { size: '1x2', tone: 'c' }),
-  tile('d', { size: '2x2', tone: 'd' }),
-  tile('e', { size: '1x1', tone: 'b' }),
-  tile('f', { size: '2x1', tone: 'c' }),
-  tile('g', { size: '1x1', tone: 'a' }),
-  tile('h', { size: '3x1 4:2x1', tone: 'd' }),
-  tile('i', { size: '1x1', tone: 'b' }),
+  tile('a', { w: 3, h: 2, tone: 'a' }),
+  tile('b', { w: 2, h: 1, tone: 'b' }),
+  tile('c', { w: 1, h: 2, tone: 'c' }),
+  tile('d', { w: 2, h: 2, tone: 'd' }),
+  tile('e', { w: 1, h: 1, tone: 'b' }),
+  tile('f', { w: 2, h: 1, tone: 'c' }),
+  tile('g', { w: 1, h: 1, tone: 'a' }),
+  tile('h', { w: 3, h: 1, tone: 'd' }),
+  tile('i', { w: 1, h: 1, tone: 'b' }),
 ];
+
+export const NINE_TILES: Tiles = {
+  a: { size: { w: 3, h: 2, upTo: { 4: { w: 2, h: 2 } } } },
+  h: { size: { w: 3, h: 1, upTo: { 4: { w: 2, h: 1 } } } },
+};

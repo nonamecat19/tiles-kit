@@ -1,5 +1,6 @@
-import { cells, parseCuts, wall } from '@tile-kit/core';
-import type { Wall, WallInfo } from '@tile-kit/core';
+import { wall } from '@tile-kit/core';
+import type { Cuts, Tiles, Wall, WallInfo } from '@tile-kit/core';
+import { cells } from '@tile-kit/core/engine';
 import { expect, waitFor } from 'storybook/test';
 
 const frame = () => new Promise<number>((done) => requestAnimationFrame(done));
@@ -16,15 +17,9 @@ export const tileOf = (el: HTMLElement, id: string): HTMLElement =>
   el.querySelector<HTMLElement>(`:scope > [data-tile="${id}"]`)!;
 
 export async function settled(el: HTMLElement): Promise<void> {
-  let last = '';
-  for (let same = 0, count = 0; same < 5 && count < 600; count++) {
-    await frame();
-    const now = tiles(el)
-      .map((node) => node.style.cssText)
-      .join();
-    same = now === last ? same + 1 : 0;
-    last = now;
-  }
+  await frame();
+  await frame();
+  await wall(el).settled();
 }
 
 export async function drag(el: HTMLElement, from: HTMLElement, x: number, y: number): Promise<void> {
@@ -53,11 +48,16 @@ export async function drag(el: HTMLElement, from: HTMLElement, x: number, y: num
   fire('pointerup', x, y);
 }
 
-export function overlaps(el: HTMLElement, info: WallInfo): string[] {
+function cutOf({ dataset }: HTMLElement): Cuts {
+  const { cut, cutW = 1, cutH = 1 } = dataset;
+  return cut ? { [cut]: { w: Number(cutW), h: Number(cutH) } } : {};
+}
+
+export function overlaps(el: HTMLElement, info: WallInfo, given: Tiles = {}): string[] {
   const owners = new Map<string, string>();
   const found: string[] = [];
   for (const [id, item] of Object.entries(info.items)) {
-    const cut = item.host === null ? parseCuts(tileOf(el, id).dataset['cut']) : {};
+    const cut = item.host === null ? (given[id]?.cut ?? cutOf(tileOf(el, id))) : {};
     for (const [x, y] of cells({ w: item.w, h: item.h, cut })) {
       const key = `${item.x + x}:${item.y + y}`;
       const other = owners.get(key);

@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { expect, waitFor } from 'storybook/test';
-import { button, h, lab, live, toggle, uid } from '../../src/lab/index.ts';
+import { expect, userEvent, waitFor } from 'storybook/test';
+import { lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { button, h, toggle, uid } from '../../src/ui/index.ts';
 import { NINE, box, wallHtml } from './kit/box.ts';
 import { codeOf, pageCode } from './kit/code.ts';
-import { domOrder, ready, settled } from './kit/play.ts';
+import { domOrder, ready, settled, tileOf } from './kit/play.ts';
 import { shuffle } from './kit/tools.ts';
 
 const meta: Meta = {
@@ -74,7 +76,7 @@ export const Json: StoryObj = {
   play: async ({ canvasElement }) => {
     const { el, api } = await ready(canvasElement);
     const start = api.save();
-    api.load({ order: [...start.order].reverse(), sizes: { a: [2, 2] } });
+    api.load({ order: [...start.order].reverse(), sizes: { a: { w: 2, h: 2 } } });
     const text = JSON.stringify(api.save());
     api.load(start);
     await expect(domOrder(el)).toEqual(start.order);
@@ -97,8 +99,8 @@ try {
   localStorage.removeItem(KEY);
 }
 
-el.addEventListener('tk-layout', () => {
-  if (stage.editing) localStorage.setItem(KEY, JSON.stringify(stage.save()));
+stage.element.addEventListener('tk-save', (event) => {
+  localStorage.setItem(KEY, JSON.stringify(event.detail));
 });`;
 
 export const Storage: StoryObj = {
@@ -121,9 +123,8 @@ export const Storage: StoryObj = {
         } catch {
           localStorage.removeItem(KEY);
         }
-        made.el.addEventListener('tk-layout', () => {
-          if (!api.editing) return;
-          const text = JSON.stringify(api.save());
+        made.el.addEventListener('tk-save', (event) => {
+          const text = JSON.stringify(event.detail);
           localStorage.setItem(KEY, text);
           show(text);
         });
@@ -148,11 +149,17 @@ export const Storage: StoryObj = {
     };
   }),
   play: async ({ canvasElement }) => {
-    const { api } = await ready(canvasElement);
+    const { el, api } = await ready(canvasElement);
     const kept = localStorage.getItem(KEY);
     const start = api.save();
+    localStorage.removeItem(KEY);
     api.edit(true).load({ ...start, order: [...start.order].reverse() });
-    await waitFor(() => expect(JSON.parse(localStorage.getItem(KEY)!).order).toEqual([...start.order].reverse()));
+    await expect(localStorage.getItem(KEY)).toBeNull();
+    const before = api.save();
+    tileOf(el, before.order[0]!).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(api.save()));
+    await expect(api.save().order).not.toEqual(before.order);
     api.load(start).edit(false);
     if (kept === null) localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, kept);

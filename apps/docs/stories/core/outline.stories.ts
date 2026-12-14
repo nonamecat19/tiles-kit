@@ -1,23 +1,12 @@
-import { offset, outline } from '@tile-kit/core';
-import type { CornerStyle, OutlineSpec } from '@tile-kit/core';
+import { offset, outline } from '@tile-kit/core/engine';
+import type { CornerStyle, OutlineSpec } from '@tile-kit/core/engine';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { choice, range } from '../../src/argtypes.ts';
-import {
-  canvas,
-  codeBlock,
-  facts,
-  group,
-  h,
-  handle,
-  lab,
-  live,
-  round,
-  s,
-  segment,
-  slider,
-} from '../../src/lab/index.ts';
-import { fact, setRange } from '../../src/lab/play.ts';
+import { canvas, facts, handle, lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { codeBlock, group, h, round, s, segment, slider } from '../../src/ui/index.ts';
+import { fact, setRange } from '../../src/story/play.ts';
 import { sample } from './sample.ts';
 
 interface Args {
@@ -302,7 +291,7 @@ outline({
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { offset, outline } from '@tile-kit/core';
+import { offset, outline } from '@tile-kit/core/engine';
 
 const r = 24;
 const gap = 12;

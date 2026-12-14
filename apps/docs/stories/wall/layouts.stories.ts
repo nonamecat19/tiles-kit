@@ -1,10 +1,12 @@
-import type { LayoutName, WallOptions } from '@tile-kit/core';
+import type { AreaGrid, LayoutName, WallOptions } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { expect, fireEvent, waitFor } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { pickArgTypes } from '../../src/argtypes.ts';
-import { button, facts, h, lab, live, uid } from '../../src/lab/index.ts';
+import { facts, lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { button, codeBlock, h, literal } from '../../src/ui/index.ts';
 import { NINE, box, tile, wallHtml } from './kit/box.ts';
-import { codeOf, pageCode } from './kit/code.ts';
+import { codeOf, pageCode, scriptCode } from './kit/code.ts';
 import { overlaps, ready } from './kit/play.ts';
 import { figure, resizable, turn } from './kit/tools.ts';
 
@@ -18,18 +20,22 @@ const meta: Meta = {
 export default meta;
 
 const TILES = [
-  ['3x1', 'a'],
-  ['4x1', 'b'],
-  ['1x1', 'c'],
-  ['2x1', 'd'],
-  ['2x1', 'a'],
-  ['1x1', 'c'],
-  ['3x2', 'd'],
-  ['1x2', 'b'],
-  ['2x2', 'c'],
+  [3, 1, 'a'],
+  [4, 1, 'b'],
+  [1, 1, 'c'],
+  [2, 1, 'd'],
+  [2, 1, 'a'],
+  [1, 1, 'c'],
+  [3, 2, 'd'],
+  [1, 2, 'b'],
+  [2, 2, 'c'],
 ] as const;
-const WALL = wallHtml(TILES.map(([size, tone], i) => tile('abcdefghi'[i]!, { size, area: 'abcdefghi'[i]!, tone })));
-const AREAS = { 4: ['aaaa', 'bbbc', 'bbbf', 'eedf', 'eegg', 'hhii'], 6: ['aaaacf', 'bbbddf', 'bbbeei', 'ggheei'] };
+const WALL = wallHtml(TILES.map(([w, h, tone], i) => tile('abcdefghi'[i]!, { w, h, tone })));
+const letters = (...rows: string[]): AreaGrid => rows.map((row) => [...row]);
+const AREAS = {
+  4: letters('aaaa', 'bbbc', 'bbbf', 'eedf', 'eegg', 'hhii'),
+  6: letters('aaaacf', 'bbbddf', 'bbbeei', 'ggheei'),
+};
 
 type Args = Pick<WallOptions, 'layout' | 'fill' | 'cols' | 'aspect' | 'rows' | 'cell'>;
 
@@ -80,7 +86,7 @@ const ABOUT: Record<LayoutName, string> = {
   flow: '`flow`: order is kept, holes are not filled',
   columns: '`columns`: a tile goes where the columns are shortest',
   rows: '`rows`: a row stretches to the full width and shares one height',
-  areas: '`areas`: a plan made of letters',
+  areas: '`areas`: a plan made of tile names',
   rail: '`rail`: a fixed number of rows, the wall grows to the right',
 };
 
@@ -93,10 +99,8 @@ export const All: StoryObj<Shared> = {
   parameters: {
     docs: codeOf<Shared>(() =>
       (Object.keys(ABOUT) as LayoutName[])
-        .map(
-          (name) =>
-            `<div data-wall data-layout="${name}"${name === 'areas' ? ' data-areas="6:aaaacf|bbbddf|bbbeei|ggheei"' : ''}>…</div>`,
-        )
+        .map((name) => `<div data-wall data-layout="${name}">…</div>`)
+        .concat('', scriptCode({ layout: 'areas', areas: { 6: AREAS[6] } }))
         .join('\n'),
     ),
   },
@@ -140,83 +144,104 @@ export const All: StoryObj<Shared> = {
   },
 };
 
-const PLAN = '4:aabb|aabc|ddcc;6:aaabbb|aaabcc|dddccc';
-const PLAN_WALL = wallHtml(
-  [
-    tile('news', { area: 'a', tone: 'a', content: '<div data-in>a</div>' }),
-    tile('mail', { area: 'b', tone: 'b', content: '<div data-in>b</div>' }),
-    tile('map', { area: 'c', tone: 'c', content: '<div data-in>c</div>' }),
-    tile('chat', { area: 'd', tone: 'd', content: '<div data-in>d</div>' }),
+const PLAN_WALL = wallHtml([
+  tile('news', { tone: 'a', content: '<div data-in>news</div>' }),
+  tile('mail', { tone: 'b', content: '<div data-in>mail</div>' }),
+  tile('map', { tone: 'c', content: '<div data-in>map</div>' }),
+  tile('chat', { tone: 'd', content: '<div data-in>chat</div>' }),
+]);
+
+const PLANS = {
+  Rectangles: [
+    ['news', 'news', 'mail', 'mail'],
+    ['news', 'news', 'mail', 'mail'],
+    ['chat', 'map', 'map', 'map'],
   ],
-  `data-layout="areas" data-areas="${PLAN}"`,
-);
+  'With a cut': [
+    ['news', 'news', 'mail', 'mail'],
+    ['news', 'news', 'mail', 'map'],
+    ['chat', 'chat', 'chat', 'chat'],
+  ],
+  'With an empty cell': [
+    ['news', 'news', 'mail', 'mail'],
+    ['news', 'news', null, 'map'],
+    ['chat', 'chat', 'chat', 'map'],
+  ],
+  'Without chat': [
+    ['news', 'news', 'mail', 'mail'],
+    ['news', 'news', 'mail', 'mail'],
+    ['map', 'map', 'map', 'map'],
+  ],
+  'Impossible area': [
+    ['news', 'mail', 'news', 'mail'],
+    ['map', 'map', 'chat', 'chat'],
+  ],
+} satisfies Record<string, AreaGrid>;
+type PlanName = keyof typeof PLANS;
+const START: PlanName = 'With a cut';
+
+const planCode = (name: PlanName): string => {
+  const rows = PLANS[name].map((row) => `      ${literal(row)},\n`).join('');
+  return `wall(el, {\n  layout: 'areas',\n  areas: {\n    4: [\n${rows}    ],\n  },\n});`;
+};
 
 export const Areas: StoryObj = {
-  name: 'A plan made of letters',
-  parameters: { docs: codeOf(() => pageCode(PLAN_WALL)) },
+  name: 'A plan made of tile names',
+  parameters: { docs: codeOf(() => planCode(START), 'ts') },
   render: live(() => {
-    const id = uid('areas');
     const error = h('p', { class: 'wk-bad', role: 'status' });
     const out = facts();
+    const code = codeBlock({ label: 'Plan', text: planCode(START) });
     const made = box({
       html: PLAN_WALL,
       sizes: true,
+      options: { layout: 'areas', areas: { 4: PLANS[START] } },
       before(el) {
         el.addEventListener('tk-error', (event) => {
           event.preventDefault();
-          error.textContent = (event as CustomEvent<{ error: Error }>).detail.error.message;
+          error.textContent = event.detail.error.message;
         });
-        el.addEventListener('tk-layout', (event) => {
-          const info = (event as CustomEvent<{ cols: number; missing: string[] }>).detail;
+        el.addEventListener('tk-layout', ({ detail }) => {
           error.textContent = '';
-          out.set({ 'columns in the plan': info.cols, 'no place (missing)': info.missing.join(', ') || 'none' });
+          out.set({ 'columns in the plan': detail.cols, 'no place (missing)': detail.missing.join(', ') || 'none' });
         });
       },
     });
-    const input = h('textarea', { id, class: 'wk-area', spellcheck: 'false', rows: 5 });
-    const write = (text: string) => {
-      input.value = text;
-      made.el.dataset['areas'] = text;
+    const show = (name: PlanName) => {
+      made.set({ areas: { 4: PLANS[name] } });
+      code.set(planCode(name));
     };
-    input.value = PLAN;
-    input.addEventListener('input', () => {
-      made.el.dataset['areas'] = input.value;
-    });
     return {
       element: lab({
-        label: 'A plan made of letters',
+        label: 'A plan made of tile names',
         controls: [
-          h('div', { class: 'lab-field' }, h('label', { for: id }, 'data-areas'), input),
           h(
             'div',
             { class: 'lab-row' },
-            button('Starting plan', () => write(PLAN), true),
-            button('Cut', () => write('4:aabb|aabb|accc|dccc'), true),
-            button('Impossible area', () => write('4:abab|ccdd'), true),
-            button('Without d', () => write('4:aabb|aabb|cccc'), true),
+            ...(Object.keys(PLANS) as PlanName[]).map((name) => button(name, () => show(name), true)),
           ),
           error,
         ],
         stage: [resizable(made.element)],
-        output: [out.element],
+        output: [out.element, code.element],
       }),
       destroy: made.destroy,
     };
   }),
   play: async ({ canvasElement }) => {
-    const { el, api } = await ready(canvasElement);
-    const input = canvasElement.querySelector('textarea')!;
+    const { api } = await ready(canvasElement);
     const status = canvasElement.querySelector('.wk-bad')!;
-    await fireEvent.input(input, { target: { value: '4:aabb|ccdd' } });
-    await waitFor(() => expect(api.info()!.rows).toBe(2));
+    const press = (name: PlanName) => userEvent.click(within(canvasElement).getByRole('button', { name }));
+    await press('Without chat');
+    await waitFor(() => expect(api.info()!.missing).toEqual(['chat']));
     await expect(status.textContent).toBe('');
     const before = JSON.stringify(api.info());
-    await fireEvent.input(input, { target: { value: '4:abab|ccdd' } });
+    await press('Impossible area');
     await waitFor(() => expect(status).toHaveTextContent('must be a rectangle'));
     await expect(JSON.stringify(api.info())).toBe(before);
-    await fireEvent.input(input, { target: { value: PLAN } });
+    await press(START);
     await waitFor(() => expect(status.textContent).toBe(''));
-    await expect(el.dataset['areas']).toBe(PLAN);
+    await expect(api.info()).toMatchObject({ rows: 3, missing: [] });
   },
 };
 

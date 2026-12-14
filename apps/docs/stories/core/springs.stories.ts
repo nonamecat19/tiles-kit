@@ -1,9 +1,12 @@
-import { DEFAULTS, advance, lead, spring } from '@tile-kit/core';
+import { DEFAULTS } from '@tile-kit/core';
+import { advance, lead, spring } from '@tile-kit/core/engine';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { LIMITS, range } from '../../src/argtypes.ts';
-import { button, canvas, codeBlock, facts, h, lab, live, loop, round, s, slider } from '../../src/lab/index.ts';
-import { fact, setRange } from '../../src/lab/play.ts';
+import { canvas, facts, lab } from '../../src/lab/index.ts';
+import { live, loop } from '../../src/story/index.ts';
+import { button, codeBlock, h, round, s, slider } from '../../src/ui/index.ts';
+import { fact, setRange } from '../../src/story/play.ts';
 import { sample } from './sample.ts';
 
 interface Args {
@@ -240,7 +243,7 @@ while (moving) {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { advance, spring } from '@tile-kit/core';
+import { advance, spring } from '@tile-kit/core/engine';
 
 const s = spring(0);
 s.to = 100;

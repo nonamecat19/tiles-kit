@@ -94,3 +94,10 @@ el.addEventListener('tk-rest', () => {
   console.log('the wall is at rest');
 });
 ```
+
+To wait for the end of motion once, use `settled()`. Its promise also resolves when the wall does not move at all:
+
+```ts
+stage.set({ cols: 4 });
+await stage.settled();
+```

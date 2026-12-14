@@ -1,10 +1,12 @@
 import { BREAKS, columnsFor } from '@tile-kit/core';
-import type { WallOptions } from '@tile-kit/core';
+import type { TileSize, Tiles, WallOptions } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
-import { pickArgTypes, range } from '../../src/argtypes.ts';
-import { facts, h, lab, live, segment } from '../../src/lab/index.ts';
-import { NINE, box, tile, wallHtml } from './kit/box.ts';
+import { object, pickArgTypes, range } from '../../src/argtypes.ts';
+import { facts, lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { h, segment } from '../../src/ui/index.ts';
+import { NINE, NINE_TILES, box, tile, wallHtml } from './kit/box.ts';
 import { codeOf, pageCode } from './kit/code.ts';
 import { ready, tileOf } from './kit/play.ts';
 import { resizable } from './kit/tools.ts';
@@ -24,13 +26,13 @@ export const Breaks: StoryObj<Pick<WallOptions, 'cols' | 'breaks'>> = {
   name: 'Columns and width',
   args: { breaks: { ...BREAKS } },
   argTypes: pickArgTypes('cols', 'breaks'),
-  parameters: { docs: codeOf<WallOptions>((args) => pageCode(WALL, args as Record<string, unknown>)) },
+  parameters: { docs: codeOf<WallOptions>((args) => pageCode(WALL, { ...args, tiles: NINE_TILES })) },
   render: live<Pick<WallOptions, 'cols' | 'breaks'>>((args) => {
     const out = facts({ width: '—', columns: '—', cell: '—' });
     const made = box({
       html: WALL,
       sizes: true,
-      options: args,
+      options: { ...args, tiles: NINE_TILES },
       before: (el) =>
         el.addEventListener('tk-layout', () => {
           const info = made.wall?.info();
@@ -75,46 +77,43 @@ export const Breaks: StoryObj<Pick<WallOptions, 'cols' | 'breaks'>> = {
 };
 
 interface SizeArgs {
-  a: string;
-  b: string;
+  a: TileSize;
+  b: TileSize;
   cols: number;
 }
 
-const sized = (args: SizeArgs) =>
-  wallHtml([
-    tile('a', { size: args.a, tone: 'a' }),
-    tile('b', { size: args.b, tone: 'b' }),
-    tile('c', { size: '2x1', tone: 'c' }),
-    tile('d', { size: '1x1', tone: 'd' }),
-    tile('e', { size: '1x1', tone: 'c' }),
-  ]);
+const SIZED = wallHtml([
+  tile('a', { tone: 'a' }),
+  tile('b', { tone: 'b' }),
+  tile('c', { w: 2, h: 1, tone: 'c' }),
+  tile('d', { w: 1, h: 1, tone: 'd' }),
+  tile('e', { w: 1, h: 1, tone: 'c' }),
+]);
 
-const text = (description: string) => ({
-  description,
-  control: { type: 'text' as const },
-  table: { category: 'Markup', type: { summary: 'string' } },
-});
+const sizesOf = ({ a, b }: SizeArgs): Tiles => ({ a: { size: a }, b: { size: b } });
+
+const size = (description: string) => object('Tiles', description, '{ w, h, upTo? }');
 
 export const Size: StoryObj<SizeArgs> = {
-  name: 'data-size syntax',
-  args: { a: '4x2 6:3x2 4:2x2', b: '2x2 4:2x1', cols: 8 },
+  name: 'Size for a number of columns',
+  args: {
+    a: { w: 4, h: 2, upTo: { 4: { w: 2, h: 2 }, 6: { w: 3, h: 2 } } },
+    b: { w: 2, h: 2, upTo: { 4: { w: 2, h: 1 } } },
+    cols: 8,
+  },
   argTypes: {
-    a: text('`data-size` of tile A.'),
-    b: text('`data-size` of tile B.'),
+    a: size('`size` of tile A.'),
+    b: size('`size` of tile B.'),
     cols: range('Wall', 'Number of columns.', [1, 12, 1]),
   },
-  parameters: { docs: codeOf<SizeArgs>((args) => pageCode(sized(args), { cols: args.cols })) },
+  parameters: {
+    docs: codeOf<SizeArgs>((args) => pageCode(SIZED, { cols: args.cols, tiles: sizesOf(args) })),
+  },
   render: live<SizeArgs>((args) => {
-    const made = box({ html: sized(args), sizes: true, options: { cols: args.cols } });
+    const made = box({ html: SIZED, sizes: true, options: { cols: args.cols, tiles: sizesOf(args) } });
     return {
-      element: lab({ label: 'data-size syntax', stage: [made.element] }),
-      update(changed) {
-        for (const id of ['a', 'b'] as const) {
-          const value = changed[id];
-          if (value !== undefined) made.el.querySelector<HTMLElement>(`[data-tile="${id}"]`)!.dataset['size'] = value;
-        }
-        if (changed.cols !== undefined) made.set({ cols: changed.cols });
-      },
+      element: lab({ label: 'Size for a number of columns', stage: [made.element] }),
+      update: (_, all) => made.set({ cols: all.cols, tiles: sizesOf(all) }),
       destroy: made.destroy,
     };
   }),
@@ -138,9 +137,9 @@ export const Aspect: StoryObj<Pick<WallOptions, 'aspect' | 'gap'>> = {
   name: 'Cell proportions',
   args: { aspect: 0.7, gap: 12 },
   argTypes: pickArgTypes('aspect', 'gap'),
-  parameters: { docs: codeOf<WallOptions>((args) => pageCode(WALL, args as Record<string, unknown>)) },
+  parameters: { docs: codeOf<WallOptions>((args) => pageCode(WALL, { ...args, tiles: NINE_TILES })) },
   render: live<Pick<WallOptions, 'aspect' | 'gap'>>((args) => {
-    const made = box({ html: WALL, sizes: true, options: args });
+    const made = box({ html: WALL, sizes: true, options: { ...args, tiles: NINE_TILES } });
     return {
       element: lab({ label: 'Cell proportions', stage: [h('div', {}, made.element)] }),
       update: made.set,

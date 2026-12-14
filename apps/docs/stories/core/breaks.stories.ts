@@ -1,34 +1,30 @@
-import { BREAKS, columnsFor, parseBreaks } from '@tile-kit/core';
+import { BREAKS, columnsFor } from '@tile-kit/core';
+import type { Breaks } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
-import { range, show } from '../../src/argtypes.ts';
-import { canvas, codeBlock, facts, handle, lab, live, s, slider, textField } from '../../src/lab/index.ts';
-import { fact, setRange, setText } from '../../src/lab/play.ts';
+import { object, range, show } from '../../src/argtypes.ts';
+import { canvas, facts, handle, lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { button, codeBlock, h, literal, s, slider } from '../../src/ui/index.ts';
+import { fact, setRange } from '../../src/story/play.ts';
 import { sample } from './sample.ts';
 
 interface Args {
   width: number;
-  breaks: string;
+  breaks: Breaks;
 }
 
-const text = (breaks: Readonly<Record<number, number>>) =>
-  Object.entries(breaks)
-    .map(([from, cols]) => `${from}:${cols}`)
-    .join(' ');
+const OWN: Breaks = { 0: 2, 700: 5 };
 
 const meta: Meta<Args> = {
   title: 'Core/Breakpoints',
   id: 'core-breaks',
   tags: ['!autodocs'],
   parameters: { tileKit: { surface: 'lab' } },
-  args: { width: 820, breaks: text(BREAKS) },
+  args: { width: 820, breaks: BREAKS },
   argTypes: {
     width: range('Parameters', 'Width of the wall, not the window.', [200, 2000, 10], undefined, 'px'),
-    breaks: {
-      description: 'Pairs of `width:columns`. `parseBreaks` reads the same notation.',
-      control: { type: 'text' },
-      table: { category: 'Parameters', type: { summary: 'string' }, defaultValue: { summary: text(BREAKS) } },
-    },
+    breaks: object('Parameters', 'Width and number of columns.', 'Record<number, number>', show(BREAKS)),
   },
 };
 
@@ -65,11 +61,12 @@ export const Lab: StoryObj<Args> = {
       unit: 'px',
       onInput: (value) => change({ width: value }),
     });
-    const breaks = textField({
-      label: 'Breakpoints',
-      value: state.breaks,
-      onInput: (value) => change({ breaks: value }),
-    });
+    const breaks = h(
+      'div',
+      { class: 'lab-row' },
+      button('Default table', () => change({ breaks: BREAKS }), true),
+      button('Own table', () => change({ breaks: OWN }), true),
+    );
     const grip = handle(view, {
       label: 'Drag the wall width',
       axis: 'x',
@@ -81,8 +78,7 @@ export const Lab: StoryObj<Args> = {
 
     function paint() {
       width.set(state.width);
-      if (breaks.get() !== state.breaks) breaks.set(state.breaks);
-      const map = parseBreaks(state.breaks);
+      const map = state.breaks;
       const cols = columnsFor(state.width, map);
       const steps = Object.keys(map)
         .map(Number)
@@ -129,17 +125,13 @@ export const Lab: StoryObj<Args> = {
         'Applies from': `${from} px`,
         'Next breakpoint': next === undefined ? 'none' : `${next} px`,
       });
-      call.set(
-        `columnsFor(${state.width}, ${show(map)
-          .replace(/"/g, '')
-          .replace(/([:,])/g, '$1 ')});`,
-      );
+      call.set(`columnsFor(${state.width}, ${literal(map)});`);
     }
     paint();
     return {
       element: lab({
         label: 'Breakpoints',
-        controls: [width.element, breaks.element],
+        controls: [width.element, breaks],
         stage: [view.element, readout.element],
         output: [call.element],
       }),
@@ -157,9 +149,11 @@ export const Lab: StoryObj<Args> = {
       setRange(canvasElement, 'Wall width', width);
       await expect(fact(canvasElement, 'Columns')).toBe(String(cols));
     }
-    setText(canvasElement, 'Breakpoints', '0:2 700:5');
+    const press = (name: string) =>
+      [...canvasElement.querySelectorAll('button')].find((one) => one.textContent === name)!.click();
+    press('Own table');
     await expect(fact(canvasElement, 'Columns')).toBe('5');
-    setText(canvasElement, 'Breakpoints', text(BREAKS));
+    press('Default table');
     setRange(canvasElement, 'Wall width', 820);
     await expect(fact(canvasElement, 'Columns')).toBe('8');
   },
@@ -168,15 +162,14 @@ export const Lab: StoryObj<Args> = {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { BREAKS, columnsFor, parseBreaks } from '@tile-kit/core';
+import { BREAKS, columnsFor } from '@tile-kit/core';
 
 console.log('default', BREAKS);
 for (const width of [390, 768, 1280, 1920]) {
   console.log(width, columnsFor(width));
 }
 
-const own = parseBreaks('0:2 700:5 1200:10');
-console.log('custom', own);
+const own = { 0: 2, 700: 5, 1200: 10 };
 console.log(820, columnsFor(820, own));
 `),
 };

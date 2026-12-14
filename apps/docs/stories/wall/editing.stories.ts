@@ -3,7 +3,9 @@ import type { Labels } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { choice } from '../../src/argtypes.ts';
-import { facts, lab, live, toggle } from '../../src/lab/index.ts';
+import { facts, lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { toggle } from '../../src/ui/index.ts';
 import { box, tile, wallHtml } from './kit/box.ts';
 import { codeOf, pageCode } from './kit/code.ts';
 import { CUSTOM_LABELS } from './kit/labels.ts';
@@ -23,28 +25,31 @@ export default meta;
 const BREAKS = { 0: 4, 560: 6 };
 
 const WALL = wallHtml([
-  tile('clock', { size: '3x2', cut: 'br:1x1', tone: 'a', label: 'Clock', content: '<div data-in>14:05</div>' }),
+  tile('clock', { w: 3, h: 2, cut: 'br', tone: 'a', label: 'Clock', content: '<div data-in>14:05</div>' }),
   tile('alarm', {
-    size: '1x1',
+    w: 1,
+    h: 1,
     slot: 'clock',
     tone: 'b',
     label: 'Alarm',
     content: '<button data-in type="button" data-count>+1</button>',
   }),
   tile('mail', {
-    size: '2x1',
+    w: 2,
+    h: 1,
     tone: 'c',
     label: 'Mail',
     content: '<button data-in type="button" data-count>7 messages</button>',
   }),
   tile('music', {
-    size: '2x1',
+    w: 2,
+    h: 1,
     tone: 'd',
     label: 'Music',
     content: '<div data-in data-free><button type="button" data-count>Pause</button></div>',
   }),
-  tile('map', { size: '2x1', tone: 'c', label: 'Map', content: '<div data-in>Map</div>' }),
-  tile('notes', { size: '1x1', tone: 'a', label: 'Notes', content: '<div data-in>3</div>' }),
+  tile('map', { w: 2, h: 1, tone: 'c', label: 'Map', content: '<div data-in>Map</div>' }),
+  tile('notes', { w: 1, h: 1, tone: 'a', label: 'Notes', content: '<div data-in>3</div>' }),
 ]);
 
 interface EditArgs {
@@ -76,7 +81,7 @@ export const Edit: StoryObj<EditArgs> = {
     ),
   },
   render: live<EditArgs>((args) => {
-    const log = eventLog(['tk-order', 'tk-layout']);
+    const log = eventLog(['tk-order', 'tk-save', 'tk-layout']);
     const out = facts({ 'button clicks': 0 });
     let clicks = 0;
     const made = box({
@@ -148,11 +153,11 @@ export const Edit: StoryObj<EditArgs> = {
 
 const FIVE = wallHtml(
   ['a', 'b', 'c', 'd', 'e'].map((id, i) =>
-    tile(id, { size: '2x1', tone: (['a', 'b', 'c', 'd', 'c'] as const)[i]!, label: `Tile ${id.toUpperCase()}` }),
+    tile(id, { w: 2, h: 1, tone: (['a', 'b', 'c', 'd', 'c'] as const)[i]!, label: `Tile ${id.toUpperCase()}` }),
   ),
 );
 
-const FRAMEWORK = `el.addEventListener('tk-order', (event) => {
+const FRAMEWORK = `stage.element.addEventListener('tk-order', (event) => {
   event.preventDefault();
   setOrder(event.detail.order);
 });
@@ -186,7 +191,7 @@ export const Framework: StoryObj<FrameworkArgs> = {
         el.addEventListener('tk-layout', paint);
         el.addEventListener('tk-order', (event) => {
           event.preventDefault();
-          const { order } = (event as CustomEvent<{ order: string[] }>).detail;
+          const { order } = event.detail;
           clearTimeout(timer);
           timer = window.setTimeout(() => {
             const active = document.activeElement;

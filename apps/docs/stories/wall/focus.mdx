@@ -5,18 +5,33 @@ import * as Stories from './focus.stories.ts';
 
 # Expanding a tile
 
-`focus(id)` expands a tile to the whole wall. The other tiles disappear. `focus(null)` or `Escape` returns it to its place.
+`open(id)` expands a tile to the whole wall. The other tiles disappear. `open(null)` or `Escape` returns it to its place.
 
 <Canvas of={Stories.Focus} />
 
 ## Rules
 
-- A second `focus()` call with the same `id` collapses the tile.
-- `focus()` with another `id` switches to the other tile at once.
-- An unknown `id` changes nothing.
-- The current tile is in the `focused` property, which is `null` when nothing is expanded.
+- A second `open()` call with the same `id` changes nothing.
+- `open()` with another `id` switches to the other tile at once.
+- An unknown `id` expands nothing: the wall sends `tk-error` with the code `unknown-tile`.
+- The expanded tile is in the `opened` property, which is `null` when nothing is expanded.
+- When `opened` changes, the wall sends `tk-open` with the field `id`. This also happens after `Escape`, and when the expanded tile is removed.
 - The wall height does not change: the expanded tile takes the current size of the wall.
 - Tiles cannot be dragged while one is expanded.
+
+For a button that expands and collapses a tile, compare with `opened`:
+
+```ts
+button.addEventListener('click', () => stage.open(stage.opened === 'news' ? null : 'news'));
+```
+
+`tk-open` helps to keep the button in step with the wall:
+
+```ts
+el.addEventListener('tk-open', (event) => {
+  button.setAttribute('aria-expanded', String(event.detail.id === 'news'));
+});
+```
 
 ## Where keyboard focus goes
 
@@ -30,7 +45,7 @@ If a button outside the wall expands the tile, move focus yourself:
 
 ```ts
 button.addEventListener('click', () => {
-  stage.focus('news');
+  stage.open('news');
   el.querySelector('[data-tile="news"] button')?.focus();
 });
 ```

@@ -25,16 +25,15 @@ A key is the width from which its value applies. The largest key that does not e
 | 1000                | 12      |
 | 1500                | 16      |
 
-This is the default table, `BREAKS`. Pass your own table as the second argument. `parseBreaks('0:2 700:5')` reads it from text.
+This is the default table, `BREAKS`. Pass your own table as the second argument. For example, `{ 0: 2, 700: 5 }` gives 2 columns, and 5 from 700 px.
 
-When the number of columns changes, `parseSize` may pick another tile size. There is an example on the "Layouts" page.
+When the number of columns changes, a tile may take another size. There is an example on the "Layouts" page.
 
 ## Signatures
 
 ```ts
 const BREAKS: Readonly<Record<number, number>>;
 function columnsFor(width: number, breaks?: Readonly<Record<number, number>>): number;
-function parseBreaks(text: string): Record<number, number>;
 ```
 
 | Parameter | Type                     | Default  | Description                 |

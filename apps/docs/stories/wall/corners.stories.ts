@@ -2,7 +2,9 @@ import type { Joint, WallOptions } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
 import { pickArgTypes } from '../../src/argtypes.ts';
-import { facts, h, lab, live } from '../../src/lab/index.ts';
+import { facts, lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { h } from '../../src/ui/index.ts';
 import { box, tile, wallHtml } from './kit/box.ts';
 import { codeOf, pageCode } from './kit/code.ts';
 import { ready } from './kit/play.ts';
@@ -18,11 +20,11 @@ const meta: Meta = {
 export default meta;
 
 const WALL = wallHtml([
-  tile('a', { size: '3x3', cut: 'br:1x1', tone: 'a' }),
-  tile('b', { size: '1x1', slot: 'a', tone: 'b' }),
-  tile('c', { size: '1x2', tone: 'c' }),
-  tile('d', { size: '1x1', tone: 'd' }),
-  tile('e', { size: '4x1', tone: 'c' }),
+  tile('a', { w: 3, h: 3, cut: 'br', tone: 'a' }),
+  tile('b', { w: 1, h: 1, slot: 'a', tone: 'b' }),
+  tile('c', { w: 1, h: 2, tone: 'c' }),
+  tile('d', { w: 1, h: 1, tone: 'd' }),
+  tile('e', { w: 4, h: 1, tone: 'c' }),
 ]);
 
 type Args = Pick<WallOptions, 'corner' | 'r' | 'gap' | 'joint' | 'ring'>;

@@ -1,7 +1,9 @@
 import { wall } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
-import { button, codeBlock, facts, h, lab, live, slider } from '../../src/lab/index.ts';
+import { facts, lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { button, codeBlock, h, slider } from '../../src/ui/index.ts';
 import { NINE, box, tile, wallHtml } from './kit/box.ts';
 import { codeOf } from './kit/code.ts';
 import { ready, settled } from './kit/play.ts';
@@ -17,11 +19,11 @@ const meta: Meta = {
 export default meta;
 
 const SMALL = wallHtml([
-  tile('a', { size: '2x2', cut: 'br:1x1', tone: 'a' }),
-  tile('b', { size: '1x1', slot: 'a', tone: 'b' }),
-  tile('c', { size: '2x1', tone: 'c' }),
-  tile('d', { size: '1x1', tone: 'd' }),
-  tile('e', { size: '1x1', tone: 'b' }),
+  tile('a', { w: 2, h: 2, cut: 'br', tone: 'a' }),
+  tile('b', { w: 1, h: 1, slot: 'a', tone: 'b' }),
+  tile('c', { w: 2, h: 1, tone: 'c' }),
+  tile('d', { w: 1, h: 1, tone: 'd' }),
+  tile('e', { w: 1, h: 1, tone: 'b' }),
 ]);
 
 const clip = (text: string) =>
@@ -88,7 +90,7 @@ export const Destroy: StoryObj = {
       api.set({ gap: undefined });
     });
     await step('destroy() returns the markup to its original state', async () => {
-      api.edit(true).focus('c');
+      api.edit(true).open('c');
       api.destroy();
       const fresh = document.createElement('div');
       fresh.innerHTML = SMALL;
@@ -156,7 +158,7 @@ export const Tiles: StoryObj = {
   parameters: {
     docs: codeOf(
       () =>
-        'el.insertAdjacentHTML(\'beforeend\', \'<div data-tile="new" data-size="2x1" data-tone="b"><div data-in>new</div></div>\');\nel.querySelector(\'[data-tile="new"]\').remove();',
+        'el.insertAdjacentHTML(\'beforeend\', \'<div data-tile="new" data-w="2" data-tone="b"><div data-in>new</div></div>\');\nel.querySelector(\'[data-tile="new"]\').remove();',
       'ts',
     ),
   },
@@ -166,15 +168,12 @@ export const Tiles: StoryObj = {
       html: SMALL,
       sizes: true,
       options: { cols: 6 },
-      before: (el) =>
-        el.addEventListener('tk-layout', (event) =>
-          out.set({ order: (event as CustomEvent<{ order: string[] }>).detail.order.join(', ') }),
-        ),
+      before: (el) => el.addEventListener('tk-layout', (event) => out.set({ order: event.detail.order.join(', ') })),
     });
     const add = () =>
       made.el.insertAdjacentHTML(
         'beforeend',
-        tile(`n${++added}`, { size: `${1 + (added % 3)}x1`, tone: (['a', 'b', 'c', 'd'] as const)[added % 4]! }),
+        tile(`n${++added}`, { w: 1 + (added % 3), tone: (['a', 'b', 'c', 'd'] as const)[added % 4]! }),
       );
     const remove = () => made.el.querySelector(':scope > [data-tile]:last-of-type')?.remove();
     return {
@@ -197,7 +196,7 @@ export const Tiles: StoryObj = {
   }),
   play: async ({ canvasElement }) => {
     const { el, api } = await ready(canvasElement);
-    el.insertAdjacentHTML('beforeend', tile('x', { size: '3x1', tone: 'b' }));
+    el.insertAdjacentHTML('beforeend', tile('x', { w: 3, h: 1, tone: 'b' }));
     await waitFor(() => expect(api.info()!.items['x']?.w).toBe(3));
     el.querySelector('[data-tile="x"]')!.remove();
     await waitFor(() => expect(api.info()!.items['x']).toBeUndefined());

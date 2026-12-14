@@ -9,6 +9,8 @@ import * as Stories from './lifecycle.stories.ts';
 
 `wall(el, options)` places the tiles at once if the element already has a width. If it has no width yet, for example because the element is hidden, the wall waits and places the tiles when the width appears. Until then `info()` returns `null`.
 
+The first argument is an element or a selector. `wall()` throws an error if the selector finds nothing.
+
 One element has one wall. A second `wall(el, options)` call returns the same wall and applies `options` like `set()`.
 
 Events during creation are sent before `wall()` returns. To get the first `tk-layout`, add the handler before the call. Or read `info()` after it.
@@ -19,7 +21,7 @@ Events during creation are sent before `wall()` returns. To get the first `tk-la
 
 <Canvas of={Stories.Destroy} />
 
-Call `destroy()` when the component leaves the page. After that you can create a new wall on the same element. Do not use the old variable any more: its `edit()`, `focus()` and `load()` do nothing.
+Call `destroy()` when the component leaves the page. After that you can create a new wall on the same element. Do not use the old variable any more: its `edit()`, `open()` and `load()` do nothing.
 
 ## refresh()
 
@@ -27,10 +29,10 @@ The wall notices these changes by itself:
 
 - its own width and the width of its parent;
 - tiles that were added, removed or reordered;
-- `data-*` attributes of the wall and the tiles;
+- `data-*` attributes of the wall and the tiles, for example `data-w`;
 - `data-theme` and `data-mode` on the closest ancestor with `data-theme`.
 
-The browser does not report a change of a CSS variable. Call `refresh()` after one.
+The browser does not report a change of a CSS variable, and the wall does not watch the objects you pass to it. Call `refresh()` after you change a variable, or change the `tiles` object in place instead of passing a new one to `set()`.
 
 <Canvas of={Stories.Refresh} />
 
@@ -40,4 +42,4 @@ The wall looks for the ancestor with `data-theme` on every rebuild, so you can c
 
 <Canvas of={Stories.Tiles} />
 
-A new tile appears in its place and the others move. Two identical `data-tile` values in one wall are an error: the wall sends `tk-error` and uses only the first of them.
+A new tile appears in its place and the others move. Two identical `data-tile` values in one wall are an error: the wall sends `tk-error` with the code `duplicate-id` and uses only the first of them.

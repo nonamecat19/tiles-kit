@@ -9,7 +9,7 @@ import * as Stories from './layouts.stories.ts';
 
 ## Try it
 
-The numbers on a tile and in empty cells are the `x, y` coordinates. The fields in the table use the same notation as the `data-*` attributes in markup.
+The numbers on a tile and in empty cells are the `x, y` coordinates. The table holds the fields of each tile. The plans for `areas` are in the controls.
 
 <Canvas of={Stories.Lab} sourceState="none" />
 
@@ -23,44 +23,46 @@ The numbers on a tile and in empty cells are the `x, y` coordinates. The fields 
 | `flow`    | Next spot after the previous tile                   | Kept                 |
 | `columns` | Spot where the columns are shortest                 | May change on screen |
 | `rows`    | Rows of equal height with no holes across the width | Kept                 |
-| `areas`   | A plan made of letters                              | Has no effect        |
+| `areas`   | A plan made of tile names                           | Has no effect        |
 | `rail`    | Fixed rows, the wall grows to the right             | May change on screen |
 
 After placement, `fill: true` stretches tiles right and then down while there are free cells. A tile with a cut on that side is not stretched.
 
 ## Cuts and guest tiles
 
-`data-cut="br:2x1"` removes a 2 by 1 rectangle from the bottom right corner. A tile with `data-slot="sound"` takes the first free cut of the "sound" tile and gets its size. If there are no cuts, it becomes a regular tile.
+`cut: { br: { w: 2, h: 1 } }` removes a 2 by 1 rectangle from the bottom right corner. A tile with `slot: 'sound'` takes the first free cut of the "sound" tile and gets its size. If there are no cuts, it becomes a regular tile.
 
 A cut cannot take the full width or height of a tile: `pack()` shrinks it. If two cuts overlap, the first one stays.
 
 ## Plans for areas
 
-A plan is written as rows separated by `|`, and variants for different numbers of columns are separated by `;`. The largest variant that does not exceed `cols` applies. An area must be a rectangle, optionally with corners missing. Otherwise `pack()` throws an error. The lab shows it below the wall.
+A plan is an array of rows, and a row is an array of cells. A cell holds the `id` of a tile, or `null` if it stays empty. If a tile has the `area` field, the plan finds it by that name instead of its `id`.
 
-Tiles that have no area end up in `board.missing`.
+`areas` holds plans by the number of columns. The one with the largest number that does not exceed `cols` applies. An area must be a rectangle, optionally with corners missing. Otherwise `pack()` throws an error. The lab shows it below the wall.
 
-## Size notation
+Tiles that are not in the plan end up in `board.missing`.
 
-`parseSize('6x3 4:4x2', cols)` reads a size from left to right. An entry without a number before a colon always applies. The entry `4:4x2` applies when there are 4 columns or fewer. Of those that fit, the entry with the lowest limit is used.
+## Size for a number of columns
+
+`sizeFor(size, cols)` picks the size of a tile. `w` and `h` apply until a limit in `upTo` fits: `upTo: { 4: { w: 4, h: 2 } }` is used when there are 4 columns or fewer. If several limits fit, the lowest one is used.
 
 <Canvas of={Stories.Size} sourceState="none" />
 
 ## Signatures
 
 ```ts
+import { layouts, pack, sizeFor } from '@tile-kit/core/engine';
+
 function pack(items: readonly Item[], cols: number, options?: PackOptions): Board;
-function parseSize(text: string | null | undefined, cols: number): [w: number, h: number];
-function parseCuts(text: string | null | undefined): Cuts;
-function parseAreas(text: string): Record<number, string[]>;
+function sizeFor(size: TileSize | undefined, cols: number): Size;
 ```
 
-| `PackOptions` field | Type                       | Default   | Description                   |
-| ------------------- | -------------------------- | --------- | ----------------------------- |
-| `layout`            | `LayoutName`               | `'dense'` | Layout                        |
-| `fill`              | `boolean`                  | `false`   | Stretch tiles into free cells |
-| `rows`              | `number`                   | `4`       | Rows for `rail`               |
-| `areas`             | `Record<number, string[]>` | none      | Plans for `areas`             |
+| `PackOptions` field | Type         | Default   | Description                   |
+| ------------------- | ------------ | --------- | ----------------------------- |
+| `layout`            | `LayoutName` | `'dense'` | Layout                        |
+| `fill`              | `boolean`    | `false`   | Stretch tiles into free cells |
+| `rows`              | `number`     | `4`       | Rows for `rail`               |
+| `areas`             | `Areas`      | none      | Plans for `areas`             |
 
 | `Board` field  | Type                  | Description                                           |
 | -------------- | --------------------- | ----------------------------------------------------- |

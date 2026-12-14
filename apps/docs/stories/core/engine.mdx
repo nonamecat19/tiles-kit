@@ -5,7 +5,7 @@ import * as Stories from './engine.stories.ts';
 
 # Engine without the DOM
 
-The engine computes everything except the drawing: tile places, outlines, motion, dragging. This wall is drawn on a `canvas`. Any other renderer that accepts an outline string works the same way.
+The engine is a separate entry point, `@tile-kit/core/engine`. It computes everything except the drawing: tile places, outlines, motion, dragging. This wall is drawn on a `canvas`. Any other renderer that accepts an outline string works the same way.
 
 ## Try it
 
@@ -16,9 +16,9 @@ The engine computes everything except the drawing: tile places, outlines, motion
 ## How it fits together
 
 1. `resolveSettings()` completes your settings with the defaults.
-2. `createModel()` holds the user's choices: order, sizes, the expanded tile. The functions `reorder`, `resize` and `toggleFocus` return a new model.
+2. `createModel()` holds the user's choices: order, sizes, the expanded tile. The functions `reorder`, `resize` and `openTile` return a new model.
 3. `plan()` turns the tile specs, the width and the model into targets in pixels.
-4. `retarget()` hands the targets to the springs. Tiles that already existed move from where they are now. Pass `ride` as `true` when only the width changed: tiles keep up with the wall at once, and motion that has already started goes on.
+4. `retarget()` hands the targets to the springs. Tiles that already existed move from where they are now. Pass `ride: true` when only the width changed: tiles keep up with the wall at once, and motion that has already started goes on.
 5. `step()` advances the motion by `dt` and returns `true` while it is running.
 6. `frames()` returns what has to be drawn.
 
@@ -49,35 +49,34 @@ function retarget(
   state: MotionState,
   plan: Plan,
   motion: MotionSettings,
-  jump?: boolean,
-  shift?: number,
-  ride?: boolean,
+  options?: { jump?: boolean; shift?: number; ride?: boolean },
 ): void;
 function step(state: MotionState, dt: number, motion: MotionSettings): boolean;
 function frames(state: MotionState, motion: MotionSettings): FrameSet;
 ```
 
-| `PlanInput` field | Type                       | Description                                |
-| ----------------- | -------------------------- | ------------------------------------------ |
-| `specs`           | `TileSpec[]`               | Tiles: `id`, `size`, `cut`, `slot`, `area` |
-| `width`           | `number`                   | Wall width                                 |
-| `settings`        | `Settings`                 | Complete settings                          |
-| `model`           | `Model`                    | The user's choices                         |
-| `cols`            | `number`                   | Fixed number of columns, optional          |
-| `breaks`          | `Record<number, number>`   | Breakpoints, optional                      |
-| `areas`           | `Record<number, string[]>` | Plans for `areas`, optional                |
+| `PlanInput` field | Type                     | Description                                             |
+| ----------------- | ------------------------ | ------------------------------------------------------- |
+| `specs`           | `TileSpec[]`             | Tiles: `id`, `size`, `sizePlain`, `cut`, `slot`, `area` |
+| `width`           | `number`                 | Wall width                                              |
+| `settings`        | `Settings`               | Complete settings                                       |
+| `model`           | `Model`                  | The user's choices                                      |
+| `cols`            | `number`                 | Fixed number of columns, optional                       |
+| `breaks`          | `Record<number, number>` | Breakpoints, optional                                   |
+| `areas`           | `Areas`                  | Plans for `areas`, optional                             |
 
 `jump: true` puts tiles in place at once. Use it for the first display and for people who have turned animation off.
 
 ## Touch and keyboard
 
-| Function                                 | When to call it                                                                 |
-| ---------------------------------------- | ------------------------------------------------------------------------------- |
-| `hitTile(state, x, y)`                   | To find the tile under a point. Cuts are taken into account                     |
-| `pickUp(state, id, x, y, grip?)`         | A finger or mouse button went down. `grip` turns on resizing                    |
-| `dragTo(state, x, y, now)`               | The pointer moves. Returns a `reorder` or `resize` action to apply to the model |
-| `drop(state, motion)`                    | The pointer was released                                                        |
-| `pressKey(model, plan, id, key, shift?)` | A key was pressed. Returns a model                                              |
+| Function                                 | When to call it                                              |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| `hitTile(state, x, y)`                   | To find the tile under a point. Cuts are taken into account  |
+| `pickUp(state, id, x, y, grip?)`         | A finger or mouse button went down. `grip` turns on resizing |
+| `dragTo(state, x, y, now)`               | The pointer moves. Returns an action or `null`               |
+| `applyDrag(model, plan, action)`         | `dragTo` has returned an action. Returns a model             |
+| `drop(state, motion)`                    | The pointer was released                                     |
+| `pressKey(model, plan, id, key, shift?)` | A key was pressed. Returns a model                           |
 
 ## Code
 
