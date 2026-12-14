@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "files": [
     "dist"
   ],
@@ -11,23 +13,28 @@
     ".": {
       "types": "./dist/types/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/react.css"
     }
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/css.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:dist": "node --test test/dist.test.mjs"
   },
   "dependencies": {
     "@tile-kit/components": "workspace:*",
-    "@tile-kit/core": "workspace:*"
+    "@tile-kit/core": "workspace:*",
+    "@tile-kit/themes": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@tile-kit/themes": "workspace:*",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "playwright-core": "^1.66.1",

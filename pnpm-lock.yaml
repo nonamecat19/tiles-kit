@@ -150,10 +150,10 @@ importers:
       '@tile-kit/core':
         specifier: workspace:*
         version: link:../core
-    devDependencies:
       '@tile-kit/themes':
         specifier: workspace:*
         version: link:../themes
+    devDependencies:
       '@types/react':
         specifier: ^19.3.4
         version: 19.3.4

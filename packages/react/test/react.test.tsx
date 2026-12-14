@@ -1,40 +1,20 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import type { Browser, Page } from 'playwright-core';
-import { fileURLToPath } from 'node:url';
-import { renderToString } from 'react-dom/server';
-import { build } from 'vite';
-import { BROWSERS, launch, styles } from '../../components/test/browser.helpers';
+import type { Browser } from 'playwright-core';
+import { BROWSERS, launch } from '../../components/test/browser.helpers';
 import { App } from './app';
+import { bundle, load, press, render } from './harness';
+import type { Markup, Opened } from './harness';
 
-const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 let script = '';
-let html = '';
+let markup: Markup;
 
 beforeAll(async () => {
-  html = renderToString(<App />);
-  const out = await build({
-    configFile: false,
-    logLevel: 'silent',
-    mode: 'development',
-    define: { 'process.env.NODE_ENV': '"development"' },
-    resolve: {
-      alias: [
-        { find: /^@tile-kit\/core$/, replacement: path('../../core/src/index.ts') },
-        { find: /^@tile-kit\/core\/pure$/, replacement: path('../../core/src/pure.ts') },
-        { find: /^@tile-kit\/components$/, replacement: path('../../components/src/index.ts') },
-      ],
-    },
-    build: {
-      write: false,
-      minify: false,
-      target: 'es2022',
-      lib: { entry: path('./client.tsx'), name: 'Client', formats: ['iife'], fileName: () => 'client.js' },
-    },
-  });
-  script = ((Array.isArray(out) ? out[0] : out) as { output: { code: string }[] }).output[0]!.code;
+  markup = render(<App />);
+  script = await bundle('./app.client.tsx');
 }, 60000);
 
 test('the server sends readable markup', () => {
+  const html = markup.body;
   expect(html).toContain('data-tile="clock"');
   expect(html).toContain('Name this wall');
   expect(html).toMatch(/<label for="([^"]+)">Name<\/label><input[^>]*id="\1"/);
@@ -49,19 +29,11 @@ describe.each(BROWSERS)('react in %s', (name) => {
   }, 60000);
   afterAll(() => browser.close());
 
-  const open = async (): Promise<{ page: Page; problems: string[]; log: () => Promise<string[]> }> => {
-    const page = await browser.newPage({ viewport: { width: 900, height: 900 }, reducedMotion: 'reduce' });
-    const problems: string[] = [];
-    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
-    page.on('pageerror', (e) => problems.push(String(e)));
-    await page.setContent(
-      `<!doctype html><html lang="en"><title>t</title><style>${styles()}</style><div id="app">${html}</div></html>`,
-    );
-    await page.addScriptTag({ content: script });
-    await page.waitForSelector('[data-wall][data-ready]');
-    return { page, problems, log: () => page.evaluate('window.log ?? []') };
+  const open = async (): Promise<Opened> => {
+    const opened = await load(browser, script, markup);
+    await opened.page.waitForSelector('[data-wall][data-ready]');
+    return opened;
   };
-  const press = (page: Page, text: string) => page.getByRole('button', { name: text, exact: true }).click();
 
   test('hydrates twice-run effects without warnings and leaves nothing behind', async () => {
     const { page, problems } = await open();

@@ -1,4 +1,5 @@
 import { StrictMode, useEffect, useState } from 'react';
+import { masonry } from '@tile-kit/themes';
 import {
   Bars,
   Button,
@@ -26,9 +27,16 @@ import {
   Wall,
   useNotifications,
 } from '../src/index';
+import type { Sizes } from '../src/index';
 
 const log = (text: string) => ((globalThis as { log?: string[] }).log ??= []).push(text);
-const SIZES: Record<string, string> = { clock: '2x2', mail: '2x1', map: '1x1', notes: '1x1', extra: '1x1' };
+const SIZES: Sizes = {
+  clock: { w: 2, h: 2 },
+  mail: { w: 2, h: 1 },
+  map: { w: 1, h: 1 },
+  notes: { w: 1, h: 1 },
+  extra: { w: 1, h: 1 },
+};
 
 function Walls() {
   const [order, setOrder] = useState(['clock', 'mail', 'map', 'notes']);
@@ -37,18 +45,20 @@ function Walls() {
   return (
     <section id="walls">
       <Wall
-        options={{ cols: 4, gap }}
+        cols={4}
+        gap={gap}
         editing={opened === null}
         opened={opened}
-        onOrder={setOrder}
-        onOpened={setOpened}
+        onOpenedChange={setOpened}
+        order={order}
+        onOrderChange={setOrder}
         style={{ width: 600 }}
       >
-        {order.map((id) => (
-          <Tile key={id} id={id} size={SIZES[id]} tone="c">
+        {(id) => (
+          <Tile id={id} size={SIZES[id]} tone="c">
             {id}
           </Tile>
-        ))}
+        )}
       </Wall>
       <output id="order">{order.join()}</output>
       <output id="opened">{String(opened)}</output>
@@ -135,7 +145,7 @@ function Dialogs() {
             setOpen(false);
           }}
           onSubmit={(event) => {
-            const data = new FormData(event.target as HTMLFormElement);
+            const data = new FormData(event.target);
             if (data.get('wall') === 'bad') event.preventDefault();
           }}
           actions={
@@ -190,7 +200,7 @@ function Data() {
         label="Settings"
         items={items.map((id) => ({ id, label: id, content: `${id} content` }))}
         selected={tab}
-        onChange={(id) => {
+        onSelectedChange={(id) => {
           log(`tab ${id}`);
           if (id !== 'share') setTab(id);
         }}
@@ -237,7 +247,7 @@ function Data() {
 
 export const App = () => (
   <StrictMode>
-    <Theme name="masonry" style={{ minHeight: 800, padding: 20 }}>
+    <Theme theme={masonry} style={{ minHeight: 800, padding: 20 }}>
       <Notifications>
         <Walls />
         <Form />

@@ -7,7 +7,7 @@
     "types": ["node"],
     "paths": {
       "@tile-kit/core": ["../core/src/index.ts"],
-      "@tile-kit/core/pure": ["../core/src/pure.ts"],
+      "@tile-kit/core/engine": ["../core/src/engine.ts"],
       "@tile-kit/components": ["../components/src/index.ts"],
       "@tile-kit/themes": ["../themes/src/index.ts"]
     }
