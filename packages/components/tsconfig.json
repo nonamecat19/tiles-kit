@@ -5,7 +5,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "paths": {
-      "@tile-kit/core/pure": ["../core/src/pure.ts"],
+      "@tile-kit/core/engine": ["../core/src/engine.ts"],
       "@tile-kit/themes": ["../themes/src/index.ts"]
     }
   },

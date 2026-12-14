@@ -119,6 +119,29 @@ describe.each(BROWSERS)('tooltip in %s', (name) => {
     await page.close();
   });
 
+  test.concurrent('options change on a live element, the trigger does not', async () => {
+    const page = await open(browser, `<button id="b1">+</button><button id="b2">-</button><span id="t1">Tip</span>`);
+    await page.evaluate(`window.tip = UI.tooltip('#t1', { trigger: b1 })`);
+    const refs = `[b1.getAttribute('aria-describedby'), b1.getAttribute('aria-labelledby')]`;
+    expect(await page.evaluate(refs)).toEqual(['t1', null]);
+    await page.evaluate(`tip.set({ label: true, delay: 0 })`);
+    expect(await page.evaluate(refs)).toEqual([null, 't1']);
+    await page.locator('#b1').hover();
+    await page.waitForFunction(`tip.isOpen`);
+    expect(
+      await page.evaluate(
+        `(() => { try { tip.set({ trigger: b2 }); } catch (e) { return [e.message, UI.tooltip(t1, { trigger: b1 }) === tip, tip.isOpen]; } })()`,
+      ),
+    ).toEqual([
+      'tile-kit: tooltip() on <span id="t1">: the trigger is fixed; destroy the tooltip and make a new one',
+      true,
+      true,
+    ]);
+    await page.evaluate(`tip.set({ label: undefined })`);
+    expect(await page.evaluate(refs)).toEqual(['t1', null]);
+    await page.close();
+  });
+
   test.concurrent('touch does not show it', async () => {
     const page = await open(browser, HTML);
     await start(page);

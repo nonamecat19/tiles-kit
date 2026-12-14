@@ -35,9 +35,7 @@ describe.each(BROWSERS)('field in %s', (name) => {
     await page.keyboard.type('x');
     expect(await page.evaluate(state)).toEqual([null, false, 'none', 'hint']);
     await page.evaluate(`f.destroy()`);
-    expect(
-      await page.evaluate(`document.getElementById('mail').innerHTML.replace(/ id="tk-field[^"]*"/g, '') === before`),
-    ).toBe(true);
+    expect(await page.evaluate(`document.getElementById('mail').innerHTML === before`)).toBe(true);
     await page.close();
   });
 
@@ -49,6 +47,30 @@ describe.each(BROWSERS)('field in %s', (name) => {
     expect(((await page.evaluate(state)) as unknown[])[0]).toBe('true');
     await page.evaluate(`document.getElementById('f').reset()`);
     expect(((await page.evaluate(state)) as unknown[])[0]).toBe(null);
+    await page.close();
+  });
+
+  test.concurrent('a description by the author and by a tooltip survive', async () => {
+    const page = await open(
+      browser,
+      `<p id="note">Note</p><div data-tk="field" id="own"><label>Name</label><input data-tk="input" required aria-describedby=" note "><p data-part="hint" id="h">Hint</p></div><span id="tip" data-tk="tooltip">Tip</span>`,
+    );
+    await page.evaluate(
+      `window.i = document.querySelector('input'); window.before = i.outerHTML; window.f = UI.field('#own'); window.e = document.querySelector('[data-part=error]').id; window.refs = () => i.getAttribute('aria-describedby').split(e).join('error')`,
+    );
+    expect(await page.evaluate('refs()')).toBe('note h');
+    await page.evaluate(`window.tip = UI.tooltip('#tip', { trigger: i }); f.check()`);
+    expect(await page.evaluate('refs()')).toBe('note h tip error');
+    await page.evaluate(`void (i.value = 'Ann'); f.check()`);
+    expect(await page.evaluate('refs()')).toBe('note h tip');
+    await page.evaluate(`f.destroy()`);
+    expect(await page.evaluate('refs()')).toBe('note tip');
+    await page.evaluate(`tip.destroy()`);
+    expect(await page.evaluate(`i.getAttribute('aria-describedby')`)).toBe('note');
+    await page.evaluate(
+      `i.outerHTML = before; i = document.querySelector('input'); f = UI.field('#own'); f.setError('Taken'); f.destroy()`,
+    );
+    expect(await page.evaluate(`[i.outerHTML === before, i.validity.customError]`)).toEqual([true, false]);
     await page.close();
   });
 

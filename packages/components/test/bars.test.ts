@@ -64,7 +64,7 @@ describe.each(BROWSERS)('bars in %s', (name) => {
     await page.evaluate(`window.chart = UI.bars(f, { max: 10 })`);
     await still(page);
     const seen = (await page.evaluate(
-      `(async () => { chart.update({ data: [{ label: 'Mon', value: 10 }, { label: 'Tue', value: 2 }] }); const all = []; for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); all.push(+document.querySelector('[data-part=bar]').style.getPropertyValue('--tk-to')); } return all; })()`,
+      `(async () => { chart.set({ data: [{ label: 'Mon', value: 10 }, { label: 'Tue', value: 2 }] }); const all = []; for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); all.push(+document.querySelector('[data-part=bar]').style.getPropertyValue('--tk-to')); } return all; })()`,
     )) as number[];
     expect(seen.some((v) => v > 0.55 && v < 0.95)).toBe(true);
     await page.close();
@@ -90,10 +90,28 @@ describe.each(BROWSERS)('bars in %s', (name) => {
     expect(await page.evaluate(here)).toEqual(['May: 2,000', '2,000', '1']);
     await page.keyboard.press('Escape');
     expect(await page.evaluate(here)).toEqual(['May: 2,000', '2,000', '0']);
-    await page.evaluate(`chart.update({ data: [{ label: 'Jan', value: 1 }] })`);
+    await page.evaluate(`chart.set({ data: [{ label: 'Jan', value: 1 }] })`);
     expect(((await page.evaluate(here)) as string[])[0]).toBe('Jan: 1');
     await page.keyboard.press('Tab');
     expect(await page.evaluate(`document.activeElement.textContent`)).toBe('After');
+    await page.close();
+  });
+
+  test.concurrent('options merge and go back to the markup, extra fields of the data stay', async () => {
+    const page = await open(browser, STATIC, { reducedMotion: 'reduce' });
+    const look = `[JSON.stringify(chart.data), f.getAttribute('data-look'), document.querySelector('[data-part=bar]').getAttribute('aria-label')]`;
+    await page.evaluate(
+      `window.chart = UI.bars(f, { data: [{ label: 'Jan', value: 1, date: 'x' }], look: 'rows', format: (v) => v + ' km' })`,
+    );
+    expect(await page.evaluate(look)).toEqual(['[{"label":"Jan","value":1,"date":"x"}]', 'rows', 'Jan: 1 km']);
+    await page.evaluate(`window.data = chart.data; chart.set({ look: undefined })`);
+    expect(await page.evaluate(`[chart.data === data, f.hasAttribute('data-look')]`)).toEqual([true, false]);
+    await page.evaluate(`chart.set({ data: undefined, format: undefined })`);
+    expect(await page.evaluate(look)).toEqual([
+      '[{"label":"Mon","value":5},{"label":"Tue","value":10}]',
+      null,
+      'Mon: 5',
+    ]);
     await page.close();
   });
 

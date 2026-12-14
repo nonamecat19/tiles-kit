@@ -1,26 +1,33 @@
-export { dialog } from './dialog';
-export type { Dialog, DialogOptions } from './dialog';
-export { field } from './field';
-export type { Field, FieldControl, FieldOptions } from './field';
-export { textarea } from './textarea';
-export type { Textarea, TextareaOptions } from './textarea';
-export { slider } from './slider';
-export type { Slider, SliderOptions } from './slider';
-export { tabs } from './tabs';
-export type { Tabs, TabsChange, TabsOptions } from './tabs';
-export { tooltip } from './tooltip';
-export type { Tooltip, TooltipOptions } from './tooltip';
-export { notifications } from './notification';
+export { dialog } from './overlays/dialog/dialog';
+export type { Dialog, DialogOptions } from './overlays/dialog/dialog';
+export { field } from './controls/field';
+export type { Field, FieldControl, FieldOptions } from './controls/field';
+export { textarea } from './controls/textarea';
+export type { Textarea, TextareaOptions } from './controls/textarea';
+export { slider, sliderView } from './controls/slider';
+export type { Slider, SliderOptions, SliderViewInput } from './controls/slider';
+export { tabs } from './data/tabs';
+export type { Tabs, TabsChange, TabsEvents, TabsOptions } from './data/tabs';
+export { tooltip } from './overlays/tooltip';
+export type { Tooltip, TooltipOptions } from './overlays/tooltip';
+export { notifications } from './overlays/notifications';
 export type {
   NotificationAction,
+  NotificationCloseReason,
   NotificationHandle,
   NotificationKind,
   NotificationMessage,
   NotificationPlace,
   Notifications,
   NotificationsOptions,
-} from './notification';
-export { progress } from './progress';
-export type { Progress, ProgressOptions } from './progress';
-export { bars } from './bars';
-export type { Bars, BarsFormat, BarsItem, BarsOptions } from './bars';
+} from './overlays/notifications';
+export { progress, progressView } from './data/progress';
+export type { Progress, ProgressOptions, ProgressView } from './data/progress';
+export { bars } from './data/bars';
+export type { Bars, BarsFormat, BarsItem, BarsOptions } from './data/bars';
+export { mount } from './mount';
+export type { Mounted, MountOption, MountOptions } from './mount';
+export { TONES } from './shared/vocabulary';
+export type { Scale, Tone } from './shared/vocabulary';
+export type { NumberFormat } from './shared/numbers';
+export type { Widget } from './shared/widget';

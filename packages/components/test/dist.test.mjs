@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { build } from 'vite';
+
+const dist = new URL('../dist/', import.meta.url);
+const NAMES = [
+  'TONES',
+  'bars',
+  'dialog',
+  'field',
+  'mount',
+  'notifications',
+  'progress',
+  'progressView',
+  'slider',
+  'sliderView',
+  'tabs',
+  'textarea',
+  'tooltip',
+];
+
+test('the ESM entry imports without window and has the listed names', async () => {
+  assert.equal(typeof globalThis.window, 'undefined');
+  const all = await import('@tile-kit/components');
+  assert.deepEqual(Object.keys(all).sort(), NAMES);
+  assert.equal(all.sliderView({ value: 50 }).share, 0.5);
+  assert.deepEqual(
+    readdirSync(dist).filter((name) => name.endsWith('.js')),
+    ['index.js', 'tile-kit-components.iife.js'],
+  );
+});
+
+test('the IIFE exposes the same names', () => {
+  const context = {};
+  const code = readFileSync(new URL('tile-kit-components.iife.js', dist), 'utf8');
+  vm.runInNewContext(`${code};this.K = TileKitComponents`, context);
+  assert.deepEqual(Object.keys(context.K).sort(), NAMES);
+});
+
+test('types are emitted', () => {
+  const types = readdirSync(new URL('types/', dist), { recursive: true });
+  assert.ok(types.includes('index.d.ts') && types.includes('mount.d.ts'));
+});
+
+test('a bundle with only slider holds no other widget', async () => {
+  const entry = fileURLToPath(new URL('entry.js', dist));
+  const bundle = async (code) => {
+    const out = await build({
+      configFile: false,
+      logLevel: 'silent',
+      resolve: {
+        alias: [{ find: /^@tile-kit\/components$/, replacement: fileURLToPath(new URL('index.js', dist)) }],
+      },
+      plugins: [
+        { name: 'entry', resolveId: (id) => (id === entry ? id : null), load: (id) => (id === entry ? code : null) },
+      ],
+      build: {
+        write: false,
+        lib: { entry, formats: ['es'], fileName: () => 'out.js' },
+        rolldownOptions: { external: [/^@tile-kit\/core/] },
+      },
+    });
+    return (Array.isArray(out) ? out[0] : out).output[0].code;
+  };
+  const one = await bundle(`export { slider } from '@tile-kit/components';`);
+  const two = await bundle(`export { notifications, bars } from '@tile-kit/components';`);
+  assert.match(one, /--_v/);
+  assert.doesNotMatch(one, /name: ?["'`](tabs|dialog|tooltip|progress|field|textarea)["'`]/);
+  for (const mark of [/bottom-end/, /--tk-zero/]) {
+    assert.doesNotMatch(one, mark);
+    assert.match(two, mark);
+  }
+});

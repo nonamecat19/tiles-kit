@@ -56,6 +56,42 @@ describe.each(BROWSERS)('textarea in %s', (name) => {
     await page.close();
   });
 
+  test.concurrent('a server error and the limit do not clear each other or a reason set by the page', async () => {
+    const page = await open(browser, HTML);
+    await page.evaluate(`window.f = UI.field('#note')`);
+    await start(page);
+    const look = () => page.evaluate(`[area.validity.valid, area.validationMessage]`);
+    await page.evaluate(`f.setError('Already used')`);
+    expect(await look()).toEqual([false, 'Already used']);
+    await page.getByLabel('Note').fill('Far too long');
+    expect(await look()).toEqual([false, '2 characters too many']);
+    await page.evaluate(`f.setError('Already used')`);
+    expect(await look()).toEqual([false, 'Already used']);
+    await page.evaluate(`f.setError(null)`);
+    expect(await look()).toEqual([false, '2 characters too many']);
+    await page.getByLabel('Note').fill('Short');
+    expect(await look()).toEqual([true, '']);
+    await page.evaluate(`area.setCustomValidity('Mine')`);
+    await page.getByLabel('Note').fill('Other');
+    expect(await look()).toEqual([false, 'Mine']);
+    await page.close();
+  });
+
+  test.concurrent('options change and refresh reads the text again', async () => {
+    const page = await open(browser, HTML);
+    await start(page);
+    await page.evaluate(`t.set({ max: 1 })`);
+    expect(await count(page)).toBe('1 character too many');
+    await page.evaluate(`t.set({ text: (used, max) => used + '/' + max })`);
+    expect(await count(page)).toBe('2/1');
+    await page.evaluate(`t.set({ max: undefined, text: undefined })`);
+    expect(await count(page)).toBe('2 characters');
+    expect(await page.evaluate(`area.validity.valid`)).toBe(true);
+    await page.evaluate(`area.value = 'Hello'; t.refresh() === t`);
+    expect(await count(page)).toBe('5 characters');
+    await page.close();
+  });
+
   test.concurrent('grows with the text up to the limit and shrinks back', async () => {
     const page = await open(browser, HTML);
     await start(page, '{}');

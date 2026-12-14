@@ -107,7 +107,55 @@ describe.each(BROWSERS)('dialog in %s', (name) => {
       await page.evaluate(`(() => { const p = d.firstElementChild; return p.scrollHeight > p.clientHeight; })()`),
     ).toBe(true);
     await page.evaluate(`api.destroy()`);
-    expect(await page.evaluate(`d.outerHTML.replace(/ id="tk-dialog-\\d+"/, '') === before`)).toBe(true);
+    expect(await page.evaluate(`d.outerHTML === before`)).toBe(true);
+    await page.close();
+  });
+
+  test.concurrent('a dismissal never repeats an earlier answer', async () => {
+    const page = await open(browser, HTML, { reducedMotion: 'reduce' });
+    await start(page);
+    await page.locator('#go').click();
+    await page.getByText('Delete', { exact: true }).click();
+    await page.waitForFunction(`answers.length === 1`);
+    await page.locator('#go').click();
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(`answers.length === 2`);
+    expect(await page.evaluate(`answers`)).toEqual(['yes', '']);
+    await page.close();
+  });
+
+  test.concurrent('ask() gives the answer, nothing after a dismissal, and nothing after destroy', async () => {
+    const page = await open(browser, HTML);
+    await start(page);
+    await page.evaluate(`window.said = []; window.ask = () => void api.ask(go).then((v) => said.push(v)); ask()`);
+    await still(page);
+    await page.getByText('Delete', { exact: true }).click();
+    await page.waitForFunction(`said.length === 1`);
+    expect(await page.evaluate(`[said[0], document.activeElement.id]`)).toEqual(['yes', 'go']);
+    await page.evaluate(`ask(); ask()`);
+    await still(page);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(`said.length === 3`);
+    await page.evaluate(`ask(); void api.close('late'); ask()`);
+    await still(page);
+    expect(await page.evaluate(`[said.length, d.open]`)).toEqual([3, true]);
+    await page.evaluate(`d.close('native'); ask()`);
+    await page.waitForFunction(`said.length === 5`);
+    await page.evaluate(`api.destroy(); ask()`);
+    await page.waitForFunction(`said.length === 7`);
+    expect(await page.evaluate(`said`)).toEqual(['yes', '', '', 'native', 'native', '', '']);
+    await page.close();
+  });
+
+  test.concurrent('dismiss can change while it is open', async () => {
+    const page = await open(browser, HTML, { reducedMotion: 'reduce' });
+    await start(page);
+    await page.evaluate(`api.open(); api.set({ dismiss: false })`);
+    await page.mouse.click(5, 780);
+    expect(await page.evaluate('api.isOpen')).toBe(true);
+    await page.evaluate(`api.set({ dismiss: undefined })`);
+    await page.mouse.click(5, 780);
+    expect(await page.evaluate('api.isOpen')).toBe(false);
     await page.close();
   });
 

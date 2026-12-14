@@ -1,5 +1,6 @@
-import { advance, lead, spring } from '@tile-kit/core/pure';
-import type { Spring } from '@tile-kit/core/pure';
+import { advance, lead, spring } from '@tile-kit/core/engine';
+import type { Spring } from '@tile-kit/core/engine';
+import type { Motion } from '../../shared/motion';
 
 export interface Shape {
   left: number;
@@ -9,28 +10,8 @@ export interface Shape {
   radius: number;
 }
 
-export interface Motion {
-  stiff: number;
-  damp: number;
-  stretch: number;
-  quant: number;
-}
-
 const FRAME = 1 / 60;
 const LIMIT = 90;
-
-export function readMotion(css: CSSStyleDeclaration): Motion {
-  const read = (name: string, fallback: number) => {
-    const n = parseFloat(css.getPropertyValue(`--tk-${name}`));
-    return Number.isFinite(n) ? n : fallback;
-  };
-  return {
-    stiff: read('stiff', 180),
-    damp: read('damp', 0.82),
-    stretch: read('stretch', 0.6),
-    quant: read('quant', 0),
-  };
-}
 
 export function grow(from: Shape, to: Shape, motion: Motion): Shape[] {
   const keys = ['left', 'top', 'right', 'bottom', 'radius'] as const;
@@ -50,7 +31,7 @@ export function grow(from: Shape, to: Shape, motion: Motion): Shape[] {
   return frames;
 }
 
-export function progress(shape: Shape, from: Shape, to: Shape): number {
+export function flightProgress(shape: Shape, from: Shape, to: Shape): number {
   let along = 0;
   let whole = 0;
   for (const key of ['left', 'top', 'right', 'bottom'] as const) {

@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
   return {
     resolve: {
       alias: [
-        { find: /^@tile-kit\/core\/pure$/, replacement: source('core/src/pure.ts') },
+        { find: /^@tile-kit\/core\/engine$/, replacement: source('core/src/engine.ts') },
         { find: /^@tile-kit\/themes$/, replacement: source('themes/src/index.ts') },
       ].filter(() => iife || mode === 'test'),
     },

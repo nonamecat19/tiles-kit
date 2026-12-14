@@ -88,11 +88,14 @@ describe.each(BROWSERS)('tabs in %s', (name) => {
 
   test.concurrent('the event can stop the change, select() is silent', async () => {
     const page = await open(browser, HTML);
-    await start(page, `{onChange: (id) => seen.push('on ' + id)}`);
+    await start(page, `{onChange: ({ id, from }) => seen.push('on ' + from + '>' + id)}`);
     await page.locator('a', { hasText: 'Color' }).click();
     await page.evaluate(`t.addEventListener('tk-change', (e) => e.preventDefault())`);
     await page.locator('a', { hasText: 'Share' }).click();
-    expect(await page.evaluate('[api.selected, seen]')).toEqual(['color', ['size>color', 'on color', 'color>share']]);
+    expect(await page.evaluate('[api.selected, seen]')).toEqual([
+      'color',
+      ['size>color', 'on size>color', 'color>share'],
+    ]);
     await page.evaluate(`api.select('share')`);
     expect(await page.evaluate('[api.selected, seen.length]')).toEqual(['share', 3]);
     await page.close();
@@ -152,6 +155,44 @@ describe.each(BROWSERS)('tabs in %s', (name) => {
     );
     await page.waitForFunction(`t.isConnected && t.querySelector('[data-part=marker]').offsetWidth > 20`);
     await settled(page);
+    await page.close();
+  });
+
+  test.concurrent('a fault is named, options change on a live element, a wrong id throws', async () => {
+    const page = await open(browser, HTML);
+    const fails = (html: string) =>
+      page.evaluate(
+        `(() => { const box = document.createElement('div'); box.innerHTML = ${JSON.stringify(html)}; const before = box.innerHTML; try { UI.tabs(box.firstChild); return 'made'; } catch (e) { return [e.message, box.innerHTML === before]; } })()`,
+      );
+    expect(await fails(`<div id="settings"></div>`)).toEqual([
+      'tile-kit: tabs() on <div id="settings">: needs a child with data-part="list"',
+      true,
+    ]);
+    expect(await fails(`<div data-tk="tabs"><div data-part="list"></div></div>`)).toEqual([
+      'tile-kit: tabs() on <div data-tk="tabs">: the list has no element with data-part="tab"',
+      true,
+    ]);
+    expect(
+      await fails(`<div id="settings"><nav data-part="list"><a data-part="tab" href="#share">Share</a></nav></div>`),
+    ).toEqual([
+      'tile-kit: tabs() on <div id="settings">: tab "Share" points to "share", but there is no panel with that id',
+      true,
+    ]);
+    expect(
+      await fails(`<div id="settings"><div data-part="list"><button data-part="tab">One</button></div></div>`),
+    ).toEqual(['tile-kit: tabs() on <div id="settings">: tab "One" has no panel', true]);
+    await start(page);
+    expect(await page.evaluate(`(() => { try { api.select('nope'); } catch (e) { return e.message; } })()`)).toBe(
+      'tile-kit: tabs() on <div id="t">: there is no panel with the id "nope"',
+    );
+    await page.evaluate(`UI.tabs(t, { manual: true })`);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    expect(await page.evaluate('api.selected')).toBe('size');
+    await page.evaluate(`api.set({ manual: undefined })`);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    expect(await page.evaluate('api.selected')).toBe('color');
     await page.close();
   });
 

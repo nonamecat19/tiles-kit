@@ -1,34 +1,28 @@
-import { calm, glide } from './glide';
-import type { Glide } from './glide';
+import { ledger } from '../shared/ledger';
+import { calm, glide } from '../shared/motion';
+import type { Glide } from '../shared/motion';
+import type { Tone } from '../shared/vocabulary';
+import { fault, nextId, resolveTarget } from '../shared/widget';
+import type { Widget } from '../shared/widget';
 
 export type NotificationKind = 'info' | 'done' | 'warning' | 'error';
 export type NotificationPlace = 'top' | 'top-start' | 'top-end' | 'bottom' | 'bottom-start' | 'bottom-end';
+export type NotificationCloseReason = 'action' | 'close' | 'timeout' | 'clear' | 'destroy';
 
 export interface NotificationAction {
   text: string;
-  onClick?: (event: MouseEvent) => void;
+  onClick?: ((event: MouseEvent) => void) | undefined;
 }
 
 export interface NotificationMessage {
   title: string;
-  text?: string;
-  kind?: NotificationKind;
-  tone?: 'a' | 'b' | 'c' | 'd';
-  actions?: NotificationAction[];
-  duration?: number;
-  urgent?: boolean;
-  onClose?: () => void;
-}
-
-export interface NotificationsOptions {
-  root?: HTMLElement;
-  place?: NotificationPlace;
-  max?: number;
-  duration?: number;
-  tone?: 'a' | 'b' | 'c' | 'd';
-  label?: string;
-  closeLabel?: string;
-  words?: Partial<Record<NotificationKind, string>>;
+  text?: string | undefined;
+  kind?: NotificationKind | undefined;
+  tone?: Tone | undefined;
+  actions?: readonly NotificationAction[] | undefined;
+  duration?: number | undefined;
+  urgent?: boolean | undefined;
+  onClose?: ((reason: NotificationCloseReason) => void) | undefined;
 }
 
 export interface NotificationHandle {
@@ -36,12 +30,21 @@ export interface NotificationHandle {
   update(message: Partial<NotificationMessage>): void;
 }
 
-export interface Notifications {
-  readonly element: HTMLElement;
+export interface NotificationsOptions {
+  root?: HTMLElement | string | undefined;
+  place?: NotificationPlace | undefined;
+  max?: number | undefined;
+  duration?: number | undefined;
+  tone?: Tone | undefined;
+  label?: string | undefined;
+  closeLabel?: string | undefined;
+  words?: Partial<Record<NotificationKind, string>> | undefined;
+}
+
+export interface Notifications extends Widget<HTMLElement, NotificationsOptions> {
   show(message: NotificationMessage): NotificationHandle;
   focus(): void;
   clear(): void;
-  destroy(): void;
 }
 
 interface Item {
@@ -67,19 +70,23 @@ const WORDS: Record<NotificationKind, string> = {
 };
 const TICK = 100;
 const regions = new WeakMap<HTMLElement, Map<NotificationPlace, Notifications>>();
-let count = 0;
+
+const findRoot = (root: HTMLElement | string) => resolveTarget('notifications', root) as HTMLElement;
 
 export function notifications(options: NotificationsOptions = {}): Notifications {
-  const root = options.root ?? document.querySelector<HTMLElement>('[data-theme]') ?? document.body;
+  const root =
+    options.root !== undefined
+      ? findRoot(options.root)
+      : (document.querySelector<HTMLElement>('[data-theme]') ?? document.body);
   const place = options.place ?? 'bottom-end';
   const same = regions.get(root)?.get(place);
-  if (same) return same;
+  if (same) return same.set(options);
 
   const doc = root.ownerDocument;
-  const { max = 3, tone = 'c', label = 'Notifications', closeLabel = 'Close' } = options;
-  const words = { ...WORDS, ...options.words };
+  let all: NotificationsOptions = { ...options };
   const off = new AbortController();
   const signal = off.signal;
+  const { undo, restore } = ledger();
   const edge = place.startsWith('top') ? -1 : 1;
   const shown: Item[] = [];
   const queue: Item[] = [];
@@ -87,6 +94,8 @@ export function notifications(options: NotificationsOptions = {}): Notifications
   let clock = 0;
   let last = 0;
 
+  const word = (kind: NotificationKind) => all.words?.[kind] ?? WORDS[kind];
+  const caption = () => region.setAttribute('aria-label', all.label ?? 'Notifications');
   const make = (tag: string, part?: string, text?: string) => {
     const node = doc.createElement(tag);
     if (part) node.setAttribute('data-part', part);
@@ -107,7 +116,7 @@ export function notifications(options: NotificationsOptions = {}): Notifications
   region.setAttribute('data-tk', 'notifications');
   region.setAttribute('data-place', place);
   region.setAttribute('role', 'region');
-  region.setAttribute('aria-label', label);
+  caption();
   region.setAttribute('popover', 'manual');
   const live = (role: 'status' | 'alert') => {
     const node = make('div', 'live');
@@ -144,18 +153,14 @@ export function notifications(options: NotificationsOptions = {}): Notifications
   const modals = new MutationObserver(settle);
 
   const say = ({ kind, title, text, urgent }: NotificationMessage) => {
-    const line = make(
-      'p',
-      undefined,
-      [kind && `${words[kind]}: `, title, text && `. ${text}`].filter(Boolean).join(''),
-    );
+    const line = make('p', undefined, [kind && `${word(kind)}: `, title, text && `. ${text}`].filter(Boolean).join(''));
     setTimeout(() => {
       (urgent ? loud : polite).append(line);
       setTimeout(() => line.remove(), 3000);
     }, 100);
   };
 
-  const time = ({ actions, duration = options.duration, title, text = '' }: NotificationMessage) => {
+  const time = ({ actions, duration = all.duration, title, text = '' }: NotificationMessage) => {
     if (actions?.length || duration === 0) return Infinity;
     return duration ?? Math.max(8000, 3000 + 90 * (title.length + text.length));
   };
@@ -170,7 +175,7 @@ export function notifications(options: NotificationsOptions = {}): Notifications
     if (held()) return;
     for (const item of [...shown]) {
       item.left -= passed;
-      if (item.left <= 0) remove(item);
+      if (item.left <= 0) remove(item, 'timeout');
     }
   };
   const wind = () => {
@@ -199,12 +204,12 @@ export function notifications(options: NotificationsOptions = {}): Notifications
   const fill = (item: Item) => {
     const { el, message } = item;
     const { kind, title, text, actions = [] } = message;
-    const id = `tk-notification-${++count}`;
+    const id = nextId('notification');
     const had = el.contains(doc.activeElement);
     const content = make('div', 'content');
     const heading = make('p', 'title');
     heading.id = `${id}-title`;
-    if (kind) heading.append(make('span', 'word', `${words[kind]}: `));
+    if (kind) heading.append(make('span', 'word', `${word(kind)}: `));
     heading.append(title);
     content.append(heading);
     if (text) {
@@ -223,7 +228,7 @@ export function notifications(options: NotificationsOptions = {}): Notifications
         button.setAttribute('data-scale', 's');
         button.addEventListener('click', (e) => {
           action.onClick?.(e);
-          if (!e.defaultPrevented) remove(item);
+          if (!e.defaultPrevented) remove(item, 'action');
         });
         row.append(button);
       }
@@ -235,10 +240,10 @@ export function notifications(options: NotificationsOptions = {}): Notifications
     close.setAttribute('data-look', 'plain');
     close.setAttribute('data-scale', 's');
     close.setAttribute('data-icon', '');
-    close.setAttribute('aria-label', closeLabel);
+    close.setAttribute('aria-label', all.closeLabel ?? 'Close');
     close.append(icon('close'));
-    close.addEventListener('click', () => remove(item));
-    el.setAttribute('data-tone', message.tone ?? tone);
+    close.addEventListener('click', () => remove(item, 'close'));
+    el.setAttribute('data-tone', message.tone ?? all.tone ?? 'c');
     if (kind) el.setAttribute('data-kind', kind);
     else el.removeAttribute('data-kind');
     el.setAttribute('aria-labelledby', heading.id);
@@ -253,11 +258,12 @@ export function notifications(options: NotificationsOptions = {}): Notifications
     if (had) el.focus({ preventScroll: true });
   };
 
-  const next = () => {
+  const advance = () => {
+    if (signal.aborted) return;
     settle();
     while (queue.length) {
       const item = queue[0]!;
-      const room = shown.length < max && region.offsetHeight < innerHeight * 0.6;
+      const room = shown.length < (all.max ?? 3) && region.offsetHeight < innerHeight * 0.6;
       if (shown.length && !room && !item.message.urgent) break;
       queue.shift();
       rearrange(() => {
@@ -272,11 +278,11 @@ export function notifications(options: NotificationsOptions = {}): Notifications
     wind();
   };
 
-  const remove = (item: Item) => {
+  const remove = (item: Item, reason: NotificationCloseReason) => {
     const waiting = queue.indexOf(item);
     if (waiting >= 0) {
       queue.splice(waiting, 1);
-      item.message.onClose?.();
+      item.message.onClose?.(reason);
       return;
     }
     const at = shown.indexOf(item);
@@ -310,8 +316,8 @@ export function notifications(options: NotificationsOptions = {}): Notifications
       if (target) target.focus({ preventScroll: true });
       else (active as HTMLElement).blur();
     }
-    item.message.onClose?.();
-    next();
+    item.message.onClose?.(reason);
+    advance();
   };
 
   region.addEventListener(
@@ -330,13 +336,28 @@ export function notifications(options: NotificationsOptions = {}): Notifications
       if (!item) return;
       e.preventDefault();
       e.stopPropagation();
-      remove(item);
+      remove(item, 'close');
     },
     { signal },
   );
 
   const api: Notifications = {
     element: region,
+    set(next) {
+      if (signal.aborted) return api;
+      if (next.root !== undefined && findRoot(next.root) !== root)
+        throw fault('notifications', region, 'the root is fixed; call notifications() with the new root instead');
+      if (next.place !== undefined && next.place !== place)
+        throw fault(
+          'notifications',
+          region,
+          `the place is fixed at "${place}"; call notifications() with the new place instead`,
+        );
+      all = { ...all, ...next };
+      if ('label' in next) caption();
+      if ('max' in next) advance();
+      return api;
+    },
     show(message) {
       const el = make('div');
       el.setAttribute('data-tk', 'notification');
@@ -356,10 +377,10 @@ export function notifications(options: NotificationsOptions = {}): Notifications
         fill(item);
         if (message.urgent) queue.unshift(item);
         else queue.push(item);
-        next();
+        advance();
       }
       return {
-        close: () => remove(item),
+        close: () => remove(item, 'close'),
         update(change) {
           const old = item.message;
           item.message = { ...old, ...change };
@@ -379,21 +400,28 @@ export function notifications(options: NotificationsOptions = {}): Notifications
       item?.el.focus({ preventScroll: true });
     },
     clear() {
-      for (const item of queue.splice(0)) item.message.onClose?.();
-      for (const item of [...shown]) remove(item);
+      for (const item of queue.splice(0)) item.message.onClose?.('clear');
+      for (const item of [...shown]) remove(item, 'clear');
     },
     destroy() {
       if (signal.aborted) return;
       off.abort();
-      modals.disconnect();
-      lost.disconnect();
-      clearInterval(clock);
-      for (const item of shown) item.move.stop();
-      region.remove();
-      regions.get(root)?.delete(place);
+      restore();
     },
   };
 
+  undo(() => {
+    const open = [...shown.splice(0), ...queue.splice(0)];
+    for (const { move } of open) move.stop();
+    for (const { message } of open) message.onClose?.('destroy');
+  });
+  undo(() => {
+    modals.disconnect();
+    lost.disconnect();
+    clearInterval(clock);
+    region.remove();
+    regions.get(root)?.delete(place);
+  });
   settle();
   modals.observe(doc, { attributes: true, attributeFilter: ['open'], subtree: true });
   if (!regions.has(root)) regions.set(root, new Map());

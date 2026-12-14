@@ -93,6 +93,67 @@ describe.each(BROWSERS)('notifications in %s', (name) => {
     await page.close();
   });
 
+  test.concurrent('onClose runs once for each message and says why', async () => {
+    const page = await open(browser, HTML, { reducedMotion: 'reduce' });
+    await start(page, 'max: 1');
+    await page.evaluate(
+      `window.why = []; window.add = (title, more) => n.show({ title, onClose: (reason) => why.push(title + ' ' + reason), ...more })`,
+    );
+    const next = async (title: string, more: string, close: () => Promise<unknown>) => {
+      await page.evaluate(`window.h = add('${title}', ${more})`);
+      await close();
+      await count(page, 0);
+    };
+    await next('a', `{ actions: [{ text: 'Undo' }] }`, () => page.getByRole('button', { name: 'Undo' }).click());
+    await next('b', '{}', () => page.getByRole('button', { name: 'Close' }).click());
+    await next('c', '{}', () => page.evaluate(`n.focus()`).then(() => page.keyboard.press('Escape')));
+    await next('d', '{}', () => page.evaluate(`h.close(); h.close()`));
+    await page.mouse.move(5, 5);
+    await next('e', '{ duration: 50 }', () => Promise.resolve());
+    await next('f', '{}', () => page.evaluate(`add('g'); n.clear()`));
+    await page.evaluate(`add('h'); add('i'); window.last = add('j'); last.close(); n.destroy(); n.destroy()`);
+    await page.evaluate(`last.close(); add('k').close(); n.clear()`);
+    expect(await page.evaluate('why')).toEqual([
+      'a action',
+      'b close',
+      'c close',
+      'd close',
+      'e timeout',
+      'g clear',
+      'f clear',
+      'j close',
+      'h destroy',
+      'i destroy',
+    ]);
+    await page.close();
+  });
+
+  test.concurrent('options apply to later messages, the root and the place are fixed', async () => {
+    const page = await open(browser, HTML, { reducedMotion: 'reduce' });
+    await start(page, `max: 1, words: { done: 'Fertig' }`);
+    await page.evaluate(`n.show({ title: 'One', kind: 'done' }); n.show({ title: 'Two', kind: 'error' })`);
+    expect(await page.evaluate(titles)).toEqual(['Fertig: One']);
+    await page.evaluate(
+      `UI.notifications({ root: '#root', max: undefined, label: 'Meldungen', closeLabel: 'Zu', tone: 'a', words: { done: undefined } }); n.show({ title: 'Three', kind: 'done' })`,
+    );
+    expect(await page.evaluate(titles)).toEqual(['Fertig: One', 'Error: Two', 'Done: Three']);
+    expect(
+      await page.evaluate(
+        `[n.element.getAttribute('aria-label'), n.element.lastElementChild.dataset.tone, n.element.lastElementChild.lastElementChild.getAttribute('aria-label')]`,
+      ),
+    ).toEqual(['Meldungen', 'a', 'Zu']);
+    const fails = (code: string) =>
+      page.evaluate(`(() => { try { ${code}; } catch (e) { return e.message; } })()`) as Promise<string>;
+    expect(await fails(`n.set({ place: 'top' })`)).toBe(
+      'tile-kit: notifications() on <section data-tk="notifications">: the place is fixed at "bottom-end"; call notifications() with the new place instead',
+    );
+    expect(await fails(`n.set({ root: document.body })`)).toContain('the root is fixed');
+    expect(await fails(`UI.notifications({ root: '#nowhere' })`)).toBe(
+      'tile-kit: notifications() found no element for "#nowhere"',
+    );
+    await page.close();
+  });
+
   test.concurrent('it moves into a modal dialog and back', async () => {
     const page = await open(browser, HTML);
     await start(page);

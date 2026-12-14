@@ -49,6 +49,21 @@ describe.each(BROWSERS)('slider in %s', (name) => {
     await page.close();
   });
 
+  test.concurrent('the format changes on a live element and refresh() reads the markup again', async () => {
+    const page = await open(browser, HTML);
+    await page.evaluate(START);
+    await page.evaluate(`api.set({ format: (v) => v + ' dB' })`);
+    expect(await page.evaluate('look()')).toEqual(['0.5', '70 dB', '70 dB']);
+    await page.evaluate(`api.set({ format: undefined })`);
+    expect(await page.evaluate('look()')).toEqual(['0.5', '70', null]);
+    await page.evaluate(`s.list.options[1].setAttribute('value', '70')`);
+    expect(await page.evaluate(`[api.refresh() === api, s.list.options[1].style.getPropertyValue('--_at')]`)).toEqual([
+      true,
+      '0.5',
+    ]);
+    await page.close();
+  });
+
   test.concurrent('marks sit under the thumb in both directions and dragging reaches the ends', async () => {
     for (const theme of ['masonry', 'keys', 'pearl']) {
       for (const dir of ['ltr', 'rtl']) {

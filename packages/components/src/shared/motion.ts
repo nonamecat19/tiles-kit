@@ -1,11 +1,24 @@
-import { advance, lead, spring } from '@tile-kit/core/pure';
-import { readMotion } from './grow';
-import type { Motion } from './grow';
+import { DEFAULTS, advance, lead, spring } from '@tile-kit/core/engine';
+
+export interface Motion {
+  stiff: number;
+  damp: number;
+  stretch: number;
+  quant: number;
+}
 
 export interface Glide {
   to(values: number[], from?: number[]): void;
   jump(values: number[]): void;
   stop(): void;
+}
+
+export function readMotion(css: CSSStyleDeclaration): Motion {
+  const read = (name: keyof Motion) => {
+    const n = parseFloat(css.getPropertyValue(`--tk-${name}`));
+    return Number.isFinite(n) ? n : DEFAULTS[name];
+  };
+  return { stiff: read('stiff'), damp: read('damp'), stretch: read('stretch'), quant: read('quant') };
 }
 
 export const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -6,7 +6,7 @@ import { build } from 'vite';
 import { baseCss, presets, themeToCss } from '@tile-kit/themes';
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
-export const BROWSERS = (process.env['TILES_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
+export const BROWSERS = (process.env['TILE_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
   'chromium' | 'firefox' | 'webkit'
 )[];
 export const launch = (name: (typeof BROWSERS)[number], options: LaunchOptions = {}): Promise<Browser> =>
@@ -17,7 +17,7 @@ const library = () =>
   (bundle ??= build({
     configFile: false,
     logLevel: 'silent',
-    resolve: { alias: [{ find: '@tile-kit/core/pure', replacement: path('../../core/src/pure.ts') }] },
+    resolve: { alias: [{ find: '@tile-kit/core/engine', replacement: path('../../core/src/engine.ts') }] },
     build: {
       write: false,
       target: 'es2022',
