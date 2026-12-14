@@ -1,4 +1,4 @@
-import { unique } from './markup.ts';
+import { unique } from '../../src/showcase/markup.ts';
 
 export const sample = (): string => {
   const [room, order] = [unique('room'), unique('order')];

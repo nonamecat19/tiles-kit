@@ -3,7 +3,7 @@ import { wall } from '@tile-kit/core';
 import type { Wall } from '@tile-kit/core';
 import { expect, userEvent, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
-import { live } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
 import './trial.css';
 import './select.css';
 
@@ -158,7 +158,7 @@ export const InTiles: StoryObj = {
     element.innerHTML = `<div data-wall>${['a', 'b', 'c', 'd']
       .map(
         (tone) =>
-          `<div data-tile="s${tone}" data-size="2x1" data-tone="${tone}"><div data-in class="select-room"><div data-tk="field"><label for="in-${tone}">Tone ${tone}</label><select data-tk="select" id="in-${tone}"><option>Kitchen</option><option>Hall</option><option>Garden</option></select></div></div></div>`,
+          `<div data-tile="s${tone}" data-w="2" data-tone="${tone}"><div data-in class="select-room"><div data-tk="field"><label for="in-${tone}">Tone ${tone}</label><select data-tk="select" id="in-${tone}"><option>Kitchen</option><option>Hall</option><option>Garden</option></select></div></div></div>`,
       )
       .join('')}</div>`;
     let one: Wall | undefined;

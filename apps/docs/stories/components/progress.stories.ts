@@ -3,8 +3,8 @@ import { progress } from '@tile-kit/components';
 import type { Progress } from '@tile-kit/components';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag, range } from '../../src/argtypes.ts';
-import { live } from '../../src/lab/index.ts';
-import { unique } from './markup.ts';
+import { live } from '../../src/story/index.ts';
+import { unique } from '../../src/showcase/markup.ts';
 import './progress.css';
 import './trial.css';
 
@@ -67,7 +67,7 @@ export const Playground: StoryObj<Args> = {
       update(changed, all) {
         const keys = Object.keys(changed);
         if (keys.some((key) => key !== 'value' && key !== 'waiting')) paint(all);
-        else if (keys.length) api?.set(all.waiting ? null : all.value);
+        else if (keys.length) api?.set({ value: all.waiting ? null : all.value });
       },
       destroy: () => api?.destroy(),
     };
@@ -90,8 +90,8 @@ export const Live: StoryObj = {
 <div class="demo-row"><button type="button" data-tk="button">Copy 10 more</button><button type="button" data-tk="button" data-look="line">Start over</button></div>`;
     const bar = progress(element.querySelector('progress')!, { format: (value, max) => `${value} of ${max} files` });
     const [more, again] = element.querySelectorAll('button');
-    more!.addEventListener('click', () => bar.set((bar.value ?? 0) + 10));
-    again!.addEventListener('click', () => bar.set(0));
+    more!.addEventListener('click', () => bar.set({ value: (bar.value ?? 0) + 10 }));
+    again!.addEventListener('click', () => bar.set({ value: 0 }));
     return element;
   },
   play: async ({ canvasElement }) => {

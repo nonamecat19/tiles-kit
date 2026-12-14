@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { bars } from '@tile-kit/components';
-import type { Bars, BarsOptions } from '@tile-kit/components';
+import type { Bars, BarsItem, BarsOptions } from '@tile-kit/components';
 import { wall } from '@tile-kit/core';
 import type { Wall } from '@tile-kit/core';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag, object } from '../../src/argtypes.ts';
-import { live } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
 import { WEEK, sample } from './bars.sample.ts';
 import './bars.css';
 import './trial.css';
@@ -47,7 +47,7 @@ const code = (a: Args) => {
 <script type="module">
 import { bars } from '@tile-kit/components';
 
-bars(document.querySelector('#steps'), {
+bars('#steps', {
   ${lines.join(',\n  ')},
 });
 </script>`;
@@ -109,7 +109,7 @@ export const Playground: StoryObj<Args> = {
     });
     return {
       element,
-      update: (changed, all) => void (Object.keys(changed).length && api?.update(optionsOf(all))),
+      update: (changed, all) => void (Object.keys(changed).length && api?.set(optionsOf(all))),
       destroy() {
         cancelAnimationFrame(frame);
         api?.destroy();
@@ -174,10 +174,10 @@ export const Select: StoryObj = {
     const output = element.querySelector('output')!;
     let api: Bars | undefined;
     const frame = requestAnimationFrame(() => {
-      api = bars(element.querySelector<HTMLElement>('figure')!, {
+      api = bars<BarsItem>(element.querySelector<HTMLElement>('figure')!, {
         data: WEEK,
         onSelect(item, index) {
-          api?.update({ highlight: index });
+          api?.set({ highlight: index });
           output.textContent = `${item.label}: ${item.value} steps`;
         },
       });
@@ -202,14 +202,14 @@ export const InTiles: StoryObj = {
   render: live(() => {
     const element = document.createElement('div');
     element.innerHTML = `<div data-wall class="demo-tiles">${[
-      ['a', '4x3'],
-      ['c', '4x3'],
-      ['b', '2x2'],
-      ['d', '6x2'],
+      ['a', 4, 3],
+      ['c', 4, 3],
+      ['b', 2, 2],
+      ['d', 6, 2],
     ]
       .map(
-        ([tone, size], i) =>
-          `<div data-tile="t${i}" data-size="${size}" data-tone="${tone}"><div data-in>${FIGURE(`Steps, tone ${tone}`)}</div></div>`,
+        ([tone, w, h], i) =>
+          `<div data-tile="t${i}" data-w="${w}" data-h="${h}" data-tone="${tone}"><div data-in>${FIGURE(`Steps, tone ${tone}`)}</div></div>`,
       )
       .join('')}</div>`;
     let built: Wall | undefined;
@@ -217,7 +217,7 @@ export const InTiles: StoryObj = {
     const frame = requestAnimationFrame(() => {
       built = wall(element.querySelector<HTMLElement>('[data-wall]')!);
       charts = [...element.querySelectorAll<HTMLElement>('figure')].map((el, i) =>
-        bars(el, { data: i === 2 ? WEEK.slice(4) : WEEK, highlight: 'last' }),
+        bars<BarsItem>(el, { data: i === 2 ? WEEK.slice(4) : WEEK, highlight: 'last' }),
       );
     });
     return {

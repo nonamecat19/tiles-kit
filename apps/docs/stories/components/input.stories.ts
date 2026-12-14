@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { field } from '@tile-kit/components';
-import type { Field } from '@tile-kit/components';
+import { mount } from '@tile-kit/components';
+import type { Mounted } from '@tile-kit/components';
 import { expect, userEvent, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
-import { live } from '../../src/lab/index.ts';
-import { SEARCH } from './markup.ts';
+import { live } from '../../src/story/index.ts';
+import { SEARCH } from '../../src/showcase/markup.ts';
 import './trial.css';
 
 interface Args {
@@ -41,17 +41,17 @@ const mounted = <A extends object>(markup: (args: A) => string) =>
   live<A>((args) => {
     const element = document.createElement('div');
     element.className = 'demo-narrow';
-    let fields: Field[] = [];
+    let page: Mounted | undefined;
     const paint = (now: A) => {
-      fields.forEach((f) => f.destroy());
+      page?.destroy();
       element.innerHTML = markup(now);
-      fields = [...element.querySelectorAll<HTMLElement>('[data-tk="field"]')].map((f) => field(f));
+      page = mount(element);
     };
     paint(args);
     return {
       element,
       update: (changed, all) => void (Object.keys(changed).length && paint(all)),
-      destroy: () => fields.forEach((f) => f.destroy()),
+      destroy: () => page?.destroy(),
     };
   });
 

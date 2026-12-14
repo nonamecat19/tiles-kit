@@ -21,14 +21,14 @@ const stack = notifications({ place: 'bottom-end' });
 const removed = stack.show({
   title: 'Tile removed',
   text: 'The others closed the gap.',
-  actions: [{ text: 'Undo', onClick: () => restore() }],
+  actions: [{ text: 'Undo', onClick: () => console.log('Undo') }],
 });
 
 removed.update({ title: 'Tile is back', actions: [] });
 removed.close();
 ```
 
-The stack is added to the first element with `data-theme`, or to `root` if you pass it. It has to be inside a theme to get its variables. A second call with the same root and place returns the same stack.
+The stack is added to the first element with `data-theme`, or to `root` if you pass it. `root` is an element or a CSS selector. It has to be inside a theme to get its variables. A second call with the same root and place returns the same stack. `set()` changes the other options, for messages that are shown or updated later. The root and the place are fixed.
 
 All strings are inserted as text. HTML in them is shown as it is written and never runs.
 
@@ -38,6 +38,34 @@ All strings are inserted as text. HTML in them is shown as it is written and nev
 - Time stops while the pointer is over the stack, while keyboard focus is in it and while the page is hidden.
 - A message with `actions` never closes by itself.
 - A press on an action closes the message. Call `event.preventDefault()` in `onClick` to keep it.
+
+## What to do after it closes
+
+`onClose` runs once for every message, also for one that was still waiting. It gets the reason:
+
+| Reason    | When                                                 |
+| --------- | ---------------------------------------------------- |
+| `action`  | A button of the message was pressed                  |
+| `close`   | The close button, `Escape` or `close()` in your code |
+| `timeout` | The time ran out                                     |
+| `clear`   | `clear()` closed all messages                        |
+| `destroy` | The stack was removed                                |
+
+This is enough for a delete that can be undone:
+
+```ts
+import { notifications } from '@tile-kit/components';
+
+const tile = { restore: () => console.log('back'), remove: () => console.log('gone') };
+
+notifications().show({
+  title: 'Tile removed',
+  actions: [{ text: 'Undo', onClick: tile.restore }],
+  onClose: (reason) => {
+    if (reason !== 'action') tile.remove();
+  },
+});
+```
 
 ## Queue
 
@@ -53,6 +81,10 @@ Up to `max` messages are visible, 3 by default, and fewer on a low screen. The o
 - `stack.focus()` moves focus to the newest message. You can bind it to a key:
 
 ```ts
+import { notifications } from '@tile-kit/components';
+
+const stack = notifications();
+
 addEventListener('keydown', (event) => {
   if (event.key === 'F8') stack.focus();
 });
@@ -120,23 +152,27 @@ Pass `words` to translate them: `notifications({ words: { done: 'Fertig' }, labe
 
 | Member          | Meaning                                      |
 | --------------- | -------------------------------------------- |
+| `element`       | The element of the stack                     |
+| `set(options)`  | Changes options, except `root` and `place`   |
 | `show(message)` | Shows a message, returns `{ close, update }` |
 | `focus()`       | Moves focus to the newest message            |
 | `clear()`       | Closes all, also the waiting ones            |
 | `destroy()`     | Removes the stack                            |
 
-| Field of a message | Meaning                                     |
-| ------------------ | ------------------------------------------- |
-| `title`            | Main text, required                         |
-| `text`             | Second line                                 |
-| `kind`             | `info`, `done`, `warning`, `error`          |
-| `tone`             | `a`, `b`, `c`, `d`                          |
-| `actions`          | A list of `{ text, onClick }`               |
-| `duration`         | Time in milliseconds, `0` for no limit      |
-| `urgent`           | Read at once and shown without waiting      |
-| `onClose`          | Runs when the message closes for any reason |
+| Field of a message | Meaning                                |
+| ------------------ | -------------------------------------- |
+| `title`            | Main text, required                    |
+| `text`             | Second line                            |
+| `kind`             | `info`, `done`, `warning`, `error`     |
+| `tone`             | `a`, `b`, `c`, `d`                     |
+| `actions`          | A list of `{ text, onClick }`          |
+| `duration`         | Time in milliseconds, `0` for no limit |
+| `urgent`           | Read at once and shown without waiting |
+| `onClose(reason)`  | Runs once when the message closes      |
 
 ## Theme variables
+
+The [Variables](?path=/story/themes-variables--variables) page lists the same values as fields of a theme object.
 
 | Variable                                | Used for                           |
 | --------------------------------------- | ---------------------------------- |

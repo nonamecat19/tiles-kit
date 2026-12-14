@@ -18,7 +18,7 @@ CSS cannot read the value of a range, so the filled part needs a small script:
 import { slider } from '@tile-kit/components';
 import '@tile-kit/components/css';
 
-const volume = slider(document.querySelector('#volume'), {
+const volume = slider('#volume', {
   format: (value) => `${value} %`,
 });
 ```
@@ -30,12 +30,13 @@ const volume = slider(document.querySelector('#volume'), {
 
 Without JavaScript the slider works, but the track has no filled part and the value text does not change.
 
-| Member      | Meaning                                                             |
-| ----------- | ------------------------------------------------------------------- |
-| `element`   | The input                                                           |
-| `output`    | The element with the value text, or `null`                          |
-| `update()`  | Draws again, for example after `format` starts to give another text |
-| `destroy()` | Removes the behavior and restores the markup                        |
+| Member            | Meaning                                                                        |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `element`         | The input                                                                      |
+| `output`          | The element with the value text, or `null`                                     |
+| `set({ format })` | Changes the text of the value                                                  |
+| `refresh()`       | Reads the markup again, for example after a mark was added to the `<datalist>` |
+| `destroy()`       | Removes the behavior and restores the markup                                   |
 
 The value text is looked for in this order: `data-part="value"` in the same field, then an `<output>` whose `for` names the slider.
 
@@ -75,6 +76,8 @@ The outline of the track, the edge of the thumb and the line at the end of the f
 | `min`, `max`, `step`, `value`, `list`, `disabled` | native   | Work as in HTML                    |
 
 ## Theme variables
+
+The [Variables](?path=/story/themes-variables--variables) page lists the same values as fields of a theme object.
 
 | Variable                                                            | Meaning                                                                               |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |

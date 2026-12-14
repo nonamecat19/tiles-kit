@@ -1,4 +1,4 @@
-import { bars } from '@tile-kit/components';
+import { mount } from '@tile-kit/components';
 
 export const WEEK = [
   { label: 'Mon', value: 6200 },
@@ -18,6 +18,6 @@ ${WEEK.map(({ label, value }, i) => `    <li data-part="bar" data-value="${value
 </figure>`;
 
 export function start(root: HTMLElement): () => void {
-  const all = [...root.querySelectorAll<HTMLElement>('[data-tk="bars"]')].map((el) => bars(el, { highlight: 'last' }));
-  return () => all.forEach((one) => one.destroy());
+  const page = mount(root, { bars: { highlight: 'last' } });
+  return () => page.destroy();
 }

@@ -9,8 +9,8 @@ import type {
 } from '@tile-kit/components';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag, range } from '../../src/argtypes.ts';
-import { live } from '../../src/lab/index.ts';
-import { dialogHtml, openButton, unique } from './markup.ts';
+import { live } from '../../src/story/index.ts';
+import { dialogHtml, openButton, unique } from '../../src/showcase/markup.ts';
 import { CLOSE } from './notification.sample.ts';
 import './trial.css';
 import './notification.css';
@@ -55,11 +55,11 @@ const inline = (
 
 const messageOf = (a: Args): NotificationMessage => ({
   title: a.title,
-  ...(a.text && { text: a.text }),
-  ...(a.kind !== 'none' && { kind: a.kind }),
+  text: a.text || undefined,
+  kind: a.kind === 'none' ? undefined : a.kind,
   tone: a.tone,
-  ...(a.action && { actions: [{ text: 'Undo' }] }),
-  ...(a.urgent && { urgent: true }),
+  actions: a.action ? [{ text: 'Undo' }] : undefined,
+  urgent: a.urgent,
   duration: a.duration * 1000,
 });
 const quote = (value: string) => `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
@@ -141,9 +141,10 @@ export const Playground: StoryObj<Args> = {
       element,
       update(changed, all) {
         now = all;
-        if (!('place' in changed) && !('max' in changed)) return;
-        stack.destroy();
-        stack = make();
+        if ('place' in changed) {
+          stack.destroy();
+          stack = make();
+        } else if ('max' in changed) stack.set({ max: all.max });
       },
       destroy: () => stack.destroy(),
     };

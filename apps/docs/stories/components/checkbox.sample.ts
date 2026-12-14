@@ -1,4 +1,4 @@
-import { unique } from './markup.ts';
+import { unique } from '../../src/showcase/markup.ts';
 
 export function sample(): string {
   const name = unique('seam');

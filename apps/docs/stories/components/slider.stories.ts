@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { slider } from '@tile-kit/components';
-import type { Slider } from '@tile-kit/components';
+import { mount } from '@tile-kit/components';
+import type { Mounted } from '@tile-kit/components';
 import { wall } from '@tile-kit/core';
 import type { Wall } from '@tile-kit/core';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag, range } from '../../src/argtypes.ts';
-import { live } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
 import './trial.css';
 
 interface Args {
@@ -52,19 +52,17 @@ const mounted = <A extends object>(markup: (args: A) => string, format?: (value:
   live<A>((args) => {
     const element = document.createElement('div');
     element.className = 'demo-narrow';
-    let sliders: Slider[] = [];
+    let page: Mounted | undefined;
     const paint = (now: A) => {
-      sliders.forEach((s) => s.destroy());
+      page?.destroy();
       element.innerHTML = markup(now);
-      sliders = [...element.querySelectorAll<HTMLInputElement>('[data-tk="slider"]:not([data-still])')].map((el) =>
-        slider(el, format ? { format } : {}),
-      );
+      page = mount(element, { slider: (el) => (el.matches('[data-still]') ? false : { format }) });
     };
     paint(args);
     return {
       element,
       update: (changed, all) => void (Object.keys(changed).length && paint(all)),
-      destroy: () => sliders.forEach((s) => s.destroy()),
+      destroy: () => page?.destroy(),
     };
   });
 
@@ -165,10 +163,10 @@ export const InTiles: StoryObj = {
     element.innerHTML = `<div data-wall>${['a', 'b', 'c', 'd']
       .map(
         (tone, i) =>
-          `<div data-tile="t${tone}" data-size="2x1" data-tone="${tone}"><div data-in><div data-tk="field"><label for="tile-${tone}">Tone ${tone}</label><output data-part="value" for="tile-${tone}">${35 + i * 15}</output><input data-tk="slider" id="tile-${tone}" type="range" value="${35 + i * 15}"></div></div></div>`,
+          `<div data-tile="t${tone}" data-w="2" data-tone="${tone}"><div data-in><div data-tk="field"><label for="tile-${tone}">Tone ${tone}</label><output data-part="value" for="tile-${tone}">${35 + i * 15}</output><input data-tk="slider" id="tile-${tone}" type="range" value="${35 + i * 15}"></div></div></div>`,
       )
       .join('')}</div>`;
-    const sliders = [...element.querySelectorAll<HTMLInputElement>('[data-tk="slider"]')].map((el) => slider(el));
+    const page = mount(element);
     let one: Wall | undefined;
     const frame = requestAnimationFrame(() => {
       one = wall(element.querySelector<HTMLElement>('[data-wall]')!, { breaks: { 0: 2, 700: 4 } });
@@ -178,7 +176,8 @@ export const InTiles: StoryObj = {
       update: () => undefined,
       destroy() {
         cancelAnimationFrame(frame);
-        for (const each of [...sliders, one]) each?.destroy();
+        page.destroy();
+        one?.destroy();
       },
     };
   }),

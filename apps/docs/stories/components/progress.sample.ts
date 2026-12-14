@@ -1,6 +1,5 @@
-import { progress } from '@tile-kit/components';
-import type { Progress } from '@tile-kit/components';
-import { unique } from './markup.ts';
+import { mount } from '@tile-kit/components';
+import { unique } from '../../src/showcase/markup.ts';
 
 export const sample = (): string => {
   const id = unique('progress');
@@ -12,8 +11,6 @@ export const sample = (): string => {
 };
 
 export function start(root: HTMLElement): () => void {
-  const all: Progress[] = [...root.querySelectorAll<HTMLElement>('[data-tk="progress"],[data-tk="ring"]')].map((el) =>
-    progress(el, { waiting: 'Waiting' }),
-  );
-  return () => all.forEach((one) => one.destroy());
+  const page = mount(root, { progress: { waiting: 'Waiting' } });
+  return () => page.destroy();
 }

@@ -15,7 +15,7 @@ One series of numbers in a `<figure data-tk="bars">`. The chart is a list of nam
 ```ts
 import { bars } from '@tile-kit/components';
 
-const steps = bars(document.querySelector('#steps'), {
+const steps = bars('#steps', {
   data: [
     { label: 'Mon', value: 6200 },
     { label: 'Tue', value: 8100 },
@@ -23,14 +23,21 @@ const steps = bars(document.querySelector('#steps'), {
   highlight: 'last',
 });
 
-steps.update({ data: next });
+steps.set({
+  data: [
+    { label: 'Wed', value: 4300 },
+    { label: 'Thu', value: 9804 },
+  ],
+});
 ```
+
+`bars()` takes the element or a CSS selector. A second call on the same element returns the same chart and applies the new options.
 
 Bars grow and change with the springs of the theme. With reduced motion they change at once. Do not create the chart before its element is on the page, or the first growth is skipped.
 
 | Option       | Type                                              | Default                         |
 | ------------ | ------------------------------------------------- | ------------------------------- |
-| `data`       | `{ label, value }[]`, `null` for a missing value  | read from the markup            |
+| `data`       | `{ label, value }[]`, `null` for a missing value  | the rows in the markup          |
 | `label`      | `string`, the name of the chart                   | the `<figcaption>`              |
 | `look`       | `'columns'`, `'rows'`                             | `'columns'`                     |
 | `format`     | `Intl.NumberFormatOptions` or `(value) => string` | plain number                    |
@@ -44,11 +51,12 @@ Bars grow and change with the springs of the theme. With reduced motion they cha
 | `locale`     | `string`                                          | `lang` of the page              |
 | `onSelect`   | `(item, index) => void`, turns bars into buttons  | none                            |
 
-| Member            | Meaning                                      |
-| ----------------- | -------------------------------------------- |
-| `update(options)` | Changes the given options and keeps the rest |
-| `data`            | The current data                             |
-| `destroy()`       | Restores the markup                          |
+| Member         | Meaning                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| `element`      | The figure                                                                                                |
+| `set(options)` | Changes the given options and keeps the rest. An option set to `undefined` goes back to its default value |
+| `data`         | The current data                                                                                          |
+| `destroy()`    | Restores the markup                                                                                       |
 
 Start the axis at zero. A bar shows its value by its length, and `min` above zero makes that length wrong. Values outside `min` and `max` stop at the edge, the text stays exact.
 
@@ -87,7 +95,18 @@ Alone in `data-in` it fills the whole tile. Next to other content make `data-in`
 
 ## Bars that can be picked
 
-With `onSelect` each bar is a button. The arrows still work.
+With `onSelect` each bar is a button. The arrows still work. The function gets your own item with all its fields:
+
+```ts
+import { bars } from '@tile-kit/components';
+
+const days = [
+  { label: 'Mon', value: 6200, date: '2026-12-21' },
+  { label: 'Tue', value: 8100, date: '2026-12-22' },
+];
+
+bars('#steps', { data: days, onSelect: (day) => console.log(day.date) });
+```
 
 <Canvas of={Stories.Select} />
 
@@ -102,6 +121,8 @@ Write the list yourself: `--tk-n` is the number of bars, `--tk-to` is the height
 One series only. For two series make two charts with the same `max`.
 
 ## Theme variables
+
+The [Variables](?path=/story/themes-variables--variables) page lists the same values as fields of a theme object.
 
 | Variable                                                | Meaning                      | Without it            |
 | ------------------------------------------------------- | ---------------------------- | --------------------- |

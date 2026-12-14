@@ -33,7 +33,9 @@ One place, several panels, one visible at a time. The marker of the selected tab
 import { tabs } from '@tile-kit/components';
 import '@tile-kit/components/css';
 
-const settings = tabs(document.querySelector('#settings'));
+const settings = tabs('#settings', {
+  onChange: ({ id, from }) => console.log(`${from} → ${id}`),
+});
 settings.select('color');
 ```
 
@@ -84,18 +86,30 @@ A list that does not fit scrolls sideways. The selected tab is always brought in
 
 ## Events
 
-`tk-change` comes before the change and bubbles. `event.detail` holds `id` and `from`, the ids of the next and the current panel. `preventDefault()` stops the change. `select()` sends no event, so a framework can stop the event, update its own state and call `select()`.
+`tk-change` comes before the change and bubbles. `event.detail` holds `id` and `from`, the ids of the next and the current panel. `preventDefault()` stops the change. `onChange` gets the same object and runs after the change. `select()` sends no event, so a framework can stop the event, update its own state and call `select()`.
+
+```ts
+import { tabs } from '@tile-kit/components';
+
+const settings = tabs('#settings');
+let isSaved = false;
+
+settings.element.addEventListener('tk-change', (event) => {
+  if (event.detail.from === 'size' && !isSaved) event.preventDefault();
+});
+```
 
 <Canvas of={Stories.Guard} />
 
 ## API
 
-| Member                           | Meaning                                                                 |
-| -------------------------------- | ----------------------------------------------------------------------- |
-| `tabs(el, { manual, onChange })` | Turns the behavior on. `onChange(id)` runs after a person selects a tab |
-| `selected`                       | The id of the open panel                                                |
-| `select(id)`                     | Opens the panel with this id                                            |
-| `destroy()`                      | Restores the markup                                                     |
+| Member                           | Meaning                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `tabs(el, { manual, onChange })` | Turns the behavior on. `onChange({ id, from })` runs after a person selects a tab |
+| `set(options)`                   | Changes the options                                                               |
+| `selected`                       | The id of the open panel                                                          |
+| `select(id)`                     | Opens the panel with this id. An unknown id is an error                           |
+| `destroy()`                      | Restores the markup                                                               |
 
 Call `destroy()` and then `tabs()` again after you add or remove tabs.
 
@@ -121,6 +135,8 @@ Call `destroy()` and then `tabs()` again after you add or remove tabs.
 - With reduced motion turned on in the system, the marker jumps.
 
 ## Theme variables
+
+The [Variables](?path=/story/themes-variables--variables) page lists the same values as fields of a theme object.
 
 | Variable                                                | Used for                                      |
 | ------------------------------------------------------- | --------------------------------------------- |

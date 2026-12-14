@@ -30,16 +30,33 @@ A native `<dialog>` painted like a tile. It grows out of the button that opened 
 import { dialog } from '@tile-kit/components';
 import '@tile-kit/components/css';
 
-const name = dialog(document.querySelector('#name'));
+const name = dialog('#name');
 name.element.addEventListener('close', () => console.log(name.element.returnValue));
 ```
 
+`dialog()` takes the element or a CSS selector.
+
 In browsers that support `commandfor` and `command`, the dialog opens without JavaScript too, only without the motion. `dialog()` makes these attributes work in older browsers.
+
+## Asking a question
+
+`ask()` opens the dialog and gives the value of the button that closed it. Every other way to close it gives an empty string.
+
+```ts
+import { dialog } from '@tile-kit/components';
+
+const box = dialog('#delete');
+const button = document.querySelector<HTMLButtonElement>('#delete-button')!;
+
+button.addEventListener('click', async () => {
+  if ((await box.ask(button)) === 'yes') console.log('Deleted');
+});
+```
 
 ## Behavior
 
 - The browser keeps focus inside, hides the rest of the page from screen readers and returns focus to the button.
-- `Escape`, a press outside and any button of a `method="dialog"` form close it. The value of the button becomes `returnValue`.
+- `Escape`, a press outside and any button of a `method="dialog"` form close it. The value of the button becomes `returnValue`. `Escape` and a press outside leave it empty, also when the dialog was closed with a button before.
 - If there is no `aria-label` or `aria-labelledby`, the title names the dialog.
 - Content taller than the screen scrolls inside.
 - The button turns into the dialog: while the dialog is open, the button keeps its place on the page but is not drawn. With `open()` and no element, the dialog fades in where it stands.
@@ -52,6 +69,8 @@ In browsers that support `commandfor` and `command`, the dialog opens without Ja
 | ------------------------- | --------------------------------------------------------------- |
 | `dialog(el, { dismiss })` | Turns the behavior on. `dismiss: false` ignores a press outside |
 | `open(from?)`             | Opens it, growing out of the element `from`                     |
+| `ask(from?)`              | Opens it. The promise gives the value it was closed with        |
 | `close(value?)`           | Closes it with motion. The promise resolves when it is closed   |
+| `set({ dismiss })`        | Changes the option                                              |
 | `isOpen`                  | `false` as soon as closing starts                               |
 | `destroy()`               | Removes the behavior. An open dialog is closed                  |

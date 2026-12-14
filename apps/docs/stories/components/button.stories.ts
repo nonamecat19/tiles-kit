@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
-import { PLUS } from './markup.ts';
+import { PLUS } from '../../src/showcase/markup.ts';
 import './trial.css';
 
 interface Args {

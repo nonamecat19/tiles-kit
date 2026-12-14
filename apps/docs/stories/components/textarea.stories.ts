@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag, range } from '../../src/argtypes.ts';
-import { live } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
 import { start } from './textarea.sample.ts';
 import './trial.css';
 

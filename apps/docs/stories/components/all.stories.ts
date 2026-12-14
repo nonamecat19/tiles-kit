@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { dialog, field } from '@tile-kit/components';
+import { mount } from '@tile-kit/components';
 import { expect } from 'storybook/test';
 import { choice } from '../../src/argtypes.ts';
-import { h, live } from '../../src/lab/index.ts';
-import { NAME_FIELD, PLUS, dialogHtml, openButton, unique } from './markup.ts';
+import { live } from '../../src/story/index.ts';
+import { h } from '../../src/ui/index.ts';
+import { NAME_FIELD, PLUS, dialogHtml, openButton, unique } from '../../src/showcase/markup.ts';
 import './all.css';
 import './trial.css';
 
@@ -16,35 +17,30 @@ interface Args {
   place: 'a' | 'b' | 'c' | 'd' | 'page';
 }
 
+const start = (root: HTMLElement) => {
+  const page = mount(root);
+  return () => page.destroy();
+};
+
 const files = import.meta.glob<Sample>('./*.sample.ts', { eager: true });
 
 const own: Record<string, Sample> = {
   button: {
     sample: () =>
       `<div class="demo-row"><button type="button" data-tk="button" data-tone="a">Tone a</button><button type="button" data-tk="button" data-tone="b">Tone b</button><button type="button" data-tk="button">Solid</button><button type="button" data-tk="button" data-look="line">Outline</button><button type="button" data-tk="button" data-tone="d" data-icon aria-label="Add">${PLUS}</button></div>`,
-    start: () => () => {},
+    start,
   },
   input: {
     sample: () =>
       '<div data-tk="field"><label>Email</label><input data-tk="input" type="email" placeholder="ann@example.com" autocomplete="off"><p data-part="hint">We send receipts here</p></div>',
-    start: (root) => {
-      const one = field(root.querySelector<HTMLElement>('[data-tk="field"]')!);
-      return () => one.destroy();
-    },
+    start,
   },
   dialog: {
     sample: () => {
       const id = unique('all');
       return openButton(id) + dialogHtml(id, { body: NAME_FIELD });
     },
-    start: (root) => {
-      const box = dialog(root.querySelector('dialog')!);
-      const one = field(root.querySelector<HTMLElement>('[data-tk="field"]')!);
-      return () => {
-        one.destroy();
-        box.destroy();
-      };
-    },
+    start,
   },
 };
 

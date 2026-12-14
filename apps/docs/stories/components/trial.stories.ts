@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { dialog, field } from '@tile-kit/components';
-import type { Dialog, Field } from '@tile-kit/components';
+import { mount } from '@tile-kit/components';
 import { wall } from '@tile-kit/core';
 import type { Wall } from '@tile-kit/core';
 import { presets } from '@tile-kit/themes';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { live } from '../../src/lab/index.ts';
-import { NAME_FIELD, PLUS, SEARCH, dialogHtml, openButton, unique } from './markup.ts';
+import { live } from '../../src/story/index.ts';
+import { NAME_FIELD, PLUS, SEARCH, dialogHtml, openButton, unique } from '../../src/showcase/markup.ts';
 import './trial.css';
 
 const meta: Meta = {
@@ -20,10 +19,10 @@ export default meta;
 
 const THEMES = ['masonry', 'device', 'keys'] as const;
 
-const column = (theme: string, mode: string) => {
+const column = (theme: (typeof THEMES)[number], mode: string) => {
   const id = unique('trial');
-  return `<section data-theme="${theme}" data-mode="${mode}" aria-label="${presets[theme]!.label}">
-  <h2>${presets[theme]!.label}</h2>
+  return `<section data-theme="${theme}" data-mode="${mode}" aria-label="${presets[theme].label}">
+  <h2>${presets[theme].label}</h2>
   <div class="row">
     ${['a', 'b', 'c', 'd'].map((tone) => `<button type="button" data-tk="button" data-tone="${tone}">Tone ${tone}</button>`).join('')}
   </div>
@@ -46,8 +45,8 @@ const column = (theme: string, mode: string) => {
     <div data-tk="field"><label>Search</label><span data-part="box">${SEARCH}<input data-tk="input" type="search" placeholder="Tiles"><button type="button" data-tk="button" data-look="soft">Find</button></span></div>
   </form>
   <div data-wall>
-    <div data-tile="form" data-size="4x3" data-tone="c"><div data-in class="fill"><div data-tk="field"><label>Name</label><input data-tk="input" value="Kitchen" autocomplete="off"></div><button type="button" data-tk="button" data-wide>Rename</button></div></div>
-    <div data-tile="open" data-size="4x2" data-tone="d"><div data-in class="fill"><h3>Dialog from a tile</h3><div>${openButton(id)}</div></div></div>
+    <div data-tile="form" data-w="4" data-h="3" data-tone="c"><div data-in class="fill"><div data-tk="field"><label>Name</label><input data-tk="input" value="Kitchen" autocomplete="off"></div><button type="button" data-tk="button" data-wide>Rename</button></div></div>
+    <div data-tile="open" data-w="4" data-h="2" data-tone="d"><div data-in class="fill"><h3>Dialog from a tile</h3><div>${openButton(id)}</div></div></div>
   </div>
   ${dialogHtml(id, { body: NAME_FIELD })}
 </section>`;
@@ -59,8 +58,7 @@ export const ThreeThemes: StoryObj = {
     const element = document.createElement('div');
     element.className = 'trial';
     element.innerHTML = THEMES.map((theme) => column(theme, String(context.globals.mode))).join('');
-    const dialogs: Dialog[] = [...element.querySelectorAll('dialog')].map((d) => dialog(d));
-    const fields: Field[] = [...element.querySelectorAll<HTMLElement>('[data-tk="field"]')].map((f) => field(f));
+    const page = mount(element);
     let walls: Wall[] = [];
     const frame = requestAnimationFrame(() => {
       walls = [...element.querySelectorAll<HTMLElement>('[data-wall]')].map((w) => wall(w, { cols: 4, aspect: 0.8 }));
@@ -72,7 +70,7 @@ export const ThreeThemes: StoryObj = {
       },
       destroy() {
         cancelAnimationFrame(frame);
-        for (const one of [...dialogs, ...fields, ...walls]) one.destroy();
+        for (const one of [page, ...walls]) one.destroy();
       },
     };
   }),

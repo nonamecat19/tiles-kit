@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { tooltip } from '@tile-kit/components';
+import { mount, tooltip } from '@tile-kit/components';
 import type { Tooltip } from '@tile-kit/components';
 import { wall } from '@tile-kit/core';
 import type { Wall } from '@tile-kit/core';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, range } from '../../src/argtypes.ts';
-import { live } from '../../src/lab/index.ts';
-import { PLUS, SEARCH, unique } from './markup.ts';
+import { live } from '../../src/story/index.ts';
+import { PLUS, SEARCH, unique } from '../../src/showcase/markup.ts';
 import './trial.css';
 import './tooltip.css';
 
@@ -30,7 +30,7 @@ const mounted = (content: () => string) =>
   live(() => {
     const element = document.createElement('div');
     element.innerHTML = content();
-    const all: Tooltip[] = [...element.querySelectorAll<HTMLElement>('[data-tk="tooltip"]')].map((el) => tooltip(el));
+    const page = mount(element);
     let walls: Wall[] = [];
     const frame = requestAnimationFrame(() => {
       walls = [...element.querySelectorAll<HTMLElement>('[data-wall]')].map((w) => wall(w, { cols: 4, aspect: 0.8 }));
@@ -39,7 +39,7 @@ const mounted = (content: () => string) =>
       element,
       destroy() {
         cancelAnimationFrame(frame);
-        for (const one of [...all, ...walls]) one.destroy();
+        for (const one of [page, ...walls]) one.destroy();
       },
     };
   });
@@ -154,7 +154,7 @@ export const InTiles: StoryObj = {
   render: mounted(() => {
     const id = unique('wall');
     const tile = (n: number, tone: string, title: string, text: string, icon: string) =>
-      `<div data-tile="${id}-${n}" data-size="2x2" data-tone="${tone}"><div data-in class="tooltip-corner"><span>${title}</span><button type="button" data-tk="button" data-look="line" data-icon aria-labelledby="${id}-${n}-tip">${icon}</button>${tip(`${id}-${n}-tip`, text)}</div></div>`;
+      `<div data-tile="${id}-${n}" data-w="2" data-h="2" data-tone="${tone}"><div data-in class="tooltip-corner"><span>${title}</span><button type="button" data-tk="button" data-look="line" data-icon aria-labelledby="${id}-${n}-tip">${icon}</button>${tip(`${id}-${n}-tip`, text)}</div></div>`;
     return `<div class="tooltip-wall"><div data-wall>${tile(1, 'a', 'Hall', 'Add a tile to the hall', PLUS)}${tile(2, 'c', 'Kitchen', 'Find a tile in the kitchen', SEARCH)}</div></div>`;
   }),
   play: async ({ canvasElement }) => {

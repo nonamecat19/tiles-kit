@@ -18,22 +18,26 @@ The styles work without JavaScript. `field()` adds the behavior:
 import { field } from '@tile-kit/components';
 import '@tile-kit/components/css';
 
-const email = field(document.querySelector('#email'), {
+const email = field('#email-field', {
   message: (control) => (control.validity.valueMissing ? 'Enter your email' : ''),
 });
 ```
+
+The first argument is the element with `data-tk="field"`, not the input, or a CSS selector of it.
 
 - It links the label, hint and error to the input for screen readers.
 - It checks the value when focus leaves, not while a person is typing for the first time. After an error it checks on every change, so the error goes away at once.
 - It replaces the browser's bubble with text under the input. When a form is sent, focus moves to the first problem.
 - The rules are the native ones: `required`, `type`, `pattern`, `minlength` and others. An empty string from `message` leaves the browser's own text.
 
-| Method           | Meaning                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| `check()`        | Checks now, returns `true` if the value is valid                                     |
-| `setError(text)` | Shows your own error, for example from a server. It goes away when the value changes |
-| `setError(null)` | Removes it                                                                           |
-| `destroy()`      | Removes the behavior and restores the attributes                                     |
+| Member             | Meaning                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `control`          | The input, textarea or select inside                                                 |
+| `set({ message })` | Changes the texts                                                                    |
+| `check()`          | Checks now, returns `true` if the value is valid                                     |
+| `setError(text)`   | Shows your own error, for example from a server. It goes away when the value changes |
+| `setError(null)`   | Removes it                                                                           |
+| `destroy()`        | Removes the behavior and restores the attributes                                     |
 
 ## Parts around the input
 
@@ -48,6 +52,8 @@ An error is shown by a thick outline, a mark and text. It does not rely on color
 <Canvas of={Stories.States} />
 
 ## Theme variables
+
+The [Variables](?path=/story/themes-variables--variables) page lists the same values as fields of a theme object.
 
 | Variable            | Meaning                      | Without it           |
 | ------------------- | ---------------------------- | -------------------- |

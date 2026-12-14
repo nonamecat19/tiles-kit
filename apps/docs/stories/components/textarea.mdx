@@ -31,9 +31,8 @@ Call it for the counter, and for growing in older browsers. Without JavaScript t
 import { field, textarea } from '@tile-kit/components';
 import '@tile-kit/components/css';
 
-const note = document.querySelector('#note');
-field(note.closest('[data-tk="field"]'));
-textarea(note);
+field('#note-field');
+textarea('#note', { max: 200 });
 ```
 
 | Option            | Default                    | Meaning                                                                                    |
@@ -41,10 +40,11 @@ textarea(note);
 | `max`             | `maxlength` of the element | The limit for the counter                                                                  |
 | `text(used, max)` | English text               | Returns the counter text. `max` is `null` without a limit. Use it to translate the counter |
 
-| Method      | Meaning                                                            |
-| ----------- | ------------------------------------------------------------------ |
-| `update()`  | Counts and measures again. Call it after you set `value` from code |
-| `destroy()` | Removes the behavior and restores the markup                       |
+| Member         | Meaning                                                            |
+| -------------- | ------------------------------------------------------------------ |
+| `set(options)` | Changes the options                                                |
+| `refresh()`    | Counts and measures again. Call it after you set `value` from code |
+| `destroy()`    | Removes the behavior and restores the markup                       |
 
 ## Counter
 
@@ -76,6 +76,8 @@ A disabled textarea cannot be resized. A read-only one can, and its text can be 
 | `aria-invalid`      | `true`                  | The value has an error. `field()` sets it  |
 
 ## Theme variables
+
+The [Variables](?path=/story/themes-variables--variables) page lists the same values as fields of a theme object.
 
 | Variable            | Meaning                           | Without it                              |
 | ------------------- | --------------------------------- | --------------------------------------- |

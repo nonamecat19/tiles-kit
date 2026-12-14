@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
 import { CLOCK, HOME, body, sample, start } from './list.sample.ts';
-import { PLUS } from './markup.ts';
+import { PLUS } from '../../src/showcase/markup.ts';
 import './list.css';
 
 interface Args {

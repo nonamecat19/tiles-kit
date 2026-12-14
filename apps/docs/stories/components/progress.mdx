@@ -23,11 +23,11 @@ Change `value` yourself, or let the helper do it:
 ```ts
 import { progress } from '@tile-kit/components';
 
-const files = progress(document.querySelector('#files'), {
+const files = progress('#files', {
   format: (value, max) => `${value} of ${max} files`,
 });
-files.set(20);
-files.set(null);
+files.set({ value: 20, max: 40 });
+files.set({ value: null });
 ```
 
 <Canvas of={Stories.Live} />
@@ -36,15 +36,17 @@ It writes the value, the visible text and the text for screen readers. It also m
 
 | Option    | Type                                                   | Default                            |
 | --------- | ------------------------------------------------------ | ---------------------------------- |
+| `value`   | `number`, `null` when the end is not known             | the markup                         |
+| `max`     | `number`                                               | the markup, else 100               |
 | `format`  | `Intl.NumberFormatOptions` or `(value, max) => string` | whole percent                      |
 | `locale`  | `string`                                               | `lang` of the page                 |
 | `waiting` | `string`                                               | no text while the end is not known |
 
-| Member             | Meaning                                       |
-| ------------------ | --------------------------------------------- |
-| `set(value, max?)` | A new value, `null` when the end is not known |
-| `value`            | The current value or `null`                   |
-| `destroy()`        | Restores the markup                           |
+| Member         | Meaning                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| `set(options)` | Changes the given options and keeps the rest. `undefined` goes back to the markup or the default |
+| `value`, `max` | The current value or `null`, and the largest value                                               |
+| `destroy()`    | Restores the markup                                                                              |
 
 The value text is not a live region, so a screen reader does not read each change. Announce the end of the work yourself, for example with a notification.
 
@@ -79,6 +81,8 @@ HTML has no round progress element, so the ring is an element with `role="progre
 | `data-part`  | `label`, `value`, `hint`               | Parts of the row                                               |
 
 ## Theme variables
+
+The [Variables](?path=/story/themes-variables--variables) page lists the same values as fields of a theme object.
 
 | Variable       | Meaning                                                                     |
 | -------------- | --------------------------------------------------------------------------- |

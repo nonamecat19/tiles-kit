@@ -18,11 +18,13 @@ A short text next to a control. It appears after a moment under the pointer and 
 ```
 
 ```ts
-import { tooltip } from '@tile-kit/components';
+import { mount } from '@tile-kit/components';
 import '@tile-kit/components/css';
 
-document.querySelectorAll('[data-tk="tooltip"]').forEach((el) => tooltip(el));
+mount();
 ```
+
+[`mount()`](?path=/docs/guides-html--docs) finds all tooltips of the page, together with the other components. For a single one call `tooltip('#share-tip')`.
 
 The control is found by `aria-describedby` or `aria-labelledby`. A screen reader reads the text through these attributes, also without JavaScript. `popover="hint"` works as well.
 
@@ -71,13 +73,14 @@ Without a tone it takes the text color of the page for its body and the color of
 
 ## API
 
-| Member                                   | Meaning                                  |
-| ---------------------------------------- | ---------------------------------------- |
-| `tooltip(el, { trigger, label, delay })` | Turns the behavior on. `delay` is 500 ms |
-| `trigger`                                | The control                              |
-| `isOpen`                                 | Whether it is open                       |
-| `show()`, `hide()`                       | Open and close it from code              |
-| `destroy()`                              | Restores the markup                      |
+| Member                                   | Meaning                                   |
+| ---------------------------------------- | ----------------------------------------- |
+| `tooltip(el, { trigger, label, delay })` | Turns the behavior on. `delay` is 500 ms  |
+| `set({ label, delay })`                  | Changes the options. The trigger is fixed |
+| `trigger`                                | The control                               |
+| `isOpen`                                 | Whether it is open                        |
+| `show()`, `hide()`                       | Open and close it from code               |
+| `destroy()`                              | Restores the markup                       |
 
 ## Attributes
 
@@ -94,6 +97,8 @@ Without a tone it takes the text color of the page for its body and the color of
 - The tooltip holds text only. For links and buttons use a dialog.
 
 ## Theme variables
+
+The [Variables](?path=/story/themes-variables--variables) page lists the same values as fields of a theme object.
 
 | Variable                                                        | Used for                     |
 | --------------------------------------------------------------- | ---------------------------- |

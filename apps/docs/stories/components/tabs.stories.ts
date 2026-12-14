@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { tabs } from '@tile-kit/components';
+import { mount, tabs } from '@tile-kit/components';
 import type { Tabs, TabsChange } from '@tile-kit/components';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
-import { live } from '../../src/lab/index.ts';
-import { NAME_FIELD, unique } from './markup.ts';
+import { live } from '../../src/story/index.ts';
+import { NAME_FIELD, unique } from '../../src/showcase/markup.ts';
 import './trial.css';
 import './tabs.css';
 
@@ -15,7 +15,7 @@ interface Args {
   disabled: boolean;
   manual: boolean;
   count: number;
-  onChange?: (id: string) => void;
+  onChange?: (change: TabsChange) => void;
 }
 
 const PAGES = [
@@ -59,8 +59,8 @@ const mounted = (content: () => string, className = 'tabs-demo') =>
     const element = document.createElement('div');
     element.className = className;
     element.innerHTML = content();
-    const all: Tabs[] = [...element.querySelectorAll<HTMLElement>('[data-tk="tabs"]')].map((el) => tabs(el));
-    return { element, destroy: () => all.forEach((one) => one.destroy()) };
+    const page = mount(element);
+    return { element, destroy: () => page.destroy() };
   });
 
 const meta: Meta<Args> = {
@@ -97,7 +97,7 @@ export const Playground: StoryObj<Args> = {
       element.innerHTML = html({ id, ...now });
       api = tabs(element.firstElementChild as HTMLElement, {
         manual: now.manual,
-        onChange: (next) => now.onChange?.(next),
+        onChange: now.onChange,
       });
       if (selected && element.querySelector(`#${selected}`)) api.select(selected);
     };
@@ -184,7 +184,7 @@ export const Guard: StoryObj = {
     const root = element.querySelector<HTMLElement>('[data-tk="tabs"]')!;
     const api = tabs(root);
     root.addEventListener('tk-change', (e) => {
-      const { id: next, from } = (e as CustomEvent<TabsChange>).detail;
+      const { id: next, from } = e.detail;
       if (box.checked) e.preventDefault();
       output.textContent = `${box.checked ? 'Stopped' : 'Changed'}: ${from.replace(`${id}-`, '')} → ${next.replace(`${id}-`, '')}`;
     });

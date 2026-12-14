@@ -1,5 +1,5 @@
-import { tooltip } from '@tile-kit/components';
-import { PLUS, SEARCH, unique } from './markup.ts';
+import { mount } from '@tile-kit/components';
+import { PLUS, SEARCH, unique } from '../../src/showcase/markup.ts';
 
 export const sample = (): string => {
   const id = unique('sample-tooltip');
@@ -14,6 +14,6 @@ export const sample = (): string => {
 };
 
 export const start = (root: HTMLElement): (() => void) => {
-  const all = [...root.querySelectorAll<HTMLElement>('[data-tk="tooltip"]')].map((el) => tooltip(el));
-  return () => all.forEach((one) => one.destroy());
+  const page = mount(root);
+  return () => page.destroy();
 };

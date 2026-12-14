@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { dialog, field } from '@tile-kit/components';
-import type { Dialog, Field } from '@tile-kit/components';
+import { mount } from '@tile-kit/components';
+import type { Mounted } from '@tile-kit/components';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
-import { live } from '../../src/lab/index.ts';
-import { NAME_FIELD, dialogHtml, openButton, unique } from './markup.ts';
+import { live } from '../../src/story/index.ts';
+import { NAME_FIELD, dialogHtml, openButton, unique } from '../../src/showcase/markup.ts';
 import './trial.css';
 
 interface Args {
@@ -40,25 +40,23 @@ export const Playground: StoryObj<Args> = {
   render: live((args) => {
     const element = document.createElement('div');
     const id = unique('dialog');
-    let api: Dialog | undefined;
-    let fields: Field[] = [];
-    const clear = () => {
-      fields.forEach((f) => f.destroy());
-      api?.destroy();
-    };
+    let page: Mounted | undefined;
     const paint = (now: Args) => {
-      clear();
+      page?.destroy();
       element.innerHTML = `<div class="demo-row">${openButton(id)}<output aria-live="polite"></output></div>${dialogHtml(id, { tone: now.tone, scale: now.scale, body: BODY[now.content] })}`;
       const box = element.querySelector('dialog')!;
       const output = element.querySelector('output')!;
-      api = dialog(box, { dismiss: now.dismiss });
-      fields = [...box.querySelectorAll<HTMLElement>('[data-tk="field"]')].map((f) => field(f));
+      page = mount(element, { dialog: { dismiss: now.dismiss } });
       box.addEventListener('close', () => {
         output.textContent = `returnValue: ${box.returnValue || 'empty'}`;
       });
     };
     paint(args);
-    return { element, update: (changed, all) => void (Object.keys(changed).length && paint(all)), destroy: clear };
+    return {
+      element,
+      update: (changed, all) => void (Object.keys(changed).length && paint(all)),
+      destroy: () => page?.destroy(),
+    };
   }),
   parameters: {
     docs: {

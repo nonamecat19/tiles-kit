@@ -1,5 +1,5 @@
-import { field, textarea } from '@tile-kit/components';
-import { unique } from './markup.ts';
+import { mount } from '@tile-kit/components';
+import { unique } from '../../src/showcase/markup.ts';
 
 export function sample(): string {
   const id = unique('note');
@@ -11,10 +11,6 @@ export function sample(): string {
 }
 
 export function start(root: HTMLElement): () => void {
-  const areas = [...root.querySelectorAll<HTMLTextAreaElement>('textarea[data-tk="input"]')];
-  const parts = areas.flatMap((area) => {
-    const parent = area.closest<HTMLElement>('[data-tk="field"]');
-    return [...(parent ? [field(parent)] : []), textarea(area)];
-  });
-  return () => parts.reverse().forEach((part) => part.destroy());
+  const page = mount(root);
+  return () => page.destroy();
 }
