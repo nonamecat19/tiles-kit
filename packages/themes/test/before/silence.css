@@ -1,0 +1,10 @@
+[data-theme="silence"]{--tk-nest:plain;--tk-gap:10px;--tk-r:32px;--tk-corner:squircle;--tk-stiff:240;--tk-damp:.95;--tk-stretch:.35;--tk-stagger:10;--tk-pad:24px;--tk-ground:#FFFFFF;--tk-ink0:#0E0E0E;--tk-hot:#FF4B1F;--tk-onhot:#fff;--tk-button-onhot:#0E0E0E;--tk-pick:#0E0E0E;--tk-num:"Onest",sans-serif;--tk-font:"Onest","Segoe UI",sans-serif;--tk-num-weight:400;--tk-num-space:-.075em;--tk-num-scale:.94;--tk-track-h:8px;--tk-track-r:4px;--tk-thumb-w:28px;--tk-thumb-h:28px;--tk-thumb-r:14px;--tk-thumb:#0E0E0E;--tk-thumb-x:0;--tk-button-r:22px;--tk-bar-r:12px;--tk-font-size:16px;--tk-range-h:44px}
+[data-theme="silence"] :where([data-tone="a"]){--tk-body:#0E0E0E;--tk-ink:#fff;--tk-on:#0E0E0E}
+[data-theme="silence"] :where([data-tone="b"]){--tk-body:#E2E2DF;--tk-ink:#0E0E0E;--tk-on:#fff}
+[data-theme="silence"] :where([data-tone="c"]){--tk-body:#F4F4F2;--tk-ink:#0E0E0E;--tk-mu:#5F5F5B}
+[data-theme="silence"] :where([data-tone="d"]){--tk-body:#ECECE9;--tk-ink:#0E0E0E;--tk-mu:#5A5A56}
+[data-theme="silence"]:where([data-mode="dark"]){--tk-ground:#000;--tk-ink0:#fff;--tk-pick:#fff;--tk-thumb:#fff}
+[data-theme="silence"]:where([data-mode="dark"]) :where([data-tone="a"]){--tk-body:#F4F4F2;--tk-ink:#0E0E0E;--tk-on:#F4F4F2}
+[data-theme="silence"]:where([data-mode="dark"]) :where([data-tone="b"]){--tk-body:#333331;--tk-ink:#fff;--tk-on:#0E0E0E}
+[data-theme="silence"]:where([data-mode="dark"]) :where([data-tone="c"]){--tk-body:#141413;--tk-ink:#fff;--tk-mu:#A5A5A0}
+[data-theme="silence"]:where([data-mode="dark"]) :where([data-tone="d"]){--tk-body:#1F1F1D;--tk-ink:#fff;--tk-mu:#B0B0AA}

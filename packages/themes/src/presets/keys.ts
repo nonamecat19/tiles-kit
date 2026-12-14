@@ -1,113 +1,142 @@
-import type { Preset } from '../types';
+import type { Num, Percent, Stop, ThemeDefinition } from '../theme/types';
 
-export const keys: Preset = {
+const side = 'var(--tk-side)';
+const still = 179.9;
+const spread: readonly [Percent, Percent] = ['110%', '120%'];
+const top: readonly [Num, Num] = ['50%', 0];
+const edge: readonly Stop[] = ['rgba(255,255,255,.8)', ['rgba(255,255,255,.12)', '55%'], 'rgba(255,255,255,.3)'];
+const darkEdge: readonly Stop[] = ['rgba(255,255,255,.3)', ['rgba(255,255,255,.03)', '55%'], 'rgba(255,255,255,.1)'];
+
+export const keys: ThemeDefinition = {
   name: 'keys',
   label: 'Keys',
-  vars: {
-    '--tk-nest': 'plain',
-    '--tk-gap': '14px',
-    '--tk-r': '20px',
-    '--tk-corner': 'squircle',
-    '--tk-stiff': '460',
-    '--tk-damp': '.72',
-    '--tk-stretch': '0',
-    '--tk-stagger': '12',
-    '--tk-ring': '2px',
-    '--tk-ground': '#AEB9B5',
-    '--tk-ink0': '#1B2422',
-    '--tk-hot': '#F27A56',
-    '--tk-onhot': '#2B0A00',
-    '--tk-pick': '#1B2422',
-    '--tk-num': '"Nunito",sans-serif',
-    '--tk-font': '"Nunito","Segoe UI",sans-serif',
-    '--tk-num-weight': '700',
-    '--tk-num-space': '-.05em',
-    '--tk-button-r': '12px',
-    '--tk-field-shadow': 'inset 0 4px 5px rgba(20,34,30,.3)',
-    '--tk-bar-r': '10px',
-    '--tk-track-h': '22px',
-    '--tk-track-r': '11px',
-    '--tk-thumb-w': '48px',
-    '--tk-thumb-h': '40px',
-    '--tk-thumb-r': '12px',
-    '--tk-thumb': 'linear-gradient(#FDFCF8,#E4E1D7)',
-    '--tk-thumb-shadow': '0 5px 0 #B9B5A8,0 8px 6px rgba(0,0,0,.3)',
-    '--tk-thumb-x': '0',
-    '--tk-thumb-y': '-3px',
-    '--tk-track': '#8B9793',
-    '--tk-font-size': '17px',
-    '--tk-font-weight': '700',
-    '--tk-range-h': '50px',
+  wall: { nest: 'plain', gap: 14, r: 20, corner: 'squircle', stiff: 460, damp: 0.72, stretch: 0, stagger: 12, ring: 2 },
+  page: { ground: '#AEB9B5', ink: '#1B2422', pick: '#1B2422' },
+  type: {
+    num: { font: ['Nunito', 'sans-serif'], weight: 700, space: -0.05 },
+    font: ['Nunito', 'Segoe UI', 'sans-serif'],
+    size: 17,
+    weight: 700,
+  },
+  common: {
+    hot: '#F27A56',
+    onHot: '#2B0A00',
+    controls: {
+      button: { r: 12 },
+      field: { shadow: [{ inset: true, dy: 4, blur: 5, color: 'rgba(20,34,30,.3)' }] },
+      bar: { r: 10 },
+      track: { height: 22, r: 11, fill: '#8B9793', rangeHeight: 50 },
+      thumb: {
+        w: 48,
+        h: 40,
+        r: 12,
+        fill: { type: 'linear', stops: ['#FDFCF8', '#E4E1D7'] },
+        shadow: [
+          { dy: 5, color: '#B9B5A8' },
+          { dy: 8, blur: 6, color: 'rgba(0,0,0,.3)' },
+        ],
+        x: 0,
+        y: -3,
+      },
+    },
   },
   tile: {
-    '--tk-rim': 'linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.12) 55%,rgba(255,255,255,.3))',
-    '--tk-move-rim': 'linear-gradient(179.9deg,rgba(255,255,255,.8),rgba(255,255,255,.12) 55%,rgba(255,255,255,.3))',
-    '--tk-shadow':
-      'drop-shadow(0 4px 0 var(--tk-side)) drop-shadow(0 4px 0 var(--tk-side)) drop-shadow(0 5px 4px rgba(20,34,30,.32))',
-    '--tk-move-shadow': 'drop-shadow(0 8px 0 var(--tk-side))',
-    '--tk-press-time': '.09s',
-    '--tk-press-tile': '6px',
-    '--tk-press-shadow': 'drop-shadow(0 2px 0 var(--tk-side)) drop-shadow(0 1px 2px rgba(20,34,30,.4))',
+    rim: { type: 'linear', stops: edge },
+    moving: {
+      rim: {
+        type: 'linear',
+        angle: still,
+        stops: edge,
+      },
+      shadow: [{ dy: 8, color: side }],
+    },
+    shadow: [
+      { dy: 4, color: side },
+      { dy: 4, color: side },
+      { dy: 5, blur: 4, color: 'rgba(20,34,30,.32)' },
+    ],
+    press: {
+      seconds: 0.09,
+      tile: 6,
+      shadow: [
+        { dy: 2, color: side },
+        { dy: 1, blur: 2, color: 'rgba(20,34,30,.4)' },
+      ],
+    },
   },
   tones: {
     a: {
-      '--tk-side': '#1C2322',
-      '--tk-body': 'radial-gradient(110% 120% at 50% 0,#4C5755,#384240)',
-      '--tk-ink': '#F4F5F0',
-      '--tk-on': '#384240',
+      vars: { '--tk-side': '#1C2322' },
+      body: { type: 'radial', size: spread, at: top, stops: ['#4C5755', '#384240'] },
+      ink: '#F4F5F0',
+      onInk: '#384240',
     },
     b: {
-      '--tk-side': '#B4472A',
-      '--tk-body': 'radial-gradient(110% 120% at 50% 0,#FF9A78,#F27A56)',
-      '--tk-ink': '#2B0A00',
-      '--tk-on': '#FF9A78',
+      vars: { '--tk-side': '#B4472A' },
+      body: { type: 'radial', size: spread, at: top, stops: ['#FF9A78', '#F27A56'] },
+      ink: '#2B0A00',
+      onInk: '#FF9A78',
     },
     c: {
-      '--tk-side': '#BDB9AC',
-      '--tk-body': 'radial-gradient(110% 120% at 50% 0,#FDFCF8,#EFECE2)',
-      '--tk-ink': '#1B2422',
-      '--tk-mu': '#55605C',
-      '--tk-on': '#FDFCF8',
+      vars: { '--tk-side': '#BDB9AC' },
+      body: { type: 'radial', size: spread, at: top, stops: ['#FDFCF8', '#EFECE2'] },
+      ink: '#1B2422',
+      muted: '#55605C',
+      onInk: '#FDFCF8',
     },
     d: {
-      '--tk-side': '#7F958B',
-      '--tk-body': 'radial-gradient(110% 120% at 50% 0,#CFDDD5,#B5C8BE)',
-      '--tk-ink': '#16211D',
-      '--tk-mu': '#33443D',
+      vars: { '--tk-side': '#7F958B' },
+      body: { type: 'radial', size: spread, at: top, stops: ['#CFDDD5', '#B5C8BE'] },
+      ink: '#16211D',
+      muted: '#33443D',
     },
   },
   dark: {
-    vars: {
-      '--tk-ground': '#141817',
-      '--tk-ink0': '#F1F3EE',
-      '--tk-pick': '#FF9A78',
-      '--tk-track': '#0C0F0E',
-      '--tk-thumb': 'linear-gradient(#5B6764,#424C4A)',
-      '--tk-thumb-shadow': '0 5px 0 #262D2C,0 8px 6px rgba(0,0,0,.5)',
+    page: { ground: '#141817', ink: '#F1F3EE', pick: '#FF9A78' },
+    common: {
+      controls: {
+        track: { fill: '#0C0F0E' },
+        thumb: {
+          fill: { type: 'linear', stops: ['#5B6764', '#424C4A'] },
+          shadow: [
+            { dy: 5, color: '#262D2C' },
+            { dy: 8, blur: 6, color: 'rgba(0,0,0,.5)' },
+          ],
+        },
+      },
     },
     tile: {
-      '--tk-rim': 'linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.03) 55%,rgba(255,255,255,.1))',
-      '--tk-move-rim': 'linear-gradient(179.9deg,rgba(255,255,255,.3),rgba(255,255,255,.03) 55%,rgba(255,255,255,.1))',
+      rim: {
+        type: 'linear',
+        stops: darkEdge,
+      },
+      moving: {
+        rim: {
+          type: 'linear',
+          angle: still,
+          stops: darkEdge,
+        },
+      },
     },
     tones: {
       a: {
-        '--tk-side': '#A8A598',
-        '--tk-body': 'radial-gradient(110% 120% at 50% 0,#FBFAF5,#E6E3D8)',
-        '--tk-ink': '#1B2422',
-        '--tk-on': '#FBFAF5',
+        vars: { '--tk-side': '#A8A598' },
+        body: { type: 'radial', size: spread, at: top, stops: ['#FBFAF5', '#E6E3D8'] },
+        ink: '#1B2422',
+        onInk: '#FBFAF5',
       },
       c: {
-        '--tk-side': '#1A1F1E',
-        '--tk-body': 'radial-gradient(110% 120% at 50% 0,#3E4745,#2F3735)',
-        '--tk-ink': '#F1F3EE',
-        '--tk-mu': '#B7C1BC',
-        '--tk-on': '#2F3735',
+        vars: { '--tk-side': '#1A1F1E' },
+        body: { type: 'radial', size: spread, at: top, stops: ['#3E4745', '#2F3735'] },
+        ink: '#F1F3EE',
+        muted: '#B7C1BC',
+        onInk: '#2F3735',
       },
       d: {
-        '--tk-side': '#293A33',
-        '--tk-body': 'radial-gradient(110% 120% at 50% 0,#56705F,#435A4D)',
-        '--tk-ink': '#F4F7F3',
-        '--tk-mu': '#DCE7E0',
+        vars: { '--tk-side': '#293A33' },
+        body: { type: 'radial', size: spread, at: top, stops: ['#56705F', '#435A4D'] },
+        ink: '#F4F7F3',
+        muted: '#DCE7E0',
       },
     },
   },

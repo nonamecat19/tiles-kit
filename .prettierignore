@@ -1,6 +1,7 @@
 .idea
 packages/core/test/saved/*.json
 packages/native/test/saved/*.json
+packages/themes/test/before
 pnpm-lock.yaml
 spikes/native-probe/android
 spikes/skia-golden/golden.json

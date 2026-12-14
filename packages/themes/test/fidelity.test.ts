@@ -3,7 +3,7 @@ import { chromium } from 'playwright-core';
 import type { Browser, Page } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { baseCss, evalColor, presets, resolveTheme, themeToCss } from '../src/index';
-import type { Color, Inputs, Mode, Preset, ResolvedTheme, Tone } from '../src/index';
+import type { Inputs, Mode, ResolvedColor, ResolvedTheme, ThemeDefinition, ThemeName, Tone } from '../src/index';
 import { boxes, color, drops, fill, num } from './model-css';
 
 const TONES: Tone[] = ['a', 'b', 'c', 'd'];
@@ -114,15 +114,15 @@ function modelMarkup(t: ResolvedTheme, p: Point): string {
       check: check + fill(c.check.fill, i),
       checkOn: check + fill(c.check.on, i),
       n: `font-family:${fonts(t.type.num.font)};font-weight:${t.type.num.weight};letter-spacing:${t.type.num.space}em;color:${color(k.numInk, i)}`,
-      mu: `color:${color(k.mu, i)}`,
-      on: `color:${color(k.on, i)}`,
+      mu: `color:${color(k.muted, i)}`,
+      on: `color:${color(k.onInk, i)}`,
       hot: `color:${color(k.hot, i)}`,
-      onhot: `color:${color(k.onhot, i)}`,
+      onhot: `color:${color(k.onHot, i)}`,
       pad: `padding:${k.pad}px`,
       scale: `line-height:${t.type.num.scale}`,
-      wave: `border-radius:${c.waveR}px`,
+      wave: `border-radius:${c.wave.r}px`,
       range: `appearance:none;margin:0;height:${c.track.rangeHeight}px`,
-      button: `border-radius:${c.buttonR ?? 'min(22px,var(--tk-r-in))'}${c.buttonR === null ? '' : 'px'}`,
+      button: `border-radius:${c.button.r ?? 'min(22px,var(--tk-r-in))'}${c.button.r === null ? '' : 'px'}`,
     };
     return table[part]!;
   });
@@ -224,10 +224,10 @@ async function pixels(a: Buffer, b: Buffer): Promise<{ max: number; over: number
 }
 
 const worst: Record<string, number> = {};
-const hueOf = (preset: Preset, p: Point) => (preset.name === 'tone' ? p.hue : 0);
+const hueOf = (preset: ThemeDefinition, p: Point) => (preset.name === 'tone' ? p.hue : 0);
 
-describe.each(Object.keys(presets))('%s', (name) => {
-  const preset = presets[name]!;
+describe.each(Object.keys(presets) as ThemeName[])('%s', (name) => {
+  const preset = presets[name];
   for (const mode of MODES) {
     for (const [label, point] of [
       ['at rest', REST],
@@ -273,7 +273,7 @@ test('pressed state equals the original CSS', async () => {
     );
   const place =
     '.cell{width:60px!important;height:60px!important}[data-in]{visibility:visible!important;width:40px;height:40px;z-index:9}.k button[data-in]{padding:0}';
-  for (const name of ['keys', 'remote', 'device', 'masonry']) {
+  for (const name of ['keys', 'remote', 'device', 'masonry'] as const) {
     for (const mode of MODES) {
       await show(
         refPage,
@@ -282,7 +282,7 @@ test('pressed state equals the original CSS', async () => {
       );
       await show(
         newPage,
-        baseCss() + themeToCss(presets[name]!) + NEW_USE + place,
+        baseCss() + themeToCss(presets[name]) + NEW_USE + place,
         markup(name, mode, '', () => ''),
       );
       const idle = await state(refPage);
@@ -316,14 +316,14 @@ test('thumb offsets equal the original margins', () => {
 });
 
 test('oklch converts to the same sRGB bytes Chromium paints', async () => {
-  const list: { c: Color; i: Inputs }[] = [];
+  const list: { c: ResolvedColor; i: Inputs }[] = [];
   const walk = (v: unknown, i: Inputs) => {
     if (!v || typeof v !== 'object') return;
-    if ('oklch' in v) list.push({ c: v as Color, i });
+    if ('oklch' in v) list.push({ c: v as ResolvedColor, i });
     else Object.values(v).forEach((x) => walk(x, i));
   };
   for (const mode of MODES)
-    for (let hue = 0; hue < 360; hue += 45) walk(resolveTheme(presets['tone']!, mode), { mx: 0.4, my: 0, hue });
+    for (let hue = 0; hue < 360; hue += 45) walk(resolveTheme(presets.tone, mode), { mx: 0.4, my: 0, hue });
   const painted = await judge.evaluate(
     (css) => {
       const c = new OffscreenCanvas(1, 1).getContext('2d')!;

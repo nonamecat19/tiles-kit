@@ -1,8 +1,15 @@
-import { evalNum } from '../src/evaluate';
-import type { Inputs } from '../src/evaluate';
-import type { BoxShadow, Color, DropShadow, FillLayer, Num, Paint, PointerNum } from '../src/types';
+import { evalNum } from '../src/index';
+import type {
+  Inputs,
+  ResolvedBox,
+  ResolvedColor,
+  ResolvedDrop,
+  ResolvedFill,
+  ResolvedLayer,
+  ResolvedPoint,
+} from '../src/index';
 
-export const num = (n: PointerNum, i: Inputs, unit = 'px'): string => {
+export const num = (n: ResolvedPoint, i: Inputs, unit = 'px'): string => {
   if (typeof n === 'object' && 'pointer' in n) {
     const at = n.pointer === 'x' ? i.px : i.py;
     return at === undefined ? num(n.rest, i, unit) : `${at}px`;
@@ -13,14 +20,14 @@ export const num = (n: PointerNum, i: Inputs, unit = 'px'): string => {
   return base ? `calc(${base}${unit} + ${pct}%)` : `${pct}%`;
 };
 
-export const color = (c: Color, i: Inputs): string => {
+export const color = (c: ResolvedColor, i: Inputs): string => {
   if (typeof c === 'string') return c;
   if ('ink' in c) return c.ink === 1 ? 'currentColor' : `color-mix(in srgb,currentColor ${c.ink * 100}%,transparent)`;
   const [l, k, h, a] = c.oklch;
   return `oklch(${evalNum(l, i)} ${evalNum(k, i)} ${evalNum(h, i)} / ${a})`;
 };
 
-function paint(p: Paint, i: Inputs): string {
+function paint(p: ResolvedFill, i: Inputs): string {
   if (p.type === 'solid') return `linear-gradient(${color(p.color, i)},${color(p.color, i)})`;
   const unit = 'px';
   const stops = p.stops.map((s) => `${color(s.color, i)} ${num(s.at, i, unit)}`).join(',');
@@ -34,11 +41,11 @@ function paint(p: Paint, i: Inputs): string {
       ? p.size
       : p.shape === 'circle'
         ? num(p.size[0], i)
-        : p.size.map((s: Num) => num(s, i)).join(' ');
+        : p.size.map((s) => num(s, i)).join(' ');
   return `${name}(${p.shape} ${size} ${at},${stops})`;
 }
 
-export const fill = (layers: FillLayer[], i: Inputs): string =>
+export const fill = (layers: ResolvedLayer[], i: Inputs): string =>
   layers
     .map((l, n) => {
       if (l.paint.type === 'solid' && n === layers.length - 1 && !l.size) return color(l.paint.color, i);
@@ -48,10 +55,10 @@ export const fill = (layers: FillLayer[], i: Inputs): string =>
     })
     .join(',') || 'none';
 
-export const drops = (list: DropShadow[], i: Inputs): string =>
+export const drops = (list: ResolvedDrop[], i: Inputs): string =>
   list.map((s) => `drop-shadow(${num(s.dx, i)} ${num(s.dy, i)} ${s.blur}px ${color(s.color, i)})`).join(' ') || 'none';
 
-export const boxes = (list: BoxShadow[], i: Inputs): string =>
+export const boxes = (list: ResolvedBox[], i: Inputs): string =>
   list
     .map(
       (s) => `${s.inset ? 'inset ' : ''}${num(s.dx, i)} ${num(s.dy, i)} ${s.blur}px ${s.spread}px ${color(s.color, i)}`,

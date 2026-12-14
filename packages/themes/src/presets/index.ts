@@ -11,11 +11,10 @@ import { keys } from './keys';
 import { silence } from './silence';
 import { flaps } from './flaps';
 import { tone } from './tone';
-import type { Preset } from '../types';
 
 export { masonry, pearl, noon, device, porcelain, silicone, tickets, remote, paper, keys, silence, flaps, tone };
 
-export const presets: Readonly<Record<string, Preset>> = {
+export const presets = {
   masonry,
   pearl,
   noon,
@@ -29,4 +28,7 @@ export const presets: Readonly<Record<string, Preset>> = {
   silence,
   flaps,
   tone,
-};
+} as const;
+export type ThemeName = keyof typeof presets;
+
+export const isThemeName = (name: string): name is ThemeName => Object.hasOwn(presets, name);

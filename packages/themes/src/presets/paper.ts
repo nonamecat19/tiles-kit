@@ -1,82 +1,99 @@
-import type { Preset } from '../types';
+import type { PlacedLayer, ThemeDefinition } from '../theme/types';
 
-export const paper: Preset = {
+const sheet = 'var(--tk-sheet)';
+const carbon = 'var(--tk-carbon)';
+const dots: PlacedLayer = {
+  paint: {
+    type: 'radial',
+    shape: 'circle',
+    stops: [
+      [carbon, 0, 1],
+      ['transparent', 1.5],
+    ],
+  },
+  position: [0, 0],
+  size: [5, 5],
+};
+const lightDots: PlacedLayer = {
+  paint: {
+    type: 'radial',
+    shape: 'circle',
+    stops: [
+      [sheet, 0, 1],
+      ['transparent', 1.5],
+    ],
+  },
+  position: [0, 0],
+  size: [5, 5],
+};
+
+export const paper: ThemeDefinition = {
   name: 'paper',
   label: 'E-paper',
-  vars: {
-    '--tk-nest': 'plain',
-    '--tk-gap': '9px',
-    '--tk-r': '14px',
-    '--tk-corner': 'round',
-    '--tk-stiff': '620',
-    '--tk-damp': '1',
-    '--tk-stretch': '0',
-    '--tk-stagger': '16',
-    '--tk-travel': 'glide',
-    '--tk-quant': '12',
-    '--tk-ring': '1.5px',
-    '--tk-ground': '#D3D4CF',
-    '--tk-sheet': '#E8E9E4',
-    '--tk-carbon': '#151614',
-    '--tk-ink0': 'var(--tk-carbon)',
-    '--tk-ink': 'var(--tk-carbon)',
-    '--tk-mu': 'var(--tk-carbon)',
-    '--tk-on': 'var(--tk-sheet)',
-    '--tk-hot': 'var(--tk-carbon)',
-    '--tk-onhot': 'var(--tk-sheet)',
-    '--tk-pick': 'var(--tk-carbon)',
-    '--tk-num': '"Literata",serif',
-    '--tk-font': '"Literata",Georgia,serif',
-    '--tk-num-weight': '400',
-    '--tk-num-space': '-.05em',
-    '--tk-track-h': '30px',
-    '--tk-track-r': '6px',
-    '--tk-thumb-h': '18px',
-    '--tk-button-r': '6px',
-    '--tk-bar-r': '3px',
-    '--tk-font-size': '17px',
-    '--tk-font-weight': '500',
-    '--tk-dot': 'radial-gradient(circle,var(--tk-carbon) 0 1px,transparent 1.5px) 0 0/5px 5px',
-    '--tk-track': 'var(--tk-dot),var(--tk-sheet)',
-    '--tk-wave-r': '0',
-    '--tk-check-display': 'block',
-    '--tk-check-line': '1.5px',
-    '--tk-check-r': '50%',
-    '--tk-check-on': 'currentColor',
+  wall: {
+    nest: 'plain',
+    gap: 9,
+    r: 14,
+    corner: 'round',
+    stiff: 620,
+    damp: 1,
+    stretch: 0,
+    stagger: 16,
+    travel: 'glide',
+    quant: 12,
+    ring: 1.5,
+  },
+  page: { ground: '#D3D4CF', ink: carbon, pick: carbon },
+  type: {
+    num: { font: ['Literata', 'serif'], weight: 400, space: -0.05 },
+    font: ['Literata', 'Georgia', 'serif'],
+    size: 17,
+    weight: 500,
+  },
+  common: {
+    vars: { '--tk-sheet': '#E8E9E4', '--tk-carbon': '#151614' },
+    ink: carbon,
+    muted: carbon,
+    onInk: sheet,
+    hot: carbon,
+    onHot: sheet,
+    controls: {
+      track: {
+        height: 30,
+        r: 6,
+        fill: [dots, sheet],
+      },
+      thumb: { h: 18 },
+      button: { r: 6 },
+      bar: { r: 3 },
+      wave: { r: 0 },
+      check: { shown: true, line: 1.5, r: '50%', on: 'currentColor' },
+    },
   },
   tones: {
     a: {
-      '--tk-body': 'var(--tk-carbon)',
-      '--tk-ink': 'var(--tk-sheet)',
-      '--tk-mu': 'var(--tk-sheet)',
-      '--tk-on': 'var(--tk-carbon)',
-      '--tk-bar': 'radial-gradient(circle,var(--tk-sheet) 0 1px,transparent 1.5px) 0 0/5px 5px',
-      '--tk-bar-shadow': 'inset 0 0 0 1.5px var(--tk-sheet)',
-      '--tk-bar-hot': 'var(--tk-sheet)',
+      body: carbon,
+      ink: sheet,
+      muted: sheet,
+      onInk: carbon,
+      controls: {
+        bar: {
+          fill: lightDots,
+          shadow: [{ inset: true, spread: 1.5, color: sheet }],
+          hot: sheet,
+        },
+      },
     },
-    b: {
-      '--tk-body': '#B4B6AF',
-      '--tk-on': '#E8E9E4',
-    },
-    c: {
-      '--tk-body': 'var(--tk-sheet)',
-    },
+    b: { body: '#B4B6AF', onInk: '#E8E9E4' },
+    c: { body: sheet },
     d: {
-      '--tk-body': 'linear-gradient(100deg,var(--tk-sheet) 74%,transparent),var(--tk-dot),var(--tk-sheet)',
-      '--tk-plate': 'var(--tk-sheet)',
+      body: [{ type: 'linear', angle: 100, stops: [[sheet, '74%'], 'transparent'] }, dots, sheet],
+      controls: { plate: sheet },
     },
   },
   dark: {
-    vars: {
-      '--tk-ground': '#0E0F0E',
-      '--tk-sheet': '#1D1F1D',
-      '--tk-carbon': '#E6E7E1',
-    },
-    tones: {
-      b: {
-        '--tk-body': '#474A45',
-        '--tk-on': '#1D1F1D',
-      },
-    },
+    page: { ground: '#0E0F0E' },
+    common: { vars: { '--tk-sheet': '#1D1F1D', '--tk-carbon': '#E6E7E1' } },
+    tones: { b: { body: '#474A45', onInk: '#1D1F1D' } },
   },
 };
