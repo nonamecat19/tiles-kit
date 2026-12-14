@@ -1,30 +1,22 @@
-import { presets, resolveTheme } from '@tile-kit/themes';
-import type { Preset, Token, WallToken } from '@tile-kit/themes';
-import { choice, code, codeBlock, copyButton, h, list, note, p, rich, table } from '../../src/demo/doc';
+import { TONES, presets, resolveTheme } from '@tile-kit/themes';
+import type { ThemeDefinition, ThemeName } from '@tile-kit/themes';
+import { demoWall } from '../../src/demo/index.ts';
+import { PARTS, passes, text, toneWall, verdict } from '../../src/contrast/index.ts';
+import type { Reading } from '../../src/contrast/index.ts';
 import {
   ALL_TOKENS,
-  PARTS,
   THEME_NOTES,
-  TONES,
   WALL_TOKENS,
   customTokens,
   defaultOf,
-  demoWall,
   isToken,
-  keep,
-  page,
-  passes,
   placements,
-  setGlobalMode,
-  storyLink,
-  text,
-  toneWall,
-  track,
-  verdict,
-} from '../../src/demo';
-import type { Reading } from '../../src/demo';
+} from '../../src/reference/index.ts';
+import type { Token } from '../../src/reference/index.ts';
+import { keep, page, setGlobalMode, storyLink, track } from '../../src/story/index.ts';
+import { choice, code, codeBlock, copyButton, h, list, note, p, rich, table } from '../../src/ui/index.ts';
 
-const MOTION: readonly WallToken[] = [
+const MOTION: readonly Token[] = [
   '--tk-stiff',
   '--tk-damp',
   '--tk-stretch',
@@ -33,7 +25,7 @@ const MOTION: readonly WallToken[] = [
   '--tk-quant',
   '--tk-tilt',
 ];
-const GEOMETRY = (Object.keys(WALL_TOKENS) as WallToken[]).filter((t) => !MOTION.includes(t));
+const GEOMETRY = (Object.keys(WALL_TOKENS) as Token[]).filter((t) => !MOTION.includes(t));
 
 export const presetStory = (name: string): string => `themes-presets--${name}`;
 
@@ -42,8 +34,8 @@ const isColor = (value: string) => !value.includes('var(') && CSS.supports('colo
 const value = (raw: string): HTMLElement =>
   h('span', {}, isColor(raw) && h('i', { class: 'doc-chip', style: `background:${raw}` }), h('code', {}, raw));
 
-function settings(preset: Preset, tokens: readonly WallToken[], label: string): HTMLElement {
-  const own = preset.vars ?? {};
+function settings(preset: ThemeDefinition, tokens: readonly Token[], label: string): HTMLElement {
+  const own = placements(preset).find(({ where, dark }) => where === 'theme' && !dark)?.vars ?? {};
   return table(
     ['Variable', 'Value', 'Default', 'What it does'],
     tokens.map((token) => {
@@ -52,14 +44,14 @@ function settings(preset: Preset, tokens: readonly WallToken[], label: string): 
         h('code', {}, token),
         own[token] ? h('strong', {}, own[token]) : h('span', { class: 'doc-soft' }, `${usual} (default)`),
         usual,
-        rich(WALL_TOKENS[token].about),
+        rich(WALL_TOKENS[token]!.about),
       ];
     }),
     label,
   );
 }
 
-function variables(preset: Preset): Node[] {
+function variables(preset: ThemeDefinition): Node[] {
   const all = placements(preset);
   const wheres = [...new Set(all.map((x) => x.where))];
   return wheres.flatMap((where) => {
@@ -71,12 +63,12 @@ function variables(preset: Preset): Node[] {
       table(
         ['Variable', 'Light version', 'Dark version', 'What it does'],
         names.map((name) => {
-          const [a, b] = [(light as Record<string, string>)[name], (dark as Record<string, string>)[name]];
+          const [a, b] = [light[name], dark[name]];
           return [
             h('code', {}, name),
             a === undefined ? '—' : value(a),
             b === undefined ? h('span', { class: 'doc-soft' }, 'the same') : value(b),
-            isToken(name) ? rich(ALL_TOKENS[name as Token].about) : 'the theme’s own variable',
+            isToken(name) ? rich(ALL_TOKENS[name]!.about) : 'the theme’s own variable',
           ];
         }),
         `Variables: ${where}`,
@@ -107,16 +99,16 @@ function contrastTable(readings: readonly Reading[]): HTMLElement {
   );
 }
 
-const families = (preset: Preset): string[] => {
+const families = (preset: ThemeDefinition): string[] => {
   const type = resolveTheme(preset).type;
   return [...new Set([type.num.font[0], type.font[0]])].filter((f): f is string => Boolean(f));
 };
 
-export function themePage(name: string) {
+export function themePage(name: ThemeName) {
   return {
     render: keep(() => {
-      const preset = presets[name]!;
-      const notes = THEME_NOTES[name]!;
+      const preset: ThemeDefinition = presets[name];
+      const notes = THEME_NOTES[name];
       const label = preset.label ?? name;
       return page((context) => {
         const demo = demoWall({
@@ -146,7 +138,7 @@ export function themePage(name: string) {
 
         const readings = h('div');
         const tones = toneWall(name, context.mode, (all) => readings.replaceChildren(contrastTable(all)));
-        const json = codeBlock('', 'Theme JSON');
+        const json = codeBlock({ label: 'Theme JSON', look: 'doc' });
         const showJson = () => json.set(JSON.stringify(resolveTheme(preset, context.mode), null, 2));
         showJson();
         context.onMode((mode) => {
@@ -204,16 +196,27 @@ export function themePage(name: string) {
           settings(preset, MOTION, 'Motion'),
 
           h('h2', {}, 'Setup'),
-          code(
-            `import '@tile-kit/core/css';\nimport '@tile-kit/themes/css/base.css';\nimport '@tile-kit/themes/css/${name}.css';`,
-            'Loading styles',
+          p(
+            'A theme is an object. In plain JS `applyTheme` puts it on an element, in React the `Theme` component does the same. Both load only the CSS of this theme.',
           ),
           code(
-            `<div data-theme="${name}" data-mode="light">\n  <main data-wall>\n    <div data-tile="clock" data-size="6x3" data-tone="a">…</div>\n  </main>\n</div>`,
+            `import '@tile-kit/core/css';\nimport { ${name} } from '@tile-kit/themes';\nimport { applyTheme } from '@tile-kit/themes/dom';\n\nconst applied = applyTheme('#app', { theme: ${name}, mode: 'light', page: true });\napplied.set({ mode: 'dark' });`,
+            'JS',
+          ),
+          code(
+            `import { Theme } from '@tile-kit/react';\nimport { ${name} } from '@tile-kit/themes';\nimport '@tile-kit/react/css';\n\n<Theme theme={${name}} mode="light" page>…</Theme>;`,
+            'React',
+          ),
+          p(
+            'Without JS, load the ready CSS file and write the attributes yourself. The file already contains the base styles.',
+          ),
+          code(`import '@tile-kit/core/css';\nimport '@tile-kit/themes/css/${name}.css';`, 'Static CSS'),
+          code(
+            `<div data-theme="${name}" data-mode="light" data-page>\n  <main data-wall>\n    <div data-tile="clock" data-w="3" data-h="2" data-tone="a">…</div>\n  </main>\n</div>`,
             'Markup',
           ),
           p(
-            `\`data-mode="dark"\` turns on the dark version. The theme does not load fonts. Load them in your app: ${families(
+            `\`data-mode="dark"\` turns on the dark version, \`data-page\` paints the background of the element. The theme does not load fonts. Load them in your app: ${families(
               preset,
             )
               .map((f) => `\`${f}\``)
@@ -235,7 +238,7 @@ export function themePage(name: string) {
             'The themes package builds JSON for apps without CSS: the same values, parsed into numbers, colors and layers. `@tile-kit/native` is only an engine and does not paint tiles, so your code has to apply these values.',
           ),
           code(
-            `import theme from '@tile-kit/themes/json/${name}.json';\n\ntheme.preset;\ntheme.light;\ntheme.dark;`,
+            `import theme from '@tile-kit/themes/json/${name}.json';\n\ntheme.theme;\ntheme.light;\ntheme.dark;`,
             'JSON import',
           ),
           h('p', {}, 'Below is the part for the selected version.'),
@@ -243,7 +246,7 @@ export function themePage(name: string) {
           h(
             'div',
             { class: 'doc-bar' },
-            copyButton(() => JSON.stringify(preset, null, 2), 'Copy preset'),
+            copyButton(() => JSON.stringify(preset, null, 2), 'Copy theme'),
           ),
           list([
             'Reference of all variables: the “Variables” page.',

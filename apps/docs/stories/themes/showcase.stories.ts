@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { presets } from '@tile-kit/themes';
-import type { Mode } from '@tile-kit/themes';
+import type { Mode, ThemeName } from '@tile-kit/themes';
 import { addons } from 'storybook/preview-api';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { THEME_NOTES, demoWall } from '../../src/demo';
-import { rich } from '../../src/demo/doc';
-import { h, live } from '../../src/lab/index.ts';
+import { demoWall } from '../../src/demo/index.ts';
+import { THEME_NAMES, THEME_NOTES } from '../../src/reference/index.ts';
+import { live } from '../../src/story/index.ts';
+import { h, rich } from '../../src/ui/index.ts';
 import { sheet } from '../../src/showcase/sheet.ts';
 import type { Place, Sheet } from '../../src/showcase/sheet.ts';
 import '../../src/showcase/showcase.css';
@@ -149,7 +150,7 @@ export const EveryElement: StoryObj = {
         await expect(bottom).toBeLessThan(chart.bottom + 1);
       }
     });
-    const first = page.dataset['theme']!;
+    const first = page.dataset['theme'] as ThemeName;
     await step('A chip repaints the wall and every element', async () => {
       await userEvent.click(bar.getByRole('button', { name: 'Keys' }));
       await expect(page.dataset['theme']).toBe('keys');
@@ -157,7 +158,7 @@ export const EveryElement: StoryObj = {
       await expect(page.querySelectorAll('.show-body[data-tone="b"]')).toHaveLength(15);
     });
     await userEvent.click(bar.getByRole('button', { name: 'c' }));
-    await userEvent.click(bar.getByRole('button', { name: presets[first]!.label! }));
+    await userEvent.click(bar.getByRole('button', { name: presets[first].label! }));
     await expect(page.dataset['theme']).toBe(first);
   },
 };
@@ -193,14 +194,15 @@ export const AllThemes: StoryObj = {
           'The same elements in all 13 themes. Everything here works: open a dialog, drag a slider, switch a tab.',
         ),
       ),
-      ...Object.values(presets).map(({ name, label }) => {
+      ...THEME_NAMES.map((name) => {
+        const { label } = presets[name];
         const both = h('div', { class: 'show-both', 'data-name': name });
         watch.observe(both);
         return h(
           'section',
           { class: 'show-theme-row', 'aria-label': label ?? name },
           h('h2', {}, label ?? name),
-          h('p', {}, rich(THEME_NOTES[name]!.about)),
+          h('p', {}, rich(THEME_NOTES[name].about)),
           both,
         );
       }),

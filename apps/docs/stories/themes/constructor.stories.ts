@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { addons } from 'storybook/preview-api';
-import { createConstructor } from '../../src/constructor';
-import type { Constructor } from '../../src/constructor';
-import { disposeAll, page, pageParameters } from '../../src/demo';
-import { h, p } from '../../src/demo/doc';
+import { createConstructor } from '../../src/constructor/index.ts';
+import type { Constructor } from '../../src/constructor/index.ts';
+import { disposeAll, page, pageParameters } from '../../src/story/index.ts';
+import { h, p } from '../../src/ui/index.ts';
 
 interface Args {
   state: string;

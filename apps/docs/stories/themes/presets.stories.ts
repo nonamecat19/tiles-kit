@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { pageCleanup, pageParameters } from '../../src/demo';
-import { themePage } from './theme-page';
+import { pageCleanup, pageParameters } from '../../src/story/index.ts';
+import { themePage } from './theme-page.ts';
 
 const meta: Meta = {
   title: 'Themes/Presets',

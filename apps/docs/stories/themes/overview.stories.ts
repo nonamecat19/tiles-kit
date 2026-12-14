@@ -1,20 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { presets } from '@tile-kit/themes';
-import { h, note, p, rich } from '../../src/demo/doc';
-import {
-  PREVIEW_TILES,
-  THEME_NOTES,
-  demoWall,
-  lazy,
-  keep,
-  page,
-  pageCleanup,
-  pageParameters,
-  storyLink,
-  track,
-} from '../../src/demo';
-import type { DemoWallElement } from '../../src/demo';
-import { presetStory } from './theme-page';
+import { PREVIEW_TILES, demoWall } from '../../src/demo/index.ts';
+import type { DemoWallElement } from '../../src/demo/index.ts';
+import { THEME_NAMES, THEME_NOTES } from '../../src/reference/index.ts';
+import { keep, lazy, page, pageCleanup, pageParameters, storyLink, track } from '../../src/story/index.ts';
+import { h, note, p, rich } from '../../src/ui/index.ts';
+import { presetStory } from './theme-page.ts';
 
 const meta: Meta = {
   title: 'Themes/Overview',
@@ -32,7 +23,8 @@ export const Overview: StoryObj = {
     page((context) => {
       const walls = new Set<DemoWallElement>();
       context.onMode((mode) => walls.forEach((wall) => wall.demo.setMode(mode)));
-      const cards = Object.values(presets).map(({ name, label }) => {
+      const cards = THEME_NAMES.map((name) => {
+        const { label } = presets[name];
         const slot = h('div', { class: 'doc-stage doc-slot' });
         lazy(slot, () => {
           const wall = demoWall({
@@ -58,14 +50,14 @@ export const Overview: StoryObj = {
             ' ',
             h('code', {}, name),
           ),
-          p(THEME_NOTES[name]!.about),
+          p(THEME_NOTES[name].about),
           slot,
         );
       });
       return [
         h('h1', {}, 'Themes'),
         p(
-          'A theme is a set of CSS variables. It sets colors, tile shape, fonts and motion. The markup is the same for all themes.',
+          'A theme is an object with colors, tile shape, fonts and motion. In the browser it becomes a set of CSS variables. The markup is the same for all themes.',
           'doc-lead',
         ),
         p(
@@ -78,8 +70,8 @@ export const Overview: StoryObj = {
         h(
           'ul',
           {},
-          ...Object.entries(THEME_NOTES).flatMap(([name, notes]) =>
-            notes.issues.map((issue) => h('li', {}, `${presets[name]!.label}: `, rich(issue))),
+          ...THEME_NAMES.flatMap((name) =>
+            THEME_NOTES[name].issues.map((issue) => h('li', {}, `${presets[name].label}: `, rich(issue))),
           ),
         ),
         p(

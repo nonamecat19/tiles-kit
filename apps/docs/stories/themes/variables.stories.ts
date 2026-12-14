@@ -1,22 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { presets } from '@tile-kit/themes';
-import type { Token } from '@tile-kit/themes';
-import { choice, h, p, rich, table } from '../../src/demo/doc';
-import {
-  CORE_TOKENS,
-  GROUPS,
-  customTokens,
-  defaultOf,
-  keep,
-  page,
-  pageCleanup,
-  pageParameters,
-  placements,
-  storyLink,
-  usedBy,
-} from '../../src/demo';
-import type { TokenInfo } from '../../src/demo';
-import { presetStory } from './theme-page';
+import { CORE_TOKENS, GROUPS, customTokens, defaultOf, pathOf, placements, usedBy } from '../../src/reference/index.ts';
+import type { Token, TokenInfo } from '../../src/reference/index.ts';
+import { keep, page, pageCleanup, pageParameters, storyLink } from '../../src/story/index.ts';
+import { choice, h, p, rich, table } from '../../src/ui/index.ts';
+import { presetStory } from './theme-page.ts';
 
 const meta: Meta = {
   title: 'Themes/Variables',
@@ -37,12 +25,7 @@ function users(token: string): HTMLElement {
     placements(preset)
       .filter(({ vars }) => token in vars)
       .map(({ where, dark, vars }) =>
-        h(
-          'li',
-          {},
-          `${preset.label}, ${where}${dark ? ', dark' : ''}: `,
-          h('code', {}, (vars as Record<string, string>)[token]!),
-        ),
+        h('li', {}, `${preset.label}, ${where}${dark ? ', dark' : ''}: `, h('code', {}, vars[token]!)),
       ),
   );
   const summary =
@@ -71,9 +54,10 @@ export const Variables: StoryObj = {
           h('h2', {}, group.title),
           p(group.about),
           table(
-            ['Variable', 'What it does', 'Value', 'Default', 'Themes that set it'],
+            ['Variable', 'In the theme object', 'What it does', 'Value', 'Default', 'Themes that set it'],
             entries.map(([token, info]) => [
               h('code', {}, token),
+              h('code', {}, pathOf(token)),
               rich(info.about),
               rich(info.unit),
               usual(token, info),
@@ -98,7 +82,7 @@ export const Variables: StoryObj = {
           let shown = 0;
           for (const row of section.querySelectorAll<HTMLElement>('tbody tr')) {
             const cells = [...row.children]
-              .slice(0, 2)
+              .slice(0, 3)
               .map((c) => c.textContent)
               .join(' ')
               .toLowerCase();
@@ -132,12 +116,15 @@ export const Variables: StoryObj = {
         p(
           'The “Default” column shows what applies when a theme sets nothing. If it names another variable, that variable’s value is used.',
         ),
+        p(
+          '“In the theme object” is the field to set in a `ThemeDefinition`. Fields that start with `common` can also be set in `tile`, in a tone, in `guest` and in `guestTones`: for example, `common.body` for all tiles and `tones.a.body` for one tone.',
+        ),
         h('div', { class: 'doc-bar' }, h('div', { style: 'flex:1 1 240px;max-width:360px' }, search), pick.element),
         empty,
         ...sections,
         h('h2', {}, 'Variables of individual themes'),
         p(
-          'A theme can have its own variables with the `--tk-` prefix. They work only inside that theme: other variables refer to them through `var()`.',
+          'A theme can have its own variables with the `--tk-` prefix. They work only inside that theme: other variables refer to them through `var()`. In the theme object they are in `vars`.',
         ),
         table(
           ['Variable', 'Theme', 'Where it is set'],
