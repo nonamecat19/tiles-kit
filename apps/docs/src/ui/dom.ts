@@ -1,10 +1,10 @@
-export type Child = Node | string | null | undefined;
+export type Child = Node | string | number | null | undefined | false;
 export type Attrs = Record<string, string | number | boolean | null | undefined | ((event: never) => void)>;
 
 const SVG = 'http://www.w3.org/2000/svg';
 
 export const present = (children: readonly Child[]): (Node | string)[] =>
-  children.filter((c): c is Node | string => c !== null && c !== undefined);
+  children.flatMap((c) => (c === null || c === undefined || c === false ? [] : [c instanceof Node ? c : String(c)]));
 
 export function setAttrs<T extends Element>(node: T, attrs: Attrs): T {
   for (const [name, value] of Object.entries(attrs)) {

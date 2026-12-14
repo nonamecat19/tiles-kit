@@ -1,72 +1,94 @@
-import { extendTheme, presets } from '@tile-kit/themes';
-import type { Layer, Mode, Preset, Tone, Vars } from '@tile-kit/themes';
-import { defaultOf, isToken } from '../demo/tokens';
+import { TONES, extendTheme, isThemeName, presets, themeRules } from '@tile-kit/themes';
+import type { Mode, ThemeDefinition, ThemeName, ThemePlace, ThemeRule, Tone } from '@tile-kit/themes';
+import { defaultOf, layerRules } from '../reference/index.ts';
+import { overrides } from './overrides.ts';
 
-export interface Design {
-  base: string;
-  light: Layer;
-  dark: Layer;
+export type Vars = Readonly<Record<string, string>>;
+export interface Layer {
+  vars?: Vars;
+  tile?: Vars;
+  guest?: Vars;
+  tones?: Partial<Record<Tone, Vars>>;
+  guestTones?: Partial<Record<Tone, Vars>>;
 }
 
-export type Place =
-  { kind: 'vars' | 'tile' | 'guest'; mode: Mode } | { kind: 'tones' | 'guestTones'; mode: Mode; tone: Tone };
+export interface Design {
+  readonly base: ThemeName;
+  readonly light: Layer;
+  readonly dark: Layer;
+}
 
 const FLAT = ['vars', 'tile', 'guest'] as const;
 const TONED = ['tones', 'guestTones'] as const;
-const TONES: readonly Tone[] = ['a', 'b', 'c', 'd'];
+const FLAT_OF = { root: 'vars', tile: 'tile', guest: 'guest' } as const;
 const NAME = /^--tk-[a-z0-9-]+$/;
 const UNSAFE = /[;{}<>\\]|url\(|image-set\(|@import/i;
 
-export const design = (base = 'masonry'): Design => ({ base, light: {}, dark: {} });
+export const design = (base: ThemeName = 'masonry'): Design => ({ base, light: {}, dark: {} });
+
+const compiles = (name: string, value: string): boolean => {
+  try {
+    layerRules({ common: { vars: { [name]: value } } });
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 export const safeVar = (name: string, value: unknown): value is string =>
-  NAME.test(name) && typeof value === 'string' && value.trim() !== '' && value.length < 2000 && !UNSAFE.test(value);
+  NAME.test(name) && typeof value === 'string' && value.length < 2000 && !UNSAFE.test(value) && compiles(name, value);
 
-export function read(layer: Layer, place: Place): Vars | undefined {
-  return place.kind === 'tones' || place.kind === 'guestTones' ? layer[place.kind]?.[place.tone] : layer[place.kind];
-}
+const read = (layer: Layer, place: ThemePlace): Vars | undefined =>
+  'tone' in place ? layer[place.kind]?.[place.tone] : layer[FLAT_OF[place.kind]];
 
-function write(layer: Layer, place: Place, name: string, value: string | undefined): Layer {
-  const vars: Record<string, string> = { ...(read(layer, place) as Record<string, string> | undefined) };
+function write(layer: Layer, place: ThemePlace, name: string, value: string | undefined): Layer {
+  const vars: Record<string, string> = { ...read(layer, place) };
   if (value === undefined) delete vars[name];
   else vars[name] = value;
   const out: Layer = { ...layer };
   const empty = Object.keys(vars).length === 0;
-  if (place.kind === 'tones' || place.kind === 'guestTones') {
+  if ('tone' in place) {
     const tones = { ...out[place.kind] };
     if (empty) delete tones[place.tone];
-    else tones[place.tone] = vars as Vars;
+    else tones[place.tone] = vars;
     if (Object.keys(tones).length) out[place.kind] = tones;
     else delete out[place.kind];
-  } else if (empty) delete out[place.kind];
-  else out[place.kind] = vars as Vars;
+  } else if (empty) delete out[FLAT_OF[place.kind]];
+  else out[FLAT_OF[place.kind]] = vars;
   return out;
 }
 
-export function overrides(state: Design): Partial<Preset> {
-  return { ...state.light, ...(Object.keys(state.dark).length ? { dark: state.dark } : {}) };
+export const baseTheme = (state: Design): ThemeDefinition => presets[state.base];
+
+export const build = (state: Design, name: string = state.base): ThemeDefinition =>
+  extendTheme(baseTheme(state), overrides(state, name));
+
+const isPlace = (a: ThemePlace, b: ThemePlace): boolean =>
+  a.kind === b.kind && a.mode === b.mode && (!('tone' in a) || !('tone' in b) || a.tone === b.tone);
+
+export const varsAt = (rules: readonly ThemeRule[], place: ThemePlace): Vars =>
+  rules.find((rule) => isPlace(rule.place, place))?.vars ?? {};
+
+const built = new WeakMap<Design, ThemeRule[]>();
+
+function rulesOf(state: Design): ThemeRule[] {
+  let rules = built.get(state);
+  if (!rules) built.set(state, (rules = themeRules(build(state))));
+  return rules;
 }
 
-export const basePreset = (state: Design): Preset => presets[state.base] ?? presets['masonry']!;
-
-export const build = (state: Design, name = state.base): Preset =>
-  extendTheme(basePreset(state), { ...overrides(state), name });
-
-export function current(state: Design, place: Place, name: string): string | undefined {
-  const theme = build(state);
-  const layers: Layer[] = place.mode === 'dark' ? [theme, theme.dark ?? {}] : [theme];
-  let found: string | undefined;
-  for (const layer of layers) found = (read(layer, place) as Record<string, string> | undefined)?.[name] ?? found;
-  return found ?? (place.kind === 'vars' && isToken(name) ? defaultOf(name) : undefined);
+export function current(state: Design, place: ThemePlace, name: string): string | undefined {
+  const rules = rulesOf(state);
+  const dark = place.mode === 'dark' ? varsAt(rules, place)[name] : undefined;
+  const found = dark ?? varsAt(rules, { ...place, mode: 'light' })[name];
+  return found ?? (place.kind === 'root' ? defaultOf(name) : undefined);
 }
 
-const side = (mode: Mode): 'light' | 'dark' => (mode === 'dark' ? 'dark' : 'light');
+export const isChanged = (state: Design, place: ThemePlace, name: string): boolean =>
+  read(state[place.mode], place)?.[name] !== undefined;
 
-export const isChanged = (state: Design, place: Place, name: string): boolean =>
-  (read(state[side(place.mode)], place) as Record<string, string> | undefined)?.[name] !== undefined;
-
-export function change(state: Design, place: Place, name: string, value: string | undefined): Design {
-  const key = side(place.mode);
+export function change(state: Design, place: ThemePlace, name: string, value: string | undefined): Design {
+  const key: Mode = place.mode;
   const without: Design = { ...state, [key]: write(state[key], place, name, undefined) };
   if (value === undefined || value === current(without, place, name)) return without;
   return { ...without, [key]: write(without[key], place, name, value) };
@@ -83,17 +105,18 @@ export function countChanges(state: Design): number {
   }, 0);
 }
 
-export function bodyToken(preset: Preset, tone: Tone): string {
-  const own = preset.tones?.[tone] as Record<string, string> | undefined;
-  const shared = preset.tile?.['--tk-body'];
-  if (own?.['--tk-body'] === undefined && shared)
-    for (const [, name] of shared.matchAll(/var\((--tk-[a-z0-9-]+)/g)) if (own?.[name!] !== undefined) return name!;
+export function bodyToken(base: ThemeName, tone: Tone): string {
+  const rules = themeRules(presets[base]);
+  const own = varsAt(rules, { kind: 'tones', mode: 'light', tone });
+  const shared = varsAt(rules, { kind: 'tile', mode: 'light' })['--tk-body'];
+  if (own['--tk-body'] === undefined && shared)
+    for (const [, name] of shared.matchAll(/var\((--tk-[a-z0-9-]+)/g)) if (own[name!] !== undefined) return name!;
   return '--tk-body';
 }
 
 const cleanVars = (vars: unknown): Vars => {
   if (!vars || typeof vars !== 'object') return {};
-  return Object.fromEntries(Object.entries(vars).filter(([name, value]) => safeVar(name, value))) as Vars;
+  return Object.fromEntries(Object.entries(vars).filter(([name, value]) => safeVar(name, value)));
 };
 
 function cleanLayer(input: unknown): Layer {
@@ -128,7 +151,7 @@ export function decode(text: string): Design {
   try {
     const bytes = Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
     const [base, light, dark] = JSON.parse(new TextDecoder().decode(bytes)) as [unknown, unknown, unknown];
-    if (typeof base !== 'string' || !Object.hasOwn(presets, base)) return design();
+    if (typeof base !== 'string' || !isThemeName(base)) return design();
     return { base, light: cleanLayer(light), dark: cleanLayer(dark) };
   } catch {
     return design();

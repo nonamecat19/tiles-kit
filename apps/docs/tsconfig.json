@@ -9,10 +9,11 @@
     "allowImportingTsExtensions": true,
     "paths": {
       "@tile-kit/core": ["../../packages/core/src/index.ts"],
-      "@tile-kit/core/pure": ["../../packages/core/src/pure.ts"],
+      "@tile-kit/core/engine": ["../../packages/core/src/engine.ts"],
       "@tile-kit/components": ["../../packages/components/src/index.ts"],
       "@tile-kit/react": ["../../packages/react/src/index.ts"],
-      "@tile-kit/themes": ["../../packages/themes/src/index.ts"]
+      "@tile-kit/themes": ["../../packages/themes/src/index.ts"],
+      "@tile-kit/themes/dom": ["../../packages/themes/src/dom.ts"]
     }
   },
   "include": ["src", "stories", "test", ".storybook/*", "vitest.config.ts"]

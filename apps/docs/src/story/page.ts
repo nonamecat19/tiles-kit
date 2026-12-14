@@ -1,9 +1,9 @@
 import type { Mode } from '@tile-kit/themes';
 import { addons } from 'storybook/preview-api';
-import { mode as globalMode, onMode } from '../lab/mode.ts';
-import { MODES, choice, doc } from './doc';
-import type { Choice } from './doc';
-import { disposeAll, track } from './lifecycle';
+import { MODES, choice, doc } from '../ui/index.ts';
+import type { Field } from '../ui/index.ts';
+import { disposeAll, track } from './lifecycle.ts';
+import { mode as globalMode, onMode } from './mode.ts';
 
 export interface PageContext {
   readonly mode: Mode;
@@ -16,7 +16,7 @@ export const setGlobalMode = (mode: Mode): void =>
 
 export function page(build: (context: PageContext) => readonly (Node | string)[]): HTMLElement {
   const tells: ((mode: Mode) => void)[] = [];
-  const choices: Choice<Mode>[] = [];
+  const choices: Field<Mode>[] = [];
   const context: PageContext = {
     get mode() {
       return globalMode();

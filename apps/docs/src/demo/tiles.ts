@@ -1,3 +1,4 @@
+import type { Corner, Size, TileSize } from '@tile-kit/core';
 import type { Tone } from '@tile-kit/themes';
 
 export type DemoTileId =
@@ -19,10 +20,10 @@ export type DemoTileId =
 export interface DemoTile {
   id: DemoTileId;
   label: string;
-  size: string;
-  plain: string;
+  size: TileSize;
+  plain: TileSize;
   tone: Tone;
-  cut?: string;
+  cut?: Size & { corner: Corner };
   slot?: DemoTileId;
   content: string;
 }
@@ -72,17 +73,17 @@ export function demoTiles(context: TileContext): DemoTile[] {
     {
       id: 'clock',
       label: 'Clock',
-      size: '6x3 4:4x3',
-      plain: '6x3 8:5x3 6:4x3 4:4x3',
-      cut: 'br:2x1',
+      size: { w: 6, h: 3, upTo: { 4: { w: 4, h: 3 } } },
+      plain: { w: 6, h: 3, upTo: { 4: { w: 4, h: 3 }, 6: { w: 4, h: 3 }, 8: { w: 5, h: 3 } } },
+      cut: { corner: 'br', w: 2, h: 1 },
       tone: 'a',
       content: `<div data-in>${num('14:05', 33, 66)}<span class="by-cut">Wednesday, Kyiv</span></div>`,
     },
     {
       id: 'date',
       label: 'Date',
-      size: '2x1',
-      plain: '3x1 8:3x1 6:2x1 4:4x1',
+      size: { w: 2, h: 1 },
+      plain: { w: 3, h: 1, upTo: { 4: { w: 4, h: 1 }, 6: { w: 2, h: 1 }, 8: { w: 3, h: 1 } } },
       slot: 'clock',
       tone: 'b',
       content: '<button type="button" data-in class="c big">December 23</button>',
@@ -90,17 +91,17 @@ export function demoTiles(context: TileContext): DemoTile[] {
     {
       id: 'mail',
       label: 'Mail',
-      size: '2x3',
-      plain: '2x3 8:2x2 6:2x2 4:3x2',
-      cut: 'br:1x1',
+      size: { w: 2, h: 3 },
+      plain: { w: 2, h: 3, upTo: { 4: { w: 3, h: 2 }, 6: { w: 2, h: 2 }, 8: { w: 2, h: 2 } } },
+      cut: { corner: 'br', w: 1, h: 1 },
       tone: 'b',
       content: `<div data-in class="top gap">${num('7', 58, 40)}<span>new<br>messages</span></div>`,
     },
     {
       id: 'new',
       label: 'Write a message',
-      size: '1x1',
-      plain: '1x2',
+      size: { w: 1, h: 1 },
+      plain: { w: 1, h: 2 },
       slot: 'mail',
       tone: 'a',
       content: `<button type="button" data-in class="c" aria-label="Write a message">${icon(PLUS)}</button>`,
@@ -108,25 +109,25 @@ export function demoTiles(context: TileContext): DemoTile[] {
     {
       id: 'sky',
       label: 'Weather',
-      size: '4x3 6:4x2',
-      plain: '4x2',
+      size: { w: 4, h: 3, upTo: { 6: { w: 4, h: 2 } } },
+      plain: { w: 4, h: 2 },
       tone: 'c',
       content: `<div data-in><div class="ro">${num('−3°', 30, 44)}<span class="rt">light snow<br><span class="mu">wind 4 m/s</span></span></div><div class="ro"><span>Thu −1°</span><span>Fri 0°</span><span>Sat 2°</span><span>Sun −4°</span></div></div>`,
     },
     {
       id: 'music',
       label: 'Music',
-      size: '5x2 8:4x2',
-      plain: '5x2 8:3x2 6:6x2 4:3x2',
-      cut: 'br:1x1',
+      size: { w: 5, h: 2, upTo: { 8: { w: 4, h: 2 } } },
+      plain: { w: 5, h: 2, upTo: { 4: { w: 3, h: 2 }, 6: { w: 6, h: 2 }, 8: { w: 3, h: 2 } } },
+      cut: { corner: 'br', w: 1, h: 1 },
       tone: 'd',
       content: `<div data-in><div><div class="tt">Night Train</div><div class="mu" style="margin-top:4px">Quiet Quarter</div></div><div class="wv" aria-hidden="true">${wave}</div></div>`,
     },
     {
       id: 'play',
       label: 'Playback',
-      size: '1x1',
-      plain: '1x2',
+      size: { w: 1, h: 1 },
+      plain: { w: 1, h: 2 },
       slot: 'music',
       tone: 'a',
       content: `<button type="button" data-in class="c" data-do="play" aria-label="Pause">${icon(PAUSE, true)}</button>`,
@@ -134,25 +135,25 @@ export function demoTiles(context: TileContext): DemoTile[] {
     {
       id: 'cpu',
       label: 'Server',
-      size: '3x2 8:2x2',
-      plain: '2x2 8:3x3 6:2x3 4:4x2',
+      size: { w: 3, h: 2, upTo: { 8: { w: 2, h: 2 } } },
+      plain: { w: 2, h: 2, upTo: { 4: { w: 4, h: 2 }, 6: { w: 2, h: 3 }, 8: { w: 3, h: 3 } } },
       tone: 'c',
       content: `<div data-in>${num('38%', 36, 52)}<span class="ro"><span>server</span><span class="mu w-only">8 cores</span></span></div>`,
     },
     {
       id: 'tasks',
       label: 'Tasks',
-      size: '4x3',
-      plain: '3x3 8:4x3 6:3x3 4:3x3',
-      cut: 'br:1x1',
+      size: { w: 4, h: 3 },
+      plain: { w: 3, h: 3, upTo: { 4: { w: 3, h: 3 }, 6: { w: 3, h: 3 }, 8: { w: 4, h: 3 } } },
+      cut: { corner: 'br', w: 1, h: 1 },
       tone: 'd',
       content: `<div data-in class="top"><div class="tt" style="margin-bottom:10px">4 tasks</div>${tasks}</div>`,
     },
     {
       id: 'add',
       label: 'New task',
-      size: '1x1',
-      plain: '1x1 8:1x3 6:1x3 4:1x3',
+      size: { w: 1, h: 1 },
+      plain: { w: 1, h: 1, upTo: { 4: { w: 1, h: 3 }, 6: { w: 1, h: 3 }, 8: { w: 1, h: 3 } } },
       slot: 'tasks',
       tone: 'c',
       content: `<button type="button" data-in class="c" aria-label="New task">${icon(PLUS)}</button>`,
@@ -160,32 +161,32 @@ export function demoTiles(context: TileContext): DemoTile[] {
     {
       id: 'theme',
       label: 'Theme',
-      size: '3x2 4:4x2',
-      plain: '4x2 8:3x2 6:3x2 4:4x2',
+      size: { w: 3, h: 2, upTo: { 4: { w: 4, h: 2 } } },
+      plain: { w: 4, h: 2, upTo: { 4: { w: 4, h: 2 }, 6: { w: 3, h: 2 }, 8: { w: 3, h: 2 } } },
       tone: 'b',
       content: `<div data-in data-free><span>theme<br><span class="n name" data-out="theme">${escape(themeLabel)}</span></span><div class="th" role="group" aria-label="Theme"><button type="button" data-do="prev" aria-label="Previous theme">${icon('m14 6-6 6 6 6')}</button><button type="button" data-do="next" aria-label="Next theme">${icon('m10 6 6 6-6 6')}</button><button type="button" data-do="mode" aria-pressed="${dark}" aria-label="Dark version">${icon('M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z')}</button></div></div>`,
     },
     {
       id: 'build',
       label: 'Build',
-      size: '5x3 8:4x3',
-      plain: '5x3 8:5x3 6:6x3 4:4x3',
+      size: { w: 5, h: 3, upTo: { 8: { w: 4, h: 3 } } },
+      plain: { w: 5, h: 3, upTo: { 4: { w: 4, h: 3 }, 6: { w: 6, h: 3 }, 8: { w: 5, h: 3 } } },
       tone: 'a',
       content: `<div data-in><div class="ro">${num('2:14', 22, 34)}<span class="rt">minutes,<br>average build</span></div><div class="bars" aria-hidden="true">${bars}</div></div>`,
     },
     {
       id: 'vol',
       label: 'Volume',
-      size: '4x2',
-      plain: '3x2 8:8x2 6:3x2 4:4x2',
+      size: { w: 4, h: 2 },
+      plain: { w: 3, h: 2, upTo: { 4: { w: 4, h: 2 }, 6: { w: 3, h: 2 }, 8: { w: 8, h: 2 } } },
       tone: 'c',
       content: `<div data-in><div class="ro"><span>volume</span>${num(String(volume), 17, 36, ' data-out="volume"')}</div><input class="rg" data-do="volume" aria-label="Volume" type="range" min="8" max="100" value="${volume}" style="--v:${volume}%"></div>`,
     },
     {
       id: 'edit',
       label: 'Editing',
-      size: '3x1 4:4x1',
-      plain: '4x1 8:3x1 6:6x1 4:4x1',
+      size: { w: 3, h: 1, upTo: { 4: { w: 4, h: 1 } } },
+      plain: { w: 4, h: 1, upTo: { 4: { w: 4, h: 1 }, 6: { w: 6, h: 1 }, 8: { w: 3, h: 1 } } },
       tone: 'c',
       content:
         '<button type="button" data-in data-free class="c big" data-do="edit" aria-pressed="false">Edit wall</button>',

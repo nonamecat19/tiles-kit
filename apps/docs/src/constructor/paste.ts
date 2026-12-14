@@ -1,6 +1,6 @@
-import type { Mode, Tone } from '@tile-kit/themes';
-import { change, safeVar } from './state';
-import type { Design, Place } from './state';
+import type { Mode, ThemePlace, Tone } from '@tile-kit/themes';
+import { change, safeVar } from './state.ts';
+import type { Design } from './state.ts';
 
 export interface Pasted {
   state: Design;
@@ -28,13 +28,13 @@ function pieces(text: string, ends: string): string[] {
   return out;
 }
 
-function placeOf(selector: string): Place {
+function placeOf(selector: string): ThemePlace {
   const mode: Mode = /data-mode\s*=\s*["']?dark/.test(selector) ? 'dark' : 'light';
   const tone = /data-tone\s*=\s*["']?([a-d])\b/.exec(selector)?.[1] as Tone | undefined;
   const guest = selector.includes('data-slot');
   if (tone) return { kind: guest ? 'guestTones' : 'tones', mode, tone };
   if (guest) return { kind: 'guest', mode };
-  return { kind: selector.includes('data-tile') ? 'tile' : 'vars', mode };
+  return { kind: selector.includes('data-tile') ? 'tile' : 'root', mode };
 }
 
 export function paste(state: Design, css: string): Pasted {

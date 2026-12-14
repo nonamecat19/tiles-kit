@@ -1,11 +1,12 @@
 import { scene, wall } from '@tile-kit/core';
-import type { Wall, WallOptions } from '@tile-kit/core';
-import { presets } from '@tile-kit/themes';
+import type { Tiles, Wall, WallOptions } from '@tile-kit/core';
+import { isThemeName, presets } from '@tile-kit/themes';
 import type { Mode } from '@tile-kit/themes';
+import { uid } from '../ui/index.ts';
 import './demo.css';
-import { backScene, uid, windowsScene } from './scenes';
-import { DEMO_TILES, PAUSE, PLAY, WAVE_LENGTH, WAVE_START, demoTiles } from './tiles';
-import type { DemoTile, DemoTileId } from './tiles';
+import { backScene, windowsScene } from './scenes.ts';
+import { DEMO_TILES, PAUSE, PLAY, WAVE_LENGTH, WAVE_START, demoTiles } from './tiles.ts';
+import type { DemoTile, DemoTileId } from './tiles.ts';
 
 export type Scenery = 'none' | 'windows' | 'back';
 export type Frame = 'page' | 'small' | 'none';
@@ -39,7 +40,7 @@ export interface Demo {
 
 export type DemoWallElement = HTMLDivElement & { readonly demo: Demo };
 
-export const themeLabel = (name: string): string => presets[name]?.label ?? name;
+export const themeLabel = (name: string): string => (isThemeName(name) ? presets[name].label : undefined) ?? name;
 
 function tileMarkup(
   tile: DemoTile,
@@ -51,15 +52,16 @@ function tileMarkup(
   const attributes = [
     `data-tile="${tile.id}"`,
     `data-label="${tile.label}"`,
-    `data-size="${tile.size}"`,
-    `data-size-plain="${tile.plain}"`,
     `data-tone="${tile.tone}"`,
-    tile.cut && hasGuest ? `data-cut="${tile.cut}"` : '',
+    tile.cut && hasGuest ? `data-cut="${tile.cut.corner}" data-cut-w="${tile.cut.w}" data-cut-h="${tile.cut.h}"` : '',
     tile.slot && shown.has(tile.slot) ? `data-slot="${tile.slot}"` : '',
     windows.has(tile.id) ? 'data-mat="window"' : '',
   ];
   return `<div ${attributes.filter(Boolean).join(' ')}>${tile.content}</div>`;
 }
+
+const sizesOf = (tiles: readonly DemoTile[]): Tiles<DemoTileId> =>
+  Object.fromEntries(tiles.map(({ id, size, plain }) => [id, { size, sizePlain: plain }]));
 
 export function demoWall(options: DemoWallOptions = {}): DemoWallElement {
   const names = Object.keys(presets);
@@ -82,13 +84,13 @@ export function demoWall(options: DemoWallOptions = {}): DemoWallElement {
   root.style.setProperty('--vol', String(volume));
   if (options.volume !== undefined) root.dataset['hue'] = '';
   const tiles = demoTiles({ themeLabel: options.themeLabel ?? themeLabel(theme), dark: mode === 'dark', volume });
-  root.innerHTML = `${scenery === 'back' ? backScene() : ''}<div data-wall>${windowsScene(uid())}${tiles
+  root.innerHTML = `${scenery === 'back' ? backScene() : ''}<div data-wall>${windowsScene(uid('kd'))}${tiles
     .filter((t) => shown.has(t.id))
     .map((t) => tileMarkup(t, shown, tiles, windows))
     .join('')}</div>`;
 
   const find = <T extends Element>(selector: string) => root.querySelector<T>(selector);
-  const engine = wall(find<HTMLElement>('[data-wall]')!, options.wall);
+  const engine = wall(find<HTMLElement>('[data-wall]')!, { ...options.wall, tiles: sizesOf(tiles) });
   const parallax = scene(root);
 
   const setTheme = (name: string, label = themeLabel(name)) => {

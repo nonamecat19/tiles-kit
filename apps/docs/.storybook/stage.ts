@@ -1,5 +1,5 @@
 import type { Decorator } from '@storybook/html-vite';
-import { unmount } from '../src/lab/lab.ts';
+import { unmount } from '../src/story/index.ts';
 
 interface Stage {
   id: string;

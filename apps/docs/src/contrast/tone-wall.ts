@@ -1,12 +1,12 @@
 import { scene, wall } from '@tile-kit/core';
+import type { Tiles } from '@tile-kit/core';
+import { TONES } from '@tile-kit/themes';
 import type { Mode, Tone } from '@tile-kit/themes';
-import './demo.css';
-import { AA, contrast, groundColors, show, toRgba } from './contrast';
-import type { Range } from './contrast';
-import { h } from './doc';
-import { track } from './lifecycle';
-
-export const TONES: readonly Tone[] = ['a', 'b', 'c', 'd'];
+import '../demo/demo.css';
+import { track } from '../story/index.ts';
+import { h } from '../ui/index.ts';
+import { AA, contrast, groundColors, show, toRgba } from './color.ts';
+import type { Range } from './color.ts';
 
 export interface Reading {
   mode: Mode;
@@ -17,6 +17,13 @@ export interface Reading {
 }
 
 export const PARTS: Record<Reading['part'], string> = { ink: 'text', mu: 'muted text', num: 'numbers' };
+
+const SIZES: Tiles = Object.fromEntries(
+  TONES.flatMap((tone) => [
+    [tone, { size: { w: 3, h: 2, upTo: { 4: { w: 4, h: 2 } } }, sizePlain: { w: 2, h: 2 } }],
+    [`${tone}-guest`, { sizePlain: { w: 1, h: 2, upTo: { 4: { w: 2, h: 2 } } } }],
+  ]),
+);
 
 const tile = (tone: Tone, guest: boolean, attributes: Record<string, string>) =>
   h(
@@ -61,11 +68,11 @@ export function toneWall(theme: string, mode: Mode, onRead?: (readings: Reading[
   const root = h('div', { class: 'kd tones', 'data-theme': theme, 'data-mode': mode, 'data-frame': 'small' });
   const board = h('div', { 'data-wall': true });
   for (const tone of TONES) {
-    board.append(tile(tone, false, { 'data-size': '3x2 4:4x2', 'data-size-plain': '2x2', 'data-cut': 'br:1x1' }));
-    board.append(tile(tone, true, { 'data-size': '1x1', 'data-size-plain': '1x2 4:2x2', 'data-slot': tone }));
+    board.append(tile(tone, false, { 'data-cut': 'br' }));
+    board.append(tile(tone, true, { 'data-slot': tone }));
   }
   root.append(board);
-  const engine = wall(board);
+  const engine = wall(board, { tiles: SIZES });
   const parallax = scene(root);
   const read = () => {
     const page = getComputedStyle(root).backgroundColor;

@@ -1,14 +1,16 @@
 import * as components from '@tile-kit/components';
 import * as core from '@tile-kit/core';
+import * as engine from '@tile-kit/core/engine';
 import * as themes from '@tile-kit/themes';
-import { button } from './controls.ts';
-import { h, uid } from './dom.ts';
+import * as themesDom from '@tile-kit/themes/dom';
+import { button, h, uid } from '../ui/index.ts';
 
 const MODULES: Record<string, object> = {
   '@tile-kit/components': components,
   '@tile-kit/core': core,
-  '@tile-kit/core/pure': core,
+  '@tile-kit/core/engine': engine,
   '@tile-kit/themes': themes,
+  '@tile-kit/themes/dom': themesDom,
 };
 
 const plain = (_: string, value: unknown) =>

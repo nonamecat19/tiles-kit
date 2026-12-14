@@ -1,10 +1,12 @@
+import type { ThemeName } from '@tile-kit/themes';
+
 export interface ThemeNotes {
   about: string;
   look: string;
   issues: readonly string[];
 }
 
-export const THEME_NOTES: Record<string, ThemeNotes> = {
+export const THEME_NOTES: Record<ThemeName, ThemeNotes> = {
   masonry: {
     about: 'Tiles with cuts, squircle corners, springy stretch.',
     look: 'A guest tile sits in a cut in its host. There are no shadows and no rims, so only color shows the shape.',

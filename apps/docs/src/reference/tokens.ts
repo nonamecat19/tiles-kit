@@ -1,16 +1,7 @@
-import { DEFAULTS } from '@tile-kit/core';
-import { baseCss, presets } from '@tile-kit/themes';
-import type {
-  ControlToken,
-  Layer,
-  PageToken,
-  Preset,
-  TileToken,
-  Token,
-  TypeToken,
-  Vars,
-  WallToken,
-} from '@tile-kit/themes';
+import { THEME_FIELDS, presets, themeDefaults, themeRules } from '@tile-kit/themes';
+import type { ThemeDefinition, ThemeField, ThemeLayer, ThemeName, ThemePlace, ThemeRule } from '@tile-kit/themes';
+
+export type Token = ThemeField['token'];
 
 export interface TokenInfo {
   about: string;
@@ -18,13 +9,13 @@ export interface TokenInfo {
   fallback?: string;
 }
 
-type Group<T extends Token> = Record<T, TokenInfo>;
+type Group = Readonly<Record<Token, TokenInfo>>;
 
 const PAINT = 'CSS background: a color, a gradient or several layers';
 const COLOR = 'color';
 const PX = 'px';
 
-export const WALL_TOKENS: Group<WallToken> = {
+export const WALL_TOKENS: Group = {
   '--tk-gap': { about: 'Gap between tiles.', unit: PX },
   '--tk-r': { about: 'Radius of a tile’s outer corner. At most half a cell.', unit: PX },
   '--tk-corner': { about: 'Corner shape: arc, squircle or bevel.', unit: '`round`, `squircle`, `bevel`' },
@@ -66,7 +57,7 @@ export const WALL_TOKENS: Group<WallToken> = {
   '--tk-aspect': { about: 'Cell height relative to its width.', unit: 'number' },
 };
 
-export const PAGE_TOKENS: Group<PageToken> = {
+export const PAGE_TOKENS: Group = {
   '--tk-ground': { about: 'Page color behind the wall.', unit: COLOR, fallback: 'the theme must set it' },
   '--tk-ink0': { about: 'Text color on the page, outside tiles.', unit: COLOR, fallback: 'the theme must set it' },
   '--tk-pick': {
@@ -86,7 +77,7 @@ export const PAGE_TOKENS: Group<PageToken> = {
   '--tk-hue': { about: 'Hue from which a theme can compute its colors.', unit: 'degrees, no unit' },
 };
 
-export const TYPE_TOKENS: Group<TypeToken> = {
+export const TYPE_TOKENS: Group = {
   '--tk-font': { about: 'Text font.', unit: 'font list' },
   '--tk-font-size': { about: 'Text size.', unit: PX },
   '--tk-font-weight': { about: 'Text weight.', unit: 'number' },
@@ -100,7 +91,7 @@ export const TYPE_TOKENS: Group<TypeToken> = {
   '--tk-num-ink': { about: 'Color of large numbers.', unit: COLOR },
 };
 
-export const TILE_TOKENS: Group<TileToken> = {
+export const TILE_TOKENS: Group = {
   '--tk-body': { about: 'Tile body.', unit: PAINT, fallback: 'none' },
   '--tk-body-alt': {
     about: 'Body of every third tile in the markup. Makes neighbors of the same tone differ.',
@@ -150,7 +141,7 @@ export const TILE_TOKENS: Group<TileToken> = {
   '--tk-press-time': { about: 'Duration of the press.', unit: 's' },
 };
 
-export const CONTROL_TOKENS: Group<ControlToken> = {
+export const CONTROL_TOKENS: Group = {
   '--tk-track': { about: 'The unfilled part of the slider track.', unit: PAINT },
   '--tk-track-h': { about: 'Track height.', unit: PX },
   '--tk-track-r': { about: 'Track radius.', unit: PX, fallback: 'inner tile radius' },
@@ -231,7 +222,7 @@ export const GROUPS = [
   },
 ] as const;
 
-export const ALL_TOKENS: Record<Token, TokenInfo> = {
+export const ALL_TOKENS: Group = {
   ...WALL_TOKENS,
   ...PAGE_TOKENS,
   ...TYPE_TOKENS,
@@ -240,6 +231,17 @@ export const ALL_TOKENS: Record<Token, TokenInfo> = {
 };
 
 export const isToken = (name: string): name is Token => name in ALL_TOKENS;
+
+export const THEME_NAMES = Object.keys(presets) as readonly ThemeName[];
+
+export const FIELDS: ReadonlyMap<string, ThemeField> = new Map(THEME_FIELDS.map((field) => [field.token, field]));
+
+const ON_TILES = /^(?!(wall|page|type)\.)/;
+
+export const pathOf = (token: Token): string => {
+  const path = FIELDS.get(token)?.path ?? '';
+  return path.replace(ON_TILES, path && 'common.');
+};
 
 export const CORE_TOKENS: readonly (readonly [string, string, string])[] = [
   ['--tk-R', 'wall', 'Radius after it is limited by the cell size.'],
@@ -257,49 +259,32 @@ export const CORE_TOKENS: readonly (readonly [string, string, string])[] = [
   ['--tk-sy', 'scene', 'Scene scroll, px.'],
 ];
 
-const BASE_VALUES: Readonly<Record<string, string>> = Object.fromEntries(
-  baseCss()
-    .replace(/^[^{]*\{|\}\s*$/g, '')
-    .split(';')
-    .map((part) => part.split(/:([\s\S]*)/, 2) as [string, string]),
-);
+export const layerRules = (layer: ThemeLayer): ThemeRule[] =>
+  themeRules({ name: 'layer', ...layer } as ThemeDefinition);
 
-const WALL_UNITS = new Set(['gap', 'r', 'inset', 'ring']);
+const DEFAULTS = layerRules(themeDefaults)[0]!.vars;
 
-const wallDefault = (name: string): string | undefined => {
-  const value = (DEFAULTS as unknown as Record<string, unknown>)[name];
-  return value === undefined ? undefined : `${String(value)}${WALL_UNITS.has(name) ? 'px' : ''}`;
-};
-
-export function defaultOf(token: Token): string | undefined {
-  return BASE_VALUES[token] ?? (token in WALL_TOKENS ? wallDefault(token.slice(5)) : undefined);
-}
+export const defaultOf = (token: string): string | undefined => DEFAULTS[token];
 
 export interface Placement {
   dark: boolean;
   where: string;
-  vars: Vars;
+  vars: Readonly<Record<string, string>>;
 }
 
-const parts = (layer: Layer, dark: boolean): Placement[] =>
-  [
-    { where: 'theme', vars: layer.vars },
-    { where: 'all tiles', vars: layer.tile },
-    ...Object.entries(layer.tones ?? {}).map(([tone, vars]) => ({ where: `tone ${tone}`, vars })),
-    { where: 'guests', vars: layer.guest },
-    ...Object.entries(layer.guestTones ?? {}).map(([tone, vars]) => ({ where: `guest, tone ${tone}`, vars })),
-  ].flatMap(({ where, vars }) => (vars ? [{ dark, where, vars }] : []));
+const WHERE = { root: 'theme', tile: 'all tiles', tones: 'tone', guest: 'guests', guestTones: 'guest, tone' } as const;
 
-export const placements = (preset: Preset): Placement[] => [
-  ...parts(preset, false),
-  ...(preset.dark ? parts(preset.dark, true) : []),
-];
+export const whereOf = (place: ThemePlace): string => `${WHERE[place.kind]}${'tone' in place ? ` ${place.tone}` : ''}`;
 
-export const setsToken = (preset: Preset, token: string): boolean =>
-  placements(preset).some(({ vars }) => token in vars);
+export const placements = (theme: ThemeDefinition): Placement[] =>
+  themeRules(theme).map(({ place, vars }) => ({ dark: place.mode === 'dark', where: whereOf(place), vars }));
 
-export const usedBy = (token: string): Preset[] => Object.values(presets).filter((preset) => setsToken(preset, token));
+export const setsToken = (theme: ThemeDefinition, token: string): boolean =>
+  placements(theme).some(({ vars }) => token in vars);
 
-export function customTokens(preset: Preset): string[] {
-  return [...new Set(placements(preset).flatMap(({ vars }) => Object.keys(vars)))].filter((name) => !isToken(name));
+export const usedBy = (token: string): ThemeDefinition[] =>
+  Object.values(presets).filter((theme) => setsToken(theme, token));
+
+export function customTokens(theme: ThemeDefinition): string[] {
+  return [...new Set(placements(theme).flatMap(({ vars }) => Object.keys(vars)))].filter((name) => !isToken(name));
 }

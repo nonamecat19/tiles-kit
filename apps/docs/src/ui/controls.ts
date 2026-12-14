@@ -60,10 +60,17 @@ export interface SegmentOptions<T extends string> {
   label: string;
   value: T;
   options: readonly Option<T>[];
+  look?: 'doc' | 'lab';
   onChange?: (value: T) => void;
 }
 
-export function segment<T extends string>({ label, value, options, onChange }: SegmentOptions<T>): Field<T> {
+export function segment<T extends string>({
+  label,
+  value,
+  options,
+  look = 'lab',
+  onChange,
+}: SegmentOptions<T>): Field<T> {
   const name = uid('segment');
   const inputs = options.map((option) => {
     const item = typeof option === 'string' ? { value: option, label: option } : option;
@@ -72,19 +79,33 @@ export function segment<T extends string>({ label, value, options, onChange }: S
     input.addEventListener('change', () => onChange?.(item.value));
     return { input, label: item.label, value: item.value };
   });
+  const labels = inputs.map((item) => h('label', {}, item.input, h('span', {}, item.label)));
+  const legend = h('legend', {}, label);
   return {
-    element: h(
-      'fieldset',
-      { class: 'lab-field lab-segment' },
-      h('legend', {}, label),
-      h('div', {}, ...inputs.map((item) => h('label', {}, item.input, h('span', {}, item.label)))),
-    ),
+    element:
+      look === 'doc'
+        ? h('fieldset', { class: 'doc-choice' }, legend, ...labels)
+        : h('fieldset', { class: 'lab-field lab-segment' }, legend, h('div', {}, ...labels)),
     get: () => inputs.find((item) => item.input.checked)?.value ?? value,
     set(next) {
       for (const item of inputs) item.input.checked = item.value === next;
     },
   };
 }
+
+export const choice = <T extends string>(
+  label: string,
+  options: readonly (readonly [T, string])[],
+  value: T,
+  onChange: (value: T) => void,
+): Field<T> =>
+  segment({
+    label,
+    value,
+    onChange,
+    look: 'doc',
+    options: options.map(([id, text]) => ({ value: id, label: text })),
+  });
 
 export function toggle({
   label,

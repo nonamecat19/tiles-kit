@@ -1,7 +1,3 @@
-let count = 0;
-
-export const uid = (): string => `kd${++count}`;
-
 const LINE = 'stroke="#FFD9BD" stroke-width="1.5"';
 const VIEW = 'viewBox="0 0 1290 904" preserveAspectRatio="none"';
 
