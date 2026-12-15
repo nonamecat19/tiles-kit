@@ -19,54 +19,131 @@ The package has not been run on devices, on iOS or in Hermes. Its speed on a pho
 
 ## Layout
 
-The engine does not touch the DOM. It takes the tile sizes and the width, and returns rectangles and outline strings in SVG format.
+The engine does not touch the DOM. It takes the tiles and the width, and returns a rectangle in pixels for each tile. Sizes and cuts are the same objects as on the web.
 
 ```ts
 import { createModel, plan, resolveSettings } from '@tile-kit/native';
 
+const settings = resolveSettings({ gap: 10 });
 const result = plan({
   specs: [
-    { id: 'clock', size: '3x2' },
-    { id: 'mail', size: '1x1' },
+    { id: 'clock', size: { w: 3, h: 2, upTo: { 4: { w: 4, h: 2 } } }, cut: { br: { w: 1, h: 1 } } },
+    { id: 'alarm', slot: 'clock' },
+    { id: 'mail', size: { w: 2, h: 1 } },
   ],
   width: 360,
-  settings: resolveSettings({ gap: 10 }),
+  settings,
   model: createModel(),
 });
 
-for (const target of result.targets) console.log(target.id, target.box);
+for (const { id, box } of result.targets) {
+  const [left, top, right, bottom] = box;
+  console.log(id, left, top, right, bottom);
+}
 ```
 
 Tile ids must be unique. `plan()` does not check this: a repeated id gets an entry for each repeat, and their places are not defined.
 
+## What a user has changed
+
+The model holds the order, the changed sizes, the expanded tile and the edit mode. It is plain data. Each function returns a new model, and you call `plan()` again with it.
+
+```ts
+import { createModel, load, openTile, plan, reorder, resolveSettings, save, setEditing } from '@tile-kit/native';
+
+const specs = [{ id: 'clock' }, { id: 'mail' }, { id: 'map' }];
+const ids = specs.map((spec) => spec.id);
+const settings = resolveSettings();
+
+let model = setEditing(createModel(), ids, true);
+model = reorder(model, ids, 'map', 'clock');
+model = openTile(model, 'mail');
+
+const text = JSON.stringify(save(model, ids));
+const restored = load(createModel(), JSON.parse(text));
+
+console.log(plan({ specs, width: 360, settings, model: restored }).order);
+```
+
+`load()` drops damaged entries, as on the web. For accessibility actions and hardware keys, `nudge()` moves or resizes a tile in edit mode.
+
 ## Motion
 
-`retarget()` gives the springs new goals, `step()` moves them by the elapsed time in seconds, `frames()` returns what to draw. `changed` lists the tiles that were drawn again since the previous call. After `retarget()` that is every tile, even if nothing moved.
+`retarget()` gives the springs new goals, `step()` moves them by the elapsed time in seconds, `frames()` returns what to draw: the place, the size, the scale and the outline as an SVG path. `changed` lists the tiles that were drawn again since the previous call. After `retarget()` that is every tile, even if nothing moved.
 
 ```ts
 import { createMotion, frames, resolveSettings, retarget, step } from '@tile-kit/native';
-import type { Plan } from '@tile-kit/native';
+import type { FrameSet, Plan } from '@tile-kit/native';
 
-const settings = resolveSettings({});
+const settings = resolveSettings();
 const motion = createMotion();
 
-export function setPlan(plan: Plan) {
-  retarget(motion, plan, settings);
+export function setPlan(plan: Plan, isFirst: boolean) {
+  retarget(motion, plan, settings, { jump: isFirst });
 }
 
-export function tick(seconds: number) {
+export function tick(seconds: number): FrameSet {
   step(motion, seconds, settings);
   return frames(motion, settings);
 }
 ```
 
-`@tile-kit/native/worklet` has the motion and outline functions in one file marked with `'worklet'`, for frames calculated on the UI thread. The state is plain data, so it can be copied between threads.
+`jump` puts the tiles in place without motion. Use `ride` when only the width of the wall has changed: tiles that keep their cells follow at once.
 
-For accessibility actions and hardware keys, `nudge()` moves or resizes a tile in edit mode.
+A drag gives an action, and `applyDrag()` puts it into the model. `hitTile()` finds the tile under a point:
+
+```ts
+import { applyDrag, dragTo, drop, hitTile, pickUp } from '@tile-kit/native';
+import type { Model, MotionState, Plan, Settings } from '@tile-kit/native';
+
+export function start(motion: MotionState, x: number, y: number) {
+  const id = hitTile(motion, x, y);
+  if (id !== null) pickUp(motion, id, x, y);
+}
+
+export function move(motion: MotionState, model: Model, plan: Plan, x: number, y: number): Model {
+  const action = dragTo(motion, x, y, Date.now());
+  return action ? applyDrag(model, plan, action) : model;
+}
+
+export const end = (motion: MotionState, settings: Settings) => drop(motion, settings);
+```
+
+If `move()` returns another model, make a new plan and pass it to `retarget()`.
+
+## The worklet file
+
+`@tile-kit/native/worklet` has the motion and outline functions in one file marked with `'worklet'`, for frames calculated on the UI thread. It has no `plan()` and no model: calculate the plan on the JavaScript thread and send it over. The state is plain data, so it can be copied between threads.
+
+## Themes
+
+React Native has no CSS variables. `resolveTheme()` turns a theme into values: numbers in pixels, colors, gradients and shadows as objects.
+
+```ts
+import { resolveSettings } from '@tile-kit/native';
+import { masonry, resolveTheme } from '@tile-kit/themes';
+
+const theme = resolveTheme(masonry, 'dark');
+
+export const settings = resolveSettings(theme.wall);
+export const page = theme.page.ground;
+
+const { body, rim, shadow, ink, muted, moving, press, controls } = theme.tones.a.tile;
+
+console.log(body, rim, shadow, ink, muted, moving.shadow, press.tile, controls.button.r);
+```
+
+- `tones.a.guest` is for a tile in the cut of another tile.
+- `moving` is the cheaper look while a tile moves. `null` means that the usual look stays.
+- A color is a string or an object, and a number can depend on the pointer. `evalColor()` and `evalNum()` give the final values.
+
+The same data is ready in `@tile-kit/themes/json/masonry.json`, as `{ theme, light, dark }`.
+
+These parts of a theme are only for the web and are missing in the result: `light`, `controls.tint`, `controls.plate`, `controls.field`, `controls.button.onInk`, `controls.button.onHot` and everything in `vars` that no other part uses. A font as `var(--name)` and colors such as `hsl()` or `tomato` cannot be read either. `checkTheme()` lists what native cannot use.
 
 ## Differences from the web
 
-The web engine in `@tile-kit/core` and this one are separate packages and do not import each other. Each is tested against its own copy of the same saved layouts.
+The web engine in `@tile-kit/core/engine` and this one are separate packages and do not import each other. Each is tested against its own copy of the same saved layouts.
 
-- `parseAreas`, `parseBreaks` and `pressKey` are missing: they read HTML attributes and browser key names. Pass `areas` and `breaks` as objects.
-- `wall()`, `scene()` and the CSS from this documentation work only in a browser. React Native has no CSS variables, so your code has to apply the theme values.
+- `pressKey()` is missing: it reads the key names of a browser. Use `nudge()`.
+- `wall()`, `scene()` and the CSS from this documentation work only in a browser.

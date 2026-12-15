@@ -17,9 +17,9 @@ The wall below is real. Press "Edit wall" and drag a tile. You can change the th
 
 ```html
 <div data-wall>
-  <div data-tile="clock" data-size="3x2"><div data-in>14:05</div></div>
-  <div data-tile="mail" data-size="2x1"><div data-in>7 messages</div></div>
-  <div data-tile="map" data-size="1x1"><div data-in>Map</div></div>
+  <div data-tile="clock" data-w="3" data-h="2"><div data-in>14:05</div></div>
+  <div data-tile="mail" data-w="2"><div data-in>7 messages</div></div>
+  <div data-tile="map"><div data-in>Map</div></div>
 </div>
 ```
 
@@ -27,7 +27,7 @@ The wall below is real. Press "Edit wall" and drag a tile. You can change the th
 import { wall } from '@tile-kit/core';
 import '@tile-kit/core/css';
 
-wall(document.querySelector('[data-wall]'));
+wall('[data-wall]');
 ```
 
 ## Sections
@@ -46,13 +46,13 @@ The [playground](?path=/docs/wall-playground--docs) is a good place to start: it
 
 ## Status of the parts
 
-| Part                             | Package                | Status                                                                                                                                                   |
-| -------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core without the DOM             | `@tile-kit/core/pure`  | available, for server rendering and tests                                                                                                                |
-| Wall                             | `@tile-kit/core`       | available                                                                                                                                                |
-| Themes                           | `@tile-kit/themes`     | available                                                                                                                                                |
-| Components                       | `@tile-kit/components` | fourteen components: button, input, textarea, select, checkbox and radio, switch, slider, dialog, tabs, tooltip, notification, progress, list, bar chart |
-| React package                    | `@tile-kit/react`      | the wall and all fourteen components, React 19                                                                                                           |
-| Engine for Expo and React Native | `@tile-kit/native`     | engine only, without components, not tested on devices                                                                                                   |
+| Part                             | Package                 | Status                                                                                                                                                   |
+| -------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core without the DOM             | `@tile-kit/core/engine` | available, for server rendering and tests                                                                                                                |
+| Wall                             | `@tile-kit/core`        | available                                                                                                                                                |
+| Themes                           | `@tile-kit/themes`      | available                                                                                                                                                |
+| Components                       | `@tile-kit/components`  | fourteen components: button, input, textarea, select, checkbox and radio, switch, slider, dialog, tabs, tooltip, notification, progress, list, bar chart |
+| React package                    | `@tile-kit/react`       | the wall and all fourteen components, React 19                                                                                                           |
+| Engine for Expo and React Native | `@tile-kit/native`      | engine only, without components, not tested on devices                                                                                                   |
 
 The packages are not published to npm yet, and no license has been chosen. Until there is one, no rights to use the code are granted.

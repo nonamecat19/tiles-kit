@@ -57,7 +57,7 @@ The wall clips the scene on every frame, so the windows move together with the t
 - A layer has to extend past the edge of the scene by at least `--d`, otherwise its border shows. In this example the borders are visible on purpose.
 - With `prefers-reduced-motion: reduce` the scene does not move.
 
-`scene()` and `wall()` do not depend on each other. Call `destroy()` on both.
+`scene()` and `wall()` do not depend on each other. Call `destroy()` on both. A second `scene(el)` call returns the same scene, and `set({ stiff })` changes its spring.
 
 ## Rounded scene
 

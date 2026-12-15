@@ -20,7 +20,7 @@ When all springs have settled, the frame loop stops. The `wall.test.ts` and `loo
 
 ## Measurements
 
-A wall of 14 tiles in 12 columns, a 1440×1000 window, light mode. The columns show the median frame in milliseconds while the container of the wall changes its width on every frame. "Before" is commit `63e6a77`, without `--tk-move-*` values and with the older engine, "now" is the current version.
+A wall of 14 tiles in 12 columns, a 1440×1000 window, light mode. The columns show the median frame in milliseconds while the container of the wall changes its width on every frame. "Before" is commit `63e6a77`, without `--tk-move-*` values and with the older engine. "Now" is the version of December 24, 2026, before sizes and themes became objects. The numbers have not been measured again since.
 
 | Theme     | Zen, before | Zen, now | Chromium, before | Chromium, now |
 | --------- | ----------- | -------- | ---------------- | ------------- |
@@ -44,7 +44,7 @@ A 16.7 ms frame corresponds to 60 frames per second. In Zen the frame rate is no
 - **Some frames are longer than the median.** During a reorder in Zen the slowest 5% of frames take from about 31 ms in Pearl and from 45 to 70 ms in Keys, depending on the run.
 - **Hover in Pearl** takes about 32 ms in Zen, the same as before: the pointer tilts a tile and moves the light on the rims, and tiles keep their full look.
 
-The bare materials without a theme, now:
+The bare materials without a theme, in the same version:
 
 | Material    | Zen, reorder | Zen, resize | Chromium, reorder | Chromium, resize |
 | ----------- | ------------ | ----------- | ----------------- | ---------------- |
@@ -69,8 +69,8 @@ The script measures a reorder, hover and a resize. It builds the wall and the th
 
 ## How to lower the cost of a frame
 
-- **Cheaper shadows in motion.** Set [`--tk-move-shadow`](?path=/docs/wall-motion--docs) to one `drop-shadow()` without blur. The ready themes do this.
-- **No exactly vertical gradients in motion.** In Zen `linear-gradient(#fff, #ddd)` on every tile is much slower than the same gradient with an angle of `179.9deg`: 51.0 and 17.4 ms in Device. The eye does not see the difference. The ready themes use this in `--tk-move-body` and `--tk-move-rim`.
+- **Cheaper shadows in motion.** Set [`--tk-move-shadow`](?path=/docs/wall-motion--docs) to one `drop-shadow()` without blur. In a theme object it is `moving.shadow`. The ready themes do this.
+- **No exactly vertical gradients in motion.** In Zen `linear-gradient(#fff, #ddd)` on every tile is much slower than the same gradient with an angle of `179.9deg`: 51.0 and 17.4 ms in Device. The eye does not see the difference. The ready themes use this in `moving.body` and `moving.rim`, which are `--tk-move-body` and `--tk-move-rim` in CSS.
 - **No conic gradients in motion.** In Pearl the conic gradient alone raised the frame in Zen from 18 to 43 ms. In motion the theme replaces it with a linear one in the same colors.
 - **Glass on a few tiles, not on all of them.** See the second table.
 - **`stagger` spreads out the start.** Tiles start to move in turn, so the whole motion is longer, but fewer tiles set off in one frame.
@@ -80,10 +80,18 @@ The script measures a reorder, hover and a resize. It builds the wall and the th
 
 ## Rebuilding
 
-The layout is calculated once per change, not on every frame. Each `set()` recalculates it, so pass several changes in one call:
+A change calculates the layout once, not on every frame. Each `set()` calculates it, so pass several changes in one call:
 
 ```ts
 stage.set({ gap: 8, r: 20, layout: 'rows' });
 ```
+
+Attributes that you change right before `set()` are read in the same step. In React a new render with the same values does not touch the wall, also when the size objects are written in place. A changed size, a new tile and a changed option in one render give one layout. A changed `sizes` prop together with an option gives two, both before the browser draws.
+
+## Loading a theme
+
+A CSS file of a theme is the smallest: about 1 kB after compression and no JavaScript. A theme object needs about 5 kB of JavaScript for the compiler. The CSS of an object is made once and kept, so define a theme outside of a component. [Adding a theme](?path=/docs/guides-themes--docs) has the numbers.
+
+## Changes of the width
 
 While the window width changes, tiles take their places without springs as long as the number of columns stays the same. When it changes, tiles move to their new places with springs and keep up with the wall edge on the way, even if the width goes on changing.

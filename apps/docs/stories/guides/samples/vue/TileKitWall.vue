@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { wall } from '@tile-kit/core';
+import { WALL_OPTIONS, wall } from '@tile-kit/core';
 
 const props = defineProps({ options: { type: Object, default: () => ({}) }, editing: Boolean });
 const emit = defineEmits(['order']);
@@ -15,16 +15,15 @@ async function onOrder(event) {
   if (node.value?.contains(active)) active.focus({ preventScroll: true });
 }
 
+const all = (options) => Object.fromEntries(WALL_OPTIONS.map((name) => [name, options[name]]));
 onMounted(() => {
-  stage = wall(node.value, props.options);
+  stage = wall(node.value, all(props.options));
   stage.edit(props.editing);
 });
 watch(
   () => props.options,
-  (next, before) => {
-    const dropped = Object.fromEntries(Object.keys(before).map((key) => [key, undefined]));
-    stage?.set({ ...dropped, ...next });
-  },
+  (next) => stage?.set(all(next)),
+  { deep: true, flush: 'post' },
 );
 watch(
   () => props.editing,

@@ -1,24 +1,13 @@
 import type { ReactNode } from 'react';
 import { Theme } from '@tile-kit/react';
-import '@tile-kit/core/css';
-import '@tile-kit/components/css';
-import '@tile-kit/themes/css/base.css';
-import '@tile-kit/themes/css/masonry.css';
+import '@tile-kit/react/css';
+import { masonry } from '@tile-kit/themes';
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>
-        <Theme
-          name="masonry"
-          style={{
-            minHeight: '100vh',
-            padding: 20,
-            background: 'var(--tk-ground)',
-            color: 'var(--tk-ink0)',
-            fontFamily: 'var(--tk-font)',
-          }}
-        >
+      <body style={{ margin: 0 }}>
+        <Theme theme={masonry} page style={{ boxSizing: 'border-box', padding: 20 }}>
           {children}
         </Theme>
       </body>

@@ -1,0 +1,172 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Adding a theme" id="guides-themes" />
+
+# Adding a theme
+
+A theme is a TypeScript object. The library compiles it to CSS. The 13 ready themes are also built as CSS files, for sites that want no theme code in the browser. The two ways look the same.
+
+## Which one to choose
+
+| Way                   | Good for                                                       | Cost                                                               |
+| --------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `<Theme theme={…}>`   | React                                                          | 5.0 kB of JavaScript with Masonry. The CSS is a part of the HTML   |
+| `applyTheme(el, {…})` | Pages with a script, themes that change while the page is open | 5.4 kB of JavaScript with Masonry                                  |
+| `css/masonry.css`     | HTML sites, a strict content security policy                   | 0.9 kB in a file of its own that the browser caches. No JavaScript |
+| `css/all.css`         | A switch between all ready themes                              | 6.5 kB in one file                                                 |
+
+The sizes are compressed with gzip and measured from the minified build, without React. The JavaScript is mostly the compiler, so a second theme adds only its own data.
+
+An object is easier to write: the editor completes the names, and a wrong name, word or unit does not compile. A file is cheaper to load. In React with server rendering the CSS of the theme is in every HTML page, 1.2 to 3.9 kB for a theme and 2.1 kB for the shared base before compression.
+
+You can mix them: write the theme as an object and [build a CSS file from it](#a-file-from-your-own-theme).
+
+## An object in plain JavaScript
+
+```ts
+import { masonry } from '@tile-kit/themes';
+import { applyTheme } from '@tile-kit/themes/dom';
+
+const theme = applyTheme(document.body, { theme: masonry, mode: 'dark', page: true });
+
+theme.set({ mode: 'light' });
+theme.destroy();
+```
+
+- `page` gives the element the background, text color and font of the theme and the height of the window.
+- A second call on the same element returns the same object and applies the new options.
+- `set()` with a wrong theme throws an error and leaves the current one in place.
+- `destroy()` restores the attributes and removes the styles.
+- It works inside a shadow root too.
+
+## An object in React
+
+```tsx
+import { Theme } from '@tile-kit/react';
+import { masonry } from '@tile-kit/themes';
+
+export const Page = () => (
+  <Theme theme={masonry} mode="light" page>
+    <p>Everything inside gets the theme</p>
+  </Theme>
+);
+```
+
+`Theme` is a `<div>`. React moves its styles into the head and writes each theme once, also on the server.
+
+## A CSS file
+
+```html
+<link rel="stylesheet" href="./masonry.css" />
+<body data-theme="masonry" data-mode="light" data-page></body>
+```
+
+With a bundler, import `@tile-kit/themes/css/masonry.css`. Each file is complete. `base.css` is a part of every one of them, so there is nothing else to load.
+
+`data-mode="dark"` turns the dark mode on. The mode does not follow the system by itself.
+
+## Your own theme
+
+Extend a ready one. The new theme needs a new name:
+
+```ts
+import { extendTheme, masonry } from '@tile-kit/themes';
+
+export const calm = extendTheme(masonry, {
+  name: 'calm',
+  wall: { gap: 8, r: 18 },
+  common: { hot: '#2f6b4f', onHot: '#ffffff' },
+});
+```
+
+Or describe it from the start. `page` with its three colors, `hot` and `onHot` are required:
+
+```ts
+import type { ThemeDefinition } from '@tile-kit/themes';
+
+export const clay: ThemeDefinition = {
+  name: 'clay',
+  wall: { gap: 10, r: 22, corner: 'squircle' },
+  page: { ground: '#e9e4dc', ink: '#221d18', pick: '#221d18' },
+  common: { hot: '#2f6b4f', onHot: '#ffffff', ink: '#221d18' },
+  tile: { body: '#faf8f4', shadow: [{ dy: 2, blur: 4, color: 'rgba(34, 29, 24, 0.2)' }] },
+  tones: { a: { body: '#221d18', ink: '#faf8f4' } },
+  dark: { page: { ground: '#17130f', ink: '#f3eee6', pick: '#f3eee6' } },
+};
+```
+
+Numbers are pixels. Colors are CSS colors. [Your own theme](?path=/story/themes-own--own) shows every part, and the [constructor](?path=/story/constructor--playground) writes the code for you.
+
+Define a theme outside of a component and do not change it later. The library remembers the CSS of each object. A new object on every render is compiled on every render.
+
+## A file from your own theme
+
+Run this at build time and put the result next to your other styles:
+
+```ts
+import { writeFileSync } from 'node:fs';
+import { baseCss, themeToCss } from '@tile-kit/themes';
+import { clay } from './clay';
+
+writeFileSync('clay.css', baseCss() + themeToCss(clay));
+```
+
+The page then uses `data-theme="clay"`, the name of the theme.
+
+`applyTheme()` and `Theme` write another value into `data-theme`: the name and a short code of the content, such as `clay-1k2j3h`. A changed theme then never meets its old styles. So do not write your own CSS for `[data-theme="clay"]` when you use an object. Give the element a class.
+
+## Content security policy
+
+| Way                            | What a strict `style-src` needs                                |
+| ------------------------------ | -------------------------------------------------------------- |
+| CSS files                      | The address of the files, for example `'self'`                 |
+| `applyTheme()`                 | Nothing: it uses `adoptedStyleSheets`                          |
+| `Theme`, rendered in a browser | A nonce or the hash of the styles                              |
+| `Theme`, rendered on a server  | A nonce in the `nonce` prop and in the options of the renderer |
+
+The wall and the components set styles from code, and a policy does not block that. The HTML pages from these guides were run in Chromium and Firefox with a policy without `'unsafe-inline'` for styles.
+
+On the server the option of React has to be an object. With a plain string React 19.3 puts the nonce only on scripts:
+
+```tsx
+import type { Writable } from 'node:stream';
+import { renderToPipeableStream } from 'react-dom/server';
+import { Theme } from '@tile-kit/react';
+import { masonry } from '@tile-kit/themes';
+
+export function send(response: Writable, nonce: string) {
+  const { pipe } = renderToPipeableStream(
+    <html lang="en">
+      <body>
+        <Theme theme={masonry} nonce={nonce} page />
+      </body>
+    </html>,
+    { nonce: { script: nonce, style: nonce }, onShellReady: () => pipe(response) },
+  );
+}
+```
+
+`renderToString()` has no such option. If your framework passes a string or gives no nonce for styles, use the CSS file.
+
+React also writes the `style` prop into the HTML as an attribute, and a nonce does not cover attributes. The policy blocks them until the page is hydrated, for example the starting fill of a slider. The browser reports each one.
+
+## A theme from another person
+
+Values are checked before they become CSS. A value cannot leave its place in the rule and add another one. But a theme may hold a `url()` in `vars`, so it can load a picture from another host.
+
+`checkTheme()` lists every mistake with its place. Use it for themes that come from a file or a server:
+
+```ts
+import { checkTheme } from '@tile-kit/themes';
+import type { ThemeDefinition } from '@tile-kit/themes';
+
+export function explain(theme: ThemeDefinition): string[] {
+  return checkTheme(theme).map(({ mode, path, message }) => `${mode}, ${path}: ${message}`);
+}
+```
+
+## Limits
+
+- A theme inside another theme can give its inner tiles the wrong values, because the rules of both match them and the later style wins. Put themes side by side.
+- React keeps the styles of every theme it has shown. A tool that changes a theme all the time should use `applyTheme()`.
+- After you change a `--tk-*` variable on an element, call `refresh()` on the wall.

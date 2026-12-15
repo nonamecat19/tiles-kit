@@ -9,6 +9,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 - The packages are not published to npm, the version is `0.0.0`. The API may change.
 - There is no license yet.
 - `@tile-kit/native` is only an engine for Expo and React Native. It has no components and has not been tested on devices.
+- The present samples for Next.js and Vue have not been run in those frameworks. Their pages say what was checked.
 
 ## Browsers
 
@@ -24,6 +25,7 @@ The styles use native CSS nesting without a build step, so older browsers that d
 
 - There is no right-to-left writing.
 - `wall()` needs an element with a width. A hidden wall places its tiles when it gets a width.
+- An HTML attribute holds one size and one cut. More of them go through the `tiles` option.
 - The grid sets the tile height. A tile does not grow with its content: extra content is clipped to the outline.
 - A tile can have up to four cuts, one per corner. There cannot be a hole in the middle.
 - Tiles can only be direct children of the wall.
@@ -35,8 +37,8 @@ The styles use native CSS nesting without a build step, so older browsers that d
 - A tile cannot be dragged from one wall to another.
 - A tile cannot be put in an arbitrary cell. The order changes, and the layout works out the place.
 - In the `areas` layout a reorder changes the order in the DOM but not the places: the plan sets them.
-- There is no event for a size change only. Listen to `tk-layout`.
-- There is no undo. Save the state with `save()` before a change.
+- There is no undo. Keep the last result of `save()` or the last `tk-save` event and pass it to `load()`.
+- States saved with the old `[w, h]` sizes are not converted. `load()` keeps their order and drops the sizes.
 
 ## States and themes
 
@@ -44,6 +46,16 @@ The styles use native CSS nesting without a build step, so older browsers that d
 - If the `data-theme` attribute appears on an ancestor after the wall was created, `refresh()` is needed.
 - A theme that sets `--tk-move-body`, `--tk-move-rim` or `--tk-move-shadow` shows it in motion even on a tile with its own `--tk-body`, `--tk-rim` or `--tk-shadow`. [What to do](?path=/docs/wall-motion--docs).
 - After `destroy()` the nodes stay in the changed order.
+- A theme inside another theme can give its inner tiles the wrong values. Put themes side by side.
+- A theme added with `Theme` or `applyTheme()` writes the name and a short code into `data-theme`. Your own CSS for `[data-theme="masonry"]` works only with the CSS file.
+- The dark mode does not follow the system by itself. Set `data-mode` or the `mode` option.
+
+## React
+
+- React keeps the styles of every theme it has shown.
+- If the parent changes `order` later than in `onOrderChange`, the tile first goes back to its old place.
+- With plain tiles, `opened` can name a tile that is not there yet. The wall does not open it when it is added later. Set `opened` again after you add the tile, or use `order`.
+- With a strict content security policy the `style` attributes in the HTML from the server are blocked until the page is hydrated.
 
 ## Glass in Chromium
 
@@ -57,9 +69,10 @@ The styles use native CSS nesting without a build step, so older browsers that d
 
 - In browsers without `corner-shape` the components have round corners in every theme.
 - A dialog must be inside the element with `data-theme`, otherwise it gets no theme.
+- A notification stack cannot move to another `root` or `place`. Destroy it and make a new one.
 
 ## Accessibility
 
-- The wall has not been tested with real screen readers.
+- The wall and the components have not been tested with real screen readers.
 - Two ready themes have muted text below 4.5:1: Pearl in dark mode on tone `a`, and Remote on guest tiles of tone `c`. Their pages in [Themes](?path=/story/themes-overview--overview) show the measured values.
 - Expanding a tile is announced only in edit mode.

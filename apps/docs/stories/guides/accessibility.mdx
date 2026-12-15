@@ -19,6 +19,8 @@ The wall makes accessible what it adds itself: reordering, resizing, expanding. 
 
 Outside edit mode the tiles themselves do not get focus, only the buttons and links in them. In edit mode each tile gets `tabindex="0"`.
 
+If focus is on another tile when a tile expands, it moves to the expanded one. When the tile collapses, focus goes back. The `tk-open` event tells your code about both, also after `Escape`.
+
 <Canvas of={Editing.Edit} sourceState="none" />
 
 The `Tab` order follows the order of the tiles, not the rows on the screen. The `dense` layout can place a later tile higher. If this is a problem, use `flow`.
@@ -36,7 +38,7 @@ Changes are announced through `aria-live="polite"`. Outside edit mode these attr
 
 The built-in texts are in English. For a page in another language, pass [your own `labels`](?path=/docs/wall-editing--docs). Give every tile a `data-label`: without it a screen reader reads the `id`.
 
-The wall has not been tested with real screen readers. Only the attributes and texts have been checked.
+The wall and the components have not been tested with real screen readers. Only the attributes and texts have been checked.
 
 ## Focus ring
 
@@ -48,7 +50,7 @@ With `prefers-reduced-motion: reduce` the tiles take their places at once, and t
 
 ## Contrast
 
-The core does not set text and background colors. The measured values for the ready themes are on the page of each theme, and the list of shortcomings is on the [Themes](?path=/story/themes-overview--overview) page. With transparent materials contrast depends on the scene and has not been checked automatically.
+The core does not set text and background colors. A theme object is checked for mistakes in names and values, not for contrast. The measured values for the ready themes are on the page of each theme, and the list of shortcomings is on the [Themes](?path=/story/themes-overview--overview) page. With transparent materials contrast depends on the scene and has not been checked automatically.
 
 If a state is shown only by color, add text or an icon.
 
@@ -57,7 +59,8 @@ If a state is shown only by color, add text or an icon.
 - Give the wall a tag and a name that fit its content: `<main>` or `<section aria-label="Dashboard">`.
 - Decorative scenes need `aria-hidden="true"`.
 - A button with only an icon needs an `aria-label`.
-- If the whole tile is a button, put `data-in` on the `<button>`. Then it works like a regular button.
+- If the whole tile is a button, put `data-in` and `data-bare` on the `<button>`. Then it works like a regular button, without the look of the browser. In React use `onPress` of `Tile`.
+- The [components](?path=/story/components-all--all) keep the native elements, so forms, the keyboard and screen readers work as in the browser. The page of each one lists what is up to you, for example a label.
 
 ## Writing direction
 

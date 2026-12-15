@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wall</title>
+    <link rel="stylesheet" href="./core.css" />
+    <link rel="stylesheet" href="./masonry.css" />
+    <style>
+      body {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 24px;
+      }
+      #edit {
+        margin-bottom: 16px;
+      }
+    </style>
+  </head>
+  <body data-theme="masonry" data-mode="light" data-page>
+    <button type="button" id="edit" aria-pressed="false">Edit wall</button>
+    <main data-wall>
+      <div data-tile="clock" data-label="Clock" data-w="4" data-h="2" data-cut="br" data-tone="a">
+        <div data-in>14:05</div>
+      </div>
+      <div data-tile="alarm" data-label="Alarm" data-slot="clock" data-tone="b">
+        <button data-in data-bare type="button" aria-label="Add an alarm">+</button>
+      </div>
+      <div data-tile="mail" data-label="Mail" data-w="2" data-tone="c"><div data-in>7 messages</div></div>
+      <div data-tile="map" data-label="Map" data-w="2" data-tone="d"><div data-in>Map</div></div>
+    </main>
+    <script type="module">
+      import { wall } from './index.js';
+
+      const stage = wall('[data-wall]');
+      const edit = document.querySelector('#edit');
+
+      edit.addEventListener('click', () => {
+        stage.edit();
+        edit.setAttribute('aria-pressed', String(stage.editing));
+      });
+    </script>
+  </body>
+</html>

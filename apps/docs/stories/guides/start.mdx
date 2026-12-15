@@ -1,11 +1,12 @@
-import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { Canvas, Meta, Source } from '@storybook/addon-docs/blocks';
 import * as Sizes from '../wall/sizes.stories.ts';
+import start from './samples/html/start.html?raw';
 
 <Meta title="Guides/Quick start" id="guides-start" />
 
 # Quick start
 
-The packages `@tile-kit/core` and `@tile-kit/themes` are not published to npm yet. There is no license yet either. The samples below show imports that work now inside this repository.
+The packages are not published to npm yet. There is no license yet either. The samples below work inside this repository.
 
 ## 1. Build the packages
 
@@ -16,7 +17,30 @@ pnpm install
 pnpm build
 ```
 
-In another package of the same workspace, add a `workspace:*` dependency:
+## 2. Open a wall in a page
+
+Put this page into an empty folder as `index.html`:
+
+<Source code={start} language="html" />
+
+Copy the four files it uses, with your folder in place of `my-page`:
+
+```sh
+cp packages/core/dist/core.css packages/core/dist/index.js packages/core/dist/engine.js my-page/
+cp packages/themes/dist/css/masonry.css my-page/
+```
+
+Serve the folder with any web server. Modules do not load from a `file:` address. Press "Edit wall", then drag a tile or move it with the arrow keys.
+
+- `data-wall` marks the wall, `data-tile` marks a tile. Tiles are direct children of the wall, and their ids do not repeat.
+- `data-w` and `data-h` set the width and height in cells. A missing one is 1.
+- `data-cut` cuts a corner, 1 by 1 cell here. `data-slot` puts another tile into the cut.
+- `data-in` marks the content. It fills the whole tile and is clipped to its outline. `data-bare` removes the look of the browser from a button.
+- `data-theme` names the theme, `data-page` gives the page its background, text color and font. The font files are not included.
+
+## 3. Or use a bundler
+
+In another package of the same workspace, add the dependencies:
 
 ```json
 {
@@ -27,41 +51,21 @@ In another package of the same workspace, add a `workspace:*` dependency:
 }
 ```
 
-## 2. Write the markup
-
-```html
-<div data-theme="masonry" data-mode="light">
-  <main data-wall>
-    <div data-tile="clock" data-label="Clock" data-size="4x2" data-cut="br:1x1" data-tone="a">
-      <div data-in>14:05</div>
-    </div>
-    <div data-tile="alarm" data-label="Alarm" data-slot="clock" data-tone="b">
-      <button data-in type="button" aria-label="Add an alarm">+</button>
-    </div>
-    <div data-tile="mail" data-label="Mail" data-size="2x1" data-tone="c">
-      <div data-in>7 messages</div>
-    </div>
-  </main>
-</div>
-```
-
-- `data-wall` marks the wall, `data-tile` marks a tile. Tiles are direct children of the wall, and their `id` values do not repeat.
-- `data-in` marks the content. It fills the whole tile and is clipped to its outline.
-- `data-size` sets the width and height in cells.
-
-## 3. Add the styles and code
+The markup stays the same, without the theme attributes on `<body>`. The theme is an object here:
 
 ```ts
 import { wall } from '@tile-kit/core';
 import '@tile-kit/core/css';
-import '@tile-kit/themes/css/base.css';
-import '@tile-kit/themes/css/masonry.css';
+import { masonry } from '@tile-kit/themes';
+import { applyTheme } from '@tile-kit/themes/dom';
 
-const el = document.querySelector<HTMLElement>('[data-wall]')!;
-const stage = wall(el);
+applyTheme(document.body, { theme: masonry, mode: 'light', page: true });
+const stage = wall('[data-wall]');
 ```
 
-The core styles are required. Themes are not: without a theme, set at least `--tk-body` on the tiles.
+`wall()` takes an element or a CSS selector. Apply the theme before you create the wall, because the wall reads its gap and radius from it.
+
+The [Adding a theme](?path=/docs/guides-themes--docs) guide compares the object with the CSS file. A theme is not required. Without one, set at least the body of the tiles:
 
 ```css
 [data-tile] {
@@ -70,7 +74,44 @@ The core styles are required. Themes are not: without a theme, set at least `--t
 }
 ```
 
-### Your own styles on top
+## 4. Sizes for narrow screens
+
+An attribute holds one value. What depends on the number of columns goes into the `tiles` option, under the id of the tile:
+
+```ts
+import { wall } from '@tile-kit/core';
+
+wall('[data-wall]', {
+  tiles: {
+    clock: { size: { w: 6, h: 2, upTo: { 6: { w: 4, h: 2 }, 4: { w: 4, h: 1 } } } },
+  },
+});
+```
+
+This tile is 4 by 1 on a wall of up to 4 columns, 4 by 2 up to 6 columns and 6 by 2 on a wider one. The option wins over the attributes. Several cuts in one tile are set there too, see [Cuts and slots](?path=/docs/wall-nesting--docs).
+
+The wall counts columns from its own width. Change the width of the container:
+
+<Canvas of={Sizes.Breaks} sourceState="none" />
+
+## 5. Save the changes
+
+The wall sends `tk-save` after every change a user makes. `load()` takes the same object back:
+
+```ts
+import { wall } from '@tile-kit/core';
+
+const stage = wall('[data-wall]');
+
+stage.load(JSON.parse(localStorage.getItem('wall') ?? 'null'));
+stage.element.addEventListener('tk-save', (event) => {
+  localStorage.setItem('wall', JSON.stringify(event.detail));
+});
+```
+
+`load()` drops damaged entries and unknown tiles. See [Saving](?path=/docs/wall-saving--docs).
+
+## Your own styles on top
 
 The library has no cascade layers of its own. To make your styles win without longer selectors, import all of its CSS into one layer:
 
@@ -78,31 +119,15 @@ The library has no cascade layers of its own. To make your styles win without lo
 @layer tile-kit;
 
 @import '@tile-kit/core/css' layer(tile-kit);
-@import '@tile-kit/themes/css/all.css' layer(tile-kit);
 @import '@tile-kit/components/css' layer(tile-kit);
+@import '@tile-kit/themes/css/masonry.css' layer(tile-kit);
 ```
 
-Any style outside a layer now beats the library. This includes old CSS resets such as `button { padding: 0 }`, so put them in an earlier layer.
-
-## 4. Let the user reorder tiles
-
-```ts
-const button = document.querySelector<HTMLButtonElement>('#edit')!;
-
-button.addEventListener('click', () => {
-  stage.edit();
-  button.setAttribute('aria-pressed', String(stage.editing));
-});
-```
-
-## Result
-
-The wall counts columns from its own width. Change the width of the container:
-
-<Canvas of={Sizes.Breaks} sourceState="none" />
+Any style outside a layer now beats the library. This includes old CSS resets such as `button { padding: 0 }`, so put them in an earlier layer. A theme added with `applyTheme()` or the React `Theme` is not in this layer. To change it, [extend the theme](?path=/docs/guides-themes--docs).
 
 ## Next
 
 - The [playground](?path=/docs/wall-playground--docs) with all settings.
-- Setup: [HTML without a build](?path=/docs/guides-html--docs), [React](?path=/docs/guides-react--docs), [Next.js](?path=/docs/guides-next--docs), [Vue](?path=/docs/guides-vue--docs).
+- Setup: [HTML without a build](?path=/docs/guides-html--docs), [React](?path=/docs/guides-react--docs), [Next.js](?path=/docs/guides-next--docs), [Vue](?path=/docs/guides-vue--docs), [Expo and React Native](?path=/docs/guides-native--docs).
+- [All components](?path=/story/components-all--all) on one page.
 - The wall [API](?path=/docs/wall-api--docs).

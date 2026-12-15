@@ -1,6 +1,7 @@
 import { Meta, Source } from '@storybook/addon-docs/blocks';
 import component from './samples/vue/TileKitWall.vue?raw';
 import app from './samples/vue/App.vue?raw';
+import main from './samples/vue/main.js?raw';
 
 <Meta title="Guides/Vue" id="guides-vue" />
 
@@ -8,7 +9,7 @@ import app from './samples/vue/App.vue?raw';
 
 There is no separate package for Vue. Below is a component for Vue 3 that you can copy.
 
-The sample was built with Vite and run in Chromium: arrow keys reorder the tiles, focus stays on the tile, Vue keeps the order in the DOM.
+**Status: this version has not been run.** An earlier version of the sample was built with Vite and tested in Chromium. Vue is not installed in this repository, so the present one, for the new options of the wall, was neither compiled nor opened.
 
 ## Component
 
@@ -18,9 +19,19 @@ The sample was built with Vite and run in Chromium: arrow keys reorder the tiles
 
 <Source code={app} language="html" />
 
+A fixed size goes into `data-w` and `data-h`. Sizes that depend on the number of columns and several cuts go into `options.tiles`, under the id of the tile.
+
+## Start
+
+<Source code={main} language="js" />
+
+The theme is applied before the app is mounted, because the wall reads its gap and radius from it. A [CSS file](?path=/docs/guides-themes--docs) works as well.
+
 ## Why it is done this way
 
 - The wall is created in `onMounted`, when the element is already in the document, and destroyed in `onBeforeUnmount`.
+- `WALL_OPTIONS` lists the names of all options. An option that disappears from the object is passed as `undefined` and goes back to its default.
+- The options are watched with `flush: 'post'`. Vue then writes the new markup first, and the wall reads both in one go.
 - The `tk-order` handler cancels moving the nodes and passes the order out. The parent has to update its list, otherwise the order in the DOM does not change.
 - When Vue moves a node, the browser can take focus away from it. So the component returns focus after `nextTick()`.
 - `:key` equals the `id` of the tile.

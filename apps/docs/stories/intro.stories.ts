@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { addons } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
-import { demoWall, setGlobalMode } from '../src/demo/index.ts';
-import { live } from '../src/lab/index.ts';
+import { demoWall } from '../src/demo/index.ts';
+import { live, setGlobalMode } from '../src/story/index.ts';
 import { overlaps, ready } from './wall/kit/play.ts';
 import { followStage } from './wall/kit/tools.ts';
 

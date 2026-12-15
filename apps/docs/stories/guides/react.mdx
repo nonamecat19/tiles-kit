@@ -1,6 +1,7 @@
 import { Canvas, Meta, Source } from '@storybook/addon-docs/blocks';
 import * as Stories from './react.stories.ts';
 import app from './samples/react/App.tsx?raw';
+import main from './samples/react/main.tsx?raw';
 import settings from './samples/react/Settings.tsx?raw';
 
 <Meta of={Stories} />
@@ -15,32 +16,38 @@ The wall below runs in `StrictMode`. Reorder the tiles: React state keeps the or
 
 <Source code={app} language="tsx" />
 
-## Styles
+## Styles and theme
 
-The package has no CSS of its own. Import the styles once, in the root file of the app, and put everything inside a `Theme`:
+Import the styles once, in the root file of the app, and put everything inside a `Theme`:
+
+<Source code={main} language="tsx" />
+
+`@tile-kit/react/css` holds the styles of the wall and of all components. It has no theme.
+
+`Theme` is a `<div>` that takes a theme object. `page` gives it the background, text color and font of the theme and the height of the window. The font files are not included.
+
+If you use a CSS file of a theme, you do not need `Theme`. Write `<div data-theme="masonry" data-mode="light" data-page>` instead. [Adding a theme](?path=/docs/guides-themes--docs) compares the two ways and explains the nonce.
+
+## Sizes and cuts
+
+A size is an object. `upTo` sets other sizes for walls with fewer columns, `cut` cuts corners:
 
 ```tsx
-import '@tile-kit/core/css';
-import '@tile-kit/components/css';
-import '@tile-kit/themes/css/base.css';
-import '@tile-kit/themes/css/masonry.css';
-import { Theme } from '@tile-kit/react';
+import { Tile, Wall } from '@tile-kit/react';
 
-const page = {
-  minHeight: '100vh',
-  background: 'var(--tk-ground)',
-  color: 'var(--tk-ink0)',
-  fontFamily: 'var(--tk-font)',
-};
-
-export const Root = () => (
-  <Theme name="masonry" mode="light" style={page}>
-    <App />
-  </Theme>
+export const Home = () => (
+  <Wall>
+    <Tile id="clock" size={{ w: 4, h: 2, upTo: { 4: { w: 4, h: 3 } } }} cut={{ br: { w: 1, h: 1 } }} tone="a">
+      14:05
+    </Tile>
+    <Tile id="alarm" slot="clock" tone="b" onPress={() => console.log('add')} aria-label="Add an alarm">
+      +
+    </Tile>
+  </Wall>
 );
 ```
 
-`Theme` is a `<div>` with `data-theme` and `data-mode`. Any element with these attributes works too. It only sets the variables, so the background, the text color and the font of the page are up to you, as above. The font files are not included.
+`onPress` makes the whole tile a button. You can write these objects in place: a new render with the same values does not touch the wall.
 
 ## Components together
 
@@ -50,35 +57,71 @@ export const Root = () => (
 
 ## What there is
 
-| Component                           | Main props                                                                                         |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `Wall`                              | `options`, `editing`, `opened`, `onOrder`, `onOpened`, `onLayout`, `api`                           |
-| `Tile`                              | `id`, `size`, `sizePlain`, `tone`, `cut`, `slot`, `area`, `material`, `label`                      |
-| `Button`                            | `look`, `tone`, `scale`, `icon`, `busy`, `pressed`                                                 |
-| `Field`                             | `label`, `hint`, `error`, `message`, `id`, `api`                                                   |
-| `Input`                             | `before`, `after`, `reveal`, `tone`, `scale`                                                       |
-| `Textarea`                          | `count`, `max`, `rows`, `tone`, `scale`                                                            |
-| `Select`                            | `tone`, `scale`                                                                                    |
-| `Slider`                            | `value`, `min`, `max`, `format`, `marks`, `scale`, `api`                                           |
-| `Checkbox`, `Radio`, `Switch`       | `hint`, `scale`; `Checkbox` also has `indeterminate`                                               |
-| `Choices`                           | `legend`, `hint`, `error`, `message`                                                               |
-| `Dialog`, `DialogClose`             | `open`, `onClose`, `onSubmit`, `title`, `actions`, `tone`, `scale`, `dismiss`, `form`, `api`       |
-| `Tooltip`                           | `text`, `label`, `side`, `tone`, `delay`                                                           |
-| `Notifications`, `useNotifications` | `place`, `max`, `duration`, `tone`, `label`, `closeLabel`, `words`                                 |
-| `Tabs`                              | `items`, `label`, `selected`, `defaultSelected`, `onChange`, `manual`, `vertical`, `look`, `scale` |
-| `Progress`, `Ring`                  | `value`, `max`, `label`, `format`, `locale`, `waiting`, `scale`                                    |
-| `List`, `ListRow`, `ListTask`       | `look`, `scale`, `empty`; rows: `icon`, `note`, `end`, `href`, `onClick`, `current`                |
-| `Bars`                              | `data`, `label` and the options of [bars()](?path=/docs/components-bars--docs)                     |
+| Component                           | Main props                                                                                                                                                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Theme`                             | `theme`, `mode`, `page`, `nonce`                                                                                                                                                                        |
+| `Wall`                              | all [options of the wall](?path=/docs/wall-api--docs) except `tiles`, `order`, `sizes`, `opened`, `editing`, `onOrderChange`, `onSizesChange`, `onOpenedChange`, `onLayout`, `onRest`, `onError`, `api` |
+| `Tile`                              | `id`, `size`, `sizePlain`, `tone`, `cut`, `slot`, `area`, `material`, `label`, `onPress`                                                                                                                |
+| `Button`                            | `look`, `tone`, `scale`, `icon`, `busy`, `pressed`, `as`                                                                                                                                                |
+| `Field`                             | `label`, `hint`, `error`, `message`, `id`, `api`                                                                                                                                                        |
+| `Input`                             | `before`, `after`, `reveal`, `tone`, `scale`                                                                                                                                                            |
+| `Textarea`                          | `count`, `max`, `rows`, `tone`, `scale`                                                                                                                                                                 |
+| `Select`                            | `tone`, `scale`                                                                                                                                                                                         |
+| `Slider`                            | `value`, `min`, `max`, `format`, `marks`, `scale`                                                                                                                                                       |
+| `Checkbox`, `Radio`, `Switch`       | `hint`, `scale`; `Checkbox` also has `indeterminate`                                                                                                                                                    |
+| `Choices`                           | `legend`, `hint`, `error`, `message`                                                                                                                                                                    |
+| `Dialog`, `DialogClose`             | `open`, `onClose`, `onSubmit`, `title`, `actions`, `tone`, `scale`, `dismiss`, `form`, `api`                                                                                                            |
+| `Tooltip`                           | `text`, `label`, `side`, `tone`, `delay`                                                                                                                                                                |
+| `Notifications`, `useNotifications` | `place`, `max`, `duration`, `tone`, `label`, `closeLabel`, `words`                                                                                                                                      |
+| `Tabs`                              | `items`, `label`, `selected`, `defaultSelected`, `onSelectedChange`, `manual`, `vertical`, `look`, `scale`                                                                                              |
+| `Progress`, `Ring`                  | `value`, `max`, `label`, `format`, `locale`, `waiting`, `scale`                                                                                                                                         |
+| `List`, `ListRow`, `ListTask`       | `look`, `scale`, `empty`; rows: `icon`, `note`, `end`, `href`, `as`, `onClick`, `current`                                                                                                               |
+| `Bars`                              | `data`, `label` and the options of [bars()](?path=/docs/components-bars--docs)                                                                                                                          |
 
-Other props go to the native element, `ref` included. `api` is a ref to the object that the plain function returns, for calls such as `focus()` or `save()`.
+Other props go to the native element, `ref` included. A prop that you remove goes back to its default.
+
+## State of the wall
+
+`order`, `sizes` and `opened` work like the `value` of an input. If you pass one, your state decides, and its `on…Change` function gets the new value. A function without its prop only reports.
+
+**With `order` the child is a function.** It gets the id and returns the tile. The wall sets the keys and React moves the tiles. Without `order`, pass plain tiles. The wall then moves the nodes itself, so React must not change the list later.
+
+**Set the state at once.** If you do it later, for example after an answer of the server, the tile first goes back to its old place. Keep the new order in the state and send it at the same time.
+
+**`sizes` holds only the sizes that a user has changed.** `setSizes({})` brings the tiles back to their own sizes.
+
+**`opened` is the expanded tile.** `null` means none. `Escape` closes the tile and calls `onOpenedChange(null)`.
+
+`api` is a ref for calls such as `save()` or `settled()`. It has no `destroy()`, because React does that:
+
+```tsx
+import { useRef } from 'react';
+import { Tile, Wall } from '@tile-kit/react';
+import type { WallApi } from '@tile-kit/react';
+
+export function Printable() {
+  const wall = useRef<WallApi>(null);
+
+  const print = async () => {
+    await wall.current?.settled();
+    window.print();
+  };
+  return (
+    <>
+      <button type="button" onClick={print}>
+        Print
+      </button>
+      <Wall api={wall}>
+        <Tile id="clock">14:05</Tile>
+      </Wall>
+    </>
+  );
+}
+```
 
 ## Good to know
 
-**React moves the tiles.** `onOrder` gets the new order. Put it into the state and render the tiles in this order, each with a stable `key`. Without `onOrder` the wall moves the nodes itself. Then React must not change the list of tiles.
-
-**`opened` is the expanded tile.** `null` means none. `Escape` closes the tile and calls `onOpened(null)`.
-
-**A dialog follows `open`.** It asks to be closed through `onClose(value)`, so set the state there. The value comes from the button that closed it. `onSubmit` gets the native event: call `preventDefault()` to keep the dialog open.
+**A dialog follows `open`.** It asks to be closed through `onClose(value)`, so set the state there. If `open` stays `true`, the dialog opens again. The value comes from the button that closed it. `onSubmit` gets the native event: call `preventDefault()` to keep the dialog open.
 
 **`DialogClose` does not submit.** It closes the dialog even when required fields are empty.
 
@@ -86,7 +129,11 @@ Other props go to the native element, `ref` included. `api` is a ref to the obje
 
 **Set `id` on `Field`, not on the slider or the input.** The label, the hint and the control get their ids from it.
 
-**`selected` makes the tabs controlled.** If the parent does not change it in `onChange`, the tab stays as it was.
+**`selected` makes the tabs controlled.** If the parent does not change it in `onSelectedChange`, the tab stays as it was.
+
+**Your own data comes back.** `onSelect` of `Bars` gets your item with all its fields, and the ids of `Tabs` keep their types.
+
+**A link of your router goes into `as`:** `<Button as={Link} href="/rooms">` and `<ListRow as={Link} href="/hall">`.
 
 **Show notifications from events and effects.** `useNotifications()` works under `<Notifications>`. Titles and texts are strings, not elements.
 

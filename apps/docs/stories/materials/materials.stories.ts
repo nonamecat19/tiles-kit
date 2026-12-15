@@ -2,8 +2,10 @@ import { scene } from '@tile-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
 import { choice, range } from '../../src/argtypes.ts';
-import { backScene, uid, windowsScene } from '../../src/demo/scenes.ts';
-import { facts, h, lab, live } from '../../src/lab/index.ts';
+import { backScene, windowsScene } from '../../src/demo/index.ts';
+import { facts, lab } from '../../src/lab/index.ts';
+import { live } from '../../src/story/index.ts';
+import { h, uid } from '../../src/ui/index.ts';
 import { box, tile, wallHtml } from '../wall/kit/box.ts';
 import { codeOf, pageCode } from '../wall/kit/code.ts';
 import { ready } from '../wall/kit/play.ts';
@@ -36,18 +38,19 @@ const page = (wall: string, more = '') =>
     .join('\n')}\n</section>${more}`;
 
 const ALL = wallHtml([
-  tile('glass', { size: '3x2', cut: 'br:1x1', tone: 'a', mat: 'glass', content: '<div data-in>glass</div>' }),
+  tile('glass', { w: 3, h: 2, cut: 'br', tone: 'a', mat: 'glass', content: '<div data-in>glass</div>' }),
   tile('dot', {
-    size: '1x1',
+    w: 1,
+    h: 1,
     slot: 'glass',
     tone: 'b',
     mat: 'glass',
     content: '<button data-in type="button" aria-label="Add">+</button>',
   }),
-  tile('frost', { size: '3x1', tone: 'b', mat: 'frost', content: '<div data-in>frost</div>' }),
-  tile('smoke', { size: '3x1', tone: 'c', mat: 'smoke', content: '<div data-in>smoke</div>' }),
-  tile('line', { size: '3x1', tone: 'd', mat: 'line', content: '<div data-in>line</div>' }),
-  tile('none', { size: '3x1', tone: 'a', content: '<div data-in>no data-mat</div>' }),
+  tile('frost', { w: 3, h: 1, tone: 'b', mat: 'frost', content: '<div data-in>frost</div>' }),
+  tile('smoke', { w: 3, h: 1, tone: 'c', mat: 'smoke', content: '<div data-in>smoke</div>' }),
+  tile('line', { w: 3, h: 1, tone: 'd', mat: 'line', content: '<div data-in>line</div>' }),
+  tile('none', { w: 3, h: 1, tone: 'a', content: '<div data-in>no data-mat</div>' }),
 ]);
 
 interface BlurArgs {
@@ -94,10 +97,10 @@ interface OneArgs extends BlurArgs {
 
 const oneWall = (mat: Mat) =>
   wallHtml([
-    tile('a', { size: '4x2', cut: 'br:2x1', mat }),
-    tile('b', { size: '2x1', slot: 'a', mat }),
-    tile('c', { size: '2x1', mat }),
-    tile('d', { size: '2x1', mat }),
+    tile('a', { w: 4, h: 2, cut: 'br', cutW: 2, cutH: 1, mat }),
+    tile('b', { w: 2, h: 1, slot: 'a', mat }),
+    tile('c', { w: 2, h: 1, mat }),
+    tile('d', { w: 2, h: 1, mat }),
   ]);
 
 export const One: StoryObj<OneArgs> = {
@@ -129,15 +132,18 @@ export const One: StoryObj<OneArgs> = {
 
 const WINDOWS = wallHtml([
   tile('a', {
-    size: '4x3',
-    cut: 'br:2x1',
+    w: 4,
+    h: 3,
+    cut: 'br',
+    cutW: 2,
+    cutH: 1,
     tone: 'a',
     mat: 'window',
     content: '<div data-in style="color:#fff">window</div>',
   }),
-  tile('b', { size: '2x1', slot: 'a', tone: 'b' }),
-  tile('c', { size: '2x1', tone: 'c' }),
-  tile('d', { size: '2x2', tone: 'd', mat: 'window', content: '<div data-in style="color:#fff">window</div>' }),
+  tile('b', { w: 2, h: 1, slot: 'a', tone: 'b' }),
+  tile('c', { w: 2, h: 1, tone: 'c' }),
+  tile('d', { w: 2, h: 2, tone: 'd', mat: 'window', content: '<div data-in style="color:#fff">window</div>' }),
 ]);
 
 export const Windows: StoryObj = {
@@ -263,9 +269,9 @@ export const Scene: StoryObj<SceneArgs> = {
 };
 
 const CLIP = wallHtml([
-  tile('a', { size: '3x2', mat: 'glass' }),
-  tile('b', { size: '1x1', mat: 'glass' }),
-  tile('c', { size: '1x1', mat: 'glass' }),
+  tile('a', { w: 3, h: 2, mat: 'glass' }),
+  tile('b', { w: 1, h: 1, mat: 'glass' }),
+  tile('c', { w: 1, h: 1, mat: 'glass' }),
 ]);
 
 export const Clip: StoryObj = {

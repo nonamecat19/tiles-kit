@@ -7,15 +7,35 @@ import board from './samples/next/app/Board.tsx?raw';
 
 # Next.js
 
-`@tile-kit/react` is marked `'use client'`, so a server component can use its components directly. A file of your own needs `'use client'` when it has state or passes functions such as `onOrder`.
+**Status: not run in Next.js.** An earlier version of this sample was built and opened in Next.js 16 with the App Router. The present one was checked without Next.js: its types are correct, React renders it on the server, and it is hydrated in Chromium and Firefox without errors.
 
-The sample was built with `next build` and opened through `next start` in Next.js 16 with the App Router. The server returns all tiles in the HTML, and the wall places them after the script loads.
+The components of `@tile-kit/react` are marked `'use client'`, so a server component can use them directly. A file of your own needs `'use client'` when it has state or passes functions such as `onOrderChange`.
+
+`Theme` has no such mark. It is meant to stay on the server together with the theme object, so the browser gets only the CSS.
 
 ## Styles
 
 Import them in `app/layout.tsx` so that they arrive together with the HTML.
 
 <Source code={layout} language="tsx" />
+
+With a strict content security policy use the CSS file of the theme. Whether Next.js passes a nonce on to the styles of `Theme` has not been tried. [More about it](?path=/docs/guides-themes--docs).
+
+```tsx
+import type { ReactNode } from 'react';
+import '@tile-kit/react/css';
+import '@tile-kit/themes/css/masonry.css';
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body data-theme="masonry" data-mode="light" data-page>
+        {children}
+      </body>
+    </html>
+  );
+}
+```
 
 ## Page
 
@@ -25,6 +45,30 @@ Import them in `app/layout.tsx` so that they arrive together with the HTML.
 
 <Source code={board} language="tsx" />
 
+## Links
+
+`Button` and `ListRow` take the link component in `as`:
+
+```tsx
+import Link from 'next/link';
+import { Button, List, ListRow } from '@tile-kit/react';
+
+export const Rooms = () => (
+  <>
+    <Button as={Link} href="/rooms/new" look="hot">
+      New room
+    </Button>
+    <List aria-label="Rooms">
+      <ListRow as={Link} href="/hall">
+        Hall
+      </ListRow>
+    </List>
+  </>
+);
+```
+
+This has not been tried in a server component. If Next.js refuses to pass `Link`, put the lines into a file with `'use client'`.
+
 ## What is visible before the script runs
 
 The server does not know the screen width, so it does not calculate the layout. Before `wall()` runs, the core styles show the wall as a CSS grid: tiles of the same width, in markup order. Then the wall puts them in place at once, without animation.
@@ -33,4 +77,4 @@ The height of the wall changes at that moment, and the content below it can shif
 
 ## Saved order
 
-There is no `localStorage` on the server. If the order is stored there, the first render has to match the server one, so apply the saved order in an effect. If the order is stored in a database or a cookie, read it in a server component and return the tiles in the right order from the start.
+There is no `localStorage` on the server. If the order is stored there, the first render has to match the server one, so set the saved order in an effect. If the order is stored in a database or a cookie, read it in a server component and pass `order` and `sizes` to the board from the start.

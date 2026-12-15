@@ -4,55 +4,65 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Wall</title>
-    <link rel="stylesheet" href="./core.css" />
+    <link rel="stylesheet" href="./core/core.css" />
+    <link rel="stylesheet" href="./components/components.css" />
     <style>
       body {
-        margin: 24px;
-        font:
-          16px/1.4 system-ui,
-          sans-serif;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 24px;
       }
-      [data-wall] {
-        --tk-gap: 12px;
-        --tk-r: 24px;
-        --tk-ink: #10201a;
-      }
-      [data-tile] {
-        --tk-body: #b9c6bf;
-      }
-      [data-tile='clock'] {
-        --tk-body: #10201a;
-        --tk-ink: #f1f6f2;
-      }
-      button[data-in] {
-        border: 0;
-        background: none;
-        color: inherit;
-        font: inherit;
+      #edit {
+        margin-bottom: 16px;
       }
     </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "@tile-kit/core": "./core/index.js",
+          "@tile-kit/core/engine": "./core/engine.js",
+          "@tile-kit/components": "./components/index.js",
+          "@tile-kit/themes": "./themes/index.js",
+          "@tile-kit/themes/dom": "./themes/dom.js"
+        }
+      }
+    </script>
   </head>
   <body>
-    <button type="button" id="edit" aria-pressed="false">Edit wall</button>
+    <button type="button" data-tk="button" id="edit" aria-pressed="false">Edit wall</button>
     <main data-wall>
-      <div data-tile="clock" data-label="Clock" data-size="4x2" data-cut="br:1x1"><div data-in>14:05</div></div>
-      <div data-tile="alarm" data-label="Alarm" data-slot="clock"><button data-in type="button">+</button></div>
-      <div data-tile="mail" data-label="Mail" data-size="2x1"><div data-in>7 messages</div></div>
-      <div data-tile="map" data-label="Map" data-size="2x1"><div data-in>Map</div></div>
+      <div data-tile="clock" data-label="Clock" data-w="4" data-h="2" data-tone="a"><div data-in>14:05</div></div>
+      <div data-tile="alarm" data-label="Alarm" data-slot="clock" data-tone="b">
+        <button data-in data-bare type="button" aria-label="Add an alarm">+</button>
+      </div>
+      <div data-tile="mail" data-label="Mail" data-w="2" data-tone="c"><div data-in>7 messages</div></div>
+      <div data-tile="map" data-label="Map" data-w="2" data-tone="d"><div data-in>Map</div></div>
     </main>
     <script type="module">
-      import { wall } from './index.js';
+      import { notifications } from '@tile-kit/components';
+      import { wall } from '@tile-kit/core';
+      import { extendTheme, masonry } from '@tile-kit/themes';
+      import { applyTheme } from '@tile-kit/themes/dom';
 
-      const el = document.querySelector('[data-wall]');
-      const stage = wall(el);
+      const theme = extendTheme(masonry, { name: 'my-masonry', wall: { gap: 10, r: 28 } });
+      applyTheme(document.body, { theme, mode: 'light', page: true });
+
+      const stage = wall('[data-wall]', {
+        tiles: {
+          clock: { size: { w: 4, h: 3, upTo: { 6: { w: 4, h: 2 } } }, cut: { br: { w: 1, h: 1 } } },
+        },
+      });
+      stage.load(JSON.parse(localStorage.getItem('wall') ?? 'null'));
+      stage.element.addEventListener('tk-save', (event) => {
+        localStorage.setItem('wall', JSON.stringify(event.detail));
+      });
+
+      const messages = notifications();
       const edit = document.querySelector('#edit');
-
       edit.addEventListener('click', () => {
         stage.edit();
         edit.setAttribute('aria-pressed', String(stage.editing));
-      });
-      el.addEventListener('tk-order', (event) => {
-        console.log(event.detail.order);
+        if (!stage.editing) messages.show({ title: 'Wall saved', kind: 'done' });
       });
     </script>
   </body>

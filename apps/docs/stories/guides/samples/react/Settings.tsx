@@ -29,7 +29,7 @@ function Rename({ name, onRename }: { name: string; onRename: (name: string) => 
         title="Name this wall"
         onClose={() => setOpen(false)}
         onSubmit={(event) => {
-          const next = String(new FormData(event.target as HTMLFormElement).get('wall'));
+          const next = String(new FormData(event.target).get('wall'));
           onRename(next);
           show({ title: 'Wall renamed', text: next, kind: 'done' });
         }}
