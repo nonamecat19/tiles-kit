@@ -61,7 +61,22 @@ const CASE_LIMIT = 30000 + RUNS * 30000;
 const START_LIMIT = 30000;
 const MATERIALS = ['none', 'glass', 'frost', 'smoke'];
 const EMPTY_TICK = 0.2;
-const SIZES = '6x3 2x1 2x3 1x1 4x3 5x2 1x1 3x2 4x3 1x1 3x2 5x3 4x2 3x1'.split(' ');
+const SIZES = [
+  [6, 3],
+  [2, 1],
+  [2, 3],
+  [1, 1],
+  [4, 3],
+  [5, 2],
+  [1, 1],
+  [3, 2],
+  [4, 3],
+  [1, 1],
+  [3, 2],
+  [5, 3],
+  [4, 2],
+  [3, 1],
+];
 const TONES = ['a', 'b', 'c', 'd'];
 const PREFS = {
   'layout.frame_rate': 0,
@@ -234,8 +249,9 @@ const load = async () => {
 const pageOf = (name, { css, presets, themeToCss }) => {
   const bare = MATERIALS.includes(name);
   const tiles = Array.from({ length: TILES }, (_, i) => {
+    const [w, h] = SIZES[i % SIZES.length];
     const material = bare && name !== 'none' ? ` data-mat="${name}"` : '';
-    return `<div data-tile="t${i}" data-size="${SIZES[i % SIZES.length]}" data-tone="${TONES[i % TONES.length]}"${material}><div data-in>${i}</div></div>`;
+    return `<div data-tile="t${i}" data-w="${w}" data-h="${h}" data-tone="${TONES[i % TONES.length]}"${material}><div data-in>${i}</div></div>`;
   }).join('');
   const look = bare
     ? 'section{--tk-body:#b9c6bf;--tk-gap:12px;--tk-r:24px}[data-scene]{position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,#1d6f76,#a9553a,#6b2440)}'
