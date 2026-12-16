@@ -86,7 +86,14 @@ A change calculates the layout once, not on every frame. Each `set()` calculates
 stage.set({ gap: 8, r: 20, layout: 'rows' });
 ```
 
-Attributes that you change right before `set()` are read in the same step. In React a new render with the same values does not touch the wall, also when the size objects are written in place. A changed size, a new tile and a changed option in one render give one layout. A changed `sizes` prop together with an option gives two, both before the browser draws.
+Attributes that you change right before `set()` are read in the same step. In React a new render with the same values does not touch the wall, also when the size objects are written in place. A changed size, a new tile and a changed option in one render give one layout. So do changed `sizes`, `order` and `opened` props. Outside of React, `batch()` does the same for several calls:
+
+```ts
+stage.batch(() => {
+  stage.set({ gap: 8 });
+  stage.load(saved);
+});
+```
 
 ## Loading a theme
 

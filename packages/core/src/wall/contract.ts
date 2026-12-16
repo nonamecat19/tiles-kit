@@ -109,5 +109,6 @@ export interface Wall<Id extends string = string> {
   info(): WallInfo<Id> | null;
   settled(): Promise<void>;
   refresh(): this;
+  batch(run: () => void): this;
   destroy(): void;
 }

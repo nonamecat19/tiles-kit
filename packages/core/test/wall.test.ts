@@ -389,6 +389,27 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test.concurrent('batch() gives one layout for any number of changes', async () => {
+    const page = await listened();
+    const got = await page.evaluate(`(() => {
+      wall.batch(() => {
+        el.insertAdjacentHTML('beforeend', '<div data-tile="f"></div>');
+        wall.set({ gap: 3 }).load({ order: ['f', 'a'], sizes: { a: { w: 2, h: 2 } } });
+        wall.batch(() => wall.open('f'));
+      });
+      const { gap, order, items } = wall.info();
+      const first = [names('layout').length, gap, order.join(''), items.a.w, wall.opened, details('open')];
+      log.length = 0;
+      wall.batch(() => {});
+      const nothing = names('layout').length;
+      try { wall.batch(() => { wall.set({ gap: 4 }); throw new Error('no'); }); } catch {}
+      return [first, nothing, wall.info().gap, names('layout').length];
+    })()`);
+    expect(got).toEqual([[1, 3, 'fabcde', 2, 'f', [{ id: 'f' }]], 0, 4, 1]);
+    expect(await order(page)).toBe('fabcde');
+    await page.close();
+  });
+
   test.concurrent('save and load know a tile added in the same task, also from a tk-layout listener', async () => {
     const page = await listened();
     const got = await page.evaluate(`(() => {

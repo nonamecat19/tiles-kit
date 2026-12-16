@@ -27,6 +27,7 @@ Creates a wall and returns a `Wall`. `target` is an element or a selector. If th
 | `info()`       | `WallInfo` or `null` | The current layout. `null` until the wall has had a width                                                            |
 | `settled()`    | `Promise<void>`      | Resolves when the wall has stopped moving, at once if it does not move                                               |
 | `refresh()`    | `Wall`               | Reads the markup and CSS variables again                                                                             |
+| `batch(run)`   | `Wall`               | Calls `run` at once and calculates the layout once after it, however many changes `run` makes                        |
 | `destroy()`    | nothing              | Removes the wall and restores the markup, except for the order of the nodes                                          |
 
 ## Options

@@ -73,6 +73,8 @@ function createWall(el: HTMLElement, own: WallOptions): Wall {
   let dead = false;
   let isNew = true;
   let turn = 0;
+  let isBatching = false;
+  let isDue = false;
   let specs: readonly TileSpec[] = [];
   const waiting = new Set<() => void>();
 
@@ -162,8 +164,18 @@ function createWall(el: HTMLElement, own: WallOptions): Wall {
     }
   };
 
+  const collect = () => {
+    const before = roster.order;
+    roster.collect();
+    state.model = adopt(state.model, before, roster.order);
+  };
+
   const update = (why: Reason): boolean => {
     if (dead) return false;
+    if (isBatching) {
+      isDue = true;
+      return false;
+    }
     const resized = why === 'resize' || why === 'settle';
     const mine = ++turn;
     const wrong: WallError[] = [];
@@ -175,11 +187,7 @@ function createWall(el: HTMLElement, own: WallOptions): Wall {
     if (state.settings?.layout === 'rail' && settings.layout !== 'rail') ledger.style(el, 'min-width', '');
     state.settings = settings;
     const size = survey.width(settings);
-    if (!resized) {
-      const orderBefore = roster.order;
-      roster.collect();
-      state.model = adopt(state.model, orderBefore, roster.order);
-    }
+    if (!resized) collect();
     width = Math.max(0, size);
     if (!width) return false;
     if (!resized) {
@@ -230,7 +238,9 @@ function createWall(el: HTMLElement, own: WallOptions): Wall {
   };
 
   const takeMarkup = () => {
-    if (!dead && observers.takeChanges()) update('markup');
+    if (dead || !observers.takeChanges()) return;
+    if (isBatching) collect();
+    update('markup');
   };
 
   const fit = (why: 'resize' | 'settle'): boolean => {
@@ -340,8 +350,26 @@ function createWall(el: HTMLElement, own: WallOptions): Wall {
       }),
     refresh() {
       if (dead) return api;
-      observers.takeChanges();
+      if (isBatching) takeMarkup();
+      else observers.takeChanges();
       update('set');
+      return api;
+    },
+    batch(run) {
+      if (dead || isBatching) {
+        run();
+        return api;
+      }
+      isBatching = true;
+      try {
+        takeMarkup();
+        run();
+      } finally {
+        isBatching = false;
+        const wasDue = isDue;
+        isDue = false;
+        if (wasDue) update('set');
+      }
       return api;
     },
     destroy() {
