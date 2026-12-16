@@ -3,6 +3,7 @@ import type { Ledger } from '../dom/ledger';
 
 const LIGHT_REACH = 320;
 const FAR = '54321px';
+const TURNS = 3;
 const LIT_BY = [
   '--tk-rim',
   '--tk-body',
@@ -53,6 +54,8 @@ export function createPointerLight(
   let hovered: HTMLElement | null = null;
   let pointer: { x: number; y: number } | null = null;
   let frame = 0;
+  let turn = 0;
+  let left = 0;
 
   const write = (tile: HTMLElement, x: string, y: string) => {
     ledger.style(tile, '--tk-px', x);
@@ -105,6 +108,8 @@ export function createPointerLight(
     if (!pointer) return;
     if (users) checkHovered(users);
     else users = findUsers();
+    turn = (turn + 1) % TURNS;
+    let place = 0;
     for (const [id, tile] of tiles()) {
       const f = users.has(tile) ? painted.get(id) : undefined;
       if (!f) continue;
@@ -112,10 +117,12 @@ export function createPointerLight(
         darken(tile);
         continue;
       }
+      if (near.has(tile) && tile !== hovered && place++ % TURNS !== turn) continue;
       far.delete(tile);
       near.add(tile);
       write(tile, `${(pointer.x - f.x).toFixed(0)}px`, `${(pointer.y - f.y).toFixed(0)}px`);
     }
+    if (--left > 0) frame = requestAnimationFrame(shine);
   };
 
   return {
@@ -123,6 +130,7 @@ export function createPointerLight(
     move(x, y, under) {
       pointer = { x, y };
       hovered = under;
+      left = TURNS;
       frame ||= requestAnimationFrame(shine);
     },
     reset() {

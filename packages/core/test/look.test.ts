@@ -105,6 +105,39 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test.concurrent('neighbours take turns to follow the light and all of them catch up', async () => {
+    const page = await open(browser, { html: FIVE, options: { breaks: { 0: 12 } }, css: LIT, width: 700 });
+    const at = async (x: number) => {
+      await page.mouse.move(x, 40);
+      await wait(page, 100);
+    };
+    await at(300);
+    expect(await light(page)).toBe('abcde');
+    const got = (await page.evaluate(`(async () => {
+      const box = el.getBoundingClientRect();
+      const frames = [];
+      let touched = new Set();
+      const seen = new MutationObserver((records) => records.forEach((r) => touched.add(r.target.dataset.tile)));
+      seen.observe(el, { subtree: true, attributes: true, attributeFilter: ['style'] });
+      const target = document.elementFromPoint(320, 40);
+      target.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 320, clientY: 40 }));
+      for (let i = 0; i < 6; i++) {
+        await new Promise((done) => requestAnimationFrame(done));
+        await new Promise((done) => setTimeout(done));
+        frames.push(touched.size);
+        touched = new Set();
+      }
+      const late = [...el.querySelectorAll('[data-tile]')].filter((t) =>
+        Math.abs(parseFloat(t.style.getPropertyValue('--tk-px')) - (320 - t.getBoundingClientRect().left)) > 1);
+      return { frames, late: late.length, hovered: target.closest('[data-tile]').dataset.tile, box: box.left };
+    })()`)) as { frames: number[]; late: number };
+    expect(got.late).toBe(0);
+    expect(Math.max(...got.frames)).toBeLessThan(5);
+    expect(got.frames.reduce((a, b) => a + b)).toBe(5);
+    expect(got.frames.slice(3)).toEqual([0, 0, 0]);
+    await page.close();
+  });
+
   test.concurrent('a dragged tile is marked once it moves and until it lands', async () => {
     const page = await open(browser, { html: FIVE });
     await logRest(page);
