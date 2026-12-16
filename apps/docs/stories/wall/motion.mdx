@@ -61,7 +61,7 @@ A shadow with blur or a complex gradient is slow to repaint on every frame. A th
 
 They apply while the element has the `data-moving` attribute. The wall sets it itself:
 
-- On a tile while its springs move, and from the start of a drag until the tile lands.
+- On a tile from the moment its springs start to move or a drag starts. The marks go away together, when the last tile has landed, so an early tile is not repainted while others still move.
 - On all tiles while the wall width changes. The mark goes away about 120 ms after the last change.
 - On the wall while any tile has it.
 

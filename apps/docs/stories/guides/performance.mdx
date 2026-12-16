@@ -12,7 +12,7 @@ import script from '../../test/perf.mjs?raw';
 - Writes styles only on the tiles that changed: `transform`, `width`, `height` and the outline in `--tk-path`.
 - If there are windows, updates the shared outline `--tk-windows`.
 
-While a tile moves it has the `data-moving` attribute, and a theme can give it a [cheaper look](?path=/docs/wall-motion--docs).
+While a tile moves it has the `data-moving` attribute, and a theme can give it a [cheaper look](?path=/docs/wall-motion--docs). The marks go away together, when the last tile has landed.
 
 A change of width, height and outline makes the browser repaint the tile. So the cost of a frame depends on how many tiles move at the same time and on the content in them.
 

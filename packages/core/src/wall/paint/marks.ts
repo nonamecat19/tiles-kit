@@ -40,8 +40,9 @@ export function createMovingMarks(el: HTMLElement, ledger: Ledger, onQuiet: () =
     },
     sync(tiles, moving) {
       for (const [id, tile] of tiles) {
-        const on = timer !== undefined || moving.has(id);
-        if (on === marked.has(tile)) continue;
+        const isMarked = marked.has(tile);
+        const on = timer !== undefined || moving.has(id) || (isMarked && moving.size > 0);
+        if (on === isMarked) continue;
         ledger.attr(tile, MOVING, on ? '' : null);
         if (on) marked.add(tile);
         else marked.delete(tile);

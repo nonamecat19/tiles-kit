@@ -66,6 +66,21 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test.concurrent('tiles that arrive early keep the mark until the last one lands', async () => {
+    const page = await open(browser, { html: FIVE, options: { stagger: 120 } });
+    const got = await page.evaluate(`new Promise((done) => {
+      const flips = [];
+      new MutationObserver((records) => flips.push(records
+        .filter((r) => r.target !== el).map((r) => r.target.dataset.tile + r.target.hasAttribute('data-moving')).sort().join(' ')))
+        .observe(el, { subtree: true, attributes: true, attributeFilter: ['data-moving'] });
+      el.addEventListener('tk-rest', () => setTimeout(() => done(flips), 50));
+      wall.load({ order: ['e', 'd', 'c', 'b', 'a'] });
+    })`);
+    const ids = ['a', 'b', 'd', 'e'];
+    expect(got).toEqual([ids.map((id) => `${id}true`).join(' '), ids.map((id) => `${id}false`).join(' ')]);
+    await page.close();
+  });
+
   test.concurrent('a dragged tile is marked once it moves and until it lands', async () => {
     const page = await open(browser, { html: FIVE });
     await logRest(page);
