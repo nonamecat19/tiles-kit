@@ -65,7 +65,9 @@ They apply while the element has the `data-moving` attribute. The wall sets it i
 - On all tiles while the wall width changes. The mark goes away about 120 ms after the last change.
 - On the wall while any tile has it.
 
-After spring motion the marks are gone by the time of `tk-rest`. A tile that only leans toward the pointer is not marked.
+After spring motion the marks are gone by the time of `tk-rest`.
+
+A tile that leans toward the pointer because of `tilt` gets `data-lean` instead of `data-moving`. It takes only `--tk-move-shadow` and keeps its body and rim. The mark stays while the tile leans, also under a pointer that stands still.
 
 A pressed tile, a tile with keyboard focus and a selected tile keep their usual look. Materials from `data-mat` keep their body and rim.
 

@@ -4,6 +4,7 @@ import { shiftPath } from '../../geometry/outline';
 
 const NO_PATH = 'M0 0Z';
 const GRIP_INSET = 18;
+const LEAN_STEPS = 20;
 
 export interface Painter {
   readonly painted: ReadonlyMap<string, Frame>;
@@ -13,8 +14,13 @@ export interface Painter {
   forget(id: string): void;
 }
 
+const lean = (degrees: number) => Math.round(degrees * LEAN_STEPS) / LEAN_STEPS;
+const leans = (f: Frame) => lean(f.rx) !== 0 || lean(f.ry) !== 0;
+
 function transformOf(f: Frame): string {
-  const turn = f.rx || f.ry ? ` perspective(900px) rotateX(${f.rx.toFixed(3)}deg) rotateY(${f.ry.toFixed(3)}deg)` : '';
+  const turn = leans(f)
+    ? ` perspective(900px) rotateX(${lean(f.rx).toFixed(2)}deg) rotateY(${lean(f.ry).toFixed(2)}deg)`
+    : '';
   const scale = Math.abs(f.scale - 1) > 0.0005 ? ` scale(${f.scale.toFixed(4)})` : '';
   return `translate3d(${f.x.toFixed(2)}px,${f.y.toFixed(2)}px,0)${turn}${scale}`;
 }
@@ -54,6 +60,7 @@ export function createPainter(el: HTMLElement, ledger: Ledger): Painter {
         const tile = tiles.get(f.id);
         const last = painted.get(f.id);
         if (!tile || (!all && last === f)) continue;
+        if (leans(f) !== (last !== undefined && leans(last))) ledger.attr(tile, 'data-lean', leans(f) ? '' : null);
         painted.set(f.id, f);
         paintTile(tile, f, all ? undefined : last);
         cut ||= windows.has(f.id);

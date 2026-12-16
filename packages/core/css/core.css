@@ -80,7 +80,7 @@
     translate var(--tk-press-time, 0s),
     filter var(--tk-press-time, 0s);
 
-  &[data-moving] {
+  &:is([data-moving], [data-lean]) {
     filter: var(--tk-move-shadow, var(--tk-shadow, none));
   }
 }

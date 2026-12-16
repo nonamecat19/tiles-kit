@@ -81,6 +81,30 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test.concurrent('a leaning tile has the shadow of motion, its own body, and all of its look at rest', async () => {
+    const page = await open(browser, { html: FIVE, css: LOOK + MOVE, options: { tilt: 4 } });
+    await wait(page, 500);
+    const [shadow, ...rest] = await look(page, 'b');
+    const other = await look(page, 'c');
+    const [x, y] = await middle(page, 'b');
+    await page.mouse.move(x + 20, y + 20);
+    await page.waitForFunction(`el.querySelector('[data-tile="b"]').hasAttribute('data-lean')`);
+    expect(await marked(page)).toEqual(CLEAR);
+    await page.waitForFunction(
+      `getComputedStyle(el.querySelector('[data-tile="b"]')).filter.includes('rgb(13, 13, 13)')`,
+    );
+    expect((await look(page, 'b')).slice(1)).toEqual(rest);
+    expect(await look(page, 'c')).toEqual(other);
+    await page.mouse.move(x, 890);
+    await page.waitForFunction(`!el.querySelector('[data-lean]')`);
+    expect(await page.evaluate(`el.querySelector('[data-tile="b"]').style.transform`)).not.toContain('rotate');
+    await page.waitForFunction(
+      `getComputedStyle(el.querySelector('[data-tile="b"]')).filter === ${JSON.stringify(shadow)}`,
+    );
+    expect(await look(page, 'b')).toEqual([shadow, ...rest]);
+    await page.close();
+  });
+
   test.concurrent('a dragged tile is marked once it moves and until it lands', async () => {
     const page = await open(browser, { html: FIVE });
     await logRest(page);
