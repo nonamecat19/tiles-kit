@@ -20,38 +20,40 @@ When all springs have settled, the frame loop stops. The `wall.test.ts` and `loo
 
 ## Measurements
 
-A wall of 14 tiles in 12 columns, a 1440×1000 window, light mode. The columns show the median frame in milliseconds while the container of the wall changes its width on every frame. "Before" is commit `63e6a77`, without `--tk-move-*` values and with the older engine. "Now" is the version of December 24, 2026, before sizes and themes became objects. The numbers have not been measured again since.
+A wall of 14 tiles in 12 columns, a 1440×1000 window, light mode, three runs of each motion. The first table is Zen. A cell with two numbers shows the median frame and the frame that only 5% are longer than, in milliseconds. 0.0 means that nothing is repainted. During a resize the container of the wall changes its width on every frame. "Resize, before" is the median of commit `63e6a77`, without `--tk-move-*` values and with the older engine.
 
-| Theme     | Zen, before | Zen, now | Chromium, before | Chromium, now |
-| --------- | ----------- | -------- | ---------------- | ------------- |
-| Masonry   | 4.9         | 3.8      | 16.7             | 16.7          |
-| Pearl     | 42.6        | 18.1     | 16.7             | 16.7          |
-| Noon      | 14.2        | 13.6     | 16.7             | 16.7          |
-| Device    | 69.7        | 14.2     | 33.3             | 16.7          |
-| Porcelain | 24.3        | 12.4     | 16.7             | 16.7          |
-| Silicone  | 28.4        | 19.2     | 16.7             | 16.7          |
-| Tickets   | 22.9        | 13.8     | 16.7             | 16.7          |
-| Remote    | 54.2        | 14.3     | 16.7             | 16.7          |
-| E-paper   | 6.1         | 4.9      | 16.7             | 16.7          |
-| Keys      | 84.4        | 18.1     | 33.3             | 16.7          |
-| Silence   | 4.0         | 3.7      | 16.7             | 16.7          |
-| Flaps     | 67.0        | 16.0     | 16.7             | 16.7          |
-| Tone      | 4.9         | 5.3      | 16.7             | 16.7          |
+| Theme     | Reorder     | Hover       | Resize      | Resize, before |
+| --------- | ----------- | ----------- | ----------- | -------------- |
+| Masonry   | 1.6 / 4.9   | 0.3 / 0.4   | 3.4 / 4.1   | 4.9            |
+| Pearl     | 16.6 / 29.2 | 18.4 / 28.7 | 17.6 / 19.6 | 42.6           |
+| Noon      | 7.4 / 14.1  | 0.0 / 0.5   | 13.4 / 14.0 | 14.2           |
+| Device    | 7.2 / 15.3  | 0.0 / 0.1   | 13.9 / 14.3 | 69.7           |
+| Porcelain | 11.5 / 15.5 | 0.0 / 0.1   | 11.8 / 12.2 | 24.3           |
+| Silicone  | 16.6 / 28.0 | 0.0 / 0.1   | 18.3 / 19.4 | 28.4           |
+| Tickets   | 11.8 / 13.9 | 0.0 / 0.1   | 13.7 / 14.3 | 22.9           |
+| Remote    | 12.3 / 16.0 | 0.0 / 0.1   | 14.0 / 14.4 | 54.2           |
+| E-paper   | 1.1 / 5.0   | 0.0 / 0.1   | 4.5 / 5.9   | 6.1            |
+| Keys      | 7.4 / 18.9  | 0.0 / 0.1   | 17.6 / 18.2 | 84.4           |
+| Silence   | 1.8 / 4.3   | 0.0 / 0.1   | 3.2 / 4.0   | 4.0            |
+| Flaps     | 0.7 / 10.6  | 0.0 / 0.1   | 14.8 / 15.4 | 67.0           |
+| Tone      | 1.4 / 3.5   | 0.0 / 0.5   | 3.4 / 3.8   | 4.9            |
+
+In Chromium with the CPU slowed down four times every theme takes 16.7 ms in every motion, and no more than 16.8 ms in 95% of the frames. The older commit needed 33.3 ms for a resize in Device and Keys.
 
 A 16.7 ms frame corresponds to 60 frames per second. In Zen the frame rate is not capped, so the number is the real cost of a frame. In Chromium it is capped by the display rate, so 16.7 is the best possible result.
 
-- **Pearl, Silicone and Keys** are slightly above 16.7 ms in Zen. What remains is mostly the tile shadow and the rim. They stay, because the theme looks different without them.
-- **Some frames are longer than the median.** During a reorder in Zen the slowest 5% of frames take from about 31 ms in Pearl and from 45 to 70 ms in Keys, depending on the run.
-- **Hover in Pearl** takes about 32 ms in Zen, the same as before: the pointer tilts a tile and moves the light on the rims, and tiles keep their full look.
+- **A resize in Pearl, Keys and Silicone** is slightly above 16.7 ms in Zen. What remains is mostly the tile shadow and the rim. They stay, because the theme looks different without them.
+- **A reorder in Pearl and Silicone** has frames of 28 to 29 ms in Zen. `stretch` makes tiles larger in flight, and a larger tile takes longer to repaint.
+- **Hover in Pearl** is the only one that costs anything: the pointer tilts a tile and moves the light on the rims. The tile under the pointer follows the light on every frame, the others take turns and catch up within three frames.
 
-The bare materials without a theme, in the same version:
+The bare materials without a theme, median frames in the same version:
 
 | Material    | Zen, reorder | Zen, resize | Chromium, reorder | Chromium, resize |
 | ----------- | ------------ | ----------- | ----------------- | ---------------- |
-| no material | 2.0          | 5.0         | 16.7              | 16.7             |
-| `glass`     | 49.9         | 47.0        | 33.4              | 33.3             |
-| `frost`     | 37.5         | 36.4        | 50.0              | 33.4             |
-| `smoke`     | 35.0         | 33.2        | 33.4              | 33.3             |
+| no material | 1.7          | 3.1         | 16.7              | 16.7             |
+| `glass`     | 40.1         | 39.3        | 33.3              | 33.3             |
+| `frost`     | 30.3         | 29.6        | 33.3              | 33.3             |
+| `smoke`     | 30.6         | 30.0        | 33.3              | 33.3             |
 
 Measured on December 24, 2026 on an AMD Ryzen AI 7 PRO 350 in headless Zen 1.27.1b and headless Chromium 161, with the Chromium CPU slowed down four times. A headless browser may render without the graphics card, so the numbers on a screen can be different. The same theme differs by about 1 ms between runs. Phones were not measured.
 
