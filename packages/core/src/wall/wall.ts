@@ -181,9 +181,9 @@ function createWall(el: HTMLElement, own: WallOptions): Wall {
     const wrong: WallError[] = [];
     const faults: WallError[] = [];
     observers.followTheme();
-    const settings = survey.settings(
-      resized ? undefined : (message) => wrong.push(new WallError('invalid-value', message)),
-    );
+    const told = resized ? undefined : (message: string) => void wrong.push(new WallError('invalid-value', message));
+    const settings = survey.settings(told);
+    const limits = survey.limits(told);
     if (state.settings?.layout === 'rail' && settings.layout !== 'rail') ledger.style(el, 'min-width', '');
     state.settings = settings;
     const size = survey.width(settings);
@@ -209,7 +209,7 @@ function createWall(el: HTMLElement, own: WallOptions): Wall {
     const last = state.plan;
     let p: Plan;
     try {
-      p = plan({ specs, width: size, settings, model: state.model, ...survey.limits() });
+      p = plan({ specs, width: size, settings, model: state.model, ...limits });
     } catch (error) {
       report([toWallError(error)]);
       return false;

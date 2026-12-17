@@ -14,7 +14,8 @@ type Told = (message: string) => void;
 const COUNT = /^\s*([1-9]\d*)\s*$/;
 const SIZE = '{ w, h } with whole numbers of at least 1';
 
-function show(value: unknown): string {
+export function show(value: unknown): string {
+  if (typeof value === 'number') return String(value);
   try {
     return JSON.stringify(value) ?? String(value);
   } catch {

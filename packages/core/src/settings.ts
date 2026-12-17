@@ -80,6 +80,12 @@ export function resolveSettings(partial: SettingsPart = {}): Settings {
   return { ...DEFAULTS, ...(Object.fromEntries(given) as Partial<Settings>) };
 }
 
+export function isSetting(name: keyof Settings, value: unknown): boolean {
+  if (name === 'fill') return typeof value === 'boolean';
+  if (typeof value === 'string') return WORDS[name]?.includes(value) ?? false;
+  return Number.isFinite(value) && (!WORDS[name] || name === 'joint');
+}
+
 export function parseSetting(name: keyof Settings, raw: string): Settings[keyof Settings] | undefined {
   const text = raw.trim();
   if (name === 'fill') return text !== '0' && text !== 'false';

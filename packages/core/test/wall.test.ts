@@ -575,6 +575,55 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test.concurrent('wrong options are named and skipped, in creation, set and a resize', async () => {
+    const page = await listened({ css: '#root{width:1000px}' });
+    const got = await page.evaluate(`(async () => {
+      el.dataset.gap = '9';
+      await wait(0);
+      const before = wall.info();
+      wall.set({
+        gap: '12px', r: NaN, cols: '6', breaks: '0:2 500:4', layout: 'mason', corner: 'bevl', nest: 'x', joint: 'tight', stiff: 'fast', fill: 'no',
+      });
+      const said = errors().splice(0);
+      const { gap, r, cols, width, height } = wall.info();
+      const kept = [gap, r === before.r, cols === before.cols, width, height === before.height];
+      root.style.width = '900px';
+      await wait(60);
+      const resized = [wall.info().gap, wall.info().width];
+      log.length = 0;
+      wall.set({ gap: undefined, r: null, layout: 'flow', corner: 'bevel', nest: 'cut', joint: 3, stiff: 200, fill: true, cols: -1, breaks: { 0: 2, 500: 0 } });
+      const second = errors().splice(0);
+      log.length = 0;
+      wall.set({ cols: 6, breaks: { 0: 2 } });
+      const fine = [errors(), wall.info().cols];
+      wall.set({ cols: undefined });
+      return { said, kept, resized, second, fine: [...fine, wall.info().cols] };
+    })()`);
+    const text = (rest: string) => `tile-kit: the wall has the option ${rest}.`;
+    expect(got).toEqual({
+      said: [
+        text('gap: "12px". Expected a number'),
+        text('r: NaN. Expected a number'),
+        text('corner: "bevl". Expected round, squircle or bevel'),
+        text('joint: "tight". Expected equal, gap or a number'),
+        text('nest: "x". Expected cut, inset or plain'),
+        text('layout: "mason". Expected dense, flow, columns, rows, areas or rail'),
+        text('fill: "no". Expected true or false'),
+        text('stiff: "fast". Expected a number'),
+        text('cols: "6". Expected a whole number of at least 1'),
+        text('breaks: "0:2 500:4". Expected { [width]: columns } with whole numbers of columns'),
+      ],
+      kept: [9, true, true, 1000, true],
+      resized: [9, 900],
+      second: [
+        text('cols: -1. Expected a whole number of at least 1'),
+        text('breaks: {"0":2,"500":0}. Expected { [width]: columns } with whole numbers of columns'),
+      ],
+      fine: [[], 6, 2],
+    });
+    await page.close();
+  });
+
   test.concurrent('errors found at creation reach a listener that was there first', async () => {
     const page = await open(browser, {
       html: FIVE.replaceAll('data-tile="b"', 'data-tile="a"'),

@@ -72,7 +72,7 @@ The wall checks the sources in this order and takes the first one that has a val
 <Canvas of={Stories.Priority} />
 <Controls of={Stories.Priority} />
 
-The wall skips an attribute with an unknown value, such as `data-corner="oval"`, and moves on to the variable.
+The wall skips a wrong value, such as `gap: '12px'` in JS or `data-corner="oval"`, sends [`tk-error`](#wallerror) and moves on to the next source. Wrong `cols` and `breaks` are skipped too.
 
 Write numbers in attributes without units: `data-gap="16"`. Units are not converted there, `1rem` is read as 1. In CSS variables, `gap`, `r`, `inset`, `cell`, `ring`, `quant` and `joint` accept lengths, including `1rem` and `calc()`.
 
