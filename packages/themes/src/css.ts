@@ -24,7 +24,7 @@ const CLOSING: Readonly<Record<string, string>> = { '(': ')', '[': ']' };
 const cannotStand = (text: unknown) => new Error(`${JSON.stringify(text)} cannot stand in a CSS declaration`);
 
 export function assertSafe(text: string): string {
-  if (typeof text !== 'string' || text.trim() === '' || /[<\\\n\r\f]|\/\*|url\(\s*(?!["'\s])/i.test(text))
+  if (typeof text !== 'string' || text.trim() === '' || /[<\\\n\r\f]|\/\*|url\((?![ \t]*["'])/i.test(text))
     throw cannotStand(text);
   const open: string[] = [];
   let quote = '';

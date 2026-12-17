@@ -54,6 +54,18 @@ const REFUSED: Record<string, object> = {
   'color inherit': ground('inherit'),
   'variable with an unquoted url': vars('url(a");}body{display:none}")'),
   'variable with an unquoted url in capitals': vars('URL( a");}body{display:none}")'),
+  ...Object.fromEntries(
+    ['\u00a0', '\v', '\u2028', '\ufeff'].flatMap((space) => {
+      const code = `U+${space.charCodeAt(0).toString(16).padStart(4, '0')}`;
+      return [
+        [`variable with ${code} before the quote of a url`, vars(`url(${space}"a);}body{display:none}x{y:")`)],
+        [
+          `color with ${code} before the quote of a url`,
+          { page: { ...masonry.page, pick: `var(--tk-x,url(${space}"a());}body{display:none}x{y:("))` } },
+        ],
+      ];
+    }),
+  ),
   'variable with an open bracket': vars('['),
   'variable with crossed brackets': vars('(]'),
   'variable with a form feed in quotes': vars('"a\f;}body{display:none}"'),
@@ -90,6 +102,7 @@ const HARMLESS: Record<string, object> = {
   'negative number': { wall: { gap: -4 } },
   'tone with a rule': { tones: { [`a"]){}${X}`]: { ink: 'red' } } },
   'quoted image': vars('url("a;b.png")'),
+  'quoted image after spaces': vars('url( \t"a;b.png")'),
 };
 
 const theme = (change: object) => ({ ...masonry, ...change }) as ThemeDefinition;
