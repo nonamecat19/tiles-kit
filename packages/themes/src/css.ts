@@ -52,6 +52,7 @@ function assertColor(text: unknown): string {
   return assertSafe(text);
 }
 
+const shown = (value: unknown): string => JSON.stringify(value) ?? String(value);
 const finite = (n: unknown, unit: string): string => {
   if (typeof n !== 'number' || !Number.isFinite(n))
     throw new Error(`needs a number, got ${typeof n === 'string' ? JSON.stringify(n) : String(n)}`);
@@ -92,6 +93,10 @@ export function colorText(c: Color): string {
     return c.ink === 1
       ? 'currentColor'
       : `color-mix(in srgb,currentColor ${Number((Number(finite(c.ink, '')) * 100).toFixed(4))}%,transparent)`;
+  if (!Array.isArray(c.oklch) || c.oklch.length < 3 || c.oklch.length > 4)
+    throw new Error(
+      `needs oklch as [lightness, chroma, hue] or [lightness, chroma, hue, alpha], got ${shown(c.oklch)}`,
+    );
   const [l, k, h, alpha] = c.oklch;
   return `oklch(${numText(l, '')} ${numText(k, '')} ${numText(h, '')}${alpha === undefined ? '' : ` / ${finite(alpha, '')}`})`;
 }
@@ -152,6 +157,13 @@ const dropText = (s: DropShadow) =>
 const boxText = (s: BoxShadow) =>
   `${s.inset ? 'inset ' : ''}${numText(s.dx ?? 0, 'px')} ${numText(s.dy ?? 0, 'px')} ${finite(s.blur ?? 0, 'px')} ${finite(s.spread ?? 0, 'px')} ${colorText(s.color)}`;
 
+function shadowsText<T>(value: unknown, text: (shadow: T) => string, between: string): string {
+  const isShadow = (one: unknown) => typeof one === 'object' && one !== null && !Array.isArray(one);
+  if (!Array.isArray(value) || !value.every(isShadow))
+    throw new Error(`needs a list of shadows like [{ dy: 2, blur: 4, color: '#000' }], got ${shown(value)}`);
+  return value.map(text).join(between) || 'none';
+}
+
 const GENERIC =
   /^(serif|sans-serif|monospace|cursive|fantasy|math|emoji|system-ui|ui-(serif|sans-serif|monospace|rounded))$/;
 const fontText = (name: string): string => {
@@ -190,9 +202,9 @@ export function valueToCss({ kind, words }: ThemeField, value: unknown): string 
     case 'paint':
       return paintText(value as Paint);
     case 'drops':
-      return (value as readonly DropShadow[]).map(dropText).join(' ') || 'none';
+      return shadowsText(value, dropText, ' ');
     case 'boxes':
-      return (value as readonly BoxShadow[]).map(boxText).join(',') || 'none';
+      return shadowsText(value, boxText, ',');
   }
 }
 
@@ -234,8 +246,11 @@ export interface ThemeRule {
 }
 export function assertName(theme: ThemeDefinition): void {
   const name: unknown = theme?.name;
+  const isObject = typeof theme === 'object' && theme !== null;
   if (typeof name !== 'string' || !/^[a-z0-9_-]+$/i.test(name))
-    throw new Error(`tile-kit: theme name "${String(name)}" must use letters, digits, "-" or "_"`);
+    throw new Error(
+      `tile-kit: theme name "${String(name)}" must use letters, digits, "-" or "_"${isObject ? '' : `. Got ${shown(theme)} instead of a theme object`}`,
+    );
 }
 export function themeError(theme: ThemeDefinition, place: ThemePlace, message: string): Error {
   const where = 'tone' in place ? `${place.kind}.${place.tone}` : place.kind;

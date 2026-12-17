@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkTheme, presets, resolveTheme } from '../src/index';
+import { checkTheme, compileTheme, presets, resolveTheme, themeToCss } from '../src/index';
 import type { ThemeDefinition } from '../src/index';
 
 const { masonry } = presets;
@@ -74,4 +74,23 @@ test('a problem behind a variable is not hidden', () => {
     common: { ...masonry.common, muted: 'tomato', vars: { '--tk-x': 'var(--tk-mu)' } },
   } as ThemeDefinition;
   expect(() => resolveTheme(theme)).toThrow('light, root: muted cannot read color "tomato"');
+});
+
+test('shadows and oklch of a wrong shape are explained', () => {
+  const list = "needs a list of shadows like [{ dy: 2, blur: 4, color: '#000' }], got ";
+  const oklch = 'needs oklch as [lightness, chroma, hue] or [lightness, chroma, hue, alpha], got ';
+  const thumb = (shadow: unknown) => ({ common: { ...masonry.common, controls: { thumb: { shadow } } } });
+  expect(check({ tile: { shadow: '0 1px 2px red' } })).toEqual([
+    `light tile | shadow | --tk-shadow | ${list}"0 1px 2px red"`,
+  ]);
+  expect(check({ tile: { shadow: { dy: 1, color: 'red' } } })[0]).toContain(`${list}{"dy":1,"color":"red"}`);
+  expect(check({ tile: { shadow: [null] } })[0]).toContain(`${list}[null]`);
+  expect(check(thumb('none'))[0]).toContain(`${list}"none"`);
+  for (const wrong of [{}, '0.5 0.1 200', [0.5], [1, 0, 0, 1, 1], null])
+    expect(check({ tile: { ink: { oklch: wrong } } })[0]).toContain(`${oklch}${JSON.stringify(wrong)}`);
+});
+
+test.each(['masonry', undefined, null])('%s in place of a theme is named', (wrong) => {
+  for (const run of [checkTheme, resolveTheme, compileTheme, themeToCss])
+    expect(() => run(wrong as never)).toThrow(`Got ${JSON.stringify(wrong)} instead of a theme object`);
 });
