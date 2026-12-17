@@ -79,7 +79,7 @@ export const calm = extendTheme(masonry, {
 });
 ```
 
-Or describe it from the start. `page` with its three colors, `hot` and `onHot` are required:
+Or describe it from the start. `page` with its three colors, `hot` and `onHot` are required. `ink` is the text color of the tiles. The CSS works without it, but `checkTheme()`, `resolveTheme()` and so React Native need it, in `common` or in every tone:
 
 ```ts
 import type { ThemeDefinition } from '@tile-kit/themes';
