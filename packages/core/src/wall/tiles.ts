@@ -64,7 +64,11 @@ function givenSize(size: TileSize | undefined, name: string, told: Told | undefi
   const steps: Record<number, Size> = {};
   for (const [cols, step] of Object.entries(upTo)) {
     if (step === undefined) continue;
-    if (isCount(Number(cols)) && isSize(step)) steps[Number(cols)] = { w: step.w, h: step.h };
+    if (!isCount(Number(cols)))
+      told?.(
+        `has ${name}.upTo with the key ${show(cols)}. Expected a number of columns, for example { 4: { w: 2, h: 1 } }.`,
+      );
+    else if (isSize(step)) steps[Number(cols)] = { w: step.w, h: step.h };
     else told?.(`has ${name}.upTo[${cols}] ${show(step)}. Expected ${SIZE}.`);
   }
   return { w, h, upTo: steps };
@@ -85,14 +89,20 @@ function givenCut(cut: Cuts | undefined, told: Told | undefined): Cuts | undefin
   return good;
 }
 
+function givenTile(tile: TileOptions | undefined, told: Told | undefined): TileOptions | undefined {
+  if (tile === undefined || (typeof tile === 'object' && tile !== null && !Array.isArray(tile))) return tile;
+  told?.(`has ${show(tile)} in the tiles option. Expected { size, sizePlain, cut }.`);
+  return undefined;
+}
+
 export function readTile(
   data: DOMStringMap,
   tiles: Tiles | undefined,
   report?: (problem: TileProblem) => void,
 ): TileSpec {
   const id = data['tile']!;
-  const given: TileOptions | undefined = tiles && Object.hasOwn(tiles, id) ? tiles[id] : undefined;
   const told: Told | undefined = report && ((text) => report({ id, message: `tile-kit: tile "${id}" ${text}` }));
+  const given = givenTile(tiles && Object.hasOwn(tiles, id) ? tiles[id] : undefined, told);
   return {
     id,
     size: givenSize(given?.size, 'size', told) ?? markupSize(data, told),

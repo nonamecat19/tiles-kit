@@ -72,6 +72,19 @@ test('a wrong option is named and the attribute is used', () => {
     expect(read({}, { clock: { size: wrong, sizePlain: wrong } }).said).toHaveLength(2);
 });
 
+test('a whole entry and a key of upTo that are wrong are named', () => {
+  expect(read({ w: '3' }, { clock: '3x2' })).toMatchObject({
+    size: size(3, 1),
+    said: ['"3x2" in the tiles option. Expected { size, sizePlain, cut }.'],
+  });
+  for (const wrong of [null, [3, 2], 5]) expect(read({}, { clock: wrong }).said).toHaveLength(1);
+  expect(read({}, { clock: undefined }).said).toEqual([]);
+  expect(read({}, { clock: { size: { w: 1, h: 1, upTo: { x: size(1, 1), 4: size(2, 1) } } } })).toMatchObject({
+    size: { w: 1, h: 1, upTo: { 4: size(2, 1) } },
+    said: ['size.upTo with the key "x". Expected a number of columns, for example { 4: { w: 2, h: 1 } }.'],
+  });
+});
+
 test('names of object members are ordinary ids', () => {
   expect(read({ tile: 'constructor' }, {}).size).toBeUndefined();
   expect(read({ tile: '__proto__' }, JSON.parse('{"__proto__":{"size":{"w":2,"h":1}}}')).size).toEqual(size(2, 1));
