@@ -196,6 +196,36 @@ function Late() {
   );
 }
 
+function SlowTile() {
+  if (gate) use(gate);
+  return <Tile id="slow" />;
+}
+
+function Awaited() {
+  const { more, slow, opened, gap } = useScene({
+    more: false,
+    slow: false,
+    opened: 'mail' as string | null,
+    gap: 10,
+  });
+  return (
+    <Wall
+      cols={4}
+      gap={gap}
+      opened={opened}
+      onOpenedChange={(id) => log(`opened ${id}`)}
+      onLayout={count}
+      onError={(error) => log(error.code)}
+      api={keepStage}
+      style={{ width: 430 }}
+    >
+      <Tile id="first" />
+      {more && <Tile id="mail" />}
+      <Suspense fallback={null}>{slow && <SlowTile />}</Suspense>
+    </Wall>
+  );
+}
+
 const PressTile = () => (
   <Wall cols={2} style={{ width: 300 }}>
     <Tile id="add" label="Alarm" tone="b" aria-label="Add an alarm" onPress={() => log('press')}>
@@ -377,6 +407,7 @@ export const SCENES: Record<string, ReactElement> = {
   sized: <Board start={{ sizes: { mail: { w: 1, h: 2 } }, opened: null }} />,
   plain: <Plain />,
   late: <Late />,
+  awaited: <Awaited />,
   press: <PressTile />,
   themes: <Themes />,
   parts: <Parts />,

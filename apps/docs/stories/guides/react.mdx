@@ -90,7 +90,7 @@ Other props go to the native element, `ref` included. A prop that you remove goe
 
 **`sizes` holds only the sizes that a user has changed.** `setSizes({})` brings the tiles back to their own sizes.
 
-**`opened` is the expanded tile.** `null` means none. `Escape` closes the tile and calls `onOpenedChange(null)`.
+**`opened` is the expanded tile.** `null` means none. If the tile is not there yet, the wall expands it as soon as it appears. `Escape` closes the tile and calls `onOpenedChange(null)`.
 
 `api` is a ref for calls such as `save()` or `settled()`. It has no `destroy()`, because React does that:
 

@@ -76,6 +76,25 @@ describe.each(BROWSERS)('the React wall in %s', (name) => {
       expect(await page.evaluate('stage.save().order.join()')).toBe('clock,extra,new');
       expect(await layoutsOf(page, `set({ gap: undefined })`)).toBe(1);
       expect(await page.evaluate('info.gap')).not.toBe(5);
+      const sizes = 'sizes: { clock: { w: 2, h: 3 } }';
+      expect(await layoutsOf(page, `set({ gap: 7, ${sizes} })`)).toBe(1);
+      expect([await span(page, 'clock'), await page.evaluate('info.gap')]).toEqual(['2x3', 7]);
+      expect(await layoutsOf(page, `set({ gap: 8, opened: 'extra' })`)).toBe(1);
+      expect(await page.evaluate('[stage.opened, info.gap]')).toEqual(['extra', 8]);
+      expect(
+        await layoutsOf(
+          page,
+          `set({ gap: 9, editing: false, opened: 'late', sizes: { late: { w: 3, h: 2 } }, order: ['late', 'new', 'clock'], tiles: { late: { w: 1, h: 1 } } })`,
+        ),
+      ).toBe(1);
+      expect(await page.evaluate('[stage.opened, info.gap, stage.save().order.join()]')).toEqual([
+        'late',
+        9,
+        'late,new,clock',
+      ]);
+      expect([await dom(page), await span(page, 'late')]).toEqual(['late,new,clock', '3x2']);
+      expect(await layoutsOf(page, `set({ gap: 10, opened: null, order: ['clock', 'late'] })`)).toBe(1);
+      expect(await page.evaluate('[stage.opened, info.gap]')).toEqual([null, 10]);
       expect(await log()).toEqual([]);
       expect(problems).toEqual([]);
       await page.close();
@@ -176,6 +195,32 @@ describe.each(BROWSERS)('the React wall in %s', (name) => {
     expect(await page.evaluate('stage.opened')).toBe('clock');
     await page.evaluate(`set({ order: ['extra'] })`);
     await expect.poll(log).toEqual(['opened null', 'opened null']);
+    expect(problems).toEqual([]);
+    await page.close();
+  });
+
+  test('an opened tile that comes later, alone or from Suspense, is opened then', async () => {
+    const { page, problems, log } = await open('awaited');
+    const opened = () => page.evaluate('stage.opened');
+    expect(await opened()).toBe(null);
+    await page.evaluate('set({ gap: 12 })');
+    expect(await layoutsOf(page, 'set({ more: true })')).toBeLessThanOrEqual(2);
+    expect(await opened()).toBe('mail');
+    await page.evaluate(`set({ opened: 'slow', slow: true })`);
+    expect(await opened()).toBe('mail');
+    await page.evaluate('release()');
+    await expect.poll(opened).toBe('slow');
+    await page.evaluate(`set({ opened: 'mail' })`);
+    expect(await opened()).toBe('mail');
+    expect(await log()).toEqual([]);
+    await page.evaluate('set({ more: false })');
+    await expect.poll(log).toEqual(['opened null']);
+    expect(await opened()).toBe(null);
+    await page.evaluate('set({ more: true })');
+    await expect.poll(opened).toBe('mail');
+    await page.evaluate('set({ opened: null, more: false })');
+    await page.evaluate('set({ more: true })');
+    expect(await opened()).toBe(null);
     expect(problems).toEqual([]);
     await page.close();
   });

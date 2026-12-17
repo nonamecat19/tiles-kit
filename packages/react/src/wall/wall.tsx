@@ -97,8 +97,10 @@ export function Wall<Id extends string = string>(props: WallProps<Id>): ReactEle
   const [node, attach] = useNode<HTMLDivElement>(ref);
   const stage = useRef<WallHandle | null>(null);
   const given = useRef<object>({});
+  const matched = useRef<{ editing: boolean; state: string }>({ editing: false, state: '' });
   const seenSizes = useRef<Sizes>({});
   const isMatching = useRef(false);
+  const isAwaited = useRef(false);
   const [registry] = useState(() => createTileRegistry(() => void stage.current?.refresh()));
   const [turn, recheck] = useReducer((n: number) => n + 1, 0);
   const latest = useLatest({
@@ -128,6 +130,7 @@ export function Wall<Id extends string = string>(props: WallProps<Id>): ReactEle
     listen('tk-layout', ({ detail }) => {
       registry.clean();
       latest.current.onLayout?.(detail);
+      if (isAwaited.current && detail.order.includes(latest.current.opened!)) recheck();
     });
     listen('tk-rest', () => latest.current.onRest?.());
     listen('tk-error', (event) => {
@@ -155,6 +158,7 @@ export function Wall<Id extends string = string>(props: WallProps<Id>): ReactEle
     });
 
     given.current = summary(options);
+    matched.current = { editing: false, state: '' };
     const created = wall(el, { ...wanted(), tiles: registry.tiles });
     stage.current = created;
     seenSizes.current = {};
@@ -165,22 +169,11 @@ export function Wall<Id extends string = string>(props: WallProps<Id>): ReactEle
     };
   }, []);
 
-  useLayoutEffect(() => {
-    const next = summary(options);
-    if (same(given.current, next)) return;
-    given.current = next;
-    stage.current?.set(wanted());
-  });
-
-  useLayoutEffect(() => {
-    stage.current?.edit(editing);
-  }, [editing]);
-
-  useLayoutEffect(() => {
-    const now = stage.current;
-    if (!now || (!order && !sizes && opened === undefined)) return;
-    const wasOpened = now.opened;
+  const match = (now: WallHandle, wasOpened: string | null) => {
+    isAwaited.current = false;
+    if (!order && !sizes && opened === undefined) return;
     const saved = now.save();
+    isAwaited.current = typeof opened === 'string' && !saved.order.includes(opened);
     const held = sizes && readable(sizes);
     if (held) seenSizes.current = held;
     if ((order && !agree(saved.order, order)) || (held && !same(saved.sizes, held))) {
@@ -189,10 +182,27 @@ export function Wall<Id extends string = string>(props: WallProps<Id>): ReactEle
       isMatching.current = false;
     }
     const hasLeft = wasOpened === opened && now.opened !== opened;
-    if (opened !== undefined && !hasLeft && now.opened !== opened) now.open(opened);
-  }, [JSON.stringify({ order, sizes, opened }), turn]);
+    if (opened !== undefined && !isAwaited.current && !hasLeft && now.opened !== opened) now.open(opened);
+  };
 
-  useLayoutEffect(() => registry.flush());
+  useLayoutEffect(() => {
+    const now = stage.current;
+    if (!now) return;
+    const wasOpened = now.opened;
+    now.batch(() => {
+      const next = summary(options);
+      if (!same(given.current, next)) {
+        given.current = next;
+        now.set(wanted());
+      }
+      const last = matched.current;
+      const state = JSON.stringify({ order, sizes, opened, turn });
+      matched.current = { editing, state };
+      if (last.editing !== editing) now.edit(editing);
+      if (last.state !== state || isAwaited.current) match(now, wasOpened);
+      registry.flush();
+    });
+  });
 
   useLayoutEffect(() => {
     const now = stage.current;
