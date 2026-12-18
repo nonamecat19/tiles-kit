@@ -9,6 +9,7 @@ export interface Model {
 }
 
 export const MAX_ROWS = 8;
+export const MAX_COLS = 100;
 
 export const createModel = (): Model => ({ order: null, sizes: {}, opened: null, editing: false, selected: null });
 

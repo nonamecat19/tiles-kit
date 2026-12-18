@@ -1,6 +1,6 @@
 import { isSize } from '../layout/size';
 import type { Size, Sizes } from '../layout/types';
-import { MAX_ROWS, syncOrder } from './model';
+import { MAX_COLS, MAX_ROWS, syncOrder } from './model';
 import type { Model } from './model';
 
 export interface Saved {
@@ -26,7 +26,7 @@ function cleanOrder(order: unknown): string[] | null {
 function cleanSizes(sizes: unknown): Sizes {
   if (typeof sizes !== 'object' || sizes === null) return {};
   const good = Object.entries(sizes).filter((entry): entry is [string, Size] => isSize(entry[1]));
-  return Object.fromEntries(good.map(([id, { w, h }]) => [id, { w, h: Math.min(MAX_ROWS, h) }]));
+  return Object.fromEntries(good.map(([id, { w, h }]) => [id, { w: Math.min(MAX_COLS, w), h: Math.min(MAX_ROWS, h) }]));
 }
 
 export const load = (model: Model, saved: SavedInput | null | undefined): Model => ({

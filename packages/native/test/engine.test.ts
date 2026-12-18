@@ -504,6 +504,12 @@ describe('interaction', () => {
     expect(targets.map((t) => t.id).sort()).toEqual([...IDS].sort());
   });
 
+  test('a damaged saved width does not blow up a rail', () => {
+    const back = load(createModel(), { order: ['sky'], sizes: { sky: { w: 1e9, h: 1 }, vol: { w: 24, h: 1 } } });
+    expect(back.sizes).toEqual({ sky: { w: 100, h: 1 }, vol: { w: 24, h: 1 } });
+    expect(planOf(1152, { ...s, layout: 'rail' }, back, [{ id: 'sky' }]).cols).toBe(100);
+  });
+
   test('tiles may be named like members of an object', () => {
     const ids = ['constructor', '__proto__', 'a'];
     const specs = ids.map((id) => ({ id, size: { w: 2, h: 1 } }));
