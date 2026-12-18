@@ -624,6 +624,35 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test.concurrent('a dragged tile that leaves the page ends the drag', async () => {
+    const page = await listened();
+    await page.evaluate(`wall.edit(true); log.length = 0`);
+    const drag = () => page.evaluate(`el.dataset.drag`);
+    const [ax, ay] = await middle(page, 'a');
+    const [cx, cy] = await middle(page, 'c');
+    await page.mouse.move(ax, ay);
+    await page.mouse.down();
+    await page.mouse.move(cx, cy, { steps: 4 });
+    expect(await drag()).toBe('move');
+    await page.evaluate(`el.querySelector('[data-tile="a"]').remove()`);
+    expect(await drag()).toBeUndefined();
+    await page.mouse.move(cx + 5, cy);
+    await page.mouse.up();
+    await page.evaluate(`wall.settled()`);
+    expect(await drag()).toBeUndefined();
+    expect(await page.evaluate(`names('save', 'order')`)).toEqual([]);
+    const [bx, by] = await middle(page, 'b');
+    const [ex, ey] = await middle(page, 'e');
+    await page.mouse.move(bx, by);
+    await page.mouse.down();
+    await page.mouse.move(ex, ey, { steps: 4 });
+    expect(await drag()).toBe('move');
+    await page.mouse.up();
+    expect(await drag()).toBeUndefined();
+    expect(await page.evaluate(`names('save', 'order')`)).toEqual(['order', 'save']);
+    await page.close();
+  });
+
   test.concurrent('errors found at creation reach a listener that was there first', async () => {
     const page = await open(browser, {
       html: FIVE.replaceAll('data-tile="b"', 'data-tile="a"'),

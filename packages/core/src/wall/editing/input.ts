@@ -49,6 +49,7 @@ interface Gesture {
 
 export interface Input {
   release(): void;
+  forget(): void;
 }
 
 export function attachInput(el: HTMLElement, parts: InputParts, act: InputActions): Input {
@@ -118,13 +119,19 @@ export function attachInput(el: HTMLElement, parts: InputParts, act: InputAction
   };
   const settle = () => lean(null, 0, 0);
 
+  const forget = () => {
+    if (!gesture) return;
+    gesture = null;
+    ledger.attr(el, 'data-drag', null);
+  };
+
   const release = () => {
     if (!motion.drag || !state.settings) return;
     const { live, size, id } = motion.drag;
     drop(motion, state.settings);
-    ledger.attr(el, 'data-drag', null);
-    if (gesture) commit(gesture);
-    gesture = null;
+    const ended = gesture;
+    forget();
+    if (ended) commit(ended);
     if (signal.aborted) return;
     if (live) sayResult(id, size);
     act.run();
@@ -247,5 +254,5 @@ export function attachInput(el: HTMLElement, parts: InputParts, act: InputAction
     { signal },
   );
 
-  return { release };
+  return { release, forget };
 }

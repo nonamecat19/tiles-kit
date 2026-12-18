@@ -225,6 +225,7 @@ function createWall(el: HTMLElement, own: WallOptions): Wall {
     const shift = left === null || jump || steady ? 0 : left - seen;
     left = seen;
     retarget(state.motion, p, settings, { jump, shift, ride: steady });
+    if (!state.motion.drag) input.forget();
     dressTiles(p);
     if (!steady) painter.windows = survey.windows(roster.tiles);
     dress();
