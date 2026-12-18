@@ -1,6 +1,6 @@
 import { isSize } from '../layout/size';
 import type { Size, Sizes } from '../layout/types';
-import { MAX_ROWS, syncOrder } from './model';
+import { MAX_COLS, MAX_ROWS, syncOrder } from './model';
 import type { Model } from './model';
 
 export interface Saved<Id extends string = string> {
@@ -25,7 +25,7 @@ const readSizes = (sizes: unknown): Sizes =>
   Object.fromEntries(
     Object.entries(sizes ?? {})
       .filter((entry): entry is [string, Size] => isSize(entry[1]))
-      .map(([id, { w, h }]) => [id, { w, h: Math.min(MAX_ROWS, h) }]),
+      .map(([id, { w, h }]) => [id, { w: Math.min(MAX_COLS, w), h: Math.min(MAX_ROWS, h) }]),
   );
 
 export const load = (model: Model, saved: SavedInput | null | undefined): Model => ({

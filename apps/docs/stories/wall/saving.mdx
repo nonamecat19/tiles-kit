@@ -25,7 +25,7 @@ interface Saved {
 
 ## What load() does
 
-- Checks the data. Entries of a wrong shape are left out, so a damaged state cannot break the wall.
+- Checks the data. Entries of a wrong shape are left out, so a damaged state cannot break the wall. A width is limited to 100 cells and a height to 8.
 - Skips unknown `id` values. Tiles that are not in `order` go to the end.
 - Resets a missing field: `load({ order })` removes the changed sizes.
 - `load(null)` removes the changed sizes and restores the order the markup had when the wall was created.

@@ -1,6 +1,7 @@
 import type { Sizes } from '../layout/types';
 
 export const MAX_ROWS = 8;
+export const MAX_COLS = 100;
 
 export interface Model {
   order: string[] | null;
