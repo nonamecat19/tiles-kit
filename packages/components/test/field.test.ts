@@ -74,6 +74,39 @@ describe.each(BROWSERS)('field in %s', (name) => {
     await page.close();
   });
 
+  test.concurrent('refresh() links a new hint and what a framework has overwritten', async () => {
+    const page = await open(
+      browser,
+      `<div data-tk="field" id="own"><label>Name</label><input data-tk="input" required><p data-part="error" id="e"></p></div>`,
+    );
+    const got = await page.evaluate(`(() => {
+      const own = document.getElementById('own');
+      const i = own.querySelector('input');
+      const before = own.innerHTML;
+      const refs = () => i.getAttribute('aria-describedby');
+      const f = UI.field(own);
+      const out = [refs()];
+      f.refresh();
+      out.push(refs());
+      f.check();
+      own.insertAdjacentHTML('beforeend', '<p data-part="hint" id="h">Hint</p>');
+      f.refresh();
+      out.push(refs());
+      i.setAttribute('aria-describedby', 'other');
+      f.refresh();
+      out.push(refs(), i.getAttribute('aria-invalid'));
+      own.lastElementChild.remove();
+      f.refresh();
+      out.push(refs());
+      i.removeAttribute('aria-describedby');
+      f.destroy();
+      f.refresh();
+      return [...out, own.innerHTML === before];
+    })()`);
+    expect(got).toEqual([null, null, 'e h', 'other h e', 'true', 'other e', true]);
+    await page.close();
+  });
+
   test.concurrent('a select is checked like an input', async () => {
     const page = await open(
       browser,

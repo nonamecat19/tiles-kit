@@ -30,14 +30,15 @@ The first argument is the element with `data-tk="field"`, not the input, or a CS
 - It replaces the browser's bubble with text under the input. When a form is sent, focus moves to the first problem.
 - The rules are the native ones: `required`, `type`, `pattern`, `minlength` and others. An empty string from `message` leaves the browser's own text.
 
-| Member             | Meaning                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------ |
-| `control`          | The input, textarea or select inside                                                 |
-| `set({ message })` | Changes the texts                                                                    |
-| `check()`          | Checks now, returns `true` if the value is valid                                     |
-| `setError(text)`   | Shows your own error, for example from a server. It goes away when the value changes |
-| `setError(null)`   | Removes it                                                                           |
-| `destroy()`        | Removes the behavior and restores the attributes                                     |
+| Member             | Meaning                                                                                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `control`          | The input, textarea or select inside                                                                                                      |
+| `set({ message })` | Changes the texts                                                                                                                         |
+| `check()`          | Checks now, returns `true` if the value is valid                                                                                          |
+| `setError(text)`   | Shows your own error, for example from a server. It goes away when the value changes                                                      |
+| `setError(null)`   | Removes it                                                                                                                                |
+| `refresh()`        | Links the hint and the error to the control again. Call it when a hint was added later or something else has rewritten `aria-describedby` |
+| `destroy()`        | Removes the behavior and restores the attributes                                                                                          |
 
 ## Parts around the input
 
