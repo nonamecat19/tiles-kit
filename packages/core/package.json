@@ -25,7 +25,7 @@
     "./iife": "./dist/tile-kit.iife.js"
   },
   "scripts": {
-    "build": "vite build && vite build --mode iife && tsc -p tsconfig.build.json && node scripts/css.mjs",
+    "build": "vite build && vite build --mode iife && tsc -p tsconfig.build.json && node ../../scripts/types.mjs && node scripts/css.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.engine.json",
     "test": "vitest run",
     "test:dist": "node --test test/dist.test.mjs"

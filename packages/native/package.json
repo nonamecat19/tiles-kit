@@ -19,7 +19,7 @@
     }
   },
   "scripts": {
-    "build": "vite build && vite build --mode worklet && tsc -p tsconfig.build.json",
+    "build": "vite build && vite build --mode worklet && tsc -p tsconfig.build.json && node ../../scripts/types.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.pure.json",
     "test": "vitest run",
     "test:dist": "node --test test/dist.test.mjs"

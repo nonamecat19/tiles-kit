@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -73,4 +74,10 @@ test('a bundle with only slider holds no other widget', async () => {
     assert.doesNotMatch(one, mark);
     assert.match(two, mark);
   }
+});
+
+test('the types work for a consumer with either module resolution', () => {
+  const tsc = fileURLToPath(new URL('../../../node_modules/.bin/tsc', import.meta.url));
+  for (const config of ['tsconfig.json', 'tsconfig.node.json'])
+    execFileSync(tsc, ['-p', fileURLToPath(new URL(`consumer/${config}`, import.meta.url))], { stdio: 'pipe' });
 });

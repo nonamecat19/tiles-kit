@@ -20,7 +20,7 @@ writeFileSync(new URL('css/all.css', dist), all);
 writeFileSync(new URL('css.d.ts', dist), 'export {};\n');
 writeFileSync(
   new URL('json.d.ts', dist),
-  `import type { ResolvedTheme, ThemeDefinition } from './types/index';
+  `import type { ResolvedTheme, ThemeDefinition } from './types/index.js';
 declare const data: { theme: ThemeDefinition; light: ResolvedTheme; dark: ResolvedTheme };
 export default data;
 `,

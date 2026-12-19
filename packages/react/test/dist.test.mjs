@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -34,4 +35,10 @@ test('react.css is the core styles followed by the component styles', () => {
   assert.equal(read('../dist/react.css'), css('core') + css('components'));
   assert.equal(import.meta.resolve('@tile-kit/react/css'), new URL('../dist/react.css', import.meta.url).href);
   assert.equal(read('../dist/css.d.ts'), 'export {};\n');
+});
+
+test('the types work for a consumer with either module resolution', () => {
+  const tsc = fileURLToPath(new URL('../../../node_modules/.bin/tsc', import.meta.url));
+  for (const config of ['tsconfig.json', 'tsconfig.node.json'])
+    execFileSync(tsc, ['-p', fileURLToPath(new URL(`consumer/${config}`, import.meta.url))], { stdio: 'pipe' });
 });

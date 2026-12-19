@@ -84,5 +84,6 @@ test('a bundle with one preset contains no other', async () => {
 });
 
 test('the types of css, json, index and dom work for a consumer', () => {
-  execFileSync(path('../../../node_modules/.bin/tsc'), ['-p', path('./consumer/tsconfig.json')], { stdio: 'pipe' });
+  for (const config of ['tsconfig.json', 'tsconfig.node.json'])
+    execFileSync(path('../../../node_modules/.bin/tsc'), ['-p', path(`./consumer/${config}`)], { stdio: 'pipe' });
 });

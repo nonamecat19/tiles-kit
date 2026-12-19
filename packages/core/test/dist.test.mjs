@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -55,4 +57,10 @@ test('IIFE exposes a global TileKit', () => {
 test('types are emitted for both entries', () => {
   const files = readdirSync(new URL('types/', dist));
   assert.ok(files.includes('index.d.ts') && files.includes('engine.d.ts'));
+});
+
+test('the types work for a consumer with either module resolution', () => {
+  const tsc = fileURLToPath(new URL('../../../node_modules/.bin/tsc', import.meta.url));
+  for (const config of ['tsconfig.json', 'tsconfig.node.json'])
+    execFileSync(tsc, ['-p', fileURLToPath(new URL(`consumer/${config}`, import.meta.url))], { stdio: 'pipe' });
 });

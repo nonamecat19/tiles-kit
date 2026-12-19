@@ -28,7 +28,7 @@
     }
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/types.mjs && node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.pure.json",
     "test": "vitest run",
     "test:dist": "node --test test/dist.test.mjs"
