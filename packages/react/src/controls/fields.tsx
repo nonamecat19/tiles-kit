@@ -17,13 +17,17 @@ import { Button } from './button';
 interface FieldIds {
   id: string;
   hint: string | undefined;
+  refresh(): void;
 }
 
 const FieldContext = createContext<FieldIds | null>(null);
 
 const useIds = (id: string | undefined, describedBy: string | undefined) => {
   const around = use(FieldContext);
-  return { inField: around !== null, id: id ?? around?.id, 'aria-describedby': describedBy ?? around?.hint };
+  const names = [describedBy, around?.hint].flatMap((text) => text?.split(/\s+/).filter(Boolean) ?? []);
+  const described = [...new Set(names)].join(' ') || undefined;
+  useLayoutEffect(() => around?.refresh(), [described]);
+  return { inField: around !== null, id: id ?? around?.id, 'aria-describedby': described };
 };
 
 const CONTROL = '[data-tk="input"],[data-tk="select"]';
@@ -44,7 +48,6 @@ export function Field({ label, id, hint, error, message, api, ref, children, ...
   const own = useId();
   const node = useRef<HTMLDivElement | null>(null);
   const applied = useRef<string | null>(null);
-  const ids: FieldIds = { id: id ?? own, hint: hint == null ? undefined : `${id ?? own}-hint` };
   const [attach, widget] = useWidget<HTMLDivElement, FieldOptions, FieldWidget>(
     (el, options) => {
       node.current = el;
@@ -54,6 +57,12 @@ export function Field({ label, id, hint, error, message, api, ref, children, ...
     { message },
     { ref, api: api as Ref<FieldWidget> | undefined, stale: (made) => made.control !== findControl(made.element) },
   );
+
+  const ids: FieldIds = {
+    id: id ?? own,
+    hint: hint == null ? undefined : `${id ?? own}-hint`,
+    refresh: () => widget()?.refresh(),
+  };
 
   useLayoutEffect(() => {
     const el = node.current!;
@@ -67,6 +76,7 @@ export function Field({ label, id, hint, error, message, api, ref, children, ...
     const target = findControl(el) ?? controls[0];
     const text = el.querySelector<HTMLLabelElement>(':scope>label');
     if (text && target?.id && text.htmlFor !== target.id) text.htmlFor = target.id;
+    widget()?.refresh();
   });
 
   const wanted = useLatest(error || null);

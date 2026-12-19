@@ -226,6 +226,26 @@ function Awaited() {
   );
 }
 
+function Described() {
+  const { hint, error, name } = useScene<{ hint: string | null; error: string | null; name: boolean }>({
+    hint: null,
+    error: 'Bad',
+    name: false,
+  });
+  return (
+    <>
+      <Field label="Hinted" hint={hint} error={error}>
+        <Input data-test="hinted" />
+      </Field>
+      <Field label="Tipped" hint="Help" error={error}>
+        <Tooltip text="tip" label={name}>
+          <Input data-test="tipped" />
+        </Tooltip>
+      </Field>
+    </>
+  );
+}
+
 const PressTile = () => (
   <Wall cols={2} style={{ width: 300 }}>
     <Tile id="add" label="Alarm" tone="b" aria-label="Add an alarm" onPress={() => log('press')}>
@@ -408,6 +428,7 @@ export const SCENES: Record<string, ReactElement> = {
   plain: <Plain />,
   late: <Late />,
   awaited: <Awaited />,
+  described: <Described />,
   press: <PressTile />,
   themes: <Themes />,
   parts: <Parts />,

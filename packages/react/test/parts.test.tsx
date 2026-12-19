@@ -156,6 +156,32 @@ describe.each(BROWSERS)('widgets in React in %s', (name) => {
     await page.close();
   });
 
+  test('hint, error and tooltip stay linked to the control when any of them changes', async () => {
+    const { page, problems } = await open('described');
+    const linked = (test: string) =>
+      page.locator(`[data-test="${test}"]`).evaluate((el) =>
+        (el.getAttribute('aria-describedby') ?? '')
+          .split(' ')
+          .filter(Boolean)
+          .map((id) => document.getElementById(id)?.textContent ?? 'nothing')
+          .sort(),
+      );
+    expect(await linked('hinted')).toEqual(['Bad']);
+    expect(await linked('tipped')).toEqual(['Bad', 'Help', 'tip']);
+    await page.evaluate(`set({ hint: 'Hint' })`);
+    expect(await linked('hinted')).toEqual(['Bad', 'Hint']);
+    await page.evaluate('set({ name: true })');
+    expect(await linked('tipped')).toEqual(['Bad', 'Help']);
+    await page.evaluate('set({ name: false })');
+    expect(await linked('tipped')).toEqual(['Bad', 'Help', 'tip']);
+    await page.evaluate('set({ hint: null })');
+    expect(await linked('hinted')).toEqual(['Bad']);
+    await page.evaluate('set({ error: null })');
+    expect([await linked('hinted'), await linked('tipped')]).toEqual([[], ['Help', 'tip']]);
+    expect(problems).toEqual([]);
+    await page.close();
+  });
+
   test('two controls with one id in a Field are an error', async () => {
     const { page, problems } = await open('doubled');
     await expect
