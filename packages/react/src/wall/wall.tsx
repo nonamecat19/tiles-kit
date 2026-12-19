@@ -208,7 +208,12 @@ export function Wall<Id extends string = string>(props: WallProps<Id>): ReactEle
     const now = stage.current;
     if (!now || !outer) return;
     const api = control(now, () => {
-      seenSizes.current = now.save().sizes;
+      const loaded = now.save().sizes;
+      const isKnown = same(seenSizes.current, loaded);
+      seenSizes.current = loaded;
+      if (isKnown || !latest.current.sizes) return;
+      latest.current.onSizesChange?.(loaded);
+      recheck();
     });
     return give(outer as Ref<WallApi>, api);
   }, [outer]);

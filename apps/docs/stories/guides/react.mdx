@@ -92,7 +92,7 @@ Other props go to the native element, `ref` included. A prop that you remove goe
 
 **`opened` is the expanded tile.** `null` means none. If the tile is not there yet, the wall expands it as soon as it appears. `Escape` closes the tile and calls `onOpenedChange(null)`.
 
-`api` is a ref for calls such as `save()` or `settled()`. It has no `destroy()`, because React does that:
+`api` is a ref for calls such as `save()` or `settled()`. After `load()` with the `order` or `sizes` prop, `onOrderChange` and `onSizesChange` get what was loaded, and your state decides. It has no `destroy()`, because React does that:
 
 ```tsx
 import { useRef } from 'react';

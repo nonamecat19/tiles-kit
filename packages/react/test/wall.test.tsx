@@ -225,6 +225,27 @@ describe.each(BROWSERS)('the React wall in %s', (name) => {
     await page.close();
   });
 
+  test('api.load() reports the order and the sizes, and both can be refused', async () => {
+    const { page, problems, log } = await open('sized');
+    const saved = () => page.evaluate('JSON.stringify(stage.save())');
+    const start = await saved();
+    const next = '{"order":["mail","clock","map","notes"],"sizes":{"map":{"w":2,"h":2}}}';
+    await page.evaluate(`stage.load(${next})`);
+    await expect.poll(log).toEqual(['order mail,clock,map,notes', 'sizes {"map":{"w":2,"h":2}}']);
+    await page.evaluate('set({ round: 1 })');
+    expect(await saved()).toBe(next);
+    await page.evaluate(`stage.load(${next})`);
+    expect(await log()).toHaveLength(2);
+    await page.evaluate('set({ refuse: true })');
+    await page.evaluate(`stage.load(${start})`);
+    await expect
+      .poll(async () => (await log()).slice(2))
+      .toEqual(['order clock,mail,map,notes', 'sizes {"mail":{"w":1,"h":2}}']);
+    await expect.poll(saved).toBe(next);
+    expect(problems).toEqual([]);
+    await page.close();
+  });
+
   test('a wall that starts with sizes and an order stands still', async () => {
     const { page, problems } = await open('sized', { motion: true });
     expect(await page.evaluate('layouts > 0')).toBe(true);
