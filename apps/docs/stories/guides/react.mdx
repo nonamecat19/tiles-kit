@@ -135,6 +135,6 @@ export function Printable() {
 
 **A link of your router goes into `as`:** `<Button as={Link} href="/rooms">` and `<ListRow as={Link} href="/hall">`.
 
-**Show notifications from events and effects.** `useNotifications()` works under `<Notifications>`. Titles and texts are strings, not elements.
+**Show notifications from events and effects.** `useNotifications()` works under `<Notifications>`. Titles and texts are strings, not elements. Two `<Notifications>` in one theme and one `place` share a region: it keeps the options of the first one and stays until both are gone.
 
 **Escape inside a dialog.** React handles events at the root of the page, later than the dialog does. `preventDefault()` in a React `onKeyDown` therefore does not stop the dialog from closing.

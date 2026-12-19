@@ -16,7 +16,18 @@ export interface Notify {
   focus(): void;
 }
 
+const owners = new WeakMap<NotificationsWidget, Set<object>>();
+
+function release(widget: NotificationsWidget, owner: object) {
+  const all = owners.get(widget);
+  all?.delete(owner);
+  if (!all?.size) widget.destroy();
+}
+
 const NotifyContext = createContext<Notify | null>(null);
+
+const defined = (options: object) =>
+  Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined));
 
 export interface NotificationsProps extends Omit<NotificationsOptions, 'root'> {
   children?: ReactNode;
@@ -33,19 +44,21 @@ export function Notifications({
   words,
 }: NotificationsProps): ReactElement {
   const node = useRef<HTMLSpanElement>(null);
-  const live = useRef<{ widget: NotificationsWidget; given: object } | null>(null);
+  const live = useRef<{ widget: NotificationsWidget; given: Record<string, unknown> } | null>(null);
   const options = { max, duration, tone, label, closeLabel, words };
   const latest = useLatest({ place, options });
 
   const [notify] = useState<Notify>(() => {
     const get = () => {
-      if (live.current) return live.current.widget;
       if (!node.current)
         throw new Error('tile-kit: show notifications from an event handler or an effect, not while rendering');
       const root = node.current.closest<HTMLElement>('[data-theme]') ?? node.current.ownerDocument.body;
       const { place: at, options: given } = latest.current;
-      const widget = notifications({ ...given, place: at, root });
-      live.current = { widget, given };
+      const widget = notifications({ place: at, root });
+      const all = owners.get(widget) ?? new Set();
+      if (!owners.has(widget)) widget.set(defined(given));
+      owners.set(widget, all.add(live));
+      if (live.current?.widget !== widget) live.current = { widget, given };
       return widget;
     };
     return {
@@ -59,14 +72,17 @@ export function Notifications({
     () => () => {
       const old = live.current;
       live.current = null;
-      old?.widget.destroy();
+      if (old) release(old.widget, live);
     },
     [place],
   );
   useLayoutEffect(() => {
-    if (!live.current || same(live.current.given, options)) return;
-    live.current.given = options;
-    live.current.widget.set(options);
+    const now = live.current;
+    if (!now) return;
+    const changed = Object.entries(options).filter(([name, value]) => !same(now.given[name], value));
+    if (!changed.length) return;
+    now.given = options;
+    now.widget.set(Object.fromEntries(changed));
   });
 
   return (

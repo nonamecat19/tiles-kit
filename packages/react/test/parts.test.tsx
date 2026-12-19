@@ -182,6 +182,36 @@ describe.each(BROWSERS)('widgets in React in %s', (name) => {
     await page.close();
   });
 
+  test('two Notifications in one place share the region until the last one leaves', async () => {
+    const { page, problems, log } = await open('shared');
+    const region = page.locator('[data-tk="notifications"]');
+    const look = async () => [
+      await region.getAttribute('aria-label'),
+      await page.locator('[data-tk="notification"]').count(),
+    ];
+    await press(page, 'one');
+    await press(page, 'one');
+    expect(await look()).toEqual(['First', 1]);
+    await press(page, 'two');
+    expect(await look()).toEqual(['First', 1]);
+    await page.evaluate('set({ max: 2 })');
+    expect(await look()).toEqual(['First', 2]);
+    await page.evaluate(`set({ label: 'Changed' })`);
+    expect(await look()).toEqual(['Changed', 2]);
+    await page.evaluate('set({ two: false })');
+    expect([await look(), await log()]).toEqual([['Changed', 2], []]);
+    await page.evaluate('set({ max: 5 })');
+    expect(await look()).toEqual(['Changed', 3]);
+    await page.evaluate('set({ one: false })');
+    expect(await region.count()).toBe(0);
+    expect(await log()).toEqual(['one destroy', 'one destroy', 'two destroy']);
+    await page.evaluate('set({ one: true, two: true })');
+    await press(page, 'two');
+    expect(await look()).toEqual(['Changed', 1]);
+    expect(problems).toEqual([]);
+    await page.close();
+  });
+
   test('two controls with one id in a Field are an error', async () => {
     const { page, problems } = await open('doubled');
     await expect

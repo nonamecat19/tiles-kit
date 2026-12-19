@@ -246,6 +246,31 @@ function Described() {
   );
 }
 
+function Teller({ name }: { name: string }) {
+  const { show } = useNotifications();
+  return (
+    <Button onClick={() => show({ title: name, duration: 0, onClose: (why) => log(`${name} ${why}`) })}>{name}</Button>
+  );
+}
+
+function Shared() {
+  const { one, two, max, label } = useScene({ one: true, two: true, max: 1, label: 'Second' });
+  return (
+    <>
+      {one && (
+        <Notifications max={max} label="First">
+          <Teller name="one" />
+        </Notifications>
+      )}
+      {two && (
+        <Notifications label={label}>
+          <Teller name="two" />
+        </Notifications>
+      )}
+    </>
+  );
+}
+
 const PressTile = () => (
   <Wall cols={2} style={{ width: 300 }}>
     <Tile id="add" label="Alarm" tone="b" aria-label="Add an alarm" onPress={() => log('press')}>
@@ -429,6 +454,7 @@ export const SCENES: Record<string, ReactElement> = {
   late: <Late />,
   awaited: <Awaited />,
   described: <Described />,
+  shared: <Shared />,
   press: <PressTile />,
   themes: <Themes />,
   parts: <Parts />,
