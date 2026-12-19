@@ -17,6 +17,14 @@ const NAMES = [
   'scene',
   'wall',
 ];
+const ENGINE =
+  'BREAKS CHOICES CORNERS DEFAULTS adopt advance applyDrag cells columnsFor createModel createMotion dragTo drop frames hitTile jointRadius layouts lead load mark offset openTile outline pack pickUp plan pressKey reorder resize resolveSettings retarget save seatRadius select setEditing sizeFor spring step tiltTo'.split(
+    ' ',
+  );
+const SHARED =
+  '_LayoutError _SETTING_NAMES _createPlanner _isCount _isSetting _isSize _movingTiles _parseSetting _shiftPath _syncOrder'.split(
+    ' ',
+  );
 
 test('ESM entries import without window', async () => {
   assert.equal(typeof globalThis.window, 'undefined');
@@ -24,6 +32,7 @@ test('ESM entries import without window', async () => {
   const engine = await import('@tile-kit/core/engine');
   assert.deepEqual(Object.keys(core).sort(), NAMES);
   assert.equal(engine.pack(items, 4).rows, 1);
+  assert.deepEqual(Object.keys(engine).sort(), [...ENGINE, ...SHARED].sort());
   for (const name of ['BREAKS', 'CHOICES', 'DEFAULTS', 'columnsFor']) assert.equal(core[name], engine[name]);
 });
 

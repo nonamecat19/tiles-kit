@@ -1,4 +1,4 @@
-export { BREAKS, CHOICES, DEFAULTS, columnsFor } from './engine';
+export { BREAKS, CHOICES, DEFAULTS, columnsFor } from './engine.entry';
 export type {
   AreaGrid,
   Areas,
