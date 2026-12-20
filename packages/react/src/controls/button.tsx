@@ -1,8 +1,9 @@
 import type { ComponentProps, ElementType, ReactElement } from 'react';
-import type { Scale, Tone } from '@tile-kit/components';
+import type { Scale, StatusKind, Tone } from '@tile-kit/components';
 
 export interface ButtonLook {
   look?: 'hot' | 'soft' | 'line' | 'plain' | undefined;
+  kind?: StatusKind | undefined;
   tone?: Tone | undefined;
   scale?: Scale | undefined;
   icon?: boolean | undefined;
@@ -16,7 +17,7 @@ export type ButtonProps<T extends ElementType = 'button'> = ButtonLook & { as?: 
   >;
 
 export function Button<T extends ElementType = 'button'>(props: ButtonProps<T>): ReactElement {
-  const { as, look, tone, scale, icon, busy, pressed, type, ...rest } = props as ButtonLook & {
+  const { as, look, kind, tone, scale, icon, busy, pressed, type, ...rest } = props as ButtonLook & {
     as?: ElementType;
     type?: string;
   };
@@ -29,7 +30,8 @@ export function Button<T extends ElementType = 'button'>(props: ButtonProps<T>):
       type={type ?? (Tag === 'button' ? 'button' : undefined)}
       data-tk="button"
       data-look={look}
-      data-tone={tone}
+      data-kind={kind}
+      data-tone={kind ? undefined : tone}
       data-scale={scale}
       data-icon={icon ? '' : undefined}
     />

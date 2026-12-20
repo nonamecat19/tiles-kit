@@ -1,0 +1,31 @@
+:is(
+  [data-tk='button'],
+  [data-tk='badge'],
+  [data-tk='dot'],
+  [data-tk='notice'],
+  [data-tk='notification'],
+  [data-tk='progress'],
+  [data-tk='meter'],
+  [data-tk='ring'],
+  [data-part='delta']
+) {
+  &[data-kind='info'] {
+    --_st: currentColor;
+    --_st-on: var(--tk-button-on, var(--tk-on, var(--tk-ground, Canvas)));
+  }
+
+  &:is([data-kind='done'], [data-trend='up']:not([data-kind])) {
+    --_st: var(--tk-done, #45b077);
+    --_st-on: var(--tk-ondone, #10201a);
+  }
+
+  &[data-kind='warning'] {
+    --_st: var(--tk-warning, #f2b632);
+    --_st-on: var(--tk-onwarning, #1f1600);
+  }
+
+  &:is([data-kind='error'], [data-trend='down']:not([data-kind])) {
+    --_st: var(--tk-error, #ae241b);
+    --_st-on: var(--tk-onerror, #fff);
+  }
+}

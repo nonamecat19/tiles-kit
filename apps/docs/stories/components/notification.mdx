@@ -127,7 +127,9 @@ With `data-tone` it is painted like a tile. Without a tone it has a thin outline
 
 ## Kinds
 
-A kind gives an icon of its own shape and a word for screen readers. It does not change the color, because the themes have no colors for success and error.
+A kind gives an icon of its own shape and a word for screen readers. `done`, `warning` and `error` also color the icon. The text keeps its color.
+
+In your own markup draw the icon with two paths, first the shape and then the sign. With one path it stays without a color.
 
 <Canvas of={Stories.Kinds} />
 

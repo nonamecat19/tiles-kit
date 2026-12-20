@@ -33,13 +33,15 @@
     content: '!' / '';
     display: inline-grid;
     place-items: center;
-    width: 1.35em;
-    height: 1.35em;
+    box-sizing: border-box;
+    width: 1.5em;
+    height: 1.5em;
     margin-inline-end: 0.5em;
+    border: 1.5px solid currentColor;
     border-radius: 50%;
-    background: currentColor;
+    background: var(--tk-error, #ae241b);
     color: inherit;
-    -webkit-text-fill-color: var(--tk-button-on, var(--tk-on, var(--tk-ground, Canvas)));
+    -webkit-text-fill-color: var(--tk-onerror, #fff);
     font-size: 0.85em;
     line-height: 1;
   }

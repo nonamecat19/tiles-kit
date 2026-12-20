@@ -66,9 +66,15 @@ HTML has no round progress element, so the ring is an element with `role="progre
 
 <Canvas of={Stories.Ring} />
 
+## Kinds
+
+`data-kind` gives the filled part of a bar, a ring or a meter a status color. In React it is `kind` of `Progress` and `Ring`. The value text has to say what the color means.
+
+<Canvas of={Stories.Kinds} />
+
 ## Meter
 
-`<meter data-tk="meter">` shows an amount, such as used storage, and not work that is running. It looks the same. The `low`, `high` and `optimum` attributes do not change the look, because the themes have no colors for good and bad. Say it in text.
+`<meter data-tk="meter">` shows an amount, such as used storage, and not work that is running. It looks the same. The `low`, `high` and `optimum` attributes do not change the look. Set `data-kind` yourself, and say it in text.
 
 <Canvas of={Stories.Meter} />
 
@@ -77,6 +83,7 @@ HTML has no round progress element, so the ring is an element with `role="progre
 | Attribute    | Values                                 | Meaning                                                        |
 | ------------ | -------------------------------------- | -------------------------------------------------------------- |
 | `data-tk`    | `progress`, `ring`, `meter`, `measure` | The bar, the ring, the meter, the row around them              |
+| `data-kind`  | `done`, `warning`, `error`             | Color of the filled part                                       |
 | `data-scale` | `s`, `l`                               | Line 8 or 24 px instead of 14, ring 56 or 148 px instead of 88 |
 | `data-part`  | `label`, `value`, `hint`               | Parts of the row                                               |
 
@@ -87,6 +94,6 @@ The [Variables](?path=/story/themes-variables--variables) page lists the same va
 | Variable       | Meaning                                                                     |
 | -------------- | --------------------------------------------------------------------------- |
 | `--tk-track`   | The empty part                                                              |
-| `--tk-hot`     | The filled part                                                             |
+| `--tk-hot`     | The filled part without a kind                                              |
 | `--tk-track-r` | Radius, at most half of the height. Without it the inner radius of the tile |
 | `--tk-corner`  | Corner style                                                                |

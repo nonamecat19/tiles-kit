@@ -56,10 +56,10 @@ export const tabset = (label: string, attributes = '', disabled = false) => {
   return `<div data-tk="tabs" ${attributes}><div data-part="list" aria-label="${label}">${items.map(([title], i) => `<button type="button" data-part="tab" aria-controls="${name}-${i}"${disabled && i === 2 ? ' disabled' : ''}>${title}</button>`).join('')}</div>${items.map(([, text], i) => `<div data-part="panel" id="${name}-${i}"><p>${text}</p></div>`).join('')}</div>`;
 };
 const ICONS: Record<NotificationKind, string> = {
-  info: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 11v5.500M12 7.500v.01',
-  done: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12.500l2.800 2.800L16 9.500',
-  warning: 'M12 3.500 2.500 20h19ZM12 10v4.500M12 17.200v.01',
-  error: 'M8.300 3h7.400L21 8.300v7.400L15.700 21H8.300L3 15.700V8.300ZM9 9l6 6M15 9l-6 6',
+  info: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18"></path><path d="M12 11v5.500M12 7.500v.01',
+  done: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18"></path><path d="M8 12.500l2.800 2.800L16 9.500',
+  warning: 'M12 3.500 2.500 20h19Z"></path><path d="M12 10v4.500M12 17.200v.01',
+  error: 'M8.300 3h7.400L21 8.300v7.400L15.700 21H8.300L3 15.700V8.300Z"></path><path d="M9 9l6 6M15 9l-6 6',
 };
 export const note = (kind: NotificationKind, word: string, title: string, text: string, tone = '', extra = false) =>
   `<div data-tk="notification" data-kind="${kind}"${tone && ` data-tone="${tone}"`}>${icon(ICONS[kind], 'icon')}<div data-part="content"><p data-part="title"><span data-part="word">${word}: </span>${title}</p><p data-part="text">${text}</p>${extra ? `<div data-part="actions">${button('Undo', 'data-look="line" data-scale="s"')}</div>` : ''}</div>${extra ? button(CLOSE, 'data-part="close" data-look="plain" data-scale="s" data-icon aria-label="Close"') : ''}</div>`;

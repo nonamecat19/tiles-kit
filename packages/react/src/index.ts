@@ -67,6 +67,7 @@ export type {
   Size,
   Sizes,
   SliderProps,
+  StatusKind,
   SwitchProps,
   TabItem,
   TabsProps,

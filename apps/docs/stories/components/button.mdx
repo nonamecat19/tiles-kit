@@ -20,6 +20,20 @@ A native `<button>` with `data-tk="button"`. It needs the stylesheet and no Java
 
 <Canvas of={Stories.Looks} />
 
+## Kinds
+
+`data-kind` marks an action as `done`, `warning` or `error`, for example a button that deletes. A solid button is filled with the color. The soft and outline looks get a colored edge, the plain look a colored dot, and their text keeps the color of its place. Leave out `data-tone`.
+
+<Canvas of={Stories.Kinds} />
+
+The color is only a hint. Name the action in the text.
+
+```tsx
+import { Button } from '@tile-kit/react';
+
+<Button kind="error">Delete</Button>;
+```
+
 ## Sizes
 
 The default height is 44 px, a comfortable touch target. An icon button needs `data-icon` and an `aria-label`.
@@ -43,6 +57,7 @@ The radius is `--tk-button-r` if the theme sets it. Otherwise it is the inner ra
 | `data-tk`      | `button`                       | Turns the styles on                   |
 | `data-tone`    | `a`, `b`, `c`, `d`             | Paints the button like a tile         |
 | `data-look`    | `hot`, `soft`, `line`, `plain` | Look without a tone, solid by default |
+| `data-kind`    | `done`, `warning`, `error`     | Status color, without a tone          |
 | `data-scale`   | `s`, `l`                       | 36 or 56 px instead of 44             |
 | `data-icon`    | none                           | Square button for one icon            |
 | `data-wide`    | none                           | Full width                            |

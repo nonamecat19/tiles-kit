@@ -58,6 +58,18 @@
     stroke-linejoin: round;
   }
 
+  @media (forced-colors: none) {
+    &:is([data-kind='done'], [data-kind='warning'], [data-kind='error']) > [data-part='icon'] {
+      > path:first-child:not(:only-child) {
+        fill: var(--_st);
+      }
+
+      > path + path {
+        stroke: var(--_st-on);
+      }
+    }
+  }
+
   > [data-part='content'] {
     flex: 1;
     min-width: 0;

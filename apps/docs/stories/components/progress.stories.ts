@@ -137,6 +137,20 @@ export const Ring: StoryObj = {
       .join('')}</div>`,
 };
 
+export const Kinds: StoryObj = {
+  render: () =>
+    `<div class="demo-progress">${[
+      ['done', 'Backup', 100, 'Finished'],
+      ['warning', 'Storage', 82, '82%, almost full'],
+      ['error', 'Upload', 40, 'Stopped at 40%'],
+    ]
+      .map(([kind, name, value, text]) => {
+        const id = unique('kind');
+        return `<div data-tk="measure"><label for="${id}">${name}</label><span data-part="value">${text}</span><progress id="${id}" data-tk="progress" data-kind="${kind}" max="100" value="${value}"></progress></div>`;
+      })
+      .join('')}</div>`,
+};
+
 export const Meter: StoryObj = {
   render: () => {
     const id = unique('meter');

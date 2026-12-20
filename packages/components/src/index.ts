@@ -28,6 +28,6 @@ export type { Bars, BarsFormat, BarsItem, BarsOptions } from './data/bars';
 export { mount } from './mount';
 export type { Mounted, MountOption, MountOptions } from './mount';
 export { TONES } from './shared/vocabulary';
-export type { Scale, Tone } from './shared/vocabulary';
+export type { Scale, StatusKind, Tone } from './shared/vocabulary';
 export type { NumberFormat } from './shared/numbers';
 export type { Widget } from './shared/widget';

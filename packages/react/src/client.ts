@@ -6,6 +6,7 @@ export type {
   NotificationHandle,
   NotificationMessage,
   Scale,
+  StatusKind,
   Tone,
 } from '@tile-kit/components';
 export type {

@@ -8,6 +8,7 @@ interface Args {
   text: string;
   tone: 'none' | 'a' | 'b' | 'c' | 'd';
   look: 'solid' | 'hot' | 'soft' | 'line' | 'plain';
+  kind: 'none' | 'done' | 'warning' | 'error';
   scale: 's' | 'm' | 'l';
   icon: boolean;
   wide: boolean;
@@ -21,6 +22,7 @@ const html = (a: Args) => {
   const attributes = [
     a.tone !== 'none' && `data-tone="${a.tone}"`,
     a.tone === 'none' && a.look !== 'solid' && `data-look="${a.look}"`,
+    a.tone === 'none' && a.kind !== 'none' && `data-kind="${a.kind}"`,
     a.scale !== 'm' && `data-scale="${a.scale}"`,
     a.wide && 'data-wide',
     a.pressed && 'aria-pressed="true"',
@@ -38,6 +40,7 @@ const meta: Meta<Args> = {
     text: 'Add a tile',
     tone: 'b',
     look: 'solid',
+    kind: 'none',
     scale: 'm',
     icon: false,
     wide: false,
@@ -60,6 +63,7 @@ const meta: Meta<Args> = {
       ['solid', 'hot', 'soft', 'line', 'plain'],
       'solid',
     ),
+    kind: choice('Look', 'Status color. Works without a tone.', ['none', 'done', 'warning', 'error'], 'none'),
     scale: choice('Look', 'Height: 36, 44 or 56 px.', ['s', 'm', 'l'], 'm'),
     wide: flag('Look', 'Full width.', false),
     pressed: flag('State', '`aria-pressed` of a toggle button.', false),
@@ -116,6 +120,26 @@ export const Looks: StoryObj = {
         )
         .join(''),
     ),
+};
+
+export const Kinds: StoryObj = {
+  render: () =>
+    `<div style="display:grid;gap:12px">${['', 'soft', 'line', 'plain']
+      .map((look) =>
+        sheet(
+          [
+            ['done', 'Approve'],
+            ['warning', 'Pause'],
+            ['error', 'Delete'],
+          ]
+            .map(
+              ([kind, name]) =>
+                `<button type="button" data-tk="button"${look ? ` data-look="${look}"` : ''} data-kind="${kind}">${name}</button>`,
+            )
+            .join(''),
+        ),
+      )
+      .join('')}</div>`,
 };
 
 export const Sizes: StoryObj = {

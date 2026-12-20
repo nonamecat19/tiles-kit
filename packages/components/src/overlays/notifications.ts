@@ -55,12 +55,12 @@ interface Item {
   move: Glide;
 }
 
-const ICONS: Record<NotificationKind | 'close', string> = {
-  info: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 11v5.500M12 7.500v.01',
-  done: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12.500l2.800 2.800L16 9.500',
-  warning: 'M12 3.500 2.500 20h19ZM12 10v4.500M12 17.200v.01',
-  error: 'M8.300 3h7.400L21 8.300v7.400L15.700 21H8.300L3 15.700V8.300ZM9 9l6 6M15 9l-6 6',
-  close: 'M6 6l12 12M18 6 6 18',
+const ICONS: Record<NotificationKind | 'close', readonly string[]> = {
+  info: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18', 'M12 11v5.500M12 7.500v.01'],
+  done: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18', 'M8 12.500l2.800 2.800L16 9.500'],
+  warning: ['M12 3.500 2.500 20h19Z', 'M12 10v4.500M12 17.200v.01'],
+  error: ['M8.300 3h7.400L21 8.300v7.400L15.700 21H8.300L3 15.700V8.300Z', 'M9 9l6 6M15 9l-6 6'],
+  close: ['M6 6l12 12M18 6 6 18'],
 };
 const WORDS: Record<NotificationKind, string> = {
   info: 'Information',
@@ -106,9 +106,11 @@ export function notifications(options: NotificationsOptions = {}): Notifications
     const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
-    const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', ICONS[name]);
-    svg.append(path);
+    for (const d of ICONS[name]) {
+      const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
     return svg;
   };
 

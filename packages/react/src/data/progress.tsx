@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode, Ref } from 'react';
 import { progress, progressView } from '@tile-kit/components';
-import type { ProgressOptions, Scale } from '@tile-kit/components';
+import type { ProgressOptions, Scale, StatusKind } from '@tile-kit/components';
 import { useWidget } from '../binding/widget';
 
 function useProgress<T extends HTMLElement>(ref: Ref<T> | undefined, options: ProgressOptions) {
@@ -15,6 +15,7 @@ export interface ProgressProps
   extends Omit<ComponentProps<'progress'>, 'value' | 'max' | 'children'>, Omit<ProgressOptions, 'value'> {
   value: number | null;
   label: ReactNode;
+  kind?: StatusKind | undefined;
   scale?: Scale | undefined;
 }
 
@@ -25,6 +26,7 @@ export function Progress({
   format,
   locale,
   waiting,
+  kind,
   scale,
   id,
   ref,
@@ -40,6 +42,7 @@ export function Progress({
         {...rest}
         id={id ?? own}
         data-tk="progress"
+        data-kind={kind}
         data-scale={scale}
         max={view.max}
         value={view.value}
@@ -52,6 +55,7 @@ export function Progress({
 export interface RingProps extends Omit<ComponentProps<'div'>, 'children'>, Omit<ProgressOptions, 'value'> {
   value: number | null;
   label: string;
+  kind?: StatusKind | undefined;
   scale?: Scale | undefined;
 }
 
@@ -62,6 +66,7 @@ export function Ring({
   format,
   locale,
   waiting,
+  kind,
   scale,
   style,
   ref,
@@ -72,6 +77,7 @@ export function Ring({
     <div
       {...rest}
       data-tk="ring"
+      data-kind={kind}
       data-scale={scale}
       role="progressbar"
       aria-label={label}

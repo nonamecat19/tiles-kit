@@ -61,6 +61,16 @@
   outline-offset: -1px;
 }
 
+@media (forced-colors: none) {
+  :is([data-tk='progress'], [data-tk='meter'], [data-tk='ring']):is(
+    [data-kind='done'],
+    [data-kind='warning'],
+    [data-kind='error']
+  ) {
+    --tk-hot: var(--_st);
+  }
+}
+
 [dir='rtl'] :is([data-tk='progress'], [data-tk='meter']) {
   --_to: left;
   --_from: right;
