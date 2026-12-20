@@ -40,7 +40,7 @@ In browsers that support `commandfor` and `command`, the dialog opens without Ja
 
 ## Asking a question
 
-`ask()` opens the dialog and gives the value of the button that closed it. Every other way to close it gives an empty string.
+`ask()` opens the dialog and gives the value of the button that closed it. Every other way to close it gives an empty string. If you call it again before the dialog has closed, also during the closing motion, both calls get the answer of the next close.
 
 ```ts
 import { dialog } from '@tile-kit/components';

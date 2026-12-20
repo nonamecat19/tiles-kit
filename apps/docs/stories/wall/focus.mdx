@@ -46,7 +46,7 @@ If a button outside the wall expands the tile, move focus yourself:
 ```ts
 button.addEventListener('click', () => {
   stage.open('news');
-  el.querySelector('[data-tile="news"] button')?.focus();
+  el.querySelector<HTMLElement>('[data-tile="news"] button')?.focus();
 });
 ```
 
