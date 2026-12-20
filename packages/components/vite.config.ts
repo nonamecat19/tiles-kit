@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
         { find: /^@tile-kit\/themes$/, replacement: source('themes/src/index.ts') },
       ].filter(() => iife || mode === 'test'),
     },
-    test: { include: ['test/*.test.ts'], maxWorkers: 5, testTimeout: 15000 },
+    test: { include: ['test/*.test.ts'], maxWorkers: 8, maxConcurrency: 1, testTimeout: 15000 },
     build: {
       target: 'es2022',
       emptyOutDir: !iife,
