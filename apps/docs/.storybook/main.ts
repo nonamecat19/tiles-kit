@@ -12,6 +12,7 @@ const config: StorybookConfig = {
         [
           'Quick start',
           'HTML without a build',
+          'Adding a theme',
           'React',
           'Next.js',
           'Vue',
