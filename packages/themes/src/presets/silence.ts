@@ -14,6 +14,14 @@ export const silence: ThemeDefinition = {
     pad: 24,
     hot: '#FF4B1F',
     onHot: '#fff',
+    status: {
+      done: '#60A682',
+      onDone: '#0E0E0E',
+      warning: '#F1CC74',
+      onWarning: '#0E0E0E',
+      error: '#983432',
+      onError: '#FFFFFF',
+    },
     controls: {
       button: { onHot: '#0E0E0E', r: 22 },
       track: { height: 8, r: 4, rangeHeight: 44 },
@@ -29,7 +37,17 @@ export const silence: ThemeDefinition = {
   },
   dark: {
     page: { ground: '#000', ink: '#fff', pick: '#fff' },
-    common: { controls: { thumb: { fill: '#fff' } } },
+    common: {
+      status: {
+        done: '#72BE96',
+        onDone: '#0E0E0E',
+        warning: '#F8D788',
+        onWarning: '#0E0E0E',
+        error: '#CE5855',
+        onError: '#080808',
+      },
+      controls: { thumb: { fill: '#fff' } },
+    },
     tones: {
       a: { body: '#F4F4F2', ink: '#0E0E0E', onInk: '#F4F4F2' },
       b: { body: '#333331', ink: '#fff', onInk: '#0E0E0E' },

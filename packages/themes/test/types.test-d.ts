@@ -1,5 +1,5 @@
 import { extendTheme, masonry, presets, resolveTheme } from '../src/index';
-import type { ThemeDefinition, ThemeName, ThemeOverrides } from '../src/index';
+import type { ResolvedColor, StatusKind, ThemeDefinition, ThemeName, ThemeOverrides } from '../src/index';
 
 const clay: ThemeDefinition = {
   name: 'clay',
@@ -21,6 +21,8 @@ export const outside: ThemeDefinition = { ...clay, tile: { '--tk-paper': '#fff' 
 // @ts-expect-error
 export const foreign: ThemeDefinition = { ...clay, tile: { vars: { '--paper': '#fff' } } };
 // @ts-expect-error
+export const info: ThemeDefinition = { ...clay, tile: { status: { info: '#00f' } } };
+// @ts-expect-error
 export const unnamed: ThemeOverrides = { wall: { gap: 6 } };
 // @ts-expect-error
 export const stranger: ThemeName = 'clay';
@@ -28,5 +30,11 @@ export const stranger: ThemeName = 'clay';
 export const name: ThemeName = 'masonry';
 export const list: readonly ThemeDefinition[] = Object.values(presets);
 export const mine = extendTheme(masonry, { name: 'mine', wall: { gap: 6 }, tones: { a: { body: '#123' } } });
+export const urgent = extendTheme(masonry, {
+  name: 'urgent',
+  tones: { b: { status: { error: '#a00', onError: '#fff' } } },
+});
+export const kinds: Record<StatusKind, ResolvedColor> = { done: '#0f0', warning: '#ff0', error: '#f00' };
+export const failed: ResolvedColor = resolveTheme(clay).tones.a.tile.status.error.fill;
 const fill = resolveTheme(clay).tones.a.tile.body[0]!.paint;
 export const first = fill.type === 'solid' ? fill.color : fill.stops[0]!.color;

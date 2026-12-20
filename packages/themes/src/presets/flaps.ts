@@ -58,7 +58,19 @@ export const flaps: ThemeDefinition = {
     font: ['Fira Sans', 'Segoe UI', 'sans-serif'],
     size: 16,
   },
-  common: { hot: '#FFCF2E', onHot: '#1A1400', controls: { track: { r: 4 }, button: { r: 5 }, bar: { r: 2 } } },
+  common: {
+    hot: '#FFCF2E',
+    onHot: '#1A1400',
+    status: {
+      done: '#31A773',
+      onDone: '#0C1510',
+      warning: '#FFAE41',
+      onWarning: '#1A1000',
+      error: '#A51F1B',
+      onError: '#FFFFFF',
+    },
+    controls: { track: { r: 4 }, button: { r: 5 }, bar: { r: 2 } },
+  },
   tile: {
     rim: { type: 'linear', stops: ['rgba(255,255,255,.3)', 'rgba(0,0,0,.2)'] },
     moving: { rim: [], shadow: [{ dy: 2, color: 'rgba(0,0,0,.28)' }] },
@@ -102,6 +114,16 @@ export const flaps: ThemeDefinition = {
   },
   dark: {
     page: { ground: '#000', ink: '#F6F6F1', pick: '#FFCF2E' },
+    common: {
+      status: {
+        done: '#3BB388',
+        onDone: '#0C1510',
+        warning: '#FEB858',
+        onWarning: '#1A1000',
+        error: '#DC4036',
+        onError: '#0E0100',
+      },
+    },
     tones: {
       c: {
         ink: '#F6F6F1',

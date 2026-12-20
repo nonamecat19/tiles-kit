@@ -50,6 +50,14 @@ export const porcelain: ThemeDefinition = {
   common: {
     hot: '#2348C6',
     onHot: '#fff',
+    status: {
+      done: '#3CAE93',
+      onDone: '#0F211D',
+      warning: '#F8CF6D',
+      onWarning: '#18222B',
+      error: '#AE2134',
+      onError: '#FFFFFF',
+    },
     controls: {
       track: { height: 26, r: 13, fill: { type: 'linear', stops: ['#C6CED5', '#DBE1E6'] }, rangeHeight: 44 },
       thumb: {
@@ -89,6 +97,14 @@ export const porcelain: ThemeDefinition = {
   dark: {
     page: { ground: '#1D2227', ink: '#EDF1F4', pick: '#7D9BFF' },
     common: {
+      status: {
+        done: '#52C5A6',
+        onDone: '#0B1713',
+        warning: '#FBDB86',
+        onWarning: '#1C1A10',
+        error: '#E1505F',
+        onError: '#17030A',
+      },
       hot: '#7D9BFF',
       onHot: '#0B1638',
       controls: {

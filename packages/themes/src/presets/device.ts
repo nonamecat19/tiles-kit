@@ -42,6 +42,14 @@ export const device: ThemeDefinition = {
     pad: 18,
     hot: '#FF4A2E',
     onHot: '#1A1D1F',
+    status: {
+      done: '#1BBF70',
+      onDone: '#0B0D0E',
+      warning: '#FFCD47',
+      onWarning: '#1A1D1F',
+      error: '#A91515',
+      onError: '#FFFFFF',
+    },
     controls: {
       track: { height: 14, r: 4, fill: '#0B0D0E', rangeHeight: 46 },
       thumb: {
@@ -102,6 +110,14 @@ export const device: ThemeDefinition = {
   dark: {
     page: { ground: '#121415', ink: '#ECEEEC', pick: '#FF5A40' },
     common: {
+      status: {
+        done: '#18C376',
+        onDone: '#0B0D0E',
+        warning: '#FFD254',
+        onWarning: '#1A1D1F',
+        error: '#B71A18',
+        onError: '#FFFFFF',
+      },
       controls: {
         thumb: {
           fill: {

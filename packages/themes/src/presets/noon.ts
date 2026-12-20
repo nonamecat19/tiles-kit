@@ -21,6 +21,14 @@ export const noon: ThemeDefinition = {
   common: {
     hot: '#C42A5E',
     onHot: '#fff',
+    status: {
+      done: '#3BAC88',
+      onDone: '#1B1B33',
+      warning: '#F6D236',
+      onWarning: '#34120F',
+      error: '#A5280E',
+      onError: '#FFFFFF',
+    },
     vars: { '--tk-sun': 'rgba(120,42,34,.42)' },
     controls: { track: { r: 0 }, button: { r: 4 }, bar: { r: 0 } },
   },
@@ -43,7 +51,19 @@ export const noon: ThemeDefinition = {
   },
   dark: {
     page: { ground: '#262A52', ink: '#F6EFFF', pick: '#FFB843' },
-    common: { vars: { '--tk-sun': 'rgba(6,8,28,.62)' }, hot: '#FFB843', onHot: '#34120F' },
+    common: {
+      status: {
+        done: '#51BF9A',
+        onDone: '#101634',
+        warning: '#F7E36D',
+        onWarning: '#34120F',
+        error: '#DC4B33',
+        onError: '#1A0403',
+      },
+      vars: { '--tk-sun': 'rgba(6,8,28,.62)' },
+      hot: '#FFB843',
+      onHot: '#34120F',
+    },
     tones: {
       a: { body: { type: 'linear', angle: slope, stops: ['#A32B5C', '#8C2150'] } },
       b: { body: { type: 'linear', angle: slope, stops: ['#E09A3A', '#CC8527'] }, ink: '#260B08' },

@@ -29,6 +29,14 @@ export const themeDefaults: ThemeLayer = {
   common: {
     pad: 22,
     numInk: 'currentColor',
+    status: {
+      done: '#45B077',
+      onDone: '#10201A',
+      warning: '#F2B632',
+      onWarning: '#1F1600',
+      error: '#AE241B',
+      onError: '#FFFFFF',
+    },
     press: { tile: 0, content: 0, seconds: 0 },
     controls: {
       track: { fill: { ink: 0.16 }, height: 52 },

@@ -1,5 +1,5 @@
 import { TONES } from '@tile-kit/themes';
-import type { Mode, ThemePlace, Tone } from '@tile-kit/themes';
+import type { Mode, StatusKind, ThemePlace, Tone } from '@tile-kit/themes';
 import { h } from '../../ui/index.ts';
 import type { Probes } from '../probes.ts';
 import { bodyToken, current, isChanged, safeVar } from '../state.ts';
@@ -84,6 +84,33 @@ function toneRows(bench: Bench, probes: Probes, tone: Tone): HTMLElement {
   );
 }
 
+const STATUSES = { done: 'Done', warning: 'Warning', error: 'Error' } as const satisfies Record<StatusKind, string>;
+
+function statusRows(bench: Bench, probes: Probes): HTMLElement {
+  const at =
+    (name: string) =>
+    (of: Mode): Spot => [{ kind: 'root', mode: of }, name];
+  return h(
+    'fieldset',
+    { class: 'maker-colors' },
+    h('legend', {}, 'Status'),
+    ...(Object.keys(STATUSES) as StatusKind[]).flatMap((kind) => {
+      const label = STATUSES[kind];
+      return [
+        colorRow(bench, `${label}, fill`, label, 'color', at(`--tk-${kind}`), (of) => probes.status(of, kind).fill),
+        colorRow(
+          bench,
+          `${label}, text on it`,
+          'Text on it',
+          'color',
+          at(`--tk-on${kind}`),
+          (of) => probes.status(of, kind).on,
+        ),
+      ];
+    }),
+  );
+}
+
 export function colors(bench: Bench, probes: Probes): HTMLElement[] {
   const pageRow = (label: string, name: string, painted: (of: Mode) => string) =>
     colorRow(bench, label, label, 'color', (of) => [{ kind: 'root', mode: of }, name], painted);
@@ -99,5 +126,6 @@ export function colors(bench: Bench, probes: Probes): HTMLElement[] {
     pageRow('Text', '--tk-ink0', probes.pageInk),
     pageRow('Accent', '--tk-hot', probes.accent),
     ...TONES.map((tone) => toneRows(bench, probes, tone)),
+    statusRows(bench, probes),
   ];
 }

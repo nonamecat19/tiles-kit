@@ -57,6 +57,14 @@ export const paper: ThemeDefinition = {
     onInk: sheet,
     hot: carbon,
     onHot: sheet,
+    status: {
+      done: '#72A288',
+      onDone: '#151614',
+      warning: '#E9CE90',
+      onWarning: '#151614',
+      error: '#873F36',
+      onError: '#E8E9E4',
+    },
     controls: {
       track: {
         height: 30,
@@ -93,7 +101,17 @@ export const paper: ThemeDefinition = {
   },
   dark: {
     page: { ground: '#0E0F0E' },
-    common: { vars: { '--tk-sheet': '#1D1F1D', '--tk-carbon': '#E6E7E1' } },
+    common: {
+      status: {
+        done: '#81B699',
+        onDone: '#151614',
+        warning: '#F1D89E',
+        onWarning: '#151614',
+        error: '#B96558',
+        onError: '#0B0706',
+      },
+      vars: { '--tk-sheet': '#1D1F1D', '--tk-carbon': '#E6E7E1' },
+    },
     tones: { b: { body: '#474A45', onInk: '#1D1F1D' } },
   },
 };

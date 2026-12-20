@@ -58,6 +58,14 @@ export const tickets: ThemeDefinition = {
     pad: 24,
     hot: '#EF5136',
     onHot: '#2B0500',
+    status: {
+      done: '#54A983',
+      onDone: '#0F2A1B',
+      warning: '#F8CA6A',
+      onWarning: '#2A1C00',
+      error: '#A1252F',
+      onError: '#FFFFFF',
+    },
     controls: { track: { height: 36, r: 4 }, thumb: { h: 20 }, button: { r: 6 }, bar: { r: 2 } },
   },
   tile: { body: [left, right, paper] },
@@ -86,6 +94,16 @@ export const tickets: ThemeDefinition = {
   },
   dark: {
     page: { ground: '#10141C', ink: '#F5F7FC', pick: '#F9B9C3' },
+    common: {
+      status: {
+        done: '#6BBF99',
+        onDone: '#0F2A1B',
+        warning: '#FBD276',
+        onWarning: '#2A1C00',
+        error: '#B32C3B',
+        onError: '#FFFFFF',
+      },
+    },
     tones: {
       a: { vars: { '--tk-paper': '#EDEFF4' }, ink: '#1D2A44', onInk: '#EDEFF4' },
       b: { vars: { '--tk-paper': '#E493A1' }, ink: '#2B0610', onInk: '#FBD9DF' },

@@ -21,6 +21,14 @@ export const keys: ThemeDefinition = {
   common: {
     hot: '#F27A56',
     onHot: '#2B0A00',
+    status: {
+      done: '#51AC8C',
+      onDone: '#16211D',
+      warning: '#F8CF6D',
+      onWarning: '#2A1C00',
+      error: '#A6302E',
+      onError: '#FFFFFF',
+    },
     controls: {
       button: { r: 12 },
       field: { shadow: [{ inset: true, dy: 4, blur: 5, color: 'rgba(20,34,30,.3)' }] },
@@ -94,6 +102,14 @@ export const keys: ThemeDefinition = {
   dark: {
     page: { ground: '#141817', ink: '#F1F3EE', pick: '#FF9A78' },
     common: {
+      status: {
+        done: '#6ABE9F',
+        onDone: '#16211D',
+        warning: '#FCD679',
+        onWarning: '#2A1C00',
+        error: '#D64F4E',
+        onError: '#180303',
+      },
       controls: {
         track: { fill: '#0C0F0E' },
         thumb: {

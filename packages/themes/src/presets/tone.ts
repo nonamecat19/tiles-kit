@@ -23,6 +23,14 @@ export const tone: ThemeDefinition = {
     pad: 24,
     hot: { oklch: [0.62, 0.19, accent] },
     onHot: { oklch: [0.18, 0.05, accent] },
+    status: {
+      done: '#49AF7E',
+      onDone: '#08160F',
+      warning: '#FACE62',
+      onWarning: '#1F1600',
+      error: '#AC2724',
+      onError: '#FFFFFF',
+    },
     controls: {
       track: { height: 14, r: 7, fill: { oklch: [0.8, 0.06, hue] }, rangeHeight: 44 },
       thumb: { w: 36, h: 36, r: 18, fill: 'var(--tk-ink0)', x: 0 },
@@ -57,6 +65,14 @@ export const tone: ThemeDefinition = {
   dark: {
     page: { ground: { oklch: [0.13, 0.02, hue] }, ink: { oklch: [0.96, 0.02, hue] } },
     common: {
+      status: {
+        done: '#58C38F',
+        onDone: '#08160F',
+        warning: '#FCD679',
+        onWarning: '#1F1600',
+        error: '#DE4E49',
+        onError: '#160202',
+      },
       controls: { track: { fill: { oklch: [0.4, 0.06, hue] } } },
       hot: { oklch: [0.72, 0.16, accent] },
     },

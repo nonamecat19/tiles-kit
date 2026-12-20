@@ -10,14 +10,14 @@ A theme is a TypeScript object. The library compiles it to CSS. The 13 ready the
 
 | Way                   | Good for                                                       | Cost                                                               |
 | --------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `<Theme theme={…}>`   | React                                                          | 5.0 kB of JavaScript with Masonry. The CSS is a part of the HTML   |
-| `applyTheme(el, {…})` | Pages with a script, themes that change while the page is open | 5.4 kB of JavaScript with Masonry                                  |
-| `css/masonry.css`     | HTML sites, a strict content security policy                   | 0.9 kB in a file of its own that the browser caches. No JavaScript |
-| `css/all.css`         | A switch between all ready themes                              | 6.5 kB in one file                                                 |
+| `<Theme theme={…}>`   | React                                                          | 5.1 kB of JavaScript with Masonry. The CSS is a part of the HTML   |
+| `applyTheme(el, {…})` | Pages with a script, themes that change while the page is open | 5.5 kB of JavaScript with Masonry                                  |
+| `css/masonry.css`     | HTML sites, a strict content security policy                   | 1.1 kB in a file of its own that the browser caches. No JavaScript |
+| `css/all.css`         | A switch between all ready themes                              | 7.3 kB in one file                                                 |
 
 The sizes are compressed with gzip and measured from the minified build, without React. The JavaScript is mostly the compiler, so a second theme adds only its own data.
 
-An object is easier to write: the editor completes the names, and a wrong name, word or unit does not compile. A file is cheaper to load. In React with server rendering the CSS of the theme is in every HTML page, 1.2 to 3.9 kB for a theme and 2.1 kB for the shared base before compression.
+An object is easier to write: the editor completes the names, and a wrong name, word or unit does not compile. A file is cheaper to load. In React with server rendering the CSS of the theme is in every HTML page, 1.4 to 4.0 kB for a theme and 2.6 kB for the shared base before compression.
 
 You can mix them: write the theme as an object and [build a CSS file from it](#a-file-from-your-own-theme).
 
@@ -98,6 +98,28 @@ export const clay: ThemeDefinition = {
 Numbers are pixels. Colors are CSS colors. [Your own theme](?path=/story/themes-own--own) shows every part, and the [constructor](?path=/story/constructor--playground) writes the code for you.
 
 Define a theme outside of a component and do not change it later. The library remembers the CSS of each object. A new object on every render is compiled on every render.
+
+## Status colors
+
+A theme has three status colors: `done`, `warning` and `error`. Each one is a fill, and `onDone`, `onWarning` and `onError` are the colors of the text and icons on it:
+
+```ts
+import { extendTheme, masonry } from '@tile-kit/themes';
+
+export const alert = extendTheme(masonry, {
+  name: 'alert',
+  common: { status: { error: '#8f1d3f', onError: '#ffffff' } },
+  dark: { common: { status: { error: '#ef7d9b', onError: '#1c0309' } } },
+});
+```
+
+- All ready themes set the three colors for light and dark. A theme of your own gets the usual ones for the fields it leaves out.
+- Use a status color only as a fill. Its contrast with a tile is not checked, so keep normal text in `ink`. If the fill is close to the tile, draw an outline in `ink`.
+- There is no color for “info”. Use `ink`.
+- Do not show a status with color alone, add a word or an icon. In some themes the accent `hot` is close to a status color: red in Device, Silence, Remote and Tickets, amber in Flaps, Silicone and Noon.
+- In CSS the variables are `--tk-done` and `--tk-ondone`, `--tk-warning` and `--tk-onwarning`, `--tk-error` and `--tk-onerror`.
+
+In the ready themes the text on a fill has a contrast of at least 4.5. `checkTheme()` does not measure contrast. The [constructor](?path=/story/constructor--playground) does.
 
 ## A file from your own theme
 

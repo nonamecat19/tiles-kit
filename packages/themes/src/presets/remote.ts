@@ -36,6 +36,14 @@ export const remote: ThemeDefinition = {
     pad: 24,
     hot: '#CF4A2C',
     onHot: '#fff',
+    status: {
+      done: '#51A67C',
+      onDone: '#0F1A13',
+      warning: '#F9C555',
+      onWarning: '#241800',
+      error: '#972620',
+      onError: '#FFFFFF',
+    },
     controls: {
       track: { height: 12, r: 6, fill: '#B9BBB5', rangeHeight: 50 },
       thumb: {
@@ -105,6 +113,14 @@ export const remote: ThemeDefinition = {
   dark: {
     page: { ground: '#0C0D0D', ink: '#F3F3EF', pick: '#E3AB33' },
     common: {
+      status: {
+        done: '#67BC91',
+        onDone: '#0F1A13',
+        warning: '#FDCD62',
+        onWarning: '#241800',
+        error: '#AE2E2A',
+        onError: '#FFFFFF',
+      },
       controls: {
         track: { fill: '#0C0D0D' },
         thumb: {

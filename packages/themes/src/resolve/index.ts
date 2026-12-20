@@ -40,6 +40,11 @@ function skin(env: Env, place: ThemePlace, report: Report): ResolvedSkin {
     hot: get('--tk-hot'),
     onHot: get('--tk-onhot'),
     numInk: orInk('--tk-num-ink'),
+    status: {
+      done: { fill: get('--tk-done'), on: get('--tk-ondone') },
+      warning: { fill: get('--tk-warning'), on: get('--tk-onwarning') },
+      error: { fill: get('--tk-error'), on: get('--tk-onerror') },
+    },
     pad: get('--tk-pad'),
     press: {
       tile: get('--tk-press-tile'),

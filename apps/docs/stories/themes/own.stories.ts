@@ -36,6 +36,20 @@ const TONED = {
   },
 } satisfies Partial<ThemeDefinition>;
 
+const STATUS = {
+  common: {
+    ...FIRST.common,
+    status: {
+      done: '#5aa583',
+      onDone: '#14110e',
+      warning: '#f0c36a',
+      onWarning: '#221d18',
+      error: '#97332a',
+      onError: '#ffffff',
+    },
+  },
+} satisfies Partial<ThemeDefinition>;
+
 const DARK = {
   dark: {
     page: { ground: '#14110e', ink: '#f3eee6', pick: '#8fd0b0' },
@@ -172,6 +186,10 @@ export const Own: StoryObj = {
           'A tone usually sets `body` and `ink`. If the accent is hard to see on this background, also change `hot` and `onHot` in the tone.',
         ),
         beside(fields(TONED), sample(context, toned), 'Add to clay'),
+        p(
+          'The colors for “done”, “warning” and “error” are in `status`. Each fill has its own text color. If you leave them out, the theme gets the usual green, amber and red.',
+        ),
+        code(fields(STATUS), 'Change in clay'),
         h('h2', {}, '3. Dark version'),
         p(
           "`dark` holds the same fields for the dark version, which is turned on by `mode: 'dark'`. Write only what changes. The rest comes from the light version.",

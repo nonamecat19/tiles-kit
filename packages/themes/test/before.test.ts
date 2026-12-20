@@ -5,6 +5,9 @@ import { THEME_FIELDS, TONES, baseCss, presets, themeToCss } from '../src/index'
 import type { FieldKind } from '../src/index';
 import { BROWSERS, launch } from './browsers';
 
+const ADDED = ['--tk-done', '--tk-ondone', '--tk-warning', '--tk-onwarning', '--tk-error', '--tk-onerror'];
+const FIELDS = THEME_FIELDS.filter(({ token }) => !ADDED.includes(token));
+
 const before = (file: string) => readFileSync(new URL(`./before/${file}.css`, import.meta.url), 'utf8');
 
 const PROPERTY: { [K in FieldKind]?: readonly [property: string, unset: string] } = {
@@ -21,11 +24,11 @@ const PROPERTY: { [K in FieldKind]?: readonly [property: string, unset: string] 
   boxes: ['box-shadow', '7px 7px rgb(7, 7, 7)'],
 };
 const SIGNED = ['--tk-thumb-x', '--tk-thumb-y'];
-const RULES = THEME_FIELDS.flatMap(({ token, kind }) => {
+const RULES = FIELDS.flatMap(({ token, kind }) => {
   const use = SIGNED.includes(token) ? (['margin-left', '777px'] as const) : PROPERTY[kind];
   return use && token !== '--tk-quant' ? [`.p${token.slice(4)}{${use[0]}:var(${token},${use[1]})}`] : [];
 }).join('');
-const PROBES = THEME_FIELDS.map(({ token }) => `<i class="p p${token.slice(4)}" data-token="${token}"></i>`).join('');
+const PROBES = FIELDS.map(({ token }) => `<i class="p p${token.slice(4)}" data-token="${token}"></i>`).join('');
 const TILES = TONES.flatMap((tone) =>
   ['', ' data-slot="x"'].map((slot) => `<div class="c" data-tile data-tone="${tone}"${slot}>${PROBES}</div>`),
 ).join('');
@@ -87,7 +90,8 @@ describe.each(BROWSERS)('%s', (name) => {
     for (const mode of ['light', 'dark'])
       for (const live of LIVE) {
         const was = await show(before('base') + before(theme.name), mode, live);
-        expect(was).toHaveLength(CELLS * THEME_FIELDS.length);
+        expect(FIELDS).toHaveLength(THEME_FIELDS.length - ADDED.length);
+        expect(was).toHaveLength(CELLS * FIELDS.length);
         expect(await show(baseCss() + themeToCss(theme), mode, live), `${mode} ${live}`).toEqual(was);
       }
   });

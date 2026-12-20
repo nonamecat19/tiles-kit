@@ -23,6 +23,14 @@ export const pearl: ThemeDefinition = {
     onInk: '#fff',
     hot: '#1D1B2B',
     onHot: '#fff',
+    status: {
+      done: '#51BF9A',
+      onDone: '#1D1B2B',
+      warning: '#FDD583',
+      onWarning: '#1D1B2B',
+      error: '#C0304A',
+      onError: '#FFFFFF',
+    },
     controls: {
       track: { height: 44, r: 22 },
       thumb: { w: 36, h: 36, r: 18, fill: '#fff', x: -4 },
@@ -84,6 +92,14 @@ export const pearl: ThemeDefinition = {
   dark: {
     page: { ground: '#0E0D15', ink: '#F7F5FF', pick: '#F7F5FF' },
     common: {
+      status: {
+        done: '#5BC4A3',
+        onDone: '#17151F',
+        warning: '#FCDE97',
+        onWarning: '#17151F',
+        error: '#DD5A6D',
+        onError: '#0E0C14',
+      },
       ink: '#F7F5FF',
       muted: '#D2CEE4',
       onInk: '#17151F',

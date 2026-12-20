@@ -27,6 +27,8 @@ const edited = (base: ThemeName): Design => {
   let state = design(base);
   state = change(state, { kind: 'root', mode: 'light' }, '--tk-ground', '#123456');
   state = change(state, { kind: 'root', mode: 'light' }, '--tk-hot', '#abcdef');
+  state = change(state, { kind: 'root', mode: 'light' }, '--tk-error', '#fedcba');
+  state = change(state, { kind: 'root', mode: 'dark' }, '--tk-onerror', '#0a0b0c');
   state = change(state, { kind: 'root', mode: 'light' }, '--tk-gap', '33px');
   state = change(state, { kind: 'tile', mode: 'light' }, '--tk-rim', 'none');
   state = change(state, { kind: 'tones', mode: 'light', tone: 'a' }, '--tk-body', '#010203');
@@ -115,6 +117,18 @@ test('values become fields of the theme, and the rest goes to vars', () => {
     dark: { guestTones: { d: { ink: '#ffffff' } } },
   });
   expect(checkTheme(build(state)).map(({ token }) => token)).toContain('--tk-body');
+});
+
+test('status colors become fields of the theme', () => {
+  let state = design('silence');
+  state = change(state, { kind: 'root', mode: 'light' }, '--tk-done', '#00aa00');
+  state = change(state, { kind: 'root', mode: 'dark' }, '--tk-onwarning', '#111111');
+  expect(overrides(state, 'mine')).toEqual({
+    name: 'mine',
+    common: { status: { done: '#00aa00' } },
+    dark: { common: { status: { onWarning: '#111111' } } },
+  });
+  expect(checkTheme(build(state))).toEqual([]);
 });
 
 test('undo joins one drag into one step', () => {

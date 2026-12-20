@@ -168,6 +168,15 @@ export interface ControlLook {
     | undefined;
   readonly wave?: { readonly r?: number | undefined } | undefined;
 }
+export type StatusKind = 'done' | 'warning' | 'error';
+export interface StatusLook {
+  readonly done?: Color | undefined;
+  readonly onDone?: Color | undefined;
+  readonly warning?: Color | undefined;
+  readonly onWarning?: Color | undefined;
+  readonly error?: Color | undefined;
+  readonly onError?: Color | undefined;
+}
 export type CssVars = Readonly<Record<`--tk-${string}`, string>>;
 export interface Look {
   readonly body?: Paint | undefined;
@@ -181,6 +190,7 @@ export interface Look {
   readonly hot?: Color | undefined;
   readonly onHot?: Color | undefined;
   readonly numInk?: Color | undefined;
+  readonly status?: StatusLook | undefined;
   readonly pad?: number | undefined;
   readonly press?: PressLook | undefined;
   readonly controls?: ControlLook | undefined;

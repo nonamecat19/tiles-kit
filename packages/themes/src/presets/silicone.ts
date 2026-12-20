@@ -29,6 +29,14 @@ export const silicone: ThemeDefinition = {
     pad: 26,
     hot: '#F0C64B',
     onHot: '#2A2000',
+    status: {
+      done: '#5CA477',
+      onDone: '#141C11',
+      warning: '#FCB44B',
+      onWarning: '#2A1600',
+      error: '#963828',
+      onError: '#F6F8F1',
+    },
     controls: { track: { r: 26 }, button: { r: 22 }, bar: { r: 22 } },
   },
   tile: {
@@ -72,6 +80,16 @@ export const silicone: ThemeDefinition = {
   },
   dark: {
     page: { ground: '#10140E', ink: '#F1F5EC', pick: '#F0C64B' },
+    common: {
+      status: {
+        done: '#5EB388',
+        onDone: '#141C11',
+        warning: '#FFBD59',
+        onWarning: '#2A1600',
+        error: '#CA5745',
+        onError: '#160502',
+      },
+    },
     tile: {
       rim: {
         type: 'linear',

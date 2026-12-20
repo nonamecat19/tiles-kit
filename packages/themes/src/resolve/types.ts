@@ -1,4 +1,4 @@
-import type { Mode, Tone, WallLook } from '../theme/types';
+import type { Mode, StatusKind, Tone, WallLook } from '../theme/types';
 
 export interface ResolvedLive {
   base: number;
@@ -70,6 +70,7 @@ export interface ResolvedSkin {
   hot: ResolvedColor;
   onHot: ResolvedColor;
   numInk: ResolvedColor;
+  status: Record<StatusKind, { fill: ResolvedColor; on: ResolvedColor }>;
   pad: number;
   press: { tile: number; content: number; seconds: number; shadow: ResolvedDrop[] };
   controls: ResolvedControls;
