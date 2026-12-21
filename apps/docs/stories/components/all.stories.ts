@@ -70,6 +70,7 @@ const ORDER: [name: string, title: string][] = [
   ['progress', 'Progress'],
   ['list', 'List'],
   ['bars', 'Bar chart'],
+  ['donut', 'Donut chart'],
   ['badge', 'Badge'],
   ['chip', 'Chip'],
   ['avatar', 'Avatar'],

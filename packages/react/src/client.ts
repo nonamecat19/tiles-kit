@@ -1,6 +1,9 @@
 export type {
   BarsFormat,
   BarsItem,
+  DonutCenter,
+  DonutFormat,
+  DonutItem,
   FieldControl,
   FloatPoint,
   NotificationCloseReason,
@@ -85,6 +88,8 @@ export type {
 } from './data/list';
 export { Bars } from './data/bars';
 export type { BarsProps } from './data/bars';
+export { Donut } from './data/donut';
+export type { DonutProps } from './data/donut';
 export { Badge, Dot, Kbd } from './display/badge';
 export type { BadgeProps, DotProps, KbdProps } from './display/badge';
 export { Chip } from './display/chip';

@@ -11,6 +11,8 @@ const NAMES = [
   'TONES',
   'bars',
   'dialog',
+  'donut',
+  'donutView',
   'field',
   'file',
   'menu',

@@ -16,6 +16,8 @@ import { textarea } from './controls/textarea';
 import type { TextareaOptions } from './controls/textarea';
 import { bars } from './data/bars';
 import type { BarsOptions } from './data/bars';
+import { donut } from './data/donut';
+import type { DonutOptions } from './data/donut';
 import { progress } from './data/progress';
 import type { ProgressOptions } from './data/progress';
 import { tabs } from './data/tabs';
@@ -47,6 +49,7 @@ export interface MountOptions {
   popover?: MountOption<HTMLElement, PopoverOptions> | undefined;
   progress?: MountOption<HTMLElement, ProgressOptions> | undefined;
   bars?: MountOption<HTMLElement, BarsOptions> | undefined;
+  donut?: MountOption<HTMLElement, DonutOptions> | undefined;
   dialog?: MountOption<HTMLDialogElement, DialogOptions> | undefined;
 }
 
@@ -97,6 +100,7 @@ export function mount(
     each(popover, 'popover', '[data-tk="popover"]', options.popover);
     each(progress, 'progress', '[data-tk="progress"],[data-tk="ring"]', options.progress);
     each(bars, 'bars', '[data-tk="bars"]', options.bars);
+    each(donut, 'donut', '[data-tk="donut"]', options.donut);
     each(dialog, 'dialog', 'dialog[data-tk="dialog"]', options.dialog);
   } catch (error) {
     destroy();

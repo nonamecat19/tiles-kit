@@ -40,6 +40,8 @@ export { progress, progressView } from './data/progress';
 export type { Progress, ProgressOptions, ProgressView } from './data/progress';
 export { bars } from './data/bars';
 export type { Bars, BarsFormat, BarsItem, BarsOptions } from './data/bars';
+export { donut, donutView } from './data/donut';
+export type { Donut, DonutCenter, DonutFormat, DonutItem, DonutOptions, DonutRow, DonutView } from './data/donut';
 export { mount } from './mount';
 export type { Mounted, MountOption, MountOptions } from './mount';
 export { TONES } from './shared/vocabulary';

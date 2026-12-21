@@ -1,0 +1,117 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './donut.stories.ts';
+
+<Meta of={Stories} />
+
+# Donut chart
+
+Parts of one whole in a `<figure data-tk="donut">`, as a ring or a pie. The legend is a list of names, values and percents, so the numbers can be read without the drawing.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+Use it for a few parts, best not more than six. To compare close values, take a [bar chart](?path=/docs/components-bars--docs): lengths are easier to compare than arcs.
+
+## donut()
+
+```ts
+import { donut } from '@tile-kit/components';
+
+const spending = donut('#spending', {
+  data: [
+    { label: 'Rent', value: 1200 },
+    { label: 'Food', value: 640 },
+  ],
+  center: { value: '$1,840', label: 'in May' },
+});
+
+spending.set({ look: 'pie' });
+```
+
+`donut()` takes the element or a CSS selector. A second call on the same element returns the same chart and applies the new options.
+
+The parts start at the top and go clockwise, in the order of the data. They grow and change with the springs of the theme. With reduced motion they change at once.
+
+| Option     | Type                                                       | Default                        |
+| ---------- | ---------------------------------------------------------- | ------------------------------ |
+| `data`     | `{ label, value, tone? }[]`, `null` for a missing value    | the rows in the markup         |
+| `label`    | `string`, the name of the chart                            | the `<figcaption>`             |
+| `look`     | `'ring'`, `'pie'`                                          | `'ring'`                       |
+| `format`   | `Intl.NumberFormatOptions` or `(value) => string`          | plain number                   |
+| `locale`   | `string`                                                   | `lang` of the page             |
+| `empty`    | `string`, text for a missing value and for an empty chart  | `'No data'`                    |
+| `center`   | `{ value?, label? }`, text in the ring, `null` for no text | the markup, else none          |
+| `legend`   | `boolean`                                                  | `true`, or `data-legend="off"` |
+| `selected` | an index or `null`                                         | none                           |
+| `onSelect` | `(item, index) => void`, turns the parts into buttons      | none                           |
+
+| Member         | Meaning                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| `element`      | The figure                                                                                                |
+| `set(options)` | Changes the given options and keeps the rest. An option set to `undefined` goes back to its default value |
+| `data`         | The current data                                                                                          |
+| `destroy()`    | Restores the markup                                                                                       |
+
+A pie has no middle, so it does not show `center`.
+
+<Canvas of={Stories.Pie} />
+
+## Telling the parts apart
+
+Many themes have one accent color, and two tones can look almost the same. So each part gets a pattern by its place in the data, a gap and an outline in the text color. The first part is the plain accent. The legend shows the same patterns.
+
+There are eight patterns. From the ninth part on they repeat, but never next to each other. Put small parts together as "Other" before that.
+
+`tone` paints a part with the body of a tile tone. It keeps its pattern:
+
+<Canvas of={Stories.Tones} />
+
+## Negative, zero and missing values
+
+They take no arc and stay in the legend with a dashed mark. A part below 1% is drawn a little wider, so that it can be seen, and the legend says `<1%`. When nothing is above zero, the chart shows the `empty` text.
+
+<Canvas of={Stories.Values} />
+
+## Parts that can be picked
+
+With `onSelect` each part is a button in the legend, and a click on the arc works too. Pass `selected` to show the choice: the part gets a thick outline. The function gets your own item with all its fields.
+
+<Canvas of={Stories.Select} />
+
+The legend is one tab stop:
+
+| Key                                                  | Action                |
+| ---------------------------------------------------- | --------------------- |
+| <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>←</kbd> <kbd>→</kbd> | Previous or next part |
+| <kbd>Home</kbd> <kbd>End</kbd>                       | First or last part    |
+| <kbd>Enter</kbd> <kbd>Space</kbd>                    | Picks the part        |
+| <kbd>Esc</kbd>                                       | Hides the value       |
+
+## Without the legend
+
+With `legend: false` the list stays for screen readers. Hover, tap or focus shows the name, the value and the percent next to the arc.
+
+## In a tile
+
+Alone in `data-in` the chart fits the tile. The legend goes beside the ring, or below it in a narrow tile. When it does not fit, it is hidden and the chart works as with `legend: false`. When the tile is lower than 130 px, the caption is hidden too.
+
+<Canvas of={Stories.InTiles} />
+
+The ring is at most 200 px wide, 136 with `data-scale="s"` and 280 with `data-scale="l"`.
+
+## Without JavaScript
+
+`donutView()` gives the shapes and the texts without a DOM, so a server can write the whole chart. It takes `data`, `look`, `format`, `locale`, `empty` and `selected`. Each of its `rows` has `slot`, `text`, `percent`, `fill` and `edge`. `donut(el)` without `data` takes over this markup and reads `data-value`.
+
+<Canvas of={Stories.Markup} />
+
+## Theme variables
+
+The [Variables](?path=/story/themes-variables--variables) page lists the same values as fields of a theme object.
+
+| Variable                                | Meaning                      | Without it     |
+| --------------------------------------- | ---------------------------- | -------------- |
+| `--tk-hot`                              | Fill of the first part       | the text color |
+| `--tk-body`                             | Fill of a part with a `tone` | none           |
+| `--tk-plate`                            | Solid patch behind the texts | none           |
+| `--tk-stiff`, `--tk-damp`, `--tk-quant` | Growth of the parts          |                |

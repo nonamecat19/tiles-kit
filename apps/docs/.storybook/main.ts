@@ -67,6 +67,7 @@ const config: StorybookConfig = {
           'Progress',
           'List',
           'Bar chart',
+          'Donut chart',
           'Badge',
           'Chip',
           'Avatar',
