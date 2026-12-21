@@ -1,0 +1,62 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './tags.stories.ts';
+
+<Meta of={Stories} />
+
+# Tags
+
+A text input that turns words into a list of tags.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## tags()
+
+`tags()` adds the behavior. `mount()` calls it for every `data-tk="tags"`. The first tags come from the `value` of the input, with commas between them.
+
+```ts
+import { tags } from '@tile-kit/components';
+
+const skills = tags('#skills-box', {
+  onChange: (values) => console.log(values),
+});
+```
+
+- `Enter` or a comma adds a tag. Leaving the control adds the text that is left. A pasted list becomes several tags.
+- `Backspace` in an empty input removes the last tag. Every tag has a button that removes it.
+- `Enter` in an empty input sends the form, as in any text input.
+- Keys that belong to an input method, for example for Japanese, are left alone.
+- Changes are read aloud through a live region.
+
+| Option       | Meaning                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `duplicates` | `true` allows the same tag twice. By default the second one is dropped and this is read aloud. Letter case matters |
+| `words`      | Texts for screen readers: `list`, `remove(tag)`, `added(tags)`, `removed(tags)`, `again(tags)`                     |
+| `onChange`   | Gets the new list                                                                                                  |
+
+| Member            | Meaning                                   |
+| ----------------- | ----------------------------------------- |
+| `control`         | The input inside                          |
+| `values`          | The list                                  |
+| `replace(values)` | Sets the list without an event            |
+| `destroy()`       | Puts the list back into the input as text |
+
+Before a change the wrapper sends the event `tk-tags` with `detail.values` and `detail.from`. `preventDefault()` keeps the old list.
+
+## Form
+
+The form gets one value for each tag: `formData.getAll('skills')`. Without JavaScript it gets one string with commas. `required` means at least one tag.
+
+## States
+
+<Canvas of={Stories.States} />
+
+## React
+
+```tsx
+<Field label="Skills" hint="Enter or a comma adds one">
+  <Tags name="skills" value={skills} onValueChange={setSkills} />
+</Field>
+```
+
+Without `value` the list lives in the control, and `defaultValue` sets the first tags.

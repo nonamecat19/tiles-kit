@@ -8,6 +8,7 @@ export type {
   NotificationMessage,
   Scale,
   StatusKind,
+  TagsWords,
   Tone,
 } from '@tile-kit/components';
 export type {
@@ -32,6 +33,18 @@ export { Button } from './controls/button';
 export type { ButtonLook, ButtonProps } from './controls/button';
 export { Field, Input, Select, Slider, Textarea } from './controls/fields';
 export type { FieldApi, FieldProps, InputProps, SelectProps, SliderProps, TextareaProps } from './controls/fields';
+export { Stepper } from './controls/stepper';
+export type { StepperProps } from './controls/stepper';
+export { Range } from './controls/range';
+export type { RangeProps, RangeValue } from './controls/range';
+export { Tags } from './controls/tags';
+export type { TagsProps } from './controls/tags';
+export { Search } from './controls/search';
+export type { SearchProps } from './controls/search';
+export { Rating } from './controls/rating';
+export type { RatingProps } from './controls/rating';
+export { FileInput } from './controls/file';
+export type { FileInputProps } from './controls/file';
 export { Checkbox, Choices, Radio, Switch } from './controls/choices';
 export type { CheckboxProps, ChoicesProps, RadioProps, SwitchProps, ToggleProps, ToggleText } from './controls/choices';
 export { Dialog, DialogClose } from './overlays/dialog';

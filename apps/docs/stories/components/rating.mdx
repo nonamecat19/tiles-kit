@@ -1,0 +1,44 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './rating.stories.ts';
+
+<Meta of={Stories} />
+
+# Rating
+
+A group of native radio buttons that look like stars. It needs the stylesheet and no JavaScript. The arrow keys move between the stars.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+A radio group cannot be emptied. If a person may take the rating back, put a radio button with `data-part="none"` and the value 0 first.
+
+Each star needs an `aria-label` such as "3 of 5". The group needs `role="radiogroup"` and a name. In a field `field()` takes the name from the label.
+
+## Read only
+
+One element with `role="img"` and an `aria-label` that says the number. `--tk-rating` fills the stars, parts included.
+
+<Canvas of={Stories.ReadOnly} />
+
+## React
+
+```tsx
+<Field label="Taste">
+  <Rating value={stars} onValueChange={setStars} empty="No rating" />
+</Field>
+<Rating readOnly value={4.5} words={(value, max) => `Rated ${value} of ${max}`} />
+```
+
+`max` is the number of stars, 5 by default. `words` names each star and the read-only rating.
+
+## Attributes
+
+| Attribute          | On                    | Meaning                                   |
+| ------------------ | --------------------- | ----------------------------------------- |
+| `data-tk="rating"` | group or `role="img"` | Turns the styles on                       |
+| `data-part="none"` | first radio button    | Takes the rating back                     |
+| `data-part="star"` | `<span>`              | One star of a read-only rating, up to ten |
+| `--tk-rating`      | `role="img"`          | The number to show                        |
+| `data-scale`       | group                 | `s` or `l`                                |
+
+The stars use the text color, so they stay visible in every theme. An empty star is an outline.

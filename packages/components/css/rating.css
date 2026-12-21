@@ -1,0 +1,198 @@
+[data-tk='rating'] {
+  --_h: 44px;
+  --_star: 28px;
+  --_shape:
+    50% 3%, 62.3% 36%, 97.6% 37.5%, 70% 59.5%, 79.4% 93.5%, 50% 74%, 20.6% 93.5%, 30% 59.5%, 2.4% 37.5%, 37.7% 36%,
+    50% 3%;
+  --_hole:
+    50% 24.4%, 57.1% 43.3%, 77.2% 44.2%, 61.4% 56.7%, 66.8% 76.1%, 50% 65%, 33.2% 76.1%, 38.6% 56.7%, 22.8% 44.2%,
+    42.9% 43.3%, 50% 24.4%;
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  color: inherit;
+
+  &[data-scale='s'] {
+    --_h: 36px;
+    --_star: 22px;
+  }
+
+  &[data-scale='l'] {
+    --_h: 56px;
+    --_star: 36px;
+  }
+
+  > input {
+    appearance: none;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: var(--_h);
+    height: var(--_h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: min(12px, var(--tk-button-r, 12px));
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  > :is(input, [data-part='star'])::before,
+  > :is(input, [data-part='star'])::after {
+    content: '';
+    grid-area: 1/1;
+    width: var(--_star);
+    height: var(--_star);
+    background: currentColor;
+    clip-path: polygon(var(--_shape));
+  }
+
+  > :is(input, [data-part='star'])::before {
+    clip-path: polygon(evenodd, var(--_shape), var(--_hole));
+  }
+
+  > input::after {
+    scale: 0;
+    transition: scale 0.15s;
+  }
+
+  > input:is(:checked, :has(~ :checked)):not([data-part='none'])::after {
+    scale: 1;
+  }
+
+  > input[data-part='none']::before {
+    width: calc(var(--_star) * 0.62);
+    height: calc(var(--_star) * 0.62);
+    clip-path: polygon(
+      0 13%,
+      13% 0,
+      50% 37%,
+      87% 0,
+      100% 13%,
+      63% 50%,
+      100% 87%,
+      87% 100%,
+      50% 63%,
+      13% 100%,
+      0 87%,
+      37% 50%
+    );
+  }
+
+  > input[data-part='none']::after {
+    content: none;
+  }
+
+  > input[data-part='none']:checked {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+
+  @media (hover: hover) {
+    > input:hover:not(:disabled) {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+  }
+
+  > input:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: -3px;
+  }
+
+  > input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &[aria-invalid='true'] {
+    border-radius: min(12px, var(--tk-button-r, 12px));
+    box-shadow: 0 0 0 3px currentColor;
+  }
+
+  &[role='img'] {
+    --_star: 1.3em;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 0.15em;
+    vertical-align: middle;
+  }
+
+  &[role='img'][data-scale='s'] {
+    font-size: 0.88em;
+  }
+
+  &[role='img'][data-scale='l'] {
+    font-size: 1.4em;
+  }
+
+  > [data-part='star'] {
+    --_i: 0;
+    --_part: clamp(0%, calc((var(--tk-rating, 0) - var(--_i)) * 100%), 100%);
+    --_to: right;
+    display: grid;
+  }
+
+  > [data-part='star']::after {
+    background: linear-gradient(to var(--_to), currentColor var(--_part), transparent var(--_part));
+  }
+
+  > [data-part='star']:nth-child(2) {
+    --_i: 1;
+  }
+
+  > [data-part='star']:nth-child(3) {
+    --_i: 2;
+  }
+
+  > [data-part='star']:nth-child(4) {
+    --_i: 3;
+  }
+
+  > [data-part='star']:nth-child(5) {
+    --_i: 4;
+  }
+
+  > [data-part='star']:nth-child(6) {
+    --_i: 5;
+  }
+
+  > [data-part='star']:nth-child(7) {
+    --_i: 6;
+  }
+
+  > [data-part='star']:nth-child(8) {
+    --_i: 7;
+  }
+
+  > [data-part='star']:nth-child(9) {
+    --_i: 8;
+  }
+
+  > [data-part='star']:nth-child(10) {
+    --_i: 9;
+  }
+
+  &:is([dir='rtl'], [dir='rtl'] *):not([dir='rtl'] [dir='ltr'], [dir='rtl'] [dir='ltr'] *) > [data-part='star'] {
+    --_to: left;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    > input::after {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    color: CanvasText;
+
+    > input:disabled {
+      opacity: 1;
+      color: GrayText;
+    }
+  }
+}

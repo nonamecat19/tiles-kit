@@ -1,0 +1,48 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './search.stories.ts';
+
+<Meta of={Stories} />
+
+# Search
+
+An `<input type="search">` with an icon and a button that clears it.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## search()
+
+`search()` adds the behavior. `mount()` calls it for every `data-tk="search"`.
+
+```ts
+import { search } from '@tile-kit/components';
+
+const find = search('#find-box', { onClear: () => showAll() });
+```
+
+- The button appears when there is text. A press clears the input and keeps focus in it.
+- `Escape` clears the text. In a dialog the first `Escape` clears and the next one closes the dialog.
+- After clearing, the input sends `input` and `change`.
+
+| Member    | Meaning          |
+| --------- | ---------------- |
+| `control` | The input inside |
+| `clear()` | Clears the text  |
+
+Without JavaScript the button is hidden and the browser shows its own, if it has one.
+
+## React
+
+```tsx
+<Search aria-label="Find a room" value={query} onChange={(event) => setQuery(event.target.value)} />
+```
+
+`clearLabel` names the button, `icon` replaces the icon, `onClear` runs after clearing. Other props go to the input.
+
+## Attributes
+
+| Attribute                                | On                | Meaning                                    |
+| ---------------------------------------- | ----------------- | ------------------------------------------ |
+| `data-tk="search"` and `data-part="box"` | wrapper           | Turns the styles on                        |
+| `data-part="clear"`                      | `<button>`        | Clears the text. Name it with `aria-label` |
+| `data-scale`                             | wrapper and input | `s` or `l`                                 |

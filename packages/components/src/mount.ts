@@ -1,7 +1,17 @@
-import { field } from './controls/field';
+import { CONTROL, field } from './controls/field';
 import type { FieldOptions } from './controls/field';
+import { file } from './controls/file';
+import type { FileOptions } from './controls/file';
+import { range } from './controls/range';
+import type { RangeOptions } from './controls/range';
+import { search } from './controls/search';
+import type { SearchOptions } from './controls/search';
 import { slider } from './controls/slider';
 import type { SliderOptions } from './controls/slider';
+import { stepper } from './controls/stepper';
+import type { StepperOptions } from './controls/stepper';
+import { tags } from './controls/tags';
+import type { TagsOptions } from './controls/tags';
 import { textarea } from './controls/textarea';
 import type { TextareaOptions } from './controls/textarea';
 import { bars } from './data/bars';
@@ -22,6 +32,11 @@ export interface MountOptions {
   field?: MountOption<HTMLElement, FieldOptions> | undefined;
   textarea?: MountOption<HTMLTextAreaElement, TextareaOptions> | undefined;
   slider?: MountOption<HTMLInputElement, SliderOptions> | undefined;
+  range?: MountOption<HTMLElement, RangeOptions> | undefined;
+  stepper?: MountOption<HTMLElement, StepperOptions> | undefined;
+  tags?: MountOption<HTMLElement, TagsOptions> | undefined;
+  search?: MountOption<HTMLElement, SearchOptions> | undefined;
+  file?: MountOption<HTMLInputElement, FileOptions> | undefined;
   tabs?: MountOption<HTMLElement, TabsOptions> | undefined;
   tooltip?: MountOption<HTMLElement, TooltipOptions> | undefined;
   progress?: MountOption<HTMLElement, ProgressOptions> | undefined;
@@ -62,9 +77,14 @@ export function mount(
   };
 
   try {
-    each(field, 'field', '[data-tk="field"]:has([data-tk="input"],[data-tk="select"])', options.field);
+    each(field, 'field', `[data-tk="field"]:has(${CONTROL})`, options.field);
     each(textarea, 'textarea', 'textarea[data-tk="input"]', options.textarea);
-    each(slider, 'slider', 'input[data-tk="slider"]', options.slider);
+    each(slider, 'slider', 'input[data-tk="slider"]:not([data-tk="range"]>input)', options.slider);
+    each(range, 'range', '[data-tk="range"]', options.range);
+    each(stepper, 'stepper', '[data-tk="stepper"]', options.stepper);
+    each(tags, 'tags', '[data-tk="tags"]', options.tags);
+    each(search, 'search', '[data-tk="search"]', options.search);
+    each(file, 'file', 'input[data-tk="file"]', options.file);
     each(tabs, 'tabs', '[data-tk="tabs"]', options.tabs);
     each(tooltip, 'tooltip', '[data-tk="tooltip"]', options.tooltip);
     each(progress, 'progress', '[data-tk="progress"],[data-tk="ring"]', options.progress);

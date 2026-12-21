@@ -69,25 +69,48 @@ export function Switch({ scale, hint, children, ...rest }: SwitchProps): ReactEl
 
 export interface ChoicesProps extends ComponentProps<'fieldset'> {
   legend: ReactNode;
+  hideLegend?: boolean | undefined;
+  look?: 'segments' | undefined;
+  scale?: Scale | undefined;
+  wide?: boolean | undefined;
   hint?: ReactNode;
   error?: ReactNode;
   message?: ReactNode;
 }
 
-export function Choices({ legend, hint, error, message, children, ...rest }: ChoicesProps): ReactElement {
+export function Choices({
+  legend,
+  hideLegend = false,
+  look,
+  scale,
+  wide = false,
+  hint,
+  error,
+  message,
+  children,
+  ...rest
+}: ChoicesProps): ReactElement {
   const id = useId();
   const described = [hint != null && `${id}-hint`, (error ?? message) != null && `${id}-error`]
     .filter(Boolean)
     .join(' ');
   return (
     <fieldset aria-describedby={described || undefined} {...rest} data-tk="choices">
-      <legend>{legend}</legend>
+      <legend data-part={hideLegend ? 'say' : undefined}>{legend}</legend>
       {hint != null && (
         <p data-part="hint" id={`${id}-hint`}>
           {hint}
         </p>
       )}
-      <InvalidContext value={error != null}>{children}</InvalidContext>
+      <InvalidContext value={error != null}>
+        {look === 'segments' ? (
+          <div data-part="segments" data-scale={scale} data-wide={wide ? '' : undefined}>
+            {children}
+          </div>
+        ) : (
+          children
+        )}
+      </InvalidContext>
       {(error ?? message) != null && (
         <p data-part="error" id={`${id}-error`}>
           {error ?? message}

@@ -189,19 +189,19 @@
 }
 
 [data-tk='field'] {
-  &:has(> [data-tk='slider']) {
+  &:has(> :is([data-tk='slider'], [data-tk='range'])) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  &:has(> [data-tk='slider']) > * {
+  &:has(> :is([data-tk='slider'], [data-tk='range'])) > * {
     grid-column: 1/-1;
   }
 
-  &:has(> [data-tk='slider']) > label:has(+ [data-part='value']) {
+  &:has(> :is([data-tk='slider'], [data-tk='range'])) > label:has(+ [data-part='value']) {
     grid-column: 1;
   }
 
-  &:has(> [data-tk='slider']) > label + [data-part='value'] {
+  &:has(> :is([data-tk='slider'], [data-tk='range'])) > label + [data-part='value'] {
     grid-column: 2;
   }
 

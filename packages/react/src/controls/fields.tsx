@@ -16,13 +16,16 @@ import { Button } from './button';
 
 interface FieldIds {
   id: string;
+  label: string | undefined;
   hint: string | undefined;
   refresh(): void;
 }
 
 const FieldContext = createContext<FieldIds | null>(null);
 
-const useIds = (id: string | undefined, describedBy: string | undefined) => {
+export const useLabel = (): string | undefined => use(FieldContext)?.label;
+
+export const useIds = (id: string | undefined, describedBy: string | undefined) => {
   const around = use(FieldContext);
   const names = [describedBy, around?.hint].flatMap((text) => text?.split(/\s+/).filter(Boolean) ?? []);
   const described = [...new Set(names)].join(' ') || undefined;
@@ -30,7 +33,8 @@ const useIds = (id: string | undefined, describedBy: string | undefined) => {
   return { inField: around !== null, id: id ?? around?.id, 'aria-describedby': described };
 };
 
-const CONTROL = '[data-tk="input"],[data-tk="select"]';
+const CONTROL =
+  '[data-tk="input"],[data-tk="select"],[data-tk="file"],[data-tk="rating"]>input,[data-tk="range"]>input';
 const findControl = (el: HTMLElement) => el.querySelector<FieldControl>(CONTROL);
 
 export type FieldApi = Pick<FieldWidget, 'element' | 'control' | 'check' | 'setError'>;
@@ -60,6 +64,7 @@ export function Field({ label, id, hint, error, message, api, ref, children, ...
 
   const ids: FieldIds = {
     id: id ?? own,
+    label: typeof label === 'string' ? label : undefined,
     hint: hint == null ? undefined : `${id ?? own}-hint`,
     refresh: () => widget()?.refresh(),
   };
@@ -75,7 +80,8 @@ export function Field({ label, id, hint, error, message, api, ref, children, ...
     }
     const target = findControl(el) ?? controls[0];
     const text = el.querySelector<HTMLLabelElement>(':scope>label');
-    if (text && target?.id && text.htmlFor !== target.id) text.htmlFor = target.id;
+    const named = target?.closest('[data-tk="rating"]')?.id || target?.id;
+    if (text && named && text.htmlFor !== named) text.htmlFor = named;
     widget()?.refresh();
   });
 

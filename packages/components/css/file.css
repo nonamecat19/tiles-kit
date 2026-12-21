@@ -1,0 +1,99 @@
+[data-tk='file'] {
+  --_r: var(--tk-button-r, min(22px, var(--tk-r-in, max(0px, calc(var(--tk-r, 24px) - var(--tk-pad, 20px))))));
+  --_h: 44px;
+  --_field-ink: var(--tk-field-ink, var(--tk-ink, var(--tk-ink0, CanvasText)));
+  --_edge: 1.5px;
+  --_line: color-mix(in srgb, var(--_field-ink) 62%, transparent);
+  --_side: calc(var(--_h) - 8px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--_h);
+  margin: 0;
+  padding: calc(4px - var(--_edge));
+  border: var(--_edge) solid var(--_line);
+  border-radius: var(--_r);
+  corner-shape: var(--tk-corner, round);
+  background: var(--tk-field, var(--tk-tint, color-mix(in srgb, var(--_field-ink) 7%, transparent)));
+  color: var(--_field-ink);
+  font: inherit;
+  line-height: var(--_side);
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  &[data-scale='s'] {
+    --_h: 36px;
+    font-size: 0.88em;
+  }
+
+  &[data-scale='l'] {
+    --_h: 56px;
+    font-size: 1.12em;
+  }
+
+  &::file-selector-button {
+    box-sizing: border-box;
+    min-height: var(--_side);
+    margin: 0;
+    margin-inline-end: 0.8em;
+    padding: 0 calc(var(--_side) * 0.42);
+    border: 0;
+    border-radius: max(0px, calc(var(--_r) - 4px));
+    corner-shape: var(--tk-corner, round);
+    background: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 62%, transparent);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: inherit;
+  }
+
+  &[data-look='drop'] {
+    min-height: calc(var(--_h) * 2.6);
+    padding: calc(var(--_h) * 0.8) 16px;
+    border-style: dashed;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      --_line: var(--_field-ink);
+    }
+  }
+
+  &:focus-visible {
+    --_line: var(--_field-ink);
+    outline: 3px solid var(--tk-ink, var(--tk-ink0, CanvasText));
+    outline-offset: 2px;
+  }
+
+  &:is([aria-invalid='true'], [data-over]) {
+    --_line: var(--_field-ink);
+    --_edge: 3px;
+  }
+
+  &[data-over] {
+    border-style: solid;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  + [data-part='files'] {
+    display: grid;
+    gap: 0.2em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  + [data-part='files'][hidden] {
+    display: none;
+  }
+}

@@ -1,0 +1,24 @@
+[data-tk='search'] {
+  &:has(> [data-part='clear'][hidden]),
+  &:not(:has(> [data-part='clear'])) {
+    padding-inline-end: max(12px, calc(var(--_r) * 0.6));
+  }
+
+  &:has(> [data-part='clear']) input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  &:not([data-live]) > [data-part='clear'],
+  > [data-part='clear'][hidden] {
+    display: none;
+  }
+
+  > [data-part='clear'] {
+    width: 36px;
+  }
+
+  &[data-scale='s'] > [data-part='clear'] {
+    --_h: 28px;
+    width: 28px;
+  }
+}

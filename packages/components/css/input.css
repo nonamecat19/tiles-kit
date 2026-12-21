@@ -9,7 +9,7 @@
     font-size: 0.9em;
   }
 
-  > label:has(~ * :required, ~ :required)::after {
+  > label:has(~ * :required, ~ :required, ~ * [aria-required='true'])::after {
     content: ' *';
   }
 }
@@ -47,7 +47,16 @@
   }
 }
 
-[data-tk='field']:has(:is([data-tk='input'], [data-tk='select'])[aria-invalid='true']) > [data-part='error'] {
+[data-tk='field']:has(
+    :is(
+      [data-tk='input'],
+      [data-tk='select'],
+      [data-tk='file'],
+      [data-tk='rating'],
+      [data-tk='range'] > input
+    )[aria-invalid='true']
+  )
+  > [data-part='error'] {
   display: block;
 }
 
@@ -92,6 +101,56 @@
   &::-webkit-search-cancel-button {
     cursor: pointer;
   }
+
+  &::-webkit-calendar-picker-indicator {
+    box-sizing: border-box;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-inline-start: 4px;
+    padding: 0;
+    border-radius: 4px;
+    background:
+      linear-gradient(currentColor 0 0) 50% 5px/16px 4px,
+      linear-gradient(currentColor 0 0) 50% 18px/16px 1.5px,
+      linear-gradient(currentColor 0 0) 4px 5px/1.5px 14px,
+      linear-gradient(currentColor 0 0) 18.5px 5px/1.5px 14px;
+    background-repeat: no-repeat;
+    color: var(--_field-ink);
+    cursor: pointer;
+  }
+
+  &[type='time']::-webkit-calendar-picker-indicator {
+    background:
+      linear-gradient(currentColor 0 0) 50% 7px/1.5px 6px,
+      linear-gradient(currentColor 0 0) 12px 11.5px/4px 1.5px,
+      radial-gradient(circle, transparent 6.4px, currentColor 6.9px 7.9px, transparent 8.4px);
+    background-repeat: no-repeat;
+  }
+
+  &::-webkit-calendar-picker-indicator:focus-visible {
+    outline: 2px solid currentColor;
+  }
+
+  &[type='color'] {
+    --_swatch: max(0px, calc(var(--_r) - 7px));
+    padding: 7px;
+    cursor: pointer;
+  }
+
+  &[type='color']::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  &[type='color']::-webkit-color-swatch {
+    border: 1px solid color-mix(in srgb, var(--_field-ink) 62%, transparent);
+    border-radius: var(--_swatch);
+  }
+
+  &[type='color']::-moz-color-swatch {
+    border: 1px solid color-mix(in srgb, var(--_field-ink) 62%, transparent);
+    border-radius: var(--_swatch);
+  }
 }
 
 @media (hover: hover) {
@@ -121,7 +180,7 @@
   --_wide: 4px;
 }
 
-[data-tk='input']:read-only:not(:disabled) {
+[data-tk='input']:read-only:not(:disabled, [type='color']) {
   --_field-ink: var(--tk-ink, var(--tk-ink0, CanvasText));
   --tk-field-shadow: 0 0 transparent;
   background: none;

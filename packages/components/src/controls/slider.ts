@@ -1,5 +1,6 @@
 import { widget } from '../shared/widget';
 import type { Widget } from '../shared/widget';
+import { watchValue } from './value';
 
 export interface SliderOptions {
   format?: ((value: number) => string) | undefined;
@@ -22,16 +23,6 @@ const SPEC = {
   expected: '<input type="range">',
   accepts: (el: Element) => el.localName === 'input' && (el as HTMLInputElement).type === 'range',
 };
-const WATCHED = ['value', 'valueAsNumber'] as const;
-const STEPS = ['stepUp', 'stepDown'] as const;
-
-const describe = (el: object, key: string): PropertyDescriptor | undefined => {
-  for (let at: object | null = el; at; at = Object.getPrototypeOf(at) as object | null) {
-    const found = Object.getOwnPropertyDescriptor(at, key);
-    if (found) return found;
-  }
-  return undefined;
-};
 const shorten = (share: number) => +share.toFixed(5);
 const shareOf = (value: number, min: number, max: number) =>
   max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
@@ -42,8 +33,7 @@ export function sliderView({ value, min = 0, max = 100, format }: SliderViewInpu
 
 export function slider(target: HTMLInputElement | string, options?: SliderOptions): Slider {
   return widget<HTMLInputElement, SliderOptions, Slider>(SPEC, target, options, (life) => {
-    const { el, id, signal, attr, on, undo } = life;
-    const doc = el.ownerDocument;
+    const { el, id, signal, attr, undo } = life;
     const field = el.closest<HTMLElement>('[data-tk="field"]');
     const label = field?.querySelector<HTMLLabelElement>('label') ?? null;
     const hint = field?.querySelector<HTMLElement>('[data-part="hint"]') ?? null;
@@ -91,52 +81,13 @@ export function slider(target: HTMLInputElement | string, options?: SliderOption
       marked = ticks;
     };
 
-    for (const key of WATCHED) {
-      const own = Object.getOwnPropertyDescriptor(el, key);
-      const base = describe(el, key);
-      if (!base?.get || !base.set || own?.configurable === false) continue;
-      const { get, set } = base;
-      const mine = {
-        configurable: true,
-        enumerable: base.enumerable ?? true,
-        get: () => get.call(el) as unknown,
-        set: (next: unknown) => {
-          set.call(el, next);
-          update();
-        },
-      };
-      Object.defineProperty(el, key, mine);
-      undo(() => {
-        if (Object.getOwnPropertyDescriptor(el, key)?.set !== mine.set) return;
-        if (own) Object.defineProperty(el, key, own);
-        else delete (el as Partial<HTMLInputElement>)[key];
-      });
-    }
-    for (const key of STEPS) {
-      if (Object.hasOwn(el, key)) continue;
-      const base = el[key];
-      const mine = (by?: number) => {
-        base.call(el, by);
-        update();
-      };
-      el[key] = mine;
-      undo(() => {
-        if (el[key] === mine) delete (el as Partial<HTMLInputElement>)[key];
-      });
-    }
-
     const watch = new MutationObserver(update);
     watch.observe(el, { attributes: true, attributeFilter: ['min', 'max', 'step', 'value', 'list'] });
     const list = marks();
     if (list) watch.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['value'] });
     undo(() => watch.disconnect());
 
-    on(el, 'input', update);
-    on(el, 'change', update);
-    on(doc, 'reset', (e) => {
-      if (e.target === el.form) setTimeout(update);
-    });
-    if (doc.defaultView) on(doc.defaultView, 'pageshow', update);
+    watchValue(life, el, update);
     update();
 
     return {

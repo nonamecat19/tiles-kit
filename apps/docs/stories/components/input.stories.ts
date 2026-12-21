@@ -107,6 +107,23 @@ export const Parts: StoryObj = {
   },
 };
 
+export const Types: StoryObj = {
+  name: 'Dates, times, numbers and colors',
+  render: mounted(() =>
+    [
+      ['date', 'Date', '2026-12-24'],
+      ['time', 'Time', '10:30'],
+      ['number', 'Number', '12'],
+      ['color', 'Color', '#3366cc'],
+    ]
+      .map(
+        ([type, name, value]) =>
+          `<div data-tk="field"><label>${name}</label><input data-tk="input" type="${type}" value="${value}"></div>`,
+      )
+      .join('\n'),
+  ),
+};
+
 export const States: StoryObj = {
   render: () => `<div class="demo-narrow">
 <div data-tk="field"><label for="st-1">Error</label><input id="st-1" data-tk="input" value="ann@" aria-invalid="true" aria-describedby="st-1e"><p id="st-1e" data-part="error">Enter the part after @</p></div>

@@ -1,0 +1,56 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './stepper.stories.ts';
+
+<Meta of={Stories} />
+
+# Stepper
+
+A native `<input type="number">` between two buttons. The arrow keys, typing, forms and validation work as in the browser.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## stepper()
+
+`stepper()` makes the buttons work. `mount()` calls it for every `data-tk="stepper"`.
+
+```ts
+import { stepper } from '@tile-kit/components';
+
+const guests = stepper('#guests-box');
+```
+
+- A press moves the value by `step` and stays between `min` and `max`. The input then sends `input` and `change`.
+- At a limit the button gets `aria-disabled="true"`. It does not lose focus as a disabled button does.
+- The buttons are not in the tab order, because the arrow keys do the same in the input. Touch and screen readers reach them.
+- With `step="any"` a press moves the value by 1.
+
+| Member      | Meaning                                          |
+| ----------- | ------------------------------------------------ |
+| `control`   | The input inside                                 |
+| `refresh()` | Checks the limits again                          |
+| `destroy()` | Removes the behavior and restores the attributes |
+
+Without JavaScript the input works, the buttons do nothing.
+
+## States
+
+<Canvas of={Stories.States} />
+
+## React
+
+```tsx
+<Field label="Guests" hint="Up to 12">
+  <Stepper min={1} max={12} value={guests} onValueChange={setGuests} />
+</Field>
+```
+
+`onValueChange` gets a number, or `null` when the input is empty. `value={null}` shows an empty input. `words` sets the names of the buttons: `{ less, more }`.
+
+## Attributes
+
+| Attribute                                 | On                | Meaning                                      |
+| ----------------------------------------- | ----------------- | -------------------------------------------- |
+| `data-tk="stepper"` and `data-part="box"` | wrapper           | Turns the styles on                          |
+| `data-part="less"`, `data-part="more"`    | `<button>`        | The two buttons. Name them with `aria-label` |
+| `data-scale`                              | wrapper and input | `s` or `l`                                   |

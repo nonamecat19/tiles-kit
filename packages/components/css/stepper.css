@@ -1,0 +1,27 @@
+[data-tk='stepper'][data-part='box'] {
+  --_side: calc(var(--_h) - 8px);
+  display: inline-flex;
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+  padding-inline: 4px;
+
+  > [data-tk='input'] {
+    flex: 1 1 auto;
+    width: 5ch;
+    min-width: 3ch;
+    padding-inline: 4px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  > [data-tk='button'] {
+    --_h: inherit;
+    width: var(--_side);
+    min-height: var(--_side);
+  }
+}
+
+[data-tk='field'] > [data-tk='stepper'] {
+  justify-self: start;
+}

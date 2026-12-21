@@ -1,0 +1,112 @@
+@property --_sl-pad {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+[data-tk='range'] {
+  --_r-on: var(--tk-hot, currentColor);
+  --_r-off: var(--tk-track, color-mix(in srgb, currentColor 16%, transparent));
+  --_r-gap: var(--tk-on, var(--tk-ground, Canvas));
+  display: grid;
+  min-width: 0;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: pointer;
+
+  > [data-tk='slider'] {
+    --_sl-pad: var(--_pad);
+    grid-area: 1/1;
+    pointer-events: none;
+  }
+
+  > [data-tk='slider']:focus-visible {
+    z-index: 1;
+    outline: none;
+  }
+
+  > [data-tk='slider']:first-child {
+    --_out: min(var(--_pad), calc(var(--_in) * 1000));
+    --_end: min(2px, calc(var(--_in) * 1000));
+    --_a: calc(var(--_pad) - var(--_out) + var(--_lo, 0) * (100% - 2 * var(--_pad)));
+    --_b: calc(var(--_pad) + var(--_out) + var(--_hi, 0) * (100% - 2 * var(--_pad)));
+    --_fill:
+      linear-gradient(
+        to var(--_to),
+        transparent var(--_a),
+        currentColor var(--_a) calc(var(--_a) + var(--_end)),
+        var(--_r-on) calc(var(--_a) + var(--_end)) calc(var(--_b) - var(--_end)),
+        currentColor calc(var(--_b) - var(--_end)) var(--_b),
+        transparent var(--_b)
+      ),
+      var(--_r-off);
+  }
+
+  &:not([style*='--_lo']) > [data-tk='slider'] {
+    --_fill: var(--_r-off);
+    --_halo: var(--_in);
+  }
+
+  > [data-tk='slider']:last-child::-webkit-slider-runnable-track {
+    background: none;
+    box-shadow: none;
+  }
+
+  > [data-tk='slider']:last-child::-moz-range-track {
+    background: none;
+    box-shadow: none;
+  }
+
+  > [data-tk='slider']::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+
+  > [data-tk='slider']::-moz-range-thumb {
+    pointer-events: auto;
+  }
+
+  &[data-live] > [data-tk='slider']::-webkit-slider-thumb {
+    pointer-events: none;
+  }
+
+  &[data-live] > [data-tk='slider']::-moz-range-thumb {
+    pointer-events: none;
+  }
+
+  > [data-tk='slider']:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--_r-gap);
+  }
+
+  > [data-tk='slider']:focus-visible::-moz-range-thumb {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--_r-gap);
+  }
+
+  &:has(> :disabled) {
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    --_r-on: Highlight;
+    --_r-off: Canvas;
+    --_r-gap: Canvas;
+
+    &:has(> :disabled) {
+      --_r-on: GrayText;
+    }
+  }
+}
+
+[data-tk='range'] > [data-tk='slider'][aria-invalid='true']:first-child {
+  &::-webkit-slider-runnable-track {
+    box-shadow: inset 0 0 0 4px currentColor;
+  }
+
+  &::-moz-range-track {
+    box-shadow: inset 0 0 0 4px currentColor;
+  }
+}

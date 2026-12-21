@@ -1,0 +1,45 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './file.stories.ts';
+
+<Meta of={Stories} />
+
+# File
+
+A native `<input type="file">` with `data-tk="file"`. Files can be chosen or dropped on it. The browser shows the name of one file.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## file()
+
+For several files a browser shows only their number. `file()` lists the names under the input and marks the input while files are dragged over it. `mount()` calls it for every `data-tk="file"`.
+
+```ts
+import { file } from '@tile-kit/components';
+
+file('#photos', { name: (one) => `${one.name}, ${Math.ceil(one.size / 1024)} KB` });
+```
+
+`name` sets the text for a file. With it, a single file is listed too. After your code sets `files`, call `refresh()`.
+
+## React
+
+```tsx
+<Field label="Photos">
+  <FileInput look="drop" multiple accept="image/*" onChange={(event) => upload(event.target.files)} />
+</Field>
+```
+
+`format` sets the text for a file. The component is not called `File`, because browsers already have a `File`.
+
+## Attributes
+
+| Attribute    | Values   | Meaning                            |
+| ------------ | -------- | ---------------------------------- |
+| `data-tk`    | `file`   | Turns the styles on                |
+| `data-look`  | `drop`   | A larger target with a dashed line |
+| `data-scale` | `s`, `l` | Smaller or larger than the default |
+
+## Limits
+
+The text of the button comes from the browser, in the language of the browser. HTML cannot change it. A browser does not check `accept` for dropped files in every case, so check the type on the server.

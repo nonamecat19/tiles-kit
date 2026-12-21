@@ -1,0 +1,69 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './range.stories.ts';
+
+<Meta of={Stories} />
+
+# Range
+
+Two native `<input type="range">` on one track. It looks like the [slider](?path=/docs/components-slider--docs) of the theme.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## range()
+
+`range()` joins the two inputs. `mount()` calls it for every `data-tk="range"`.
+
+```ts
+import { range } from '@tile-kit/components';
+
+const price = range('#price', {
+  gap: 10,
+  format: (value) => `${value} €`,
+});
+```
+
+- The thumbs do not cross. `gap` is the smallest distance between them, 0 by default.
+- When the thumbs meet, the direction of the drag decides which one moves, so both stay within reach.
+- A press on the track moves the nearer thumb.
+- `format` sets the text of one value, `text(low, high)` the text of the pair in `data-part="value"`.
+
+| Member      | Meaning                                          |
+| ----------- | ------------------------------------------------ |
+| `values`    | Both numbers                                     |
+| `output`    | The element with the text, or `null`             |
+| `set()`     | Changes `gap`, `format` or `text`                |
+| `refresh()` | Reads the markup again                           |
+| `destroy()` | Removes the behavior and restores the attributes |
+
+Your own code may set any `value`. The gap holds only for people. Without JavaScript both thumbs work, but they can cross.
+
+## Names
+
+Each input needs its own `aria-label`, such as "From" and "To". In a field the label names the pair.
+
+## Form
+
+Each input sends its own `name`. The same name gives two values: `formData.getAll('price')`.
+
+<Canvas of={Stories.FormReset} />
+
+## React
+
+```tsx
+<Field label="Price">
+  <Range min={0} max={500} gap={10} value={price} onValueChange={setPrice} labels={['Lowest', 'Highest']} />
+</Field>
+```
+
+`value` is a pair of numbers. `name` is one name for both or a pair of names.
+
+## Attributes
+
+| Attribute          | On                    | Meaning             |
+| ------------------ | --------------------- | ------------------- |
+| `data-tk="range"`  | wrapper               | Turns the styles on |
+| `data-tk="slider"` | both `<input>` inside | The thumbs          |
+| `data-scale`       | both `<input>`        | `s` or `l`          |
+
+The theme variables are those of the slider.

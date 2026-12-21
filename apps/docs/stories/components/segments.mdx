@@ -1,0 +1,46 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './segments.stories.ts';
+
+<Meta of={Stories} />
+
+# Segments
+
+Radio buttons in one row, for a choice between a few short options. It needs the stylesheet and no JavaScript.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+Put the rows of a [group](?path=/docs/components-checkbox--docs) into `data-part="segments"`. The arrow keys, forms and `required` work as with other radio buttons. To switch between panels of content use [tabs](?path=/docs/components-tabs--docs), which have the same look.
+
+`<legend data-part="say">` hides the name of the group from view and keeps it for screen readers.
+
+## Several answers
+
+With checkboxes any number of segments can be on.
+
+<Canvas of={Stories.Several} />
+
+## React
+
+```tsx
+<Choices legend="View" look="segments" hideLegend>
+  <Radio name="view" value="day" checked={view === 'day'} onChange={() => setView('day')}>
+    Day
+  </Radio>
+  <Radio name="view" value="week" checked={view === 'week'} onChange={() => setView('week')}>
+    Week
+  </Radio>
+</Choices>
+```
+
+`scale` and `wide` of `Choices` apply to the whole row.
+
+## Attributes
+
+| Attribute              | On                     | Meaning               |
+| ---------------------- | ---------------------- | --------------------- |
+| `data-part="segments"` | in `data-tk="choices"` | Turns the styles on   |
+| `data-scale`           | the same element       | `s` or `l`            |
+| `data-wide`            | the same element       | Takes the whole width |
+
+A segment with only an icon needs an `aria-label` on its input.
