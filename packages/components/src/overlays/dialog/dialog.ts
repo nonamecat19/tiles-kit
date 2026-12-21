@@ -1,12 +1,14 @@
 import { ghost } from './ghost';
 import { flightProgress, grow } from './flight';
 import type { Shape } from './flight';
+import { nameByTitle } from '../title';
 import { calm, readMotion } from '../../shared/motion';
 import { widget } from '../../shared/widget';
 import type { Widget } from '../../shared/widget';
 
 export interface DialogOptions {
   dismiss?: boolean | undefined;
+  locked?: boolean | undefined;
 }
 
 export interface Dialog extends Widget<HTMLDialogElement, DialogOptions> {
@@ -18,6 +20,7 @@ export interface Dialog extends Widget<HTMLDialogElement, DialogOptions> {
 
 const SPEC = { name: 'dialog', expected: '<dialog>', accepts: (el: Element) => el.localName === 'dialog' };
 const EDGE = 6;
+const shown: HTMLDialogElement[] = [];
 
 const ramp = (v: number, from: number, to: number) => Math.min(1, Math.max(0, (v - from) / (to - from)));
 
@@ -187,18 +190,13 @@ export function dialog(target: HTMLDialogElement | string, options?: DialogOptio
         answer(el.returnValue);
         el.returnValue = '';
         source = from;
-        if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) {
-          const title = el.querySelector<HTMLElement>('[data-part="title"],h1,h2,h3');
-          if (title) {
-            if (!title.id) life.attr(title, 'id', life.id);
-            life.attr(el, 'aria-labelledby', title.id);
-          }
-        }
+        nameByTitle(life);
         const root = doc.documentElement;
         const bar = innerWidth - root.clientWidth;
         if (bar > 0 && !getComputedStyle(root).scrollbarGutter?.includes('stable'))
           root.style.setProperty('--tk-scrollbar', `${bar}px`);
         el.showModal();
+        shown.push(el);
         if (calm()) return;
         settle(play(true));
       },
@@ -235,6 +233,11 @@ export function dialog(target: HTMLDialogElement | string, options?: DialogOptio
       },
     };
 
+    const leave = (value?: string) => {
+      if (!life.options.locked) void own.close(value);
+    };
+    const hasPopover = () => el.querySelector(':is([data-tk="menu"],[data-tk="popover"]):popover-open') !== null;
+
     on(el, 'command', (event) => {
       const e = event as Event & { command: string; source: Element | null };
       if (e.command === 'show-modal') {
@@ -242,18 +245,18 @@ export function dialog(target: HTMLDialogElement | string, options?: DialogOptio
         own.open(e.source);
       } else if (e.command === 'close' || e.command === 'request-close') {
         e.preventDefault();
-        void own.close((e.source as HTMLButtonElement | null)?.value || undefined);
+        leave((e.source as HTMLButtonElement | null)?.value || undefined);
       }
     });
     on(el, 'cancel', (e) => {
       if (e.target !== el) return;
       e.preventDefault();
-      void own.close();
+      leave();
     });
     on(el, 'keydown', (e) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || hasPopover()) return;
       e.preventDefault();
-      void own.close();
+      leave();
     });
     on(el, 'submit', (e) => {
       const form = e.target as HTMLFormElement;
@@ -261,9 +264,18 @@ export function dialog(target: HTMLDialogElement | string, options?: DialogOptio
       if (e.defaultPrevented || (button?.getAttribute('formmethod') ?? form.getAttribute('method')) !== 'dialog')
         return;
       e.preventDefault();
-      void own.close(button?.value || undefined);
+      leave(button?.value || undefined);
     });
 
+    on(doc, 'keydown', (e) => {
+      const isLost = e.target === doc.body && shown.filter((one) => one.matches(':modal')).at(-1) === el;
+      if (e.key === 'Escape' && isLost && life.options.locked && !hasPopover()) e.preventDefault();
+    });
+
+    const forget = () => {
+      const at = shown.indexOf(el);
+      if (at >= 0) shown.splice(at, 1);
+    };
     const unlock = () => {
       const root = doc.documentElement;
       if (!root.style.getPropertyValue('--tk-scrollbar') || doc.querySelector('[data-tk="dialog"]:modal')) return;
@@ -272,6 +284,7 @@ export function dialog(target: HTMLDialogElement | string, options?: DialogOptio
     };
     on(el, 'close', () => {
       if (el.open) return;
+      forget();
       if (flight || hidden) {
         closing = null;
         el.removeAttribute('data-closing');
@@ -291,10 +304,10 @@ export function dialog(target: HTMLDialogElement | string, options?: DialogOptio
       return e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom;
     };
     on(el, 'pointerdown', (e) => {
-      pressed = beside(e);
+      pressed = beside(e) && !hasPopover();
     });
     on(el, 'pointerup', (e) => {
-      if (life.options.dismiss !== false && pressed && beside(e)) void own.close();
+      if (life.options.dismiss !== false && pressed && beside(e)) leave();
       pressed = false;
     });
 
@@ -304,7 +317,7 @@ export function dialog(target: HTMLDialogElement | string, options?: DialogOptio
         if (!button || button.disabled || button.getAttribute('commandfor') !== el.id) return;
         const command = button.getAttribute('command');
         if (command === 'show-modal') own.open(button);
-        else if (command === 'close' || command === 'request-close') void own.close(button.value || undefined);
+        else if (command === 'close' || command === 'request-close') leave(button.value || undefined);
       });
     }
 
@@ -315,6 +328,7 @@ export function dialog(target: HTMLDialogElement | string, options?: DialogOptio
       el.removeAttribute('data-closing');
       const value = el.open ? '' : el.returnValue;
       if (el.open) el.close();
+      forget();
       unlock();
       answer(value);
     });

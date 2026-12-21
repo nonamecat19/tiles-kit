@@ -53,6 +53,61 @@ button.addEventListener('click', async () => {
 });
 ```
 
+## Asking before a dangerous action
+
+Give the dialog `role="alertdialog"`, connect the text with `aria-describedby`, and turn the press outside off with `dismiss: false`. Put Cancel first: it gets the focus. `ask()` gives the answer.
+
+```html
+<dialog id="delete" data-tk="dialog" data-tone="c" data-scale="s" role="alertdialog" aria-describedby="delete-text">
+  <form method="dialog" data-part="panel">
+    <h2 data-part="title">Delete the wall?</h2>
+    <p data-part="text" id="delete-text">It cannot be undone.</p>
+    <div data-part="actions">
+      <button data-tk="button" data-look="line">Cancel</button>
+      <button data-tk="button" data-kind="error" value="yes">Delete</button>
+    </div>
+  </form>
+</dialog>
+```
+
+<Canvas of={Stories.Confirm} sourceState="none" />
+
+In React this is `Confirm`:
+
+```tsx
+import { useState } from 'react';
+import { Button, Confirm } from '@tile-kit/react';
+
+export function DeleteWall({ onDelete }: { onDelete: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const remove = async () => {
+    setBusy(true);
+    await onDelete().finally(() => setBusy(false));
+    setOpen(false);
+  };
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Delete</Button>
+      <Confirm
+        open={open}
+        title="Delete the wall?"
+        confirmLabel="Delete"
+        danger
+        busy={busy}
+        onConfirm={remove}
+        onCancel={() => setOpen(false)}
+      >
+        It cannot be undone.
+      </Confirm>
+    </>
+  );
+}
+```
+
+`danger` gives the button the error color and a warning sign. While `busy` is set, nothing but your code closes the dialog. Name the action on the button, not "Yes".
+
 ## Behavior
 
 - The browser keeps focus inside, hides the rest of the page from screen readers and returns focus to the button.
@@ -65,12 +120,14 @@ button.addEventListener('click', async () => {
 
 ## API
 
-| Member                    | Meaning                                                         |
-| ------------------------- | --------------------------------------------------------------- |
-| `dialog(el, { dismiss })` | Turns the behavior on. `dismiss: false` ignores a press outside |
-| `open(from?)`             | Opens it, growing out of the element `from`                     |
-| `ask(from?)`              | Opens it. The promise gives the value it was closed with        |
-| `close(value?)`           | Closes it with motion. The promise resolves when it is closed   |
-| `set({ dismiss })`        | Changes the option                                              |
-| `isOpen`                  | `false` as soon as closing starts                               |
-| `destroy()`               | Removes the behavior. An open dialog is closed                  |
+| Member                            | Meaning                                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `dialog(el, { dismiss, locked })` | Turns the behavior on. `dismiss: false` ignores a press outside. With `locked: true` only `close()` closes it |
+| `open(from?)`                     | Opens it, growing out of the element `from`                                                                   |
+| `ask(from?)`                      | Opens it. The promise gives the value it was closed with                                                      |
+| `close(value?)`                   | Closes it with motion. The promise resolves when it is closed                                                 |
+| `set({ dismiss, locked })`        | Changes the options                                                                                           |
+| `isOpen`                          | `false` as soon as closing starts                                                                             |
+| `destroy()`                       | Removes the behavior. An open dialog is closed                                                                |
+
+A dialog at the edge of the screen is a [sheet](?path=/docs/components-sheet--docs).

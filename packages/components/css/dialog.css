@@ -108,26 +108,48 @@
     scale: var(--_fit);
   }
 
-  [data-part='title'] {
-    margin: 0;
-    font: inherit;
-    font-size: 1.5em;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
+  > [data-part='panel'],
+  > [data-part='panel'] > :not([data-tk], [data-part]) {
+    > [data-part='title'],
+    > [data-part='head'] > [data-part='title'] {
+      margin: 0;
+      font: inherit;
+      font-size: 1.5em;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
 
-  [data-part='text'] {
-    margin: 0;
-    color: var(--tk-mu, inherit);
-  }
+    > [data-part='head'] {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
 
-  [data-part='actions'] {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 4px;
+      > [data-part='title'] {
+        flex: 1;
+        min-width: 0;
+        align-self: center;
+      }
+
+      > [data-part='close'] {
+        flex: none;
+        color: inherit;
+      }
+    }
+
+    > [data-part='text'] {
+      margin: 0;
+      color: var(--tk-mu, inherit);
+    }
+
+    > [data-part='actions'] {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
   }
 
   &::backdrop {
@@ -165,7 +187,8 @@ html:has([data-tk='dialog']:modal) {
 
 [data-tk='dialog'] {
   @media (max-width: 420px) {
-    [data-part='actions'] > [data-tk='button'] {
+    > [data-part='panel'] > [data-part='actions'] > [data-tk='button'],
+    > [data-part='panel'] > :not([data-tk], [data-part]) > [data-part='actions'] > [data-tk='button'] {
       flex: 1 1 auto;
     }
   }

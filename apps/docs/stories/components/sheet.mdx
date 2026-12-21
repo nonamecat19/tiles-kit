@@ -1,0 +1,82 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './sheet.stories.ts';
+
+<Meta of={Stories} />
+
+# Sheet
+
+A [dialog](?path=/docs/components-dialog--docs) at the edge of the screen. `data-side` is the only difference: `dialog()`, `ask()`, the motion and the keyboard are the same.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Setup
+
+```html
+<button type="button" data-tk="button" commandfor="room" command="show-modal">Room settings</button>
+
+<dialog id="room" data-tk="dialog" data-tone="c" data-side="end">
+  <form method="dialog" data-part="panel">
+    <div data-part="head">
+      <h2 data-part="title">Room settings</h2>
+      <button
+        type="button"
+        data-part="close"
+        data-tk="button"
+        data-look="plain"
+        data-icon
+        aria-label="Close"
+        commandfor="room"
+        command="close"
+      >
+        <svg>…</svg>
+      </button>
+    </div>
+    <p data-part="text">Anyone with the link sees it.</p>
+    <div data-part="actions"><button data-tk="button" value="save">Save</button></div>
+  </form>
+</dialog>
+```
+
+```ts
+import { dialog } from '@tile-kit/components';
+import '@tile-kit/components/css';
+
+dialog('#room');
+```
+
+A sheet covers most of a narrow screen, so there is little to press outside. Give it a close button. `data-part="head"` puts it next to the title and works in a regular dialog too.
+
+At the side the sheet has the height of the screen, and the actions stand at its end. Content that is too tall scrolls together with them.
+
+`start` and `end` follow the writing direction.
+
+## React
+
+```tsx
+import { useState } from 'react';
+import { Button, Dialog } from '@tile-kit/react';
+
+export function RoomSettings() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Room settings</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Room settings" side="end" closeLabel="Close">
+        Anyone with the link sees it.
+      </Dialog>
+    </>
+  );
+}
+```
+
+`closeLabel` adds the close button and is its name for screen readers.
+
+## Attributes
+
+| Attribute    | Values                   | Meaning                                                                  |
+| ------------ | ------------------------ | ------------------------------------------------------------------------ |
+| `data-side`  | `start`, `end`, `bottom` | The edge of the screen                                                   |
+| `data-scale` | `s`, `l`                 | 320 or 640 px instead of 420, at the bottom 480 or 960 px instead of 640 |
+| `data-part`  | `head`, `close`          | The line with the title and its close button                             |

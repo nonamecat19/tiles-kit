@@ -1,0 +1,85 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './popover.stories.ts';
+
+<Meta of={Stories} />
+
+# Popover
+
+A panel next to the button that opened it. The rest of the page stays usable. It holds any content: filters, a short form, a list of messages. For a list of actions take a [menu](?path=/docs/components-menu--docs), for a text about a control a [tooltip](?path=/docs/components-tooltip--docs).
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Setup
+
+```html
+<button type="button" data-tk="button" popovertarget="filters">Filter</button>
+
+<div id="filters" data-tk="popover" data-tone="c" popover>
+  <div data-part="panel">
+    <h2 data-part="title">Filters</h2>
+    <p data-part="text">Only the rooms you pick are shown.</p>
+    <button type="button" data-tk="button" popovertarget="filters" popovertargetaction="hide">Done</button>
+  </div>
+</div>
+```
+
+```ts
+import { popover } from '@tile-kit/components';
+import '@tile-kit/components/css';
+
+popover('#filters');
+```
+
+`mount()` finds it too. The browser opens and closes the panel also without JavaScript. `popover()` adds the place, `aria-expanded` and the name.
+
+## Behavior
+
+- Focus stays on the button. `Tab` moves into the panel. Put the panel right after its button, so that the order is the same in every browser. A field with `autofocus` gets focus at once.
+- `Escape`, a press outside and the button close it. Focus goes back to the button, unless a person has moved it.
+- The panel has `role="group"` and takes its name from the title. Without a title give it an `aria-label`.
+- It stands 8 px below the button and follows it. If there is no room, it takes the opposite side. Content that is too tall scrolls.
+- When the button leaves the screen, the panel closes.
+
+If the person must answer before going on, use a [dialog](?path=/docs/components-dialog--docs).
+
+## React
+
+```tsx
+import { useState } from 'react';
+import { Button, Popover } from '@tile-kit/react';
+
+export function Filters() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Popover trigger={<Button>Filter</Button>} title="Filters" open={open} onOpenChange={setOpen}>
+      <Button onClick={() => setOpen(false)}>Done</Button>
+    </Popover>
+  );
+}
+```
+
+`open` and `onOpenChange` are optional. The button in `trigger` must pass its props to a `<button>`.
+
+## API
+
+| Member                     | Meaning                                                        |
+| -------------------------- | -------------------------------------------------------------- |
+| `popover(el, { trigger })` | Turns the behavior on. `trigger` is for markup without an `id` |
+| `open(from?)`              | Opens it at the button, at another element or at a point       |
+| `close()`                  | Closes it                                                      |
+| `isOpen`, `trigger`        | Whether it is open, and its button or `null`                   |
+| `destroy()`                | Restores the markup. An open panel is closed                   |
+
+## Attributes
+
+| Attribute    | Values                   | Meaning                                   |
+| ------------ | ------------------------ | ----------------------------------------- |
+| `data-tk`    | `popover`                | Turns the styles on                       |
+| `popover`    |                          | Puts it into the top layer                |
+| `data-tone`  | `a`, `b`, `c`, `d`       | Colors of a tile                          |
+| `data-scale` | `s`, `l`                 | At most 260 or 520 px wide instead of 360 |
+| `data-side`  | `top`, `start`, `end`    | Side, bottom by default                   |
+| `data-align` | `start`, `end`           | Edge, center by default                   |
+| `data-part`  | `panel`, `title`, `text` | Parts                                     |

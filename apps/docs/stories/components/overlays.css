@@ -1,0 +1,20 @@
+.overlay-stage {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 300px;
+}
+
+.overlay-area {
+  display: grid;
+  place-content: center;
+  min-height: 220px;
+  padding: 16px;
+  border: 1.5px dashed currentColor;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.overlay-narrow {
+  max-width: 520px;
+}

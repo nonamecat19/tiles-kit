@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { mount } from '@tile-kit/components';
+import { dialog, mount } from '@tile-kit/components';
 import type { Mounted } from '@tile-kit/components';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
@@ -75,5 +75,37 @@ export const Playground: StoryObj<Args> = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(box.open).toBe(false), { timeout: 4000 });
     await expect(document.activeElement).toBe(opener);
+  },
+};
+
+export const Confirm: StoryObj = {
+  render: live(() => {
+    const element = document.createElement('div');
+    const id = unique('confirm');
+    element.innerHTML = `<div class="demo-row"><button type="button" data-tk="button" data-tone="b">Delete the wall</button><output aria-live="polite"></output></div>
+<dialog data-tk="dialog" data-tone="c" data-scale="s" role="alertdialog" aria-describedby="${id}">
+  <form method="dialog" data-part="panel">
+    <h2 data-part="title">Delete the wall?</h2>
+    <p data-part="text" id="${id}">It cannot be undone.</p>
+    <div data-part="actions">
+      <button data-tk="button" data-look="line">Cancel</button>
+      <button data-tk="button" data-kind="error" value="yes">Delete</button>
+    </div>
+  </form>
+</dialog>`;
+    const box = dialog(element.querySelector('dialog')!, { dismiss: false });
+    const button = element.querySelector('button')!;
+    button.addEventListener('click', async () => {
+      element.querySelector('output')!.textContent = (await box.ask(button)) === 'yes' ? 'Deleted' : 'Kept';
+    });
+    return { element, destroy: () => box.destroy() };
+  }),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    await userEvent.click(view.getByRole('button', { name: 'Delete the wall' }));
+    const box = await view.findByRole('alertdialog', { name: 'Delete the wall?' });
+    await expect(within(box).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(canvasElement.querySelector('output')).toHaveTextContent('Kept'), { timeout: 4000 });
   },
 };

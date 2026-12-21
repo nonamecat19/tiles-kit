@@ -20,6 +20,11 @@ export { tabs } from './data/tabs';
 export type { Tabs, TabsChange, TabsEvents, TabsOptions } from './data/tabs';
 export { tooltip } from './overlays/tooltip';
 export type { Tooltip, TooltipOptions } from './overlays/tooltip';
+export { menu } from './overlays/menu';
+export type { Menu, MenuOptions } from './overlays/menu';
+export { popover } from './overlays/popover';
+export type { Popover, PopoverOptions } from './overlays/popover';
+export type { FloatPoint } from './overlays/float';
 export { notifications } from './overlays/notifications';
 export type {
   NotificationAction,

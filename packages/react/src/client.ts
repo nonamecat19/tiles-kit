@@ -2,6 +2,7 @@ export type {
   BarsFormat,
   BarsItem,
   FieldControl,
+  FloatPoint,
   NotificationCloseReason,
   NotificationHandle,
   NotificationKind,
@@ -49,6 +50,22 @@ export { Checkbox, Choices, Radio, Switch } from './controls/choices';
 export type { CheckboxProps, ChoicesProps, RadioProps, SwitchProps, ToggleProps, ToggleText } from './controls/choices';
 export { Dialog, DialogClose } from './overlays/dialog';
 export type { DialogApi, DialogCloseProps, DialogProps, DialogSubmitEvent } from './overlays/dialog';
+export { Confirm } from './overlays/confirm';
+export type { ConfirmProps } from './overlays/confirm';
+export { Popover } from './overlays/popover';
+export type { PopoverApi, PopoverProps } from './overlays/popover';
+export { Menu, MenuCheck, MenuGroup, MenuItem, MenuRadio } from './overlays/menu';
+export type {
+  MenuApi,
+  MenuCheckProps,
+  MenuGroupProps,
+  MenuItemParts,
+  MenuItemProps,
+  MenuProps,
+  MenuRadioProps,
+} from './overlays/menu';
+export { Disclosure } from './overlays/disclosure';
+export type { DisclosureProps } from './overlays/disclosure';
 export { Tooltip } from './overlays/tooltip';
 export type { TooltipProps } from './overlays/tooltip';
 export { Notifications, useNotifications } from './overlays/notifications';

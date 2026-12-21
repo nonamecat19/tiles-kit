@@ -1,0 +1,147 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './menu.stories.ts';
+
+<Meta of={Stories} />
+
+# Menu
+
+A list of actions that a button opens. It is drawn in the top layer of the page, so neither the outline of a tile nor a dialog cuts it.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Setup
+
+```html
+<button type="button" data-tk="button" popovertarget="wall-menu">Wall</button>
+
+<div id="wall-menu" data-tk="menu" data-tone="c" popover>
+  <div data-part="panel">
+    <button type="button" data-part="item">Rename <span data-part="end">F2</span></button>
+    <button type="button" data-part="item" aria-disabled="true">Copy the link</button>
+    <hr />
+    <button type="button" data-part="item" data-danger>Delete</button>
+  </div>
+</div>
+```
+
+```ts
+import { mount } from '@tile-kit/components';
+import '@tile-kit/components/css';
+
+mount();
+```
+
+For a single menu call `menu('#wall-menu')`. An action is a regular `click` on its item. A link works as an item too.
+
+If the markup has no `popovertarget`, pass the button in `trigger`.
+
+## Behavior
+
+- `Enter`, `Space`, `↓` and a press open the menu with focus on the first item, `↑` with focus on the last one.
+- `↑` `↓` `Home` `End` move the focus. Letters find an item by the start of its text.
+- `Escape`, `Tab`, a press outside and choosing an item close it. Focus goes back to the button. `Escape` does not close a dialog around the menu at the same time.
+- The menu stands 8 px below the button. `data-side` and `data-align` ask for another place. If there is no room, it takes the opposite side, and a menu that is too tall scrolls.
+- The button names the menu, unless the menu has an `aria-label`.
+- An item with `aria-disabled="true"` can get focus, but does nothing. An item with `disabled` is skipped.
+
+## Choices
+
+`role="menuitemcheckbox"` and `role="menuitemradio"` turn an item into a choice. `menu()` changes `aria-checked` before your `click` handler runs. Radio items form a group inside the nearest `role="group"`, or in the whole menu. `Space` keeps the menu open, so that several boxes can be set in a row.
+
+<Canvas of={Stories.Choices} />
+
+With `check: false` the attribute is left to your code.
+
+## At a point
+
+`open()` takes an element or an event with `clientX` and `clientY`. This makes a context menu:
+
+```ts
+import { menu } from '@tile-kit/components';
+
+const list = menu('#wall-menu');
+
+document.querySelector('#wall')!.addEventListener('contextmenu', (event) => {
+  event.preventDefault();
+  list.open(event as MouseEvent);
+});
+```
+
+<Canvas of={Stories.Context} sourceState="none" />
+
+Such a menu closes when the page scrolls. The same actions need a visible button as well: many people do not find a context menu.
+
+## Dangerous actions
+
+`data-danger` makes the text bold and adds a mark in the error color. The words still have to say what happens. Put the item last, after an `<hr>`, and [ask before you delete](?path=/docs/components-dialog--docs).
+
+## React
+
+```tsx
+import { useState } from 'react';
+import { Button, Menu, MenuCheck, MenuItem } from '@tile-kit/react';
+
+export function WallMenu({ onDelete }: { onDelete: () => void }) {
+  const [grid, setGrid] = useState(true);
+
+  return (
+    <Menu trigger={<Button>Wall</Button>}>
+      <MenuItem as="a" href="/help" end="F1">
+        Help
+      </MenuItem>
+      <MenuCheck checked={grid} onCheckedChange={setGrid}>
+        Show the grid
+      </MenuCheck>
+      <hr />
+      <MenuItem danger onClick={onDelete}>
+        Delete
+      </MenuItem>
+    </Menu>
+  );
+}
+```
+
+`MenuRadio` takes `checked` and `onClick`, `MenuGroup` takes a `label`. `open` and `onOpenChange` keep the state in your code. `api` is a ref with `open(event)` for a context menu.
+
+To give the button a tooltip, write it apart and connect it by `id`:
+
+```tsx
+<Tooltip text="Settings" label>
+  <Button icon popoverTarget="settings">…</Button>
+</Tooltip>
+<Menu id="settings">…</Menu>
+```
+
+## API
+
+| Member                         | Meaning                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| `menu(el, { trigger, check })` | Turns the behavior on. `check: false` leaves `aria-checked` to your code |
+| `open(from?)`                  | Opens it at the button, at another element or at a point                 |
+| `close()`                      | Closes it                                                                |
+| `isOpen`, `trigger`            | Whether it is open, and its button or `null`                             |
+| `set({ check })`               | Changes the option. The trigger is fixed                                 |
+| `destroy()`                    | Restores the markup. An open menu is closed                              |
+
+The native `toggle` event tells about opening and closing.
+
+## Attributes
+
+| Attribute     | Values                                  | Meaning                                  |
+| ------------- | --------------------------------------- | ---------------------------------------- |
+| `data-tk`     | `menu`                                  | Turns the styles on                      |
+| `popover`     |                                         | Puts it into the top layer               |
+| `data-tone`   | `a`, `b`, `c`, `d`                      | Colors of a tile                         |
+| `data-scale`  | `s`, `l`                                | Items of 36 or 56 px instead of 44       |
+| `data-side`   | `top`, `start`, `end`                   | Side, bottom by default                  |
+| `data-align`  | `center`, `end`                         | Edge, start by default                   |
+| `data-part`   | `panel`, `item`, `label`, `note`, `end` | Parts. `label` is the heading of a group |
+| `data-danger` | on an item                              | Bold text and a mark                     |
+
+## Limits
+
+- There are no submenus.
+- In the E-paper theme tone `d` has dots along its end. Do not use this tone if the items have a value there.
+- Without JavaScript the button opens the menu and items can be pressed, but arrow keys do not work.
+- Opening by a long press has not been tested on a real touch screen.

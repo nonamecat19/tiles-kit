@@ -1,0 +1,57 @@
+[data-tk='dialog'][data-side] {
+  --_edge: 8px;
+  --_w: 420px;
+
+  &[data-scale='s'] {
+    --_w: 320px;
+  }
+
+  &[data-scale='l'] {
+    --_w: 640px;
+  }
+
+  > [data-part='panel'] {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: max(var(--tk-pad, 20px), env(safe-area-inset-bottom));
+  }
+
+  > [data-part='panel'] > * {
+    flex: none;
+  }
+
+  > [data-part='panel'] > [data-part='actions'] {
+    margin-top: auto;
+  }
+}
+
+[data-tk='dialog']:is([data-side='start'], [data-side='end']) {
+  height: calc(100dvh - 2 * var(--_edge));
+
+  &:not([data-moving]) > [data-part='panel'] {
+    height: 100%;
+  }
+}
+
+[data-tk='dialog'][data-side='start'] {
+  margin: var(--_edge);
+  margin-inline-end: auto;
+}
+
+[data-tk='dialog'][data-side='end'] {
+  margin: var(--_edge);
+  margin-inline-start: auto;
+}
+
+[data-tk='dialog'][data-side='bottom'] {
+  --_w: 640px;
+  margin: auto auto var(--_edge);
+
+  &[data-scale='s'] {
+    --_w: 480px;
+  }
+
+  &[data-scale='l'] {
+    --_w: 960px;
+  }
+}

@@ -1,0 +1,61 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './disclosure.stories.ts';
+
+<Meta of={Stories} />
+
+# Disclosure
+
+A heading that shows and hides the text under it. It is a native `<details>` and needs the stylesheet and no JavaScript. Several in a row make an accordion.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Setup
+
+```html
+<details data-tk="disclosure" name="questions" open>
+  <summary><span data-part="title">How long does it take?</span> <span data-part="note">Two days</span></summary>
+  <div data-part="body">Four tiles are laid in a day.</div>
+</details>
+<details data-tk="disclosure" name="questions">
+  <summary><span data-part="title">Who sees my wall?</span></summary>
+  <div data-part="body">Only the people who have the link.</div>
+</details>
+```
+
+The same `name` keeps only one of them open. Without it each one works on its own.
+
+An `<svg>` before the title is an icon. Do not put links or buttons into the `<summary>`: it is a button itself.
+
+The browser finds text in closed ones when a person searches the page, if it supports that for `<details>`. The height changes with motion in Chromium only. Other browsers and reduced motion open it at once.
+
+## React
+
+```tsx
+import { Disclosure } from '@tile-kit/react';
+
+export const Questions = () => (
+  <>
+    <Disclosure title="How long does it take?" note="Two days" name="questions" defaultOpen>
+      Four tiles are laid in a day.
+    </Disclosure>
+    <Disclosure title="Who sees my wall?" name="questions">
+      Only the people who have the link.
+    </Disclosure>
+  </>
+);
+```
+
+`open` with `onOpenChange` keeps the state in your code.
+
+## Attributes
+
+| Attribute    | Values                  | Meaning                              |
+| ------------ | ----------------------- | ------------------------------------ |
+| `data-tk`    | `disclosure`            | Turns the styles on                  |
+| `data-look`  | `cards`                 | Separate items instead of lines      |
+| `data-tone`  | `a`, `b`, `c`, `d`      | Colors of a tile                     |
+| `data-scale` | `s`, `l`                | Heading of 36 or 56 px instead of 44 |
+| `data-part`  | `title`, `note`, `body` | Parts                                |
+
+In the E-paper theme tone `d` has dots along its end, where the note stands. Do not use them together.

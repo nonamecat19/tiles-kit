@@ -22,7 +22,10 @@ export interface DialogProps extends Omit<ComponentProps<'dialog'>, 'open' | 'ti
   actions?: ReactNode;
   tone?: Tone | undefined;
   scale?: Scale | undefined;
+  side?: 'start' | 'end' | 'bottom' | undefined;
+  closeLabel?: string | undefined;
   dismiss?: boolean | undefined;
+  locked?: boolean | undefined;
   form?: boolean | undefined;
   onSubmit?: ((event: DialogSubmitEvent) => void) | undefined;
   api?: Ref<DialogApi> | undefined;
@@ -35,7 +38,10 @@ export function Dialog({
   actions,
   tone = 'c',
   scale,
+  side,
+  closeLabel,
   dismiss,
+  locked,
   form = true,
   onSubmit,
   api,
@@ -48,7 +54,7 @@ export function Dialog({
   const [turn, recheck] = useReducer((n: number) => n + 1, 0);
   const [attach, widget] = useWidget<HTMLDialogElement, DialogOptions, DialogWidget>(
     (el, options) => dialog(el, options),
-    { dismiss },
+    { dismiss, locked },
     {
       ref,
       api: api as Ref<DialogWidget> | undefined,
@@ -84,12 +90,24 @@ export function Dialog({
   }, [open, turn]);
 
   const [close] = useState(() => (value?: string) => void widget()?.close(value));
+  const heading = title != null && (
+    <h2 data-part="title" id={`${id}-title`}>
+      {title}
+    </h2>
+  );
   const inside = (
     <>
-      {title != null && (
-        <h2 data-part="title" id={`${id}-title`}>
-          {title}
-        </h2>
+      {closeLabel === undefined ? (
+        heading
+      ) : (
+        <div data-part="head">
+          {heading}
+          <DialogClose data-part="close" look="plain" scale="s" icon aria-label={closeLabel}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </DialogClose>
+        </div>
       )}
       {children}
       {actions != null && <div data-part="actions">{actions}</div>}
@@ -103,6 +121,7 @@ export function Dialog({
         data-tk="dialog"
         data-tone={tone}
         data-scale={scale}
+        data-side={side}
         ref={attach}
       >
         {form ? (

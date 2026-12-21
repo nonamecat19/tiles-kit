@@ -1,0 +1,187 @@
+[data-tk='menu'] {
+  --_h: 44px;
+  --_w: 320px;
+  --_inset: 6px;
+  --_x: max(12px, calc(var(--tk-r-in) * 0.6));
+
+  &[data-scale='s'] {
+    --_h: 36px;
+    font-size: calc(var(--tk-font-size, 1rem) * 0.88);
+  }
+
+  &[data-scale='l'] {
+    --_h: 56px;
+    font-size: calc(var(--tk-font-size, 1rem) * 1.12);
+  }
+
+  > [data-part='panel'] {
+    min-width: 180px;
+  }
+
+  [data-part='item'] {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    width: 100%;
+    min-height: var(--_h);
+    margin: 0;
+    padding: 0.4em var(--_x);
+    border: 0;
+    border-radius: var(--tk-r-in);
+    corner-shape: var(--tk-corner, round);
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.25;
+    letter-spacing: inherit;
+    text-align: start;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    outline: none;
+
+    > svg {
+      width: 1.3em;
+      height: 1.3em;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    &:focus {
+      background: var(--tk-ink, var(--tk-ink0, CanvasText));
+      color: var(--tk-button-on, var(--tk-on, var(--tk-ground, Canvas)));
+    }
+
+    &:active {
+      translate: 0 1px;
+    }
+
+    &:is(:disabled, [aria-disabled='true']) {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    &:is([role='menuitemcheckbox'], [role='menuitemradio'])::after {
+      content: '';
+      box-sizing: border-box;
+      flex: none;
+      width: 0.45em;
+      height: 0.8em;
+      margin-block: -0.2em 0;
+      margin-inline: auto 0.3em;
+      border: solid transparent;
+      border-width: 0 2.5px 2.5px 0;
+      rotate: 45deg;
+    }
+
+    &[aria-checked='true']::after {
+      border-color: currentColor;
+    }
+
+    > [data-part='end'] {
+      flex: none;
+      margin-inline-start: auto;
+      padding-inline-start: 1em;
+      color: color-mix(in srgb, var(--tk-mu, currentColor) 70%, currentColor);
+      font-size: 0.86em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    > [data-part='body'] {
+      min-width: 0;
+    }
+
+    [data-part='note'] {
+      display: block;
+      color: color-mix(in srgb, var(--tk-mu, currentColor) 70%, currentColor);
+      font-size: 0.86em;
+    }
+
+    &:focus :is([data-part='note'], [data-part='end']) {
+      color: inherit;
+    }
+
+    &[data-danger] {
+      font-weight: 700;
+
+      &::before {
+        content: '!' / '';
+        box-sizing: border-box;
+        display: grid;
+        place-items: center;
+        order: 1;
+        flex: none;
+        width: 1.35em;
+        height: 1.35em;
+        margin-inline-start: auto;
+        border: 1.5px solid currentColor;
+        border-radius: 50%;
+        background: var(--tk-error, #ae241b);
+        -webkit-text-fill-color: var(--tk-onerror, #fff);
+        font-size: 0.85em;
+        line-height: 1;
+      }
+
+      &:has(> [data-part='end'])::before {
+        margin-inline-start: 0;
+      }
+    }
+  }
+
+  [data-part='label'] {
+    display: block;
+    padding: 0.5em var(--_x) 0.2em;
+    color: color-mix(in srgb, var(--tk-mu, currentColor) 70%, currentColor);
+    font-size: 0.86em;
+    font-weight: 700;
+  }
+
+  hr {
+    margin: 6px var(--_x);
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  }
+
+  @media (forced-colors: active) {
+    [data-part='item'] {
+      forced-color-adjust: none;
+      background: Canvas;
+      color: CanvasText;
+
+      > [data-part='end'],
+      [data-part='note'] {
+        color: inherit;
+      }
+
+      &[data-danger]::before {
+        background: none;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      &:focus {
+        background: Highlight;
+        color: HighlightText;
+      }
+
+      &:is(:disabled, [aria-disabled='true']) {
+        opacity: 1;
+        color: GrayText;
+      }
+
+      &[aria-disabled='true']:focus {
+        background: Canvas;
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+    }
+  }
+}

@@ -22,6 +22,10 @@ import { tabs } from './data/tabs';
 import type { TabsOptions } from './data/tabs';
 import { dialog } from './overlays/dialog/dialog';
 import type { DialogOptions } from './overlays/dialog/dialog';
+import { menu } from './overlays/menu';
+import type { MenuOptions } from './overlays/menu';
+import { popover } from './overlays/popover';
+import type { PopoverOptions } from './overlays/popover';
 import { tooltip } from './overlays/tooltip';
 import type { TooltipOptions } from './overlays/tooltip';
 import { isElement, ownedBy, resolveTarget } from './shared/widget';
@@ -39,6 +43,8 @@ export interface MountOptions {
   file?: MountOption<HTMLInputElement, FileOptions> | undefined;
   tabs?: MountOption<HTMLElement, TabsOptions> | undefined;
   tooltip?: MountOption<HTMLElement, TooltipOptions> | undefined;
+  menu?: MountOption<HTMLElement, MenuOptions> | undefined;
+  popover?: MountOption<HTMLElement, PopoverOptions> | undefined;
   progress?: MountOption<HTMLElement, ProgressOptions> | undefined;
   bars?: MountOption<HTMLElement, BarsOptions> | undefined;
   dialog?: MountOption<HTMLDialogElement, DialogOptions> | undefined;
@@ -87,6 +93,8 @@ export function mount(
     each(file, 'file', 'input[data-tk="file"]', options.file);
     each(tabs, 'tabs', '[data-tk="tabs"]', options.tabs);
     each(tooltip, 'tooltip', '[data-tk="tooltip"]', options.tooltip);
+    each(menu, 'menu', '[data-tk="menu"]', options.menu);
+    each(popover, 'popover', '[data-tk="popover"]', options.popover);
     each(progress, 'progress', '[data-tk="progress"],[data-tk="ring"]', options.progress);
     each(bars, 'bars', '[data-tk="bars"]', options.bars);
     each(dialog, 'dialog', 'dialog[data-tk="dialog"]', options.dialog);

@@ -1,3 +1,4 @@
+import { GAP, isAway, readSide, spot } from './anchor';
 import { widget } from '../shared/widget';
 import type { Widget } from '../shared/widget';
 
@@ -14,13 +15,9 @@ export interface Tooltip extends Widget<HTMLElement, TooltipOptions> {
   hide(): void;
 }
 
-type Side = 'top' | 'bottom' | 'left' | 'right';
-
 type Shown = Pick<Tooltip, 'hide'>;
 
 const SPEC = { name: 'tooltip', expected: 'an HTML element', accepts: () => true };
-const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
-const GAP = 8;
 const GRACE = 300;
 const WARM = 400;
 let current: Shown | null = null;
@@ -97,42 +94,15 @@ export function tooltip(target: HTMLElement | string, options?: TooltipOptions):
       el.style.setProperty('position-try-fallbacks', 'none');
       el.style.setProperty('position-visibility', 'always');
       el.style.margin = '0';
-      const t = trigger.getBoundingClientRect();
-      const wide = doc.documentElement.clientWidth;
-      const { offsetWidth: w, offsetHeight: h } = el;
       const rtl = getComputedStyle(trigger).direction === 'rtl';
-      const wish = el.dataset['side'];
-      const first: Side =
-        wish === 'bottom'
-          ? 'bottom'
-          : wish === 'start'
-            ? rtl
-              ? 'right'
-              : 'left'
-            : wish === 'end'
-              ? rtl
-                ? 'left'
-                : 'right'
-              : 'top';
-      const room: Record<Side, number> = {
-        top: t.top - h,
-        bottom: innerHeight - t.bottom - h,
-        left: t.left - w,
-        right: wide - t.right - w,
-      };
-      const side = [first, OPPOSITE[first], 'top' as const, 'bottom' as const].find((s) => room[s] >= GAP * 2) ?? first;
-      const clamp = (v: number, size: number, limit: number) => Math.max(GAP, Math.min(v, limit - size - GAP));
-      const across = side === 'top' || side === 'bottom';
-      const left = across
-        ? clamp(t.left + (t.width - w) / 2, w, wide)
-        : side === 'left'
-          ? t.left - w - GAP
-          : t.right + GAP;
-      const top = across
-        ? side === 'top'
-          ? t.top - h - GAP
-          : t.bottom + GAP
-        : clamp(t.top + (t.height - h) / 2, h, innerHeight);
+      const { left, top } = spot(
+        trigger.getBoundingClientRect(),
+        el.offsetWidth,
+        el.offsetHeight,
+        { side: readSide(el, rtl, 'top'), align: 'center', gap: GAP, rtl },
+        doc.documentElement.clientWidth,
+        innerHeight,
+      );
       el.style.inset = `${top}px auto auto ${left}px`;
     };
     const unplace = () => {
@@ -142,15 +112,7 @@ export function tooltip(target: HTMLElement | string, options?: TooltipOptions):
     };
     const follow = () => {
       if (!open) return;
-      const t = trigger.getBoundingClientRect();
-      const away =
-        !trigger.isConnected ||
-        (t.width === 0 && t.height === 0) ||
-        t.bottom < 0 ||
-        t.right < 0 ||
-        t.top > innerHeight ||
-        t.left > innerWidth;
-      if (away) return hide();
+      if (isAway(trigger)) return hide();
       if (own || !near()) place();
       frame = requestAnimationFrame(follow);
     };
