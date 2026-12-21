@@ -1,0 +1,47 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './notice.stories.ts';
+
+<Meta of={Stories} />
+
+# Notice
+
+A message that stays in the page. It needs the stylesheet and no JavaScript. For a message that comes and goes, take a [notification](?path=/docs/components-notification--docs).
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Kinds
+
+<Canvas of={Stories.Kinds} />
+
+Each kind has its own mark. `done`, `warning` and `error` also color the mark and the edge, and an error has a thicker outline. The text keeps its color. The hidden `data-part="word"` says the kind to screen readers.
+
+`role="alert"` interrupts, so only an error has it. The rest have `role="status"`. A screen reader announces a message that appears later, not one that was in the page from the start. For a note that never changes use `role="note"`.
+
+## Nothing to show
+
+`data-tk="empty"` fills the place of a list or a page without content: an icon, a title, a text and buttons, all optional.
+
+<Canvas of={Stories.Empty} />
+
+## React
+
+```tsx
+import { Empty, Notice } from '@tile-kit/react';
+
+<Notice kind="error" title="The rooms did not load" actions={<Button onClick={retry}>Retry</Button>}>
+  Check the network and try again.
+</Notice>
+<Empty icon={<HomeIcon />} title="No rooms yet" actions={<Button>Add a room</Button>} />
+```
+
+`kind` is `info` by default. `word` replaces the hidden word, for example in another language. `level` makes the title of `Empty` a heading.
+
+## Attributes
+
+| Attribute   | Values                                                | Meaning                       |
+| ----------- | ----------------------------------------------------- | ----------------------------- |
+| `data-tk`   | `notice`, `empty`                                     | Turns the styles on           |
+| `data-kind` | `info`, `done`, `warning`, `error`                    | Mark and edge of a notice     |
+| `data-tone` | `a`, `b`, `c`, `d`                                    | Colors of a tile, notice only |
+| `data-part` | `mark`, `content`, `title`, `word`, `text`, `actions` | Parts                         |

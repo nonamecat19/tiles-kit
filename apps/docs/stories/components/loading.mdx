@@ -1,0 +1,47 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './loading.stories.ts';
+
+<Meta of={Stories} />
+
+# Loading
+
+A spinner for a short wait and a skeleton for content that has a known shape. Both need the stylesheet and no JavaScript. If you know how much is done, take [progress](?path=/docs/components-progress--docs).
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Spinner
+
+`role="status"` and a label are always needed. `data-part="word"` in place of `label` hides the text and keeps it for screen readers. With reduced motion the ring stands still and is drawn with dots.
+
+## Skeleton
+
+`data-shape` is `line`, `block` or `circle`. Set the width and the height with `style`. Each piece has `aria-hidden="true"`.
+
+<Canvas of={Stories.Skeletons} />
+
+Put the pieces into `data-tk="loading"` with `role="status"`, `aria-busy="true"` and a hidden label. Some screen readers say nothing about a region while it is busy. If the wait is long, announce the end of it yourself.
+
+## React
+
+```tsx
+import { Loading, Skeleton, Spinner } from '@tile-kit/react';
+
+<Spinner label="Looking for tiles" />
+<Spinner label="Looking for tiles" hideLabel />
+<Loading label="Loading rooms" lines={4} />
+<Loading label="Loading people">
+  <Skeleton shape="circle" />
+</Loading>
+```
+
+Without children `Loading` shows `lines` lines, three by default.
+
+## Attributes
+
+| Attribute    | Values                           | Meaning                                                             |
+| ------------ | -------------------------------- | ------------------------------------------------------------------- |
+| `data-tk`    | `spinner`, `skeleton`, `loading` | Turns the styles on                                                 |
+| `data-shape` | `line`, `block`, `circle`        | Shape of a skeleton, a line by default                              |
+| `data-scale` | `s`, `l`                         | Spinner 16 or 40 px instead of 22, circle 28 or 64 px instead of 40 |
+| `data-part`  | `label`, `word`                  | Visible or hidden text                                              |

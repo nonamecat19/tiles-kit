@@ -1,0 +1,99 @@
+[data-tk='stat'] {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2em 12px;
+  align-items: start;
+  min-width: 0;
+  line-height: 1.3;
+  text-align: start;
+
+  > [data-part] {
+    grid-column: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  > [data-part='caption'] {
+    color: color-mix(in srgb, var(--tk-mu, currentColor) 70%, currentColor);
+    font-size: 0.86em;
+  }
+
+  > [data-part='value'] {
+    font-family: var(--tk-num, inherit);
+    font-size: calc(2em * var(--tk-num-scale, 1));
+    font-weight: var(--tk-num-weight, inherit);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tk-num-space, inherit);
+    line-height: 1.1;
+  }
+
+  &[data-scale='s'] > [data-part='value'] {
+    font-size: calc(1.4em * var(--tk-num-scale, 1));
+  }
+
+  &[data-scale='l'] > [data-part='value'] {
+    font-size: calc(3em * var(--tk-num-scale, 1));
+  }
+
+  > [data-part='delta'] {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    font-size: 0.86em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  > [data-part='delta'][data-trend] {
+    --_turn: 150deg;
+    --_tip: 0%;
+    --_at: 38%;
+  }
+
+  > [data-part='delta'][data-trend]::before {
+    content: '';
+    flex: none;
+    align-self: flex-start;
+    box-sizing: border-box;
+    width: 1.3em;
+    height: 1.3em;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    background:
+      conic-gradient(from var(--_turn) at 50% var(--_tip), var(--_st-on) 60deg, transparent 0) 50% var(--_at) / 0.6em
+        0.52em no-repeat,
+      var(--_st);
+  }
+
+  > [data-part='delta'][data-trend='down'] {
+    --_turn: -30deg;
+    --_tip: 100%;
+    --_at: 62%;
+  }
+
+  > [data-part='icon'] {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    display: grid;
+  }
+
+  > [data-part='icon'] > svg {
+    width: 1.6em;
+    height: 1.6em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (forced-colors: active) {
+    > [data-part='delta'][data-trend]::before {
+      --_st: CanvasText;
+      --_st-on: Canvas;
+      forced-color-adjust: none;
+      border-color: CanvasText;
+    }
+  }
+}

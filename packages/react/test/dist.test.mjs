@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const css = (name) => readFileSync(fileURLToPath(import.meta.resolve(`@tile-kit/${name}/css`)), 'utf8');
 const NAMES =
-  'Bars Button Checkbox Choices Dialog DialogClose Field Input List ListRow ListTask Notifications Progress Radio Ring Select Slider Switch Tabs Textarea Tile Tooltip Wall useNotifications'.split(
+  'Avatar Badge Bars Button Card Checkbox Chip Choices Dialog DialogClose Divider Dot Empty Field Header Input Kbd List ListRow ListTask Loading Notice Notifications Progress Radio Ring Select Skeleton Slider Spinner Stat Switch Tabs Textarea Tile Tooltip Wall useNotifications'.split(
     ' ',
   );
 

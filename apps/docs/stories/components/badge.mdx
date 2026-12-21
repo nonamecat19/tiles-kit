@@ -1,0 +1,69 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './badge.stories.ts';
+
+<Meta of={Stories} />
+
+# Badge
+
+A short label that nobody presses. A `<span>` with `data-tk="badge"` needs the stylesheet and no JavaScript. For a label that can be pressed or removed, take a [chip](?path=/docs/components-chip--docs).
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Kinds
+
+`data-kind` picks the color, and the shape of `data-part="mark"`. The words are those of a [notification](?path=/docs/components-notification--docs): `info`, `done`, `warning`, `error`. Without a kind the mark is a plain dot.
+
+<Canvas of={Stories.Kinds} />
+
+A solid badge is filled with the color of its kind. In the soft, outline and plain looks only the mark has the color, and the text keeps the color of its place. `info` has no color of its own. Leave out `data-tone` on a badge with a color.
+
+Not everyone sees the colors, so each kind also has its own shape. The mark is hidden from screen readers. The text has to say the same.
+
+## Scores
+
+A kind works without a mark. Then the number has to carry the meaning, so say what it is and how good it is in the hidden name.
+
+<Canvas of={Stories.Scores} />
+
+A badge with only a number says nothing about what it counts. Add the words nearby or an `aria-label` on the control that holds it.
+
+## Looks
+
+<Canvas of={Stories.Looks} />
+
+## Status dot
+
+`data-tk="dot"` is the mark on its own. It needs `role="img"` and an `aria-label`.
+
+<Canvas of={Stories.Dots} />
+
+## Keys
+
+`<kbd data-tk="kbd">` shows a key.
+
+<Canvas of={Stories.Keys} />
+
+## React
+
+```tsx
+import { Badge, Dot, Kbd } from '@tile-kit/react';
+
+<Badge kind="done" look="soft">Active</Badge>
+<Badge kind="done" dot={false} role="img" aria-label="Score 87, good">87</Badge>
+<Dot kind="error" label="Service is down" />
+<Kbd>K</Kbd>
+```
+
+`dot` shows the mark without a kind, `dot={false}` hides it.
+
+## Attributes
+
+| Attribute    | Values                             | Meaning                                                        |
+| ------------ | ---------------------------------- | -------------------------------------------------------------- |
+| `data-tk`    | `badge`, `dot`, `kbd`              | Turns the styles on                                            |
+| `data-kind`  | `info`, `done`, `warning`, `error` | Color, and shape of the mark, on a badge or a dot              |
+| `data-look`  | `hot`, `soft`, `line`, `plain`     | Look of a badge without a tone, solid by default               |
+| `data-tone`  | `a`, `b`, `c`, `d`                 | Colors of a tile, badge only                                   |
+| `data-scale` | `s`, `l`                           | Badge 20 or 30 px instead of 24, dot 10 or 20 px instead of 14 |
+| `data-part`  | `mark`                             | The mark in a badge                                            |

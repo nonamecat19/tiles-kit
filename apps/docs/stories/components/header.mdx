@@ -1,0 +1,41 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './header.stories.ts';
+
+<Meta of={Stories} />
+
+# Header
+
+The title of a page or a section, with a line of text and buttons. It needs the stylesheet and no JavaScript. The buttons go below the title when there is no room.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+Take the heading level from the outline of the page and the size from `data-scale`. They do not depend on each other.
+
+## Divider
+
+`<hr data-tk="divider">` is a line across. With `aria-orientation="vertical"` it stands between items of a flex row. A line with a label is a `<div>` with a `<span>` inside.
+
+<Canvas of={Stories.Dividers} />
+
+## React
+
+```tsx
+import { Divider, Header } from '@tile-kit/react';
+
+<Header level={1} title="Rooms" note="Every wall you have planned." actions={<Button>Add a room</Button>} />
+<Divider />
+<Divider vertical />
+<Divider label="or" />
+```
+
+`level` is 2 by default. Without `scale` the size follows the level: large for 1, medium for 2, small for the rest.
+
+## Attributes
+
+| Attribute          | Values                             | Meaning                       |
+| ------------------ | ---------------------------------- | ----------------------------- |
+| `data-tk`          | `header`, `divider`                | Turns the styles on           |
+| `data-scale`       | `s`, `l`                           | Size of the title             |
+| `aria-orientation` | `vertical`                         | A line between items of a row |
+| `data-part`        | `text`, `title`, `note`, `actions` | Parts of a header             |

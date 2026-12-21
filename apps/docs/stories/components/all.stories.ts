@@ -59,6 +59,14 @@ const ORDER: [name: string, title: string][] = [
   ['progress', 'Progress'],
   ['list', 'List'],
   ['bars', 'Bar chart'],
+  ['badge', 'Badge'],
+  ['chip', 'Chip'],
+  ['avatar', 'Avatar'],
+  ['card', 'Card'],
+  ['header', 'Header'],
+  ['stat', 'Stat'],
+  ['loading', 'Loading'],
+  ['notice', 'Notice'],
 ];
 
 const meta: Meta<Args> = {
@@ -74,7 +82,7 @@ const meta: Meta<Args> = {
 export default meta;
 
 export const All: StoryObj<Args> = {
-  name: 'All fourteen',
+  name: 'All components',
   render: live<Args>((args) => {
     const sheet = h('div', { class: 'sheet' });
     const element = h('div', { class: 'all' }, sheet);
@@ -107,6 +115,6 @@ export const All: StoryObj<Args> = {
     };
   }),
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll('.card')).toHaveLength(14);
+    await expect(canvasElement.querySelectorAll('.card')).toHaveLength(ORDER.length);
   },
 };

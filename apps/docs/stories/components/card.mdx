@@ -1,0 +1,53 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './card.stories.ts';
+
+<Meta of={Stories} />
+
+# Card
+
+A surface for a page without a wall. It looks like a tile and does not take part in a layout. It needs the stylesheet and no JavaScript.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+All parts are optional. The top of the card is a small [header](?path=/docs/components-header--docs).
+
+## Looks
+
+With `data-tone` the card takes the body, the rim and the shadow of a tile. Without a tone it has a quiet fill, and `data-look="line"` leaves only an outline.
+
+<Canvas of={Stories.Tones} />
+
+## The whole card as a link or a button
+
+Put `data-tk="card"` on an `<a>` or a `<button>`. Mark a selected one with `aria-pressed="true"` or `aria-current`.
+
+<Canvas of={Stories.Interactive} />
+
+Such a card cannot hold other buttons or links. Inside a `<button>` use only `<span>`, not headings or paragraphs.
+
+## Corners
+
+The radius is that of a tile, `--tk-r`. What is inside gets the inner radius `max(0, R − padding)`.
+
+## React
+
+```tsx
+import { Card } from '@tile-kit/react';
+
+<Card title="Kitchen" note="Four tiles" actions={<Button look="soft">Edit</Button>} footer="Changed today">…</Card>
+<Card href="/hall" title="Hall" current />
+<Card onClick={pick} pressed={picked} title="Study" />
+```
+
+`level` sets the heading level, 3 by default. With `href` or `onClick` the title is a `<span>` and `actions` is not available. `as` takes the link of your router.
+
+## Attributes
+
+| Attribute    | Values             | Meaning                                        |
+| ------------ | ------------------ | ---------------------------------------------- |
+| `data-tk`    | `card`             | Turns the styles on                            |
+| `data-tone`  | `a`, `b`, `c`, `d` | Paints the card like a tile                    |
+| `data-look`  | `line`             | Only an outline                                |
+| `data-scale` | `s`, `l`           | Padding 0.7 or 1.4 of the padding of the theme |
+| `data-part`  | `body`, `footer`   | Parts                                          |

@@ -1,0 +1,53 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './avatar.stories.ts';
+
+<Meta of={Stories} />
+
+# Avatar
+
+A picture, the initials or an icon. A `<span>` with `data-tk="avatar"` needs the stylesheet and no JavaScript.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## What is inside
+
+<Canvas of={Stories.Contents} />
+
+- **Initials** go into a `<span aria-hidden="true">`.
+- **An image** goes after them with an empty `alt` and covers them. The initials show until it has loaded. A transparent image lets them through.
+- **An icon** goes in place of the initials. `data-square` gives it the corners of the theme.
+
+The name is on the avatar: `role="img"` and `aria-label`. If the name is written next to it, use `aria-hidden="true"` instead.
+
+## A broken image
+
+The browser draws its own sign for a broken image over the initials. The React component removes such an image. In plain HTML remove it yourself:
+
+```ts
+image.addEventListener('error', () => image.remove());
+```
+
+## Sizes
+
+<Canvas of={Stories.Sizes} />
+
+## React
+
+```tsx
+import { Avatar } from '@tile-kit/react';
+
+<Avatar name="Ann Lee" src="/ann.jpg" />
+<Avatar icon={<HomeIcon />} square tone="a" />
+```
+
+The initials are the first letters of the first and the last word of `name`. `initials` sets others. Without a `name` the avatar is hidden from screen readers.
+
+## Attributes
+
+| Attribute     | Values             | Meaning                      |
+| ------------- | ------------------ | ---------------------------- |
+| `data-tk`     | `avatar`           | Turns the styles on          |
+| `data-square` | none               | A square instead of a circle |
+| `data-tone`   | `a`, `b`, `c`, `d` | Colors of a tile             |
+| `data-scale`  | `s`, `l`           | 28 or 64 px instead of 40    |

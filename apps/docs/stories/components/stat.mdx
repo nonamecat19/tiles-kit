@@ -1,0 +1,42 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './stat.stories.ts';
+
+<Meta of={Stories} />
+
+# Stat
+
+One number with a caption. It needs the stylesheet and no JavaScript. The number has the number font of the theme.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+`data-trend` draws an arrow before the change. The arrow is not read out, so put the word into a hidden `data-part="word"`. Up has the color of `done` and down the color of `error`.
+
+If up is bad, as with expenses, set `data-kind` next to `data-trend`. It takes `done`, `warning` and `error`, or `info` for an arrow without a color.
+
+<Canvas of={Stories.Kinds} />
+
+It has no surface of its own. Put it into a tile or a [card](?path=/docs/components-card--docs).
+
+<Canvas of={Stories.InCards} />
+
+## React
+
+```tsx
+import { Stat } from '@tile-kit/react';
+
+<Stat caption="Tiles laid" value="1,284" delta="12% this week" trend="up" icon={<TileIcon />} />
+<Stat caption="Expenses" value="€ 940" delta="8% this week" trend="up" kind="error" />
+```
+
+`trendLabel` replaces the hidden "Up" or "Down", for example in another language.
+
+## Attributes
+
+| Attribute    | Values                                      | Meaning                                    |
+| ------------ | ------------------------------------------- | ------------------------------------------ |
+| `data-tk`    | `stat`                                      | Turns the styles on                        |
+| `data-scale` | `s`, `l`                                    | Size of the number                         |
+| `data-trend` | `up`, `down`                                | The arrow, on `data-part="delta"`          |
+| `data-kind`  | `info`, `done`, `warning`, `error`          | Color of the arrow, on `data-part="delta"` |
+| `data-part`  | `caption`, `value`, `delta`, `word`, `icon` | Parts                                      |

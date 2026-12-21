@@ -4,6 +4,7 @@ export type {
   FieldControl,
   NotificationCloseReason,
   NotificationHandle,
+  NotificationKind,
   NotificationMessage,
   Scale,
   StatusKind,
@@ -54,3 +55,19 @@ export type {
 } from './data/list';
 export { Bars } from './data/bars';
 export type { BarsProps } from './data/bars';
+export { Badge, Dot, Kbd } from './display/badge';
+export type { BadgeProps, DotProps, KbdProps } from './display/badge';
+export { Chip } from './display/chip';
+export type { ChipParts, ChipPlainProps, ChipRemoveProps, ChipToggleProps } from './display/chip';
+export { Avatar } from './display/avatar';
+export type { AvatarProps } from './display/avatar';
+export { Card } from './display/card';
+export type { CardButtonProps, CardLinkProps, CardParts, CardPlainProps } from './display/card';
+export { Divider, Header } from './display/header';
+export type { DividerProps, HeaderProps, HeadingLevel } from './display/header';
+export { Stat } from './display/stat';
+export type { StatProps } from './display/stat';
+export { Loading, Skeleton, Spinner } from './display/loading';
+export type { LoadingProps, SkeletonProps, SpinnerProps } from './display/loading';
+export { Empty, Notice } from './display/notice';
+export type { EmptyProps, NoticeProps } from './display/notice';

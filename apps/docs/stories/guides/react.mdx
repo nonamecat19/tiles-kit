@@ -8,7 +8,7 @@ import settings from './samples/react/Settings.tsx?raw';
 
 # React
 
-`@tile-kit/react` has a component for the wall and for each of the fourteen components. It needs React 19. The package is not on npm yet.
+`@tile-kit/react` has a component for the wall and for each of the components. It needs React 19. The package is not on npm yet.
 
 The wall below runs in `StrictMode`. Reorder the tiles: React state keeps the order.
 
@@ -77,6 +77,14 @@ export const Home = () => (
 | `Progress`, `Ring`                  | `value`, `max`, `label`, `format`, `locale`, `waiting`, `scale`                                                                                                                                         |
 | `List`, `ListRow`, `ListTask`       | `look`, `scale`, `empty`; rows: `icon`, `note`, `end`, `href`, `as`, `onClick`, `current`                                                                                                               |
 | `Bars`                              | `data`, `label` and the options of [bars()](?path=/docs/components-bars--docs)                                                                                                                          |
+| `Badge`, `Dot`, `Kbd`               | `kind`, `look`, `tone`, `scale`; `Badge`: `dot`; `Dot`: `label`                                                                                                                                         |
+| `Chip`                              | `icon`, `pressed`, `onRemove`, `removeLabel`, `tone`, `scale`                                                                                                                                           |
+| `Avatar`                            | `name`, `src`, `initials`, `icon`, `square`, `tone`, `scale`                                                                                                                                            |
+| `Card`                              | `title`, `note`, `actions`, `footer`, `level`, `look`, `tone`, `scale`; `href`, `as`, `current` or `onClick`, `pressed`                                                                                 |
+| `Header`, `Divider`                 | `title`, `note`, `actions`, `level`, `scale`; `Divider`: `vertical` or `label`                                                                                                                          |
+| `Stat`                              | `caption`, `value`, `delta`, `trend`, `trendLabel`, `icon`, `scale`                                                                                                                                     |
+| `Spinner`, `Skeleton`, `Loading`    | `label`, `hideLabel`, `scale`; `Skeleton`: `shape`; `Loading`: `lines`                                                                                                                                  |
+| `Notice`, `Empty`                   | `kind`, `word`, `title`, `actions`, `tone`; `Empty`: `icon`, `level`                                                                                                                                    |
 
 Other props go to the native element, `ref` included. A prop that you remove goes back to its default.
 
@@ -133,7 +141,7 @@ export function Printable() {
 
 **Your own data comes back.** `onSelect` of `Bars` gets your item with all its fields, and the ids of `Tabs` keep their types.
 
-**A link of your router goes into `as`:** `<Button as={Link} href="/rooms">` and `<ListRow as={Link} href="/hall">`.
+**A link of your router goes into `as`:** `<Button as={Link} href="/rooms">` and `<ListRow as={Link} href="/hall">`. `Card` takes it too.
 
 **Show notifications from events and effects.** `useNotifications()` works under `<Notifications>`. Titles and texts are strings, not elements. Two `<Notifications>` in one theme and one `place` share a region: it keeps the options of the first one and stays until both are gone.
 

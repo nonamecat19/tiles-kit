@@ -1,0 +1,53 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './chip.stories.ts';
+
+<Meta of={Stories} />
+
+# Chip
+
+A label for a filter, a tag or a person. It needs the stylesheet. What a press does is up to your code.
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## Three forms
+
+| The chip is | Markup                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| a label     | `<span data-tk="chip">…</span>`                                                                              |
+| a toggle    | `<button type="button" data-tk="chip" aria-pressed="false">…</button>`                                       |
+| removable   | `<span data-tk="chip">…<button type="button" data-part="remove" aria-label="Remove React">…</button></span>` |
+
+<Canvas of={Stories.Toggles} />
+
+<Canvas of={Stories.Removable} />
+
+The remove button is as high as the chip and at least 28 px wide. Its name has to say what goes away. After a chip is removed the focus is lost, so move it to the next chip or to the field.
+
+To choose one of several, take radio buttons or [tabs](?path=/docs/components-tabs--docs).
+
+## Sizes
+
+An icon or an avatar goes before the label.
+
+<Canvas of={Stories.Sizes} />
+
+## React
+
+```tsx
+import { Chip } from '@tile-kit/react';
+
+<Chip>React</Chip>
+<Chip pressed={remote} onClick={() => setRemote(!remote)}>Remote</Chip>
+<Chip removeLabel="Remove React" onRemove={() => remove('react')}>React</Chip>
+```
+
+## Attributes
+
+| Attribute      | Values             | Meaning                   |
+| -------------- | ------------------ | ------------------------- |
+| `data-tk`      | `chip`             | Turns the styles on       |
+| `aria-pressed` | `true`, `false`    | State of a toggle         |
+| `data-tone`    | `a`, `b`, `c`, `d` | Colors of a tile          |
+| `data-scale`   | `s`, `l`           | 28 or 44 px instead of 36 |
+| `data-part`    | `label`, `remove`  | Parts                     |
