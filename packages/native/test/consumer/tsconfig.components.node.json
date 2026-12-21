@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.components.json",
+  "compilerOptions": { "module": "NodeNext", "moduleResolution": "NodeNext" }
+}

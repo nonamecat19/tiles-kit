@@ -5,6 +5,7 @@
     "outDir": "dist/types",
     "declaration": true,
     "emitDeclarationOnly": true,
+    "jsx": "react-jsx",
     "lib": ["ES2022"],
     "types": []
   },

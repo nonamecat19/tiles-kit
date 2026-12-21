@@ -2,9 +2,15 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "lib": ["ES2022"],
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "paths": {
+      "@tile-kit/themes": ["../themes/src/index.ts"],
+      "@tile-kit/native/components": ["./src/components/index.ts"]
+    }
   },
-  "include": ["src", "test/*.ts", "vite.config.ts"]
+  "include": ["src", "test", "vite.config.ts"],
+  "exclude": ["test/consumer"]
 }

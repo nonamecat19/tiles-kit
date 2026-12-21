@@ -113,13 +113,37 @@ test('every worklet is defined after the helpers it captures', () => {
   });
 });
 
-test('types are emitted for both entries', () => {
+const COMPONENTS =
+  'Avatar Badge Button Card Checkbox Chip Choices Confirm Dialog DialogClose Disclosure Divider Dot Empty Field Header Heading Icon Input List ListRow ListTask Loading Menu MenuCheck MenuGroup MenuItem MenuRadio Notice Notifications Pressable Progress Radio Range Rating Ring Row Scope Screen Search Select Sheet Skeleton Slider Spinner Stack Stat Stepper Surface Switch Tabs Tags Text Textarea Theme fade useNotifications useTheme'.split(
+    ' ',
+  );
+const OUTSIDE = ['@tile-kit/themes', 'react', 'react-native', 'react-native-svg', 'react/jsx-runtime'];
+
+test('the engine files import nothing', () => {
+  for (const name of ['index.js', 'worklet.js'])
+    assert.doesNotMatch(code(name), /^import |\bfrom ['"]|\brequire\(/m, name);
+});
+
+test('the components are one file for the client with the listed names and peers', () => {
+  const source = code('components.js');
+  assert.match(source, /^(['"])use client\1;/);
+  const names = /export \{([^}]*)\};?\s*$/
+    .exec(source)[1]
+    .split(',')
+    .map((name) => name.trim().split(' as ').at(-1));
+  assert.deepEqual(names.sort(), [...COMPONENTS].sort());
+  const from = [...source.matchAll(/^import [^;]*?from ['"](.+?)['"];/gms)].map(([, name]) => name);
+  assert.deepEqual([...new Set(from)].sort(), OUTSIDE);
+  assert.doesNotMatch(source, /\brequire\(|\bimport\(/);
+});
+
+test('types are emitted for every entry', () => {
   const files = readdirSync(new URL('types/', dist));
-  assert.ok(files.includes('index.d.ts') && files.includes('worklet.d.ts'));
+  assert.ok(files.includes('index.d.ts') && files.includes('worklet.d.ts') && files.includes('components'));
 });
 
 test('the types work for a consumer with either module resolution', () => {
   const tsc = fileURLToPath(new URL('../../../node_modules/.bin/tsc', import.meta.url));
-  for (const config of ['tsconfig.json', 'tsconfig.node.json'])
+  for (const config of ['', '.node', '.components', '.components.node'].map((name) => `tsconfig${name}.json`))
     execFileSync(tsc, ['-p', fileURLToPath(new URL(`consumer/${config}`, import.meta.url))], { stdio: 'pipe' });
 });
