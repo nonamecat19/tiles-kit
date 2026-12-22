@@ -6,10 +6,15 @@
     "prepare": "husky",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm -r test:dist"
+    "test": "node scripts/changed.mjs test",
+    "test:all": "pnpm -r test && pnpm test:scripts",
+    "test:scripts": "node --test scripts/*.test.mjs",
+    "format": "node scripts/changed.mjs format",
+    "format:all": "prettier --write .",
+    "format:check": "node scripts/changed.mjs format:check",
+    "format:check:all": "prettier --check .",
+    "check": "node scripts/changed.mjs check",
+    "check:all": "pnpm format:check:all && pnpm typecheck && pnpm test:all && pnpm build && pnpm -r test:dist"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
