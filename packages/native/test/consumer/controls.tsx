@@ -2,7 +2,12 @@ import {
   Checkbox,
   Chip,
   Choices,
+  ColorField,
+  ColorPicker,
   Field,
+  FitText,
+  Grid,
+  Image,
   Input,
   Radio,
   Range,
@@ -42,3 +47,16 @@ export const form = (
 export const unnamed = <Chip onRemove={() => {}}>Milk</Chip>;
 // @ts-expect-error
 export const hint = <Checkbox hint="Alone" />;
+
+export const basics = (
+  <Grid min={120} gap="s">
+    <Image src="https://example.com/a.png" alt="" fit="contain" />
+    <FitText num>{12} left</FitText>
+    <ColorPicker swatches={[{ value: '#FFFFFF', label: 'White' }]} onValueChange={(value: string) => value} />
+    <ColorField required labels={{ done: 'OK' }} />
+  </Grid>
+);
+// @ts-expect-error
+export const nameless = <Image src={null} />;
+// @ts-expect-error
+export const swatch = <ColorPicker swatches={[{ value: '#FFFFFF' }]} />;
