@@ -8,9 +8,9 @@ The packages are not published to npm yet. There is no license yet, so no rights
 | ---------------------- | --------------------------------------------------------------------------------- |
 | `@tile-kit/core`       | The wall for the browser. `@tile-kit/core/engine` is the layout without the DOM   |
 | `@tile-kit/themes`     | 13 themes as objects and as CSS files, tools for your own theme                   |
-| `@tile-kit/components` | Fourteen components, such as button, input, dialog, tabs and bar chart            |
+| `@tile-kit/components` | Components, such as button, input, dialog, tabs, card and bar chart               |
 | `@tile-kit/react`      | The wall, the components and themes for React 19                                  |
-| `@tile-kit/native`     | An engine for Expo and React Native, without components and not tested on devices |
+| `@tile-kit/native`     | An engine and components for Expo and React Native. They were not run on a device |
 
 ## Start
 

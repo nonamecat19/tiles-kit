@@ -1,0 +1,400 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/React Native components" id="guides-native-components" />
+
+# React Native components
+
+`@tile-kit/native/components` draws the themes with React Native views. It needs `react`, `react-native` and `react-native-svg`. The other entries of the package do not need them.
+
+**Status:** tested in browsers through `react-native-web`. Not run on iOS or Android yet.
+
+```tsx
+import { Button, Card, Heading, Row, Text, Theme } from '@tile-kit/native/components';
+import { masonry } from '@tile-kit/themes';
+
+export const Screen = () => (
+  <Theme theme={masonry} mode="system" page>
+    <Heading level={1}>Budget</Heading>
+    <Card tone="a" title="Food" note="Left this month">
+      <Text num>284.50</Text>
+      <Row wrap>
+        <Button look="hot" onPress={() => {}}>
+          Add
+        </Button>
+        <Button look="soft">Details</Button>
+      </Row>
+    </Card>
+  </Theme>
+);
+```
+
+## Theme
+
+`<Theme>` takes a theme and a `mode`: `light`, `dark` or `system`. `page` fills the screen with the page color. Themes can be nested.
+
+`useTheme()` gives the values for your own views: `ink`, `skin`, `tone`, `page`, `type`, `wall`. `useTheme('b')` reads another tone. `<Scope tone="b">` changes the tone for everything inside, without a view.
+
+On a device a font must be loaded first, so a theme does not set one there. Give the names of the loaded fonts:
+
+```tsx
+<Theme theme={masonry} fonts={{ text: (weight) => (weight >= 600 ? 'Nunito_700Bold' : 'Nunito_400Regular') }} />
+```
+
+## Icons
+
+`<Icon>` gives its child the ink and the size of the text around it. The child is an `<Svg>`, an icon component with `size` and `color`, or a function. An icon is hidden from screen readers unless it has a `label`.
+
+## Form controls
+
+| Group   | Components                                                           |
+| ------- | -------------------------------------------------------------------- |
+| Text    | `Field`, `Input`, `Textarea`, `Search`, `Tags`                       |
+| Choice  | `Select`, `Checkbox`, `Radio`, `Choices`, `Switch`, `Chip`, `Rating` |
+| Numbers | `Slider`, `Range`, `Stepper`                                         |
+
+```tsx
+import { useState } from 'react';
+import { Checkbox, Choices, Field, Input, Radio, Select, Slider, Stepper } from '@tile-kit/native/components';
+
+const fruit = [
+  { value: 'apple', label: 'Apple' },
+  { value: 'plum', label: 'Plum', note: 'Sour' },
+];
+
+export function Order() {
+  const [name, setName] = useState('');
+  return (
+    <>
+      <Field label="Name" hint="As in the passport" error={name === '' ? 'Write a name' : null}>
+        <Input value={name} onChangeText={setName} required />
+      </Field>
+      <Field label="Fruit">
+        <Select options={fruit} placeholder="Choose" onValueChange={(value) => console.log(value)} />
+      </Field>
+      <Choices legend="Pay" look="segments" defaultValue="card">
+        <Radio value="card">Card</Radio>
+        <Radio value="cash">Cash</Radio>
+      </Choices>
+      <Field label="Ripeness">
+        <Slider defaultValue={40} format={(value) => `${value} %`} />
+      </Field>
+      <Field label="Boxes">
+        <Stepper defaultValue={1} min={1} max={9} />
+      </Field>
+      <Checkbox hint="Once a week">Send me the prices</Checkbox>
+    </>
+  );
+}
+```
+
+Text controls call `onChangeText`, the others call `onValueChange` with the new value. Give `value` (or `checked`) to keep the state yourself, or `defaultValue` (or `defaultChecked`) to leave it to the control.
+
+`Field` gives its control a name, the hint and the error. A control outside a `Field` needs an `aria-label`.
+
+`Radio` works inside `Choices`, which holds the chosen `value`. `Choices look="segments"` draws one row of buttons.
+
+`Select` takes `options` and not children. The list opens at the bottom of a narrow screen and next to the control on a wide one.
+
+`Chip` is plain text. With `pressed` it is a toggle, with `onRemove` and `removeLabel` it has a button to remove it.
+
+## Display, lists and overlays
+
+| Group         | Components                                                               |
+| ------------- | ------------------------------------------------------------------------ |
+| Page          | `Screen`, `Header`, `Grid`                                               |
+| Display       | `Badge`, `Dot`, `Avatar`, `Image`, `FitText`, `Stat`, `Progress`, `Ring` |
+| States        | `Spinner`, `Skeleton`, `Loading`, `Empty`, `Notice`                      |
+| Lists         | `List`, `ListRow`, `ListTask`, `Tabs`, `Disclosure`                      |
+| Overlays      | `Dialog`, `DialogClose`, `Sheet`, `Confirm`, `Menu` with its items       |
+| Notifications | `Notifications`, `useNotifications()`                                    |
+
+A test runs this example through `react-native-web`:
+
+```tsx
+import { useState } from 'react';
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogClose,
+  Header,
+  List,
+  ListRow,
+  ListTask,
+  Menu,
+  MenuItem,
+  Notifications,
+  Progress,
+  Screen,
+  Theme,
+  useNotifications,
+} from '@tile-kit/native/components';
+import { masonry } from '@tile-kit/themes';
+
+function Budget() {
+  const [asking, setAsking] = useState(false);
+  const { show } = useNotifications();
+  const close = (value: string) => {
+    setAsking(false);
+    if (value === 'delete') show({ title: 'Budget deleted', kind: 'done' });
+  };
+  return (
+    <Screen
+      header={
+        <Header
+          title="Budget"
+          note="December"
+          actions={
+            <Menu label="Budget" trigger={<Button look="soft">More</Button>}>
+              <MenuItem danger onPress={() => setAsking(true)}>
+                Delete
+              </MenuItem>
+            </Menu>
+          }
+        />
+      }
+    >
+      <Progress label="Food" value={284.5} max={400} />
+      <List>
+        <ListRow note="Monthly" end="120.00" onPress={() => {}}>
+          Rent
+        </ListRow>
+        <ListRow end={<Badge kind="warning">Late</Badge>}>Internet</ListRow>
+        <ListTask>Pay the school</ListTask>
+      </List>
+      <Dialog
+        open={asking}
+        onClose={close}
+        title="Delete the budget?"
+        actions={
+          <>
+            <DialogClose>Cancel</DialogClose>
+            <DialogClose look="hot" value="delete">
+              Delete
+            </DialogClose>
+          </>
+        }
+      >
+        It cannot be restored.
+      </Dialog>
+    </Screen>
+  );
+}
+
+export const App = () => (
+  <Theme theme={masonry} mode="system" page>
+    <Notifications>
+      <Budget />
+    </Notifications>
+  </Theme>
+);
+```
+
+### Screen and insets
+
+`<Screen>` fills its parent with the page color, scrolls and makes room for the keyboard. `header` and `footer` stay in place. For a `FlatList` inside, set `scroll={false}`.
+
+The package does not read the safe area. `Screen`, `Dialog`, `Sheet`, `Menu` and `Notifications` take it as `insets={{ top, bottom, start, end }}`.
+
+### Dialogs, sheets and menus
+
+- `Dialog` is open while `open` is true. `onClose` gets the `value` of the pressed `DialogClose`, or an empty string after Escape, the Android back button or a press beside the dialog.
+- `dismiss={false}` ignores a press beside the dialog. `locked` also ignores Escape and the back button.
+- `side` moves a dialog to `bottom`, `start` or `end`. `Sheet` is a dialog at the bottom with a close button. There is no swipe to close.
+- `onClosed` runs after the dialog has left the screen. Open the next dialog there.
+- On a window narrower than 600 points a `Menu` is a sheet. `look="float"` or `look="sheet"` sets one form. The `onPress` of an item runs after the menu has closed.
+
+### Notifications
+
+Put `<Notifications>` inside the `<Theme>` that fills the page. While a dialog is open, the stack is shown over it. A notification with actions stays until it is closed.
+
+### Long lists
+
+`List` renders all its rows. For many rows put `ListRow` into a `FlatList`.
+
+## Status colors
+
+`done`, `warning` and `error` have a color in every theme. `info` has none and stays in ink.
+
+| Component                       | With a `kind`                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| `Badge`                         | The solid look is filled. `soft`, `line` and `plain` have a colored mark       |
+| `Button`                        | The solid look is filled. `soft` and `line` have a colored edge, `plain` a dot |
+| `Dot`, `Notice`, a notification | A colored mark. `Notice` also has a colored edge                               |
+| `Progress`, `Ring`              | The filled part has the color                                                  |
+| `Stat`                          | The arrow is on a colored disc                                                 |
+
+```tsx
+<Badge kind="done" dot={false}>87</Badge>
+<Button kind="error" onPress={remove}>Delete</Button>
+<Stat caption="Expenses" value="1 284.50" delta="4%" trend="up" kind="error" />
+```
+
+- `Button`, `Progress` and `Ring` take no `info`.
+- A `kind` replaces the `tone` and the `hot` look of a `Badge` and a `Button`.
+- `trend="up"` is `done` and `trend="down"` is `error`. Set `kind` when growth is bad, or `kind="info"` when it is neither good nor bad.
+- `Confirm` with `danger` has an `error` button. A `MenuItem` with `danger` has a colored `!` at its end.
+- The color is not spoken by a screen reader. Say the meaning in the text or in the `label`.
+- `useTheme().skin.status` gives each color as `fill` and `on`. Use `fill` only as a background, with `on` for the text on it.
+
+## Dates and times
+
+`Calendar`, `DateField` and `TimeField` work with text and not with `Date`: a day is `'2026-12-24'`, a time is `'09:30'`, and `''` is no value. A value never moves to another day because of the time zone.
+
+```tsx
+import { useState } from 'react';
+import { DateField, Field, TimeField } from '@tile-kit/native/components';
+
+export function Reminder() {
+  const [day, setDay] = useState('');
+  const [time, setTime] = useState('09:30');
+  return (
+    <>
+      <Field label="Day" hint="Not on Sundays">
+        <DateField
+          value={day}
+          onValueChange={setDay}
+          min="2026-01-01"
+          isDisabled={(date) => new Date(`${date}T12:00`).getDay() === 0}
+        />
+      </Field>
+      <Field label="Time">
+        <TimeField value={time} onValueChange={setTime} min="08:00" max="20:00" step={15} required />
+      </Field>
+    </>
+  );
+}
+```
+
+- `min` and `max` are part of the range. In a `TimeField` a `min` later than `max` is a range over midnight.
+- `locale` sets the names, the first day of the week and the 12 or 24 hour clock. Without it the language of the device is used. `weekStart` (0 is Sunday) and `clock` change only that part.
+- A field can be cleared unless it is `required`. `clearable` changes this.
+- `labels` replaces the words, for example `labels={{ previousMonth: 'Попередній місяць', cancel: 'Скасувати' }}`.
+- `insets` adds the safe area to the window with the picker, as in a `Dialog`.
+
+In a browser the arrows, `Home`, `End`, `PageUp` and `PageDown` move over the days. With `Shift` the last two move by a year. In a list of hours or minutes you can type the number.
+
+## Images, grids and colors
+
+```tsx
+import { useState } from 'react';
+import { Card, ColorField, ColorPicker, Field, FitText, Grid, Image, Text } from '@tile-kit/native/components';
+
+const colors = [
+  { value: '#FFD54A', label: 'Yellow' },
+  { value: '#1E90FF', label: 'Blue' },
+];
+
+export function Recipes({ photo }: { photo: string | null }) {
+  const [light, setLight] = useState('#1E90FF');
+  return (
+    <>
+      <Grid min={140} gap="m">
+        <Card style={{ flexGrow: 1 }}>
+          <Image src={photo} alt="Borscht in a clay bowl" ratio={4 / 3} fallback={<Text>B</Text>} />
+          <FitText minScale={0.7} wrap style={{ fontSize: 22 }}>
+            Borscht with garlic buns
+          </FitText>
+        </Card>
+        <Card style={{ flexGrow: 1 }}>
+          <FitText num style={{ fontSize: 40 }}>
+            1 284.50
+          </FitText>
+        </Card>
+      </Grid>
+      <Field label="Kitchen light">
+        <ColorPicker value={light} onValueChange={setLight} swatches={colors} clearable />
+      </Field>
+      <Field label="Label">
+        <ColorField swatches={colors} onValueChange={(color) => console.log(color)} />
+      </Field>
+    </>
+  );
+}
+```
+
+### Image
+
+- `alt` is required. Use `alt=""` for a picture that adds nothing to the text.
+- `ratio` is width divided by height, 1 if not set. `fit` is `cover` or `contain`. `radius` replaces the corners of the theme; `radius={999}` with ratio 1 is a circle.
+- While the picture loads, a `Skeleton` is shown. Without `src`, or after an error, `fallback` is shown, or an icon. `failedLabel` replaces the words "Image did not load", which are added to the name.
+- `render` draws the picture with another component, for example from `expo-image`:
+
+```tsx
+<Image src={url} alt="Borscht" render={({ fit, ...rest }) => <ExpoImage {...rest} contentFit={fit} />} />
+```
+
+### FitText
+
+One line of text gets smaller until it fits its box. It stops at `minScale` (0.5) of its size. A text that is still too long is cut with "…", or goes to more lines with `wrap`. Set the size with `scale` or `style={{ fontSize }}`. The size also follows the font size of the system. The children are only text and numbers.
+
+### Grid
+
+- `columns` is a fixed number of columns. `min` is the least width of a column, and the grid takes as many as fit. With both, `columns` is the most.
+- The grid measures its own width, not the window. `min` grows with the font size of the system.
+- All cells have the same width, also in the last row. Give a card `style={{ flexGrow: 1 }}` to fill the height of its row.
+
+### ColorPicker and ColorField
+
+- A value is `'#RRGGBB'` in capitals, and `''` is no color. A typed code can be short (`#abc`) and without `#`.
+- `swatches` are the ready colors. Each needs a `label`, because a color alone is not a name. `custom={false}` hides the sliders and the code.
+- `clearable` adds "No color" to a `ColorPicker`. A `ColorField` can be cleared unless it is `required`.
+- `ColorField` is closed until it is pressed, and changes its value after "Done".
+- `labels` replaces the words: `chooseColor`, `colors`, `noColor`, `hex`, `wrongHex`, `hue`, `saturation`, `brightness`, `clear`, `cancel`, `done`.
+
+`Slider` can paint its track too: `ramp={['#000000', '#1E90FF']}`.
+
+## Donut
+
+`Donut` shows the parts of a whole. Each part has its own pattern, so it can be told apart without color. Zero, negative and missing values are listed, but take no part of the ring.
+
+```tsx
+import { Donut } from '@tile-kit/native/components';
+
+const spending = [
+  { label: 'Rent', value: 900 },
+  { label: 'Food', value: 420 },
+  { label: 'Transport', value: 130 },
+];
+
+export const Month = () => (
+  <Donut
+    data={spending}
+    label="Spending in December"
+    center={{ value: '1 450', label: 'EUR' }}
+    onSelect={(item) => console.log(item.label)}
+  />
+);
+```
+
+`look="pie"` fills the middle, `legend={false}` hides the list. A press on a part then shows its value.
+
+## Floating button
+
+A floating button is an icon button with an absolute place. Give it a name:
+
+```tsx
+<Button icon scale="l" look="hot" aria-label="Add a note" style={{ position: 'absolute', bottom: 24, end: 24 }}>
+  <Icon>
+    <Svg viewBox="0 0 24 24">
+      <Path d="M12 5v14M5 12h14" />
+    </Svg>
+  </Icon>
+</Button>
+```
+
+Add the safe area to `bottom` in your app.
+
+## Differences from the web
+
+- `onPress` replaces `onClick`. A busy button does not react to a press.
+- A small button has a touch area of at least 44 points.
+- A `Card` with `onPress` is one button, so it takes no `actions`. Text and controls in a `footer` can be mixed.
+- Corners of the shadow are round, also under a squircle.
+- `onValueChange` replaces `onChange` and `onCheckedChange`.
+- `Tabs` has no vertical form, and a panel is rendered when its tab is first opened.
+- `Confirm` has the role `dialog` in a browser, not `alertdialog`.
+- There is no `Tooltip`, `Popover` or `Kbd`.
+- `Divider` has no `label`.
+- On iOS a tab, a menu item and a `Select` are spoken as buttons, because the system has no such roles.
+- A conic gradient is drawn as the simpler gradient that the theme gives for motion.

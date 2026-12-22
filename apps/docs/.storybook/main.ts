@@ -17,6 +17,7 @@ const config: StorybookConfig = {
           'Next.js',
           'Vue',
           'Expo and React Native',
+          'React Native components',
           'Accessibility',
           'Performance',
           'Limits and known issues',

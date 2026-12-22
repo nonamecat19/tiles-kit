@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import type { Page } from 'playwright-core';
 import { columnsOf, shareOf } from '../../src/components/layout/columns';
@@ -18,6 +19,12 @@ const to = async (page: Page, width: number) => {
   await page.getByRole('button', { name: String(width), exact: true }).click();
   await settle(page);
 };
+
+test('the guide shows the example that is checked here', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const guide = read('../../../../apps/docs/stories/guides/native-components.mdx');
+  expect(guide).toContain(`\`\`\`tsx\n${read('./basics.example.tsx')}\`\`\``);
+});
 
 test('columns come from the width, the least width and the most columns', () => {
   const gap = 10;
