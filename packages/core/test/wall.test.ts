@@ -529,9 +529,9 @@ describe.each(BROWSERS)('%s', (name) => {
       out.push([error.code, error.tiles]);
       wall.refresh();
       root.style.width = '800px';
-      await wait(60);
+      await measured();
       root.style.width = '500px';
-      await wait(60);
+      await measured();
       out.push(errors().length);
       clock.dataset.w = '3';
       await wait(0);
@@ -588,7 +588,7 @@ describe.each(BROWSERS)('%s', (name) => {
       const { gap, r, cols, width, height } = wall.info();
       const kept = [gap, r === before.r, cols === before.cols, width, height === before.height];
       root.style.width = '900px';
-      await wait(60);
+      await measured();
       const resized = [wall.info().gap, wall.info().width];
       log.length = 0;
       wall.set({ gap: undefined, r: null, layout: 'flow', corner: 'bevel', nest: 'cut', joint: 3, stiff: 200, fill: true, cols: -1, breaks: { 0: 2, 500: 0 } });
@@ -740,12 +740,12 @@ describe.each(BROWSERS)('%s', (name) => {
       const tiles = { a: { size: { w: 3, h: 1 } } };
       el.children[1].dataset.w = '1';
       wall.set({ tiles, gap: 4 });
-      await wait(20);
+      await measured();
       const out = [names('layout').length, wall.info().items.a.w, wall.info().items.b.w];
       tiles.a = { size: { w: 1, h: 2 } };
       el.children[1].dataset.w = '3';
       wall.refresh();
-      await wait(20);
+      await measured();
       out.push(names('layout').length, wall.info().items.a.w, wall.info().items.b.w);
       return out;
     })()`);
@@ -758,14 +758,14 @@ describe.each(BROWSERS)('%s', (name) => {
     const page = await listened();
     const got = await page.evaluate(`(async () => {
       root.style.display = 'none';
-      await wait(50);
+      await measured();
       el.children[0].dataset.w = '3';
       wall.set({ tiles: { b: { size: { w: 1, h: 2 } } } });
       el.insertAdjacentHTML('beforeend', '<div data-tile="f" data-w="4"></div>');
-      await wait(50);
+      await measured();
       const hidden = [names('layout').length, wall.save().order.join('')];
       root.style.display = '';
-      await wait(80);
+      await measured();
       const { a, b, f } = wall.info().items;
       return [hidden, names('layout').length, a.w, b.h, f.w];
     })()`);
@@ -792,7 +792,7 @@ describe.each(BROWSERS)('%s', (name) => {
       wall.load({ order: ['b', 'a', 'c', 'd', 'e'] });
       let done = false;
       const settled = wall.settled().then(() => { done = true; });
-      await wait(30);
+      await measured();
       out.push(done);
       await settled;
       out.push(el.hasAttribute('data-moving'), names('rest').length);
@@ -810,9 +810,9 @@ describe.each(BROWSERS)('%s', (name) => {
   test.concurrent('settled() waits for the quiet time of a resize that starts no springs', async () => {
     const page = await listened({ css: '#root{width:900px}' });
     const got = await page.evaluate(`(async () => {
-      await wait(50);
+      await measured();
       root.style.width = '890px';
-      while (!el.hasAttribute('data-moving')) await wait(1);
+      await moving();
       await wall.settled();
       return [el.hasAttribute('data-moving'), names('rest').length];
     })()`);
@@ -867,7 +867,7 @@ describe.each(BROWSERS)('%s', (name) => {
       frame.contentDocument.body.innerHTML = el.outerHTML;
       const inner = TileKit.wall(frame.contentDocument.querySelector('[data-wall]'));
       inner.element.insertAdjacentHTML('beforeend', '<div data-tile="f" data-w="2"></div>');
-      await wait(20);
+      await wait(0);
       return inner.info().items.f?.w;
     })()`);
     expect(got).toBe(2);

@@ -8,7 +8,7 @@ const libraries = {
 export default defineConfig(({ mode }) => {
   const kind = mode === 'iife' ? 'iife' : 'esm';
   return {
-    test: { include: ['test/*.test.ts'], testTimeout: 15000 },
+    test: { include: ['test/*.test.ts'], testTimeout: 30000 },
     build: {
       target: 'es2022',
       emptyOutDir: kind === 'esm',

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
-import { BROWSERS, launch, open } from './browser.helpers';
+import { BROWSERS, launch, measured, open } from './browser.helpers';
 
 const tile = (id: string, more = '') =>
   `<div data-tile="${id}" data-w="2" ${more}><button data-in type="button">${id}</button></div>`;
@@ -30,11 +30,11 @@ const middle = async (page: Page, id: string) => {
   const box = (await page.locator(`[data-tile="${id}"]`).boundingBox())!;
   return [box.x + box.width / 2, box.y + box.height / 2] as const;
 };
-const look = (page: Page, id: string) =>
-  page.evaluate(`(() => {
+const lookOf = (id: string) => `(() => {
     const t = el.querySelector('[data-tile="${id}"]');
     return [getComputedStyle(t).filter, getComputedStyle(t, '::before').background, getComputedStyle(t, '::after').background, getComputedStyle(el).filter];
-  })()`) as Promise<string[]>;
+  })()`;
+const look = (page: Page, id: string) => page.evaluate(lookOf(id)) as Promise<string[]>;
 const FAR = '54321px';
 const lights = (page: Page, test: string) =>
   page.evaluate(
@@ -43,7 +43,28 @@ const lights = (page: Page, test: string) =>
 const light = (page: Page) => lights(page, `x && y && x !== '${FAR}' && y !== '${FAR}'`);
 const dark = (page: Page) => lights(page, `x === '${FAR}' && y === '${FAR}'`);
 const frame = (page: Page) =>
-  page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
+  page.evaluate(
+    '(async () => { for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done)); })()',
+  );
+const faded = (page: Page) =>
+  page.evaluate(`(async () => {
+    for (let calm = 0; calm < 4; calm = el.getAnimations({ subtree: true }).length ? 0 : calm + 1)
+      await new Promise((done) => requestAnimationFrame(done));
+  })()`);
+const countTimeInFrames = (page: Page) =>
+  page.evaluate(`(() => {
+    const timers = new Map();
+    let last = 0, now = 0;
+    window.frameTime = () => now;
+    window.setTimeout = (run, ms = 0) => { timers.set(++last, { run, at: now + ms }); return last; };
+    window.clearTimeout = (id) => timers.delete(id);
+    const tick = () => {
+      now += 1000 / 60;
+      for (const [id, { run, at }] of [...timers]) if (at <= now && timers.delete(id)) run();
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })()`);
 
 describe.each(BROWSERS)('%s', (name) => {
   let browser: Browser;
@@ -83,7 +104,7 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test.concurrent('a leaning tile has the shadow of motion, its own body, and all of its look at rest', async () => {
     const page = await open(browser, { html: FIVE, css: LOOK + MOVE, options: { tilt: 4 } });
-    await wait(page, 500);
+    await faded(page);
     const [shadow, ...rest] = await look(page, 'b');
     const other = await look(page, 'c');
     const [x, y] = await middle(page, 'b');
@@ -109,7 +130,10 @@ describe.each(BROWSERS)('%s', (name) => {
     const page = await open(browser, { html: FIVE, options: { breaks: { 0: 12 } }, css: LIT, width: 700 });
     const at = async (x: number) => {
       await page.mouse.move(x, 40);
-      await wait(page, 100);
+      await page.waitForFunction(
+        `[...el.querySelectorAll('[data-tile]')].every((t) => Math.abs(parseFloat(t.style.getPropertyValue('--tk-px')) - (${x} - t.getBoundingClientRect().left)) <= 1)`,
+      );
+      await frame(page);
     };
     await at(300);
     expect(await light(page)).toBe('abcde');
@@ -123,7 +147,6 @@ describe.each(BROWSERS)('%s', (name) => {
       target.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 320, clientY: 40 }));
       for (let i = 0; i < 6; i++) {
         await new Promise((done) => requestAnimationFrame(done));
-        await new Promise((done) => setTimeout(done));
         frames.push(touched.size);
         touched = new Set();
       }
@@ -158,7 +181,8 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test('a resizing container marks every tile without flicker, then the marks clear', async () => {
     const page = await open(browser, { html: FIVE, css: '#root{width:900px}' });
-    await wait(page, 50);
+    await countTimeInFrames(page);
+    await measured(page);
     await logRest(page);
     const got = (await page.evaluate(`new Promise((done) => {
       const flips = [], states = new Set();
@@ -169,10 +193,10 @@ describe.each(BROWSERS)('%s', (name) => {
       const tick = () => {
         if (size < 895) states.add(el.querySelectorAll('[data-tile][data-moving]').length + (el.hasAttribute('data-moving') ? 10 : 0));
         if (size === 860) {
-          last = performance.now();
+          last = frameTime();
           const poll = () => {
-            if (el.hasAttribute('data-moving')) return setTimeout(poll, 5);
-            done({ flips: flips.length, states: [...states], after: performance.now() - last, left: el.querySelectorAll('[data-moving]').length, rests: rests.length });
+            if (el.hasAttribute('data-moving')) return requestAnimationFrame(poll);
+            done({ flips: flips.length, states: [...states], after: frameTime() - last, left: el.querySelectorAll('[data-moving]').length, rests: rests.length });
           };
           return poll();
         }
@@ -189,7 +213,7 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test.concurrent('after a resize over a breakpoint nothing is written once tk-rest has fired', async () => {
     const page = await open(browser, { html: FIVE, css: '#root{width:745px}' });
-    await wait(page, 50);
+    await measured(page);
     await watchWrites(page);
     await logRest(page);
     await page.evaluate(`new Promise((done) => {
@@ -209,15 +233,18 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test('springs that settle during a resize wait for the quiet period to report rest', async () => {
     const page = await open(browser, { html: FIVE, css: '#root{width:900px}' });
-    await wait(page, 50);
+    await countTimeInFrames(page);
+    await measured(page);
     await watchWrites(page);
     await logRest(page);
     const during = await page.evaluate(`new Promise((done) => {
-      const until = performance.now() + 1500;
-      let size = 900;
+      const places = [];
+      let size = 900, same = 0;
       wall.load({ order: ['b', 'a', 'c', 'd', 'e'] });
       const tick = () => {
-        if (performance.now() > until) return done(rests.length);
+        places.push([...el.querySelectorAll('[data-tile]')].map((t) => t.style.transform).join());
+        same = places.at(-1) === places.at(-3) ? same + 1 : 0;
+        if (places.length > 90 && same > 20) return done(rests.length);
         size = size === 900 ? 899 : 900;
         root.style.width = size + 'px';
         requestAnimationFrame(tick);
@@ -237,7 +264,7 @@ describe.each(BROWSERS)('%s', (name) => {
       options: { breaks: { 0: 2, 700: 6 } },
       css: '#root{width:900px}main{width:var(--w,720px);margin-left:20px}main[data-cols="2"]{margin-left:80px}',
     });
-    await wait(page, 50);
+    await measured(page);
     await logRest(page);
     await page.evaluate(`root.style.setProperty('--w', '600px')`);
     await page.waitForFunction('rests.length === 1');
@@ -256,7 +283,7 @@ describe.each(BROWSERS)('%s', (name) => {
       html: FIVE,
       css: '#root{width:900px}[data-cols="4"]>[data-tile="b"]{--tk-window:1}',
     });
-    await wait(page, 50);
+    await measured(page);
     await logRest(page);
     expect(await page.evaluate(`[el.dataset.cols, el.style.getPropertyValue('--tk-windows')]`)).toEqual(['8', '']);
     await page.evaluate(`root.style.width = '450px'`);
@@ -272,9 +299,11 @@ describe.each(BROWSERS)('%s', (name) => {
       css: `[data-theme=t]{--tk-gap:8px;--tk-body:rgb(255,255,255);--tk-ink:rgb(0,0,0)}
         [data-theme=u]{--tk-gap:20px;--tk-body:rgb(0,0,0);--tk-ink:rgb(255,255,255)}`,
     });
-    await wait(page, 500);
+    await faded(page);
     const [moving, body, ink] = (await page.evaluate(`(async () => {
       root.dataset.theme = 'u';
+      await null;
+      for (const fade of el.getAnimations({ subtree: true })) fade.pause();
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       const tile = el.querySelector('[data-tile="b"]');
       return [
@@ -306,11 +335,11 @@ describe.each(BROWSERS)('%s', (name) => {
   const MOVE = `
     [data-tile]{--tk-move-body:rgb(11,11,11);--tk-move-rim:rgb(12,12,12);--tk-move-shadow:drop-shadow(rgb(13,13,13) 0px 1px 0px)}
     #root{--tk-move-wall-shadow:drop-shadow(rgb(14,14,14) 0px 2px 0px)}`;
-  const hold = (page: Page) => page.evaluate(`root.style.width = (el.clientWidth - 10) + 'px'`);
+  const HOLD = `root.style.width = (el.clientWidth - 10) + 'px'; await moving();`;
 
   test.concurrent('without motion variables a moving tile looks the same', async () => {
     const page = await open(browser, { html: FIVE, css: LOOK });
-    await wait(page, 500);
+    await faded(page);
     const still = [await look(page, 'a'), await look(page, 'b')];
     await page.evaluate(
       `for (const n of [el, ...el.querySelectorAll('[data-tile]')]) n.setAttribute('data-moving', '')`,
@@ -321,21 +350,21 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test.concurrent('motion variables apply only in motion and start no transitions', async () => {
     const page = await open(browser, { html: FIVE, css: LOOK + MOVE });
-    await wait(page, 500);
+    await faded(page);
     const still = [await look(page, 'a'), await look(page, 'b')];
     expect(still[0]![1]).toContain('rgb(1, 1, 1)');
     expect(still[1]![1]).toContain('linear-gradient');
-    await hold(page);
-    await page.waitForFunction(`el.hasAttribute('data-moving')`);
-    for (const id of ['a', 'b']) {
-      const [shadow, body, rim, wallShadow] = await look(page, id);
+    const { looks, fades } = (await page.evaluate(
+      `(async () => { ${HOLD} return { looks: [${lookOf('a')}, ${lookOf('b')}], fades: el.getAnimations({ subtree: true }).length }; })()`,
+    )) as { looks: string[][]; fades: number };
+    for (const [shadow, body, rim, wallShadow] of looks) {
       expect(shadow).toContain('rgb(13, 13, 13)');
       expect(body).toContain('rgb(11, 11, 11)');
       expect(body).not.toContain('gradient');
       expect(rim).toContain('rgb(12, 12, 12)');
       expect(wallShadow).toContain('rgb(14, 14, 14)');
     }
-    expect(await page.evaluate('el.getAnimations({ subtree: true }).length')).toBe(0);
+    expect(fades).toBe(0);
     await page.waitForFunction(`!el.hasAttribute('data-moving')`);
     expect(await page.evaluate('el.getAnimations({ subtree: true }).length')).toBe(0);
     expect([await look(page, 'a'), await look(page, 'b')]).toEqual(still);
@@ -494,18 +523,19 @@ describe.each(BROWSERS)('%s', (name) => {
         window.el = document.querySelector('[data-wall]');
         window.wall = TileKit.wall(el);`,
     });
-    await frame(page);
+    await measured(page);
+    const end = `window.seen = el.hasAttribute('data-moving'); window.held = timers.size; wall.destroy(); window.pending = timers.size;`;
     if (kind === 'resize') {
-      await hold(page);
-      await page.waitForFunction('timers.size > 0');
+      await page.evaluate(`(async () => { ${HOLD} ${end} })()`);
+      expect(await page.evaluate('held')).toBe(1);
     } else {
       await page.evaluate('wall.edit(true)');
       const [x, y] = await middle(page, 'a');
       await page.mouse.move(x, y);
       await page.mouse.down();
       await page.mouse.move(x + 40, y + 20, { steps: 3 });
+      await page.evaluate(end);
     }
-    await page.evaluate(`window.seen = el.hasAttribute('data-moving'); wall.destroy(); window.pending = timers.size`);
     expect(await page.evaluate('[seen, pending, document.querySelectorAll("[data-moving]").length]')).toEqual([
       true,
       0,

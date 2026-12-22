@@ -10,8 +10,10 @@ export const BROWSERS = (process.env['TILE_KIT_BROWSERS'] ?? 'chromium,firefox')
   'chromium' | 'firefox' | 'webkit'
 )[];
 
-export const launch = (name: (typeof BROWSERS)[number]): Promise<Browser> =>
-  ({ chromium, firefox, webkit })[name].launch();
+export const launch = async (name: (typeof BROWSERS)[number]): Promise<Browser> => {
+  await library();
+  return { chromium, firefox, webkit }[name].launch();
+};
 
 let bundle: Promise<string> | undefined;
 export const library = () =>
@@ -34,6 +36,16 @@ export const demoTiles = () => read('./saved/demo-tiles.json').trim();
 export const demo = () => read('./saved/demo.html').trim();
 export const coreCss = () => read('../css/core.css');
 
+const WAITS = `
+  window.measured = () => new Promise((done) => {
+    const sizes = new ResizeObserver(() => { sizes.disconnect(); done(); });
+    sizes.observe(document.documentElement);
+  });
+  window.moving = () => new Promise((done) => {
+    const marks = new MutationObserver(() => { if (el.hasAttribute('data-moving')) { marks.disconnect(); done(); } });
+    marks.observe(el, { attributes: true, attributeFilter: ['data-moving'] });
+  });`;
+
 export async function open(
   browser: Browser,
   options: {
@@ -52,7 +64,7 @@ export async function open(
     `<!doctype html><style>body{margin:0}button{font:inherit}${coreCss()}${css}</style><div id="root" data-theme="t">${html}</div>`,
   );
   await page.addScriptTag({ content: await library() });
-  await page.evaluate(`window.demoTiles = ${demoTiles()}`);
+  await page.evaluate(`window.demoTiles = ${demoTiles()};${WAITS}`);
   await page.evaluate(
     options.start ??
       `window.el = document.querySelector('[data-wall]'); window.wall = TileKit.wall(el, ${options.html ? JSON.stringify(options.options ?? {}) : '{ tiles: demoTiles }'})`,
@@ -60,17 +72,8 @@ export async function open(
   return page;
 }
 
-export const rest = (page: Page) =>
-  page.evaluate(`new Promise((done) => {
-    let last = '', same = 0;
-    const look = () => {
-      const now = [...document.querySelectorAll('[data-tile]')].map((t) => t.style.cssText).join();
-      same = now === last ? same + 1 : 0;
-      last = now;
-      same > 4 ? done() : requestAnimationFrame(look);
-    };
-    look();
-  })`);
+export const measured = (page: Page) => page.evaluate('measured()');
+export const rest = (page: Page) => page.evaluate('wall.settled()');
 
 export const geometry = (page: Page) =>
   page.evaluate(`Object.fromEntries([...document.querySelectorAll('[data-tile]')].map((t) => {
