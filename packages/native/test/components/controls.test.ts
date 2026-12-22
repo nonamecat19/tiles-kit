@@ -198,7 +198,7 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.mouse.move(box.x + box.width / 2, box.y + 20);
     await page.mouse.down();
     await expect.poll(now).toBe('50');
-    await page.mouse.move(box.x + box.width + 40, box.y + 60, { steps: 4 });
+    await page.mouse.move(box.x + box.width + 10, box.y + 60, { steps: 4 });
     await page.mouse.up();
     await expect.poll(now).toBe('100');
     expect(await page.getByText('100 %').count()).toBe(1);
