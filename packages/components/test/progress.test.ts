@@ -1,11 +1,9 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
-import { BROWSERS, launch, open } from './browser.helpers';
+import { BROWSERS, launch, open, quiet } from './browser.helpers';
 
 const HTML = `<div data-tk="measure"><label for="p">Upload</label><span data-part="value">20%</span><progress id="p" data-tk="progress" max="100" value="20">20%</progress></div>
 <div id="r" data-tk="ring" role="progressbar" aria-label="Backup" aria-valuenow="1" aria-valuemax="4"><span data-part="value">25%</span></div>`;
-
-vi.setConfig({ testTimeout: 30000 });
 
 describe.each(BROWSERS)('progress in %s', (name) => {
   let browser: Browser;
@@ -77,11 +75,14 @@ describe.each(BROWSERS)('progress in %s', (name) => {
     const shown = `parseFloat(getComputedStyle(p).getPropertyValue('--tk-progress'))`;
     const page = await open(browser, HTML);
     await page.evaluate(`window.bar = UI.progress(p)`);
-    await page.waitForTimeout(500);
+    await quiet(page);
     const seen = (await page.evaluate(
-      `(async () => { bar.set({ value: 90 }); const all = []; for (let i = 0; i < 12; i++) { await new Promise(requestAnimationFrame); all.push(${shown}); } return all; })()`,
+      `(() => { bar.set({ value: 90 }); const all = p.getAnimations({ subtree: true }); return [0, 200, 400].map((ms) => { for (const a of all) { a.pause(); a.currentTime = ms; } return ${shown}; }); })()`,
     )) as number[];
-    expect(seen.some((v) => v > 0.21 && v < 0.89)).toBe(true);
+    expect(seen[0]).toBeCloseTo(0.2, 3);
+    expect(seen[1]).toBeGreaterThan(0.21);
+    expect(seen[1]).toBeLessThan(0.89);
+    expect(seen[2]).toBeCloseTo(0.9, 3);
     await page.close();
     const calm = await open(browser, HTML, { reducedMotion: 'reduce' });
     await calm.evaluate(`UI.progress(p).set({ value: 90 })`);

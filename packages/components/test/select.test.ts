@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
-import { BROWSERS, launch, open } from './browser.helpers';
+import { BROWSERS, launch, open, quiet } from './browser.helpers';
 
 const many = Array.from({ length: 60 }, (_, i) => `<option>Room number ${i + 1}</option>`).join('');
 const field = (options: string, extra = '') =>
@@ -74,7 +74,7 @@ describe.each(BROWSERS)('select in %s', (name) => {
     await room.focus();
     await page.keyboard.press('Space');
     await page.waitForFunction(`document.querySelector('select').matches(':open')`);
-    await page.waitForTimeout(400);
+    await quiet(page);
     const boxes = (await page.evaluate(
       `(() => { const o = [...document.querySelectorAll('option')]; const b = o.map((e) => e.getBoundingClientRect()); return { left: Math.min(...b.map((e) => e.left)), right: Math.max(...b.map((e) => e.right)), hit: document.elementFromPoint(195, b[4].top + 10)?.localName, first: b[0].top }; })()`,
     )) as { left: number; right: number; hit: string; first: number };
@@ -82,7 +82,7 @@ describe.each(BROWSERS)('select in %s', (name) => {
     expect(boxes.right).toBeLessThanOrEqual(382);
     expect(boxes.hit).toBe('option');
     await page.keyboard.press('End');
-    await page.waitForTimeout(100);
+    await quiet(page);
     const last = (await page.evaluate(
       `document.querySelector('option:last-child').getBoundingClientRect().toJSON()`,
     )) as { top: number; bottom: number };

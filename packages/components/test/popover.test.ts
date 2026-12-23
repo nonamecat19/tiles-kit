@@ -1,8 +1,7 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
 
-vi.setConfig({ testTimeout: 20000 });
 const HTML = `<div style="padding:200px"><button id="t" data-tk="button" popovertarget="p">Filter</button>
   <div id="p" data-tk="popover" data-tone="c" popover><div data-part="panel"><h2 data-part="title">Filters</h2><input id="i" aria-label="Room"><button id="x" popovertarget="p" popovertargetaction="hide">Done</button></div></div><button id="after">After</button></div>`;
 

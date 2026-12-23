@@ -1,8 +1,6 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
-
-vi.setConfig({ testTimeout: 20000 });
 
 const HTML = `<div id="page"><dialog id="d" data-tk="dialog"><div data-part="panel"><h2>Name</h2></div></dialog>
 <figure id="c" data-tk="bars"></figure><progress id="p" data-tk="progress"></progress><div id="r" data-tk="ring" role="progressbar" aria-label="Ring"></div>

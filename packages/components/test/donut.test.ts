@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, expectTypeOf, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, expectTypeOf, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { donut, donutView } from '../src/index';
 import type { Donut } from '../src/index';
@@ -10,8 +10,6 @@ const DATA = `[{label:'Rent',value:600},{label:'Food',value:300},{label:'Fun',va
 const names = `[...document.querySelectorAll('[data-part=item]')].map((e) => (e.querySelector('button') ?? e).getAttribute('aria-label'))`;
 const spot = (turn: number, reach = 0.38) =>
   `(() => { const b = document.querySelector('[data-part=disc]').getBoundingClientRect(); const a = ${turn} * Math.PI * 2; return [b.left + b.width * (.5 + ${reach} * Math.sin(a)), b.top + b.height * (.5 - ${reach} * Math.cos(a))]; })()`;
-
-vi.setConfig({ testTimeout: 30000 });
 
 describe('donutView', () => {
   const values = (...all: (number | null)[]) => all.map((value, i) => ({ label: `${i}`, value }));

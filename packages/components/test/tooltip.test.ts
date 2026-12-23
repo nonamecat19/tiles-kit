@@ -1,10 +1,9 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
-import { BROWSERS, launch, open } from './browser.helpers';
+import { BROWSERS, launch, open, quiet, stopClock } from './browser.helpers';
 
 const button = (n: number, tip = `Tip number ${n}`) =>
   `<button id="b${n}" data-tk="button" aria-describedby="t${n}">B${n}</button><span id="t${n}" data-tk="tooltip" popover="manual">${tip}</span>`;
-vi.setConfig({ testTimeout: 20000 });
 const HTML = `<div style="padding:200px;display:flex;gap:10px">${button(1)}${button(2)}</div>`;
 const start = (page: Page, options = '{delay:200}') =>
   page.evaluate(
@@ -22,26 +21,33 @@ describe.each(BROWSERS)('tooltip in %s', (name) => {
 
   test.concurrent('hover shows it after a delay, the next one at once, the pointer can rest on it', async () => {
     const page = await open(browser, HTML);
+    const pass = await stopClock(page);
     await start(page);
     await page.locator('#b1').hover();
+    await pass(190);
     expect(await page.evaluate(shown)).toBe('');
-    await page.waitForFunction(`${shown} === 't1'`);
+    await pass(20);
+    expect(await page.evaluate(shown)).toBe('t1');
     const b = await box(page, '#b1');
     const t = await box(page, '#t1');
     expect(Math.abs(b.y - (t.y + t.height) - 8)).toBeLessThan(1.5);
     expect(Math.abs(b.x + b.width / 2 - t.x - t.width / 2)).toBeLessThan(1.5);
     await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2, { steps: 6 });
-    await page.waitForTimeout(500);
+    await pass(500);
     expect(await page.evaluate(shown)).toBe('t1');
     await page.locator('#b2').hover();
     expect(await page.evaluate(shown)).toBe('t2');
     await page.mouse.move(5, 5);
-    await page.waitForFunction(`${shown} === ''`);
+    await pass(290);
+    expect(await page.evaluate(shown)).toBe('t2');
+    await pass(20);
+    expect(await page.evaluate(shown)).toBe('');
     await page.close();
   });
 
   test.concurrent('focus shows it at once, Escape, a press and leaving hide it', async () => {
     const page = await open(browser, HTML);
+    const pass = await stopClock(page);
     await start(page);
     await page.keyboard.press('Tab');
     expect(await page.evaluate(shown)).toBe('t1');
@@ -52,10 +58,11 @@ describe.each(BROWSERS)('tooltip in %s', (name) => {
     await page.keyboard.press('Enter');
     expect(await page.evaluate(shown)).toBe('');
     await page.locator('#b1').hover();
-    await page.waitForFunction(`${shown} === 't1'`);
+    await pass(210);
+    expect(await page.evaluate(shown)).toBe('t1');
     await page.mouse.down();
     await page.mouse.up();
-    await page.waitForTimeout(350);
+    await pass(350);
     expect(await page.evaluate(shown)).toBe('');
     await page.close();
   });
@@ -92,7 +99,7 @@ describe.each(BROWSERS)('tooltip in %s', (name) => {
     await start(page);
     for (const n of [1, 2, 3]) {
       await page.evaluate(`tips[${n - 1}].show()`);
-      await page.waitForTimeout(200);
+      await quiet(page);
       const b = await box(page, `#b${n}`);
       const t = await box(page, `#t${n}`);
       expect(t.x).toBeGreaterThanOrEqual(7);
@@ -144,11 +151,12 @@ describe.each(BROWSERS)('tooltip in %s', (name) => {
 
   test.concurrent('touch does not show it', async () => {
     const page = await open(browser, HTML);
+    const pass = await stopClock(page);
     await start(page);
     await page.evaluate(
       `document.getElementById('b1').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }))`,
     );
-    await page.waitForTimeout(300);
+    await pass(300);
     expect(await page.evaluate(shown)).toBe('');
     await page.close();
   });

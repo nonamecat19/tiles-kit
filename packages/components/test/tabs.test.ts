@@ -1,8 +1,7 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
-import { BROWSERS, launch, open } from './browser.helpers';
+import { BROWSERS, launch, open, stopClock } from './browser.helpers';
 
-vi.setConfig({ testTimeout: 20000 });
 const HTML = `<div id="t" data-tk="tabs"><nav data-part="list" aria-label="Wall"><a data-part="tab" href="#size">Size</a><a data-part="tab" href="#color">Color</a><a data-part="tab" href="#off" aria-disabled="true">Off</a><a data-part="tab" href="#share">Share</a></nav>
 <section data-part="panel" id="size"><h3 data-part="title">Size</h3><p>Four columns</p></section><section data-part="panel" id="color"><h3 data-part="title">Color</h3><button data-tk="button">Pick</button></section><section data-part="panel" id="off"><h3 data-part="title">Off</h3></section><section data-part="panel" id="share"><h3 data-part="title">Share</h3><p>Link</p></section></div>`;
 const LONG = `<div id="t" data-tk="tabs" style="width:260px"><div data-part="list" aria-label="Rooms">${Array.from({ length: 12 }, (_, i) => `<button data-part="tab">Room ${i + 1}</button>`).join('')}</div>${Array.from({ length: 12 }, (_, i) => `<div data-part="panel">Panel ${i + 1}</div>`).join('')}</div>`;
@@ -103,10 +102,13 @@ describe.each(BROWSERS)('tabs in %s', (name) => {
 
   test.concurrent('the marker keeps its corners while it moves and its leading edge runs ahead', async () => {
     const page = await open(browser, HTML);
+    const pass = await stopClock(page);
     await start(page);
-    const frames = (await page.evaluate(
-      `new Promise((r) => { const m = t.querySelector('[data-part=marker]'), out = []; api.select('share'); const look = () => { out.push([m.offsetLeft, m.offsetLeft + m.offsetWidth, getComputedStyle(m).transform, getComputedStyle(m, '::before').borderTopLeftRadius]); out.length < 60 ? requestAnimationFrame(look) : r(out); }; look(); })`,
-    )) as [number, number, string, string][];
+    await page.evaluate(
+      `(() => { const m = t.querySelector('[data-part=marker]'); window.out = []; api.select('share'); const look = () => { out.push([m.offsetLeft, m.offsetLeft + m.offsetWidth, getComputedStyle(m).transform, getComputedStyle(m, '::before').borderTopLeftRadius]); requestAnimationFrame(look); }; look(); })()`,
+    );
+    await pass(1000);
+    const frames = (await page.evaluate('out')) as [number, number, string, string][];
     const widths = frames.map(([l, r]) => r - l);
     expect(Math.max(...widths)).toBeGreaterThan(Math.max(widths[0]!, widths.at(-1)!) + 20);
     expect(new Set(frames.map(([, , t, r]) => t + r)).size).toBe(1);

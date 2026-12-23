@@ -1,12 +1,10 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
 
 const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const LONG = 'Averyveryverylongwordthatdoesnotfitintoanarrowcolumnofthepage';
-
-vi.setConfig({ testTimeout: 30000 });
 
 describe.each(BROWSERS)('display components in %s', (name) => {
   let browser: Browser;

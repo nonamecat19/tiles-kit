@@ -1,8 +1,7 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
-import { BROWSERS, launch, open } from './browser.helpers';
+import { BROWSERS, launch, open, quiet, stopClock } from './browser.helpers';
 
-vi.setConfig({ testTimeout: 20000 });
 const HTML = `<button id="go" data-tk="button">Go</button><dialog id="d" data-tk="dialog"><div data-part="panel"><h2 data-part="title">Name</h2><button id="in" data-tk="button">Inside</button></div></dialog>`;
 const start = (page: Page, options = '') =>
   page.evaluate(`window.n = UI.notifications({ root: document.getElementById('root'), ${options} })`);
@@ -36,18 +35,22 @@ describe.each(BROWSERS)('notifications in %s', (name) => {
 
   test.concurrent('time stops under the pointer and with keyboard focus, never runs with actions', async () => {
     const page = await open(browser, HTML, { reducedMotion: 'reduce' });
+    const pass = await stopClock(page);
     await start(page, 'duration: 700');
     await page.evaluate(`n.show({ title: 'Kept', actions: [{ text: 'Undo' }] }); n.show({ title: 'Short' })`);
     await page.locator('[data-tk=notification]').last().hover();
-    await page.waitForTimeout(950);
+    await pass(950);
     expect(await page.evaluate(titles)).toEqual(['Kept', 'Short']);
     await page.mouse.move(5, 5);
-    await count(page, 1);
-    await page.waitForTimeout(900);
+    await pass(500);
+    expect(await page.evaluate(titles)).toEqual(['Kept', 'Short']);
+    await pass(300);
+    expect(await page.evaluate(titles)).toEqual(['Kept']);
+    await pass(900);
     expect(await page.evaluate(titles)).toEqual(['Kept']);
     await page.keyboard.press('Tab');
     await page.evaluate(`n.show({ title: 'Again' }); n.focus()`);
-    await page.waitForTimeout(950);
+    await pass(950);
     expect(await page.evaluate(titles)).toEqual(['Kept', 'Again']);
     await page.close();
   });
@@ -75,7 +78,7 @@ describe.each(BROWSERS)('notifications in %s', (name) => {
       `window.closed1 = 0; window.h = [1, 2, 3].map((i) => n.show({ title: 'N' + i, onClose: () => closed1++ }))`,
     );
     expect(await page.evaluate(titles)).toEqual(['N1', 'N2']);
-    await page.waitForTimeout(900);
+    await quiet(page);
     const ys = (await page.evaluate(
       `new Promise((r) => { const e = n.element.querySelector('[data-tk=notification]'); const out = [e.getBoundingClientRect().top]; h[1].close(); const look = () => { out.push(e.getBoundingClientRect().top); out.length < 50 ? requestAnimationFrame(look) : r(out); }; look(); })`,
     )) as number[];

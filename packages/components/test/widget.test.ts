@@ -1,8 +1,6 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
-
-vi.setConfig({ testTimeout: 20000 });
 
 const HTML = `<div id="all"><div id="field" data-tk="field"><label>Mail</label><input data-tk="input" required style="color:red"><p data-part="hint">Hint</p></div>
 <div data-tk="field"><label>Note</label><textarea id="textarea" data-tk="input" style="width:200px">Hi</textarea><p data-part="count"><b>0</b></p></div>

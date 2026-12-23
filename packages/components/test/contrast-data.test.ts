@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { PRESETS, launch, lowContrast, open } from './browser.helpers';
 
@@ -11,7 +11,6 @@ const edge = (at: string) =>
   `<div class="s edge"><div data-tk="measure"><span data-part="label">Upload</span><span data-part="value" data-text="${at} progress value at the edge">64%</span><progress data-tk="progress" value=".64"></progress></div><figure data-tk="bars" data-scale="s"><ul data-part="plot" style="--tk-n:3">${[0.8, 0.5, 0.6].map((to, i) => `<li data-part="bar" style="--tk-to:${to}"><span data-part="label"><span data-text="${at} bar label ${i} at the edge">Mon</span></span><span data-part="value" data-text="${at} bar value ${i} at the edge">80</span></li>`).join('')}</ul></figure></div>`;
 const HTML = `<style>.edge{margin:14px 0 0 auto}.s{display:grid;gap:14px;width:240px}.tile{position:relative;width:420px;border-radius:20px;background:var(--tk-body);color:var(--tk-ink);padding:22px;margin:10px 0}figure{margin:0}</style>${parts('page')}${['a', 'b', 'c', 'd'].map((t) => `<div class="tile" data-tk="surface" data-tone="${t}">${parts(t)}${edge(t)}</div>`).join('')}`;
 
-vi.setConfig({ testTimeout: 30000 });
 let browser: Browser;
 beforeAll(async () => {
   browser = await launch('chromium');

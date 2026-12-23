@@ -1,12 +1,10 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
 
 const COLORS =
   '<style>#root{--tk-done:rgb(1,1,1);--tk-ondone:rgb(2,2,2);--tk-warning:rgb(3,3,3);--tk-onwarning:rgb(4,4,4);--tk-error:rgb(5,5,5);--tk-onerror:rgb(6,6,6)}[data-tk]{transition:none!important}</style>';
 const FILLS = { done: ['rgb(1, 1, 1)', 'rgb(2, 2, 2)'], error: ['rgb(5, 5, 5)', 'rgb(6, 6, 6)'] };
-
-vi.setConfig({ testTimeout: 30000 });
 
 const css = (page: Page, id: string, name: string, pseudo = '') =>
   page.evaluate(`getComputedStyle(document.getElementById('${id}'), '${pseudo}').${name}`) as Promise<string>;

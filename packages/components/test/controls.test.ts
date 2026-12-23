@@ -1,8 +1,6 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
-
-vi.setConfig({ testTimeout: 30000 });
 
 const field = (label: string, control: string, tail = '') =>
   `<div data-tk="field"><label>${label}</label>${control}<p data-part="hint">Hint</p>${tail}</div>`;

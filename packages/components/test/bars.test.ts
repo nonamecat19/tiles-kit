@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
 
@@ -6,13 +6,9 @@ const STATIC = `<figure id="f" data-tk="bars" style="width:400px"><figcaption>St
 const DATA = `[{label:'Jan',value:1000},{label:'Feb',value:-500},{label:'Mar',value:0},{label:'Apr',value:null},{label:'May',value:2000}]`;
 const still = (page: Page) =>
   page.waitForFunction(
-    `(() => { const all = [...document.querySelectorAll('[data-part=bar]')].map((e) => e.style.getPropertyValue('--tk-to')).join(); window.same = window.was === all ? (window.same ?? 0) + 1 : 0; window.was = all; return window.same > 3; })()`,
-    undefined,
-    { polling: 200 },
+    `(() => { const all = [...document.querySelectorAll('[data-part=bar]')].map((e) => e.style.getPropertyValue('--tk-to')).join(); window.same = window.was === all ? (window.same ?? 0) + 1 : 0; window.was = all; return window.same > 20; })()`,
   );
 const heights = `[...document.querySelectorAll('[data-part=bar]')].map((e) => parseFloat(getComputedStyle(e, '::before').height))`;
-
-vi.setConfig({ testTimeout: 30000 });
 
 describe.each(BROWSERS)('bars in %s', (name) => {
   let browser: Browser;

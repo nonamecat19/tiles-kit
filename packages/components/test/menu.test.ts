@@ -1,8 +1,7 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
-import { BROWSERS, launch, open } from './browser.helpers';
+import { BROWSERS, launch, open, quiet, stopClock } from './browser.helpers';
 
-vi.setConfig({ testTimeout: 20000 });
 const item = (id: string, text: string, attributes = '') =>
   `<button id="${id}" data-part="item" ${attributes}>${text}</button>`;
 const ITEMS =
@@ -57,6 +56,7 @@ describe.each(BROWSERS)('menu in %s', (name) => {
 
   test.concurrent('arrows, Home, End and typing move the focus', async () => {
     const page = await open(browser, HTML);
+    const pass = await stopClock(page);
     await start(page);
     await page.locator('#t').focus();
     const press = async (...keys: string[]) => {
@@ -72,7 +72,7 @@ describe.each(BROWSERS)('menu in %s', (name) => {
     expect(await press('Home')).toBe('rename');
     expect(await press('c')).toBe('copy');
     expect(await press('c')).toBe('close');
-    await page.waitForTimeout(600);
+    await pass(600);
     expect(await press('b', 'y', ' ', 'd')).toBe('date');
     expect(await press('Escape')).toBe('t');
     expect(await isOpen(page)).toEqual([false, false]);
@@ -187,11 +187,11 @@ describe.each(BROWSERS)('menu in %s', (name) => {
     }
     await page.setViewportSize({ width: 900, height: 260 });
     await page.locator('#t0').click();
-    await page.waitForTimeout(100);
+    await quiet(page);
     const b = (await page.locator('#m0').boundingBox())!;
     expect(b.y + b.height).toBeLessThanOrEqual(252.5);
     await page.keyboard.press('End');
-    await page.waitForTimeout(100);
+    await quiet(page);
     const last = (await page.locator('#m0 #delete').boundingBox())!;
     expect(last.y + last.height).toBeLessThanOrEqual(b.y + b.height);
     await page.close();

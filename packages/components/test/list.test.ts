@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
 
@@ -7,8 +7,6 @@ const HTML = `<ul id="u" role="list" data-tk="list"><li><a href="#x" data-part="
 <ul id="none" data-tk="list"></ul><p id="empty" data-part="empty">Nothing here</p>
 <ol data-tk="list" data-tone="c" id="o" start="3"><li data-part="row">${row('One')}</li><li data-part="row">${row('Two')}</li></ol>
 <div style="width:200px"><ul data-tk="list" data-truncate id="cut"><li data-part="row">${row('A very long name that does not fit into the row')}</li></ul><ul data-tk="list" id="wrap"><li data-part="row">${row('A very long name that does not fit into the row')}</li></ul></div>`;
-
-vi.setConfig({ testTimeout: 30000 });
 
 describe.each(BROWSERS)('list in %s', (name) => {
   let browser: Browser;

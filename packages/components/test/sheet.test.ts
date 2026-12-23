@@ -1,8 +1,7 @@
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { BROWSERS, launch, open } from './browser.helpers';
 
-vi.setConfig({ testTimeout: 20000 });
 const HTML = `<button id="t">Open</button><dialog id="d" data-tk="dialog" data-tone="c"><form method="dialog" data-part="panel"><h2 data-part="title">Delete the wall?</h2><p data-part="text">It cannot be undone.</p><div data-part="actions"><button id="no">Cancel</button><button id="yes" value="yes">Delete</button></div></form></dialog>`;
 
 describe.each(BROWSERS)('sheet, locked dialog and disclosure in %s', (name) => {

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
-import { BROWSERS, launch, open } from './browser.helpers';
+import { BROWSERS, launch, open, stopClock } from './browser.helpers';
 
 const HTML = `<form id="f"><div data-tk="field" id="note"><label for="area">Note</label><textarea id="area" data-tk="input" data-rows="2" name="note">Hi</textarea><p data-part="hint">Shown under the plan</p><p data-part="count"></p></div><button>Send</button></form>`;
 const start = (page: Page, options = '{ max: 10 }') =>
@@ -20,13 +20,16 @@ describe.each(BROWSERS)('textarea in %s', (name) => {
 
   test.concurrent('counts at once and announces after a pause', async () => {
     const page = await open(browser, HTML);
+    const pass = await stopClock(page);
     expect(await start(page)).toBe(true);
     expect(await count(page)).toBe('8 characters left');
     await page.getByLabel('Note').press('End');
     await page.keyboard.type(' there');
     expect(await count(page)).toBe('2 characters left');
+    await pass(990);
     expect(await say(page)).toBe('');
-    await page.waitForFunction(`document.querySelector('[role=status]').textContent === '2 characters left'`);
+    await pass(20);
+    expect(await say(page)).toBe('2 characters left');
     await page.keyboard.type('xxx');
     expect(await count(page)).toBe('1 character too many');
     expect(await page.evaluate(`[area.validity.valid, area.validationMessage]`)).toEqual([
@@ -36,7 +39,8 @@ describe.each(BROWSERS)('textarea in %s', (name) => {
     await page.keyboard.press('Backspace');
     expect(await page.evaluate(`area.validity.valid`)).toBe(true);
     await page.evaluate(`document.getElementById('f').reset()`);
-    await page.waitForFunction(`document.querySelector('[data-part=count]').textContent === '8 characters left'`);
+    await pass(1);
+    expect(await count(page)).toBe('8 characters left');
     await page.evaluate(`t.destroy()`);
     expect(await page.evaluate(`document.getElementById('note').innerHTML === old`)).toBe(true);
     await page.close();

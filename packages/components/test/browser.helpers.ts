@@ -9,8 +9,10 @@ const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 export const BROWSERS = (process.env['TILE_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
   'chromium' | 'firefox' | 'webkit'
 )[];
-export const launch = (name: (typeof BROWSERS)[number], options: LaunchOptions = {}): Promise<Browser> =>
-  ({ chromium, firefox, webkit })[name].launch(options);
+export const launch = async (name: (typeof BROWSERS)[number], options: LaunchOptions = {}): Promise<Browser> => {
+  await library();
+  return { chromium, firefox, webkit }[name].launch(options);
+};
 
 let bundle: Promise<string> | undefined;
 const library = () =>
@@ -45,6 +47,24 @@ export async function open(
     </style><div id="root" data-theme="${theme}" data-mode="${mode}">${html}</div></html>`);
   await page.addScriptTag({ content: await library() });
   return page;
+}
+
+export const quiet = (page: Page) =>
+  page.evaluate(`(async () => {
+    const places = () => [...document.querySelectorAll('[data-tk],[data-part],option')].map((e) => Object.values(e.getBoundingClientRect().toJSON())).join();
+    const fades = () => document.getAnimations().some((a) => a.playState === 'running' && a.timeline === document.timeline && a.effect.getComputedTiming().endTime !== Infinity);
+    for (let still = 0, last = ''; still < 5; ) {
+      await new Promise((done) => requestAnimationFrame(done));
+      const now = places();
+      still = now === last && !fades() ? still + 1 : 0;
+      last = now;
+    }
+  })()`);
+
+export async function stopClock(page: Page): Promise<(ms: number) => Promise<void>> {
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  return (ms) => page.clock.runFor(ms);
 }
 
 export const PRESETS = Object.keys(presets).flatMap((theme) => ['light', 'dark'].map((mode) => [theme, mode] as const));
