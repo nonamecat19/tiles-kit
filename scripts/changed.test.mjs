@@ -15,6 +15,7 @@ import { delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { readSheet } from './graph.mjs';
+import { inspect } from './source.mjs';
 
 const CLI = fileURLToPath(new URL('./changed.mjs', import.meta.url));
 const PNPM = `#!/bin/sh
@@ -187,6 +188,89 @@ test('a source file that acts on load reaches every test that loads it', (t) => 
   git('checkout', '-q', '.');
   write(tabs, FILES[tabs]);
   assert.deepEqual(chosen(), [...UI, SITE]);
+});
+
+test('components of Vue and Svelte are followed like any other source', (t) => {
+  const { write, git, chosen } = fixture(t);
+  const box = `<script lang="ts">\n  import { wall } from '@tile-kit/core';\n  wall();\n</script>\n<i data-tk="menu"></i>`;
+  const plain = `<script setup>\nconst a = run();\n</script>\n<template><b data-tk="tabs" /></template>`;
+  write('packages/kit/package.json', pack('kit', { '@tile-kit/ui': 'workspace:*' }));
+  write(
+    'packages/kit/src/index.ts',
+    `export { default as Box } from './box.svelte';\nexport { default as Row } from './row.vue';`,
+  );
+  write('packages/kit/src/box.svelte', box);
+  write('packages/kit/src/row.vue', plain);
+  write(
+    'packages/kit/test/box.test.ts',
+    `import { Box } from '../src/index';\nimport { css } from '../../ui/test/helpers';`,
+  );
+  write('packages/kit/test/row.test.ts', `import { bundle } from '../../ui/test/helpers';\nbundle('./row.client.ts');`);
+  write('packages/kit/test/row.client.ts', `import App from './app.vue';`);
+  write('packages/kit/test/app.vue', `<script setup>\nimport { Row } from '../src/index';\n</script>`);
+  git('add', '-A');
+  git('commit', '-qm', 'kit');
+  const [boxTest, rowTest] = ['kit/test/box.test.ts', 'kit/test/row.test.ts'];
+  const kit = () => chosen().filter((file) => file.startsWith('kit/'));
+  for (const [file, text, expected] of [
+    ['packages/kit/src/box.svelte', `${box}\n`, [boxTest]],
+    ['packages/kit/src/row.vue', `${plain}\n`, [rowTest]],
+    ['packages/kit/src/box.svelte', `<script module>\nrun();\n</script>\n${box}`, [boxTest, rowTest]],
+    ['packages/kit/src/row.vue', `<script>\nrun();\n</script>\n${plain}`, [boxTest, rowTest]],
+    ['packages/kit/test/app.vue', '', [rowTest]],
+    ['packages/core/src/wall.ts', 'export const wall = 2;', [boxTest]],
+    ['packages/ui/css/menu.css', `[data-tk='menu'] { margin: 1px }`, [boxTest]],
+  ]) {
+    write(file, text);
+    assert.deepEqual(kit(), expected, file);
+    git('checkout', '-q', '.');
+  }
+});
+
+test('files taken from a package that is not a dependency count', (t) => {
+  const { write, git, chosen, remove } = fixture(t);
+  write('packages/kit/package.json', pack('kit'));
+  write('packages/kit/test/parity.test.ts', `const other = import(path('../../ui/src/tabs.ts'));`);
+  write('packages/kit/test/named.test.ts', 'const load = (name) => import(path(`../../ui/src/${name}.ts`));');
+  write('packages/kit/test/own.test.ts', '');
+  git('add', '-A');
+  git('commit', '-qm', 'kit');
+  const [named, parity] = ['named', 'parity'].map((name) => `kit/test/${name}.test.ts`);
+  for (const [file, expected] of [
+    ['packages/ui/src/tabs.ts', [named, parity]],
+    ['packages/ui/src/menu.ts', [named]],
+    ['packages/ui/tsconfig.json', [named, parity]],
+    ['packages/ui/package.json', [named, parity]],
+    ['packages/core/tsconfig.json', [named]],
+  ]) {
+    write(file, file.endsWith('package.json') ? pack('ui', { '@tile-kit/core': 'workspace:*', other: '1' }) : '{ }');
+    assert.deepEqual(
+      chosen().filter((one) => one.startsWith('kit/')),
+      expected,
+      file,
+    );
+    git('checkout', '-q', '.');
+    if (file === 'packages/ui/tsconfig.json') remove(file);
+  }
+});
+
+test('declaring a component is not an act on load', () => {
+  const effects = (text) => inspect('a.ts', text).effects;
+  for (const quiet of [
+    `@Component({ selector: 'a' }) class A { n = input(1); static ok = 1; }`,
+    `const KEY = new InjectionToken('a', { factory: () => run() });`,
+    `const Box = defineComponent({ props: { a: text() }, setup: () => run() });`,
+    `const KEY = Symbol('a');`,
+  ])
+    assert.equal(effects(quiet), false, quiet);
+  for (const loud of [
+    `@custom class A {}`,
+    `class A { static n = run(); }`,
+    `class A { static { run(); } }`,
+    `class A { @custom n = 1; }`,
+    `class A { [run()] = 1; }`,
+  ])
+    assert.equal(effects(loud), true, loud);
 });
 
 test('root files run everything only when tests can read them', (t) => {

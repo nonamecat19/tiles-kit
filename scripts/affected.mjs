@@ -46,6 +46,7 @@ export function affected({ root, files, changes, before = new Map() }) {
   const site = new Set();
   const scripts = new Set();
   const placed = new Set();
+  const guests = new Map([...packages.keys()].map((dir) => [dir, new Set()]));
   const add = (map, key, reason) => map.set(key, (map.get(key) ?? new Set()).add(reason));
 
   const dirs = [...packages.keys()];
@@ -73,6 +74,7 @@ export function affected({ root, files, changes, before = new Map() }) {
     }
     for (const test of suites.get(dir)) {
       const seen = reach(test);
+      for (const file of seen) if (!file.startsWith(`${dir}/`)) guests.get(file.split('/', 2).join('/'))?.add(test);
       for (const change of changes.filter((one) => seen.has(one))) {
         placed.add(change);
         add(tests, test, change);
@@ -132,7 +134,10 @@ export function affected({ root, files, changes, before = new Map() }) {
       if (site.has(change)) placed.add(change);
       continue;
     }
-    if (top && !RUNNER.test(path)) users(dir).forEach((one) => whole(one, change));
+    if (top && !RUNNER.test(path)) {
+      users(dir).forEach((one) => whole(one, change));
+      guests.get(dir).forEach((test) => add(tests, test, change));
+    }
     if (top) placed.add(change);
     if (!placed.has(change) && !TEST.test(path) && !/\.test-d\.tsx?$/.test(path)) {
       placed.add(change);

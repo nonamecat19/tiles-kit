@@ -10,7 +10,7 @@ const LITERAL = /(['"`])(\.\.?\/[^'"`\s]*)\1/g;
 const COMMENT = /\/\*[^]*?\*\/|\/\/.*/g;
 const MARK =
   /(data-(?:tk|part)|dataset(?:\.(?:tk|part)|\['(?:tk|part)'\]))((?:['"]\]?)?)\s*(=(?!=)|:|,)\s*(\\?["'`]?)([\w-]*)(\$\{)?/g;
-const CODE = /\.[cm]?[jt]sx?$/;
+const CODE = /\.([cm]?[jt]sx?|vue|svelte)$/;
 const ENDINGS = ['ts', 'tsx', 'mts', 'mjs', 'js', 'jsx', 'json', 'css', 'web.ts', 'web.tsx', 'web.js'];
 
 function split(selector) {

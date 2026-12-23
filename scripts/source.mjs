@@ -5,13 +5,15 @@ const EXPORTS = new Set(['ExportNamedDeclaration', 'ExportDefaultDeclaration']);
 const ACTS = new Set([
   'AssignmentExpression',
   'AwaitExpression',
-  'Decorator',
   'ImportExpression',
   'ThrowStatement',
   'UpdateExpression',
 ]);
-const MAKERS = new Set(['Map', 'RegExp', 'Set', 'WeakMap', 'WeakSet']);
-const WRAPPERS = new Set(['createContext', 'forwardRef', 'memo', 'webOnly']);
+const MAKERS = new Set(['InjectionToken', 'Map', 'RegExp', 'Set', 'WeakMap', 'WeakSet']);
+const WRAPPERS = new Set(['InjectionToken', 'createContext', 'forwardRef', 'memo', 'webOnly']);
+const DECORATORS = new Set(['Component', 'Directive', 'Injectable', 'Pipe']);
+const PAGE = /\.(vue|svelte)$/;
+const SCRIPT = /<script\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([^]*?)<\/script>/g;
 const READERS = new Set([
   'Animated.createAnimatedComponent',
   'Array.from',
@@ -22,6 +24,7 @@ const READERS = new Set([
   'Object.values',
   'Number',
   'String',
+  'Symbol',
   'String.raw',
   'StyleSheet.create',
 ]);
@@ -60,9 +63,13 @@ function acts(node, helpers) {
   if (Array.isArray(node)) return node.some((one) => acts(one, helpers));
   if (!node || typeof node.type !== 'string') return false;
   if (isFunction(node) || isErased(node)) return false;
+  if (node.type === 'Decorator') return !DECORATORS.has(nameOf(node.expression.callee ?? {}));
+  if (node.type === 'PropertyDefinition' && !node.static)
+    return acts(node.decorators, helpers) || (node.computed && acts(node.key, helpers));
   if (ACTS.has(node.type) || (node.type === 'UnaryExpression' && node.operator === 'delete')) return true;
   if (/^(Call|New|TaggedTemplate)Expression$/.test(node.type)) {
     const name = nameOf(node.callee ?? node.tag);
+    if (name === 'defineComponent') return false;
     const helper = node.type === 'CallExpression' && helpers.get(name);
     if (!helper && !isKnown(node)) return true;
     if (helper) {
@@ -81,7 +88,15 @@ function acts(node, helpers) {
   return Object.values(node).some((value) => typeof value === 'object' && acts(value, helpers));
 }
 
+function onLoad(file, text) {
+  const isOnce = file.endsWith('.vue')
+    ? (attributes) => !/\bsetup\b/.test(attributes)
+    : (attributes) => /\bmodule\b/.test(attributes);
+  return [...text.matchAll(SCRIPT)].flatMap(([, attributes, code]) => (isOnce(attributes) ? [code] : [])).join('\n');
+}
+
 export function inspect(file, text) {
+  if (PAGE.test(file)) return { ...inspect(`${file}.ts`, onLoad(file, text)), erased: false };
   const { program, errors } = parseSync(file, text);
   if (errors.length) return { effects: true, erased: false };
   const { body } = program;

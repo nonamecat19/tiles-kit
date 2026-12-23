@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { SITE, affected } from './affected.mjs';
 
 const BATCH = 2 ** 18;
-const COMPARED = /\.css$|\/src\/.*\.[cm]?[jt]sx?$|(^|\/)package\.json$|^pnpm-lock\.yaml$/;
+const COMPARED = /\.css$|\/src\/.*\.([cm]?[jt]sx?|vue|svelte)$|(^|\/)package\.json$|^pnpm-lock\.yaml$/;
 
 const paths = (output) => output.split('\0').filter(Boolean);
 
