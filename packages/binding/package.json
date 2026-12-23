@@ -1,0 +1,31 @@
+{
+  "name": "@tile-kit/binding",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What the adapters of tile-kit for React, Vue, Svelte and Angular share. No framework is imported.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/types.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:dist": "node --test test/dist.test.mjs"
+  },
+  "dependencies": {
+    "@tile-kit/components": "workspace:*",
+    "@tile-kit/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@tile-kit/themes": "workspace:*",
+    "playwright-core": "^1.66.1"
+  }
+}

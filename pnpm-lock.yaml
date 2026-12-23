@@ -121,6 +121,22 @@ importers:
         specifier: 11.1.0
         version: 11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
 
+  packages/binding:
+    dependencies:
+      '@tile-kit/components':
+        specifier: workspace:*
+        version: link:../components
+      '@tile-kit/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@tile-kit/themes':
+        specifier: workspace:*
+        version: link:../themes
+      playwright-core:
+        specifier: ^1.66.1
+        version: 1.66.1
+
   packages/components:
     dependencies:
       '@tile-kit/core':
