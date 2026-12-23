@@ -116,7 +116,18 @@ async function visit(context: BrowserContext, entry: Entry, mode: string, width:
         undefined,
         { timeout: 15_000 },
       );
-      await page.waitForTimeout(300);
+      await page.waitForFunction(
+        () => {
+          const store = window as unknown as { widths?: { last: string; still: number } };
+          const { scrollWidth, clientWidth, scrollHeight } = document.documentElement;
+          const now = [scrollWidth, clientWidth, scrollHeight].join();
+          const { last, still } = store.widths ?? { last: '', still: 0 };
+          store.widths = { last: now, still: now === last ? still + 1 : 0 };
+          return store.widths.still >= 10;
+        },
+        undefined,
+        { polling: 'raf', timeout: 15_000 },
+      );
     }
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (wide > 1) problems.push(`the page is ${wide} px wider than the window`);
