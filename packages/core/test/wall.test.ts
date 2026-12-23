@@ -225,6 +225,23 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test.concurrent.each([
+    ['before it is attached', `el.remove(); window.wall = TileKit.wall(el, options); box.append(el)`],
+    ['and moved to another container', `window.wall = TileKit.wall(el, options); box.append(el)`],
+  ])('a rail made %s follows the width of its container', async (_, make) => {
+    const page = await open(browser, {
+      html: `${FIVE.replace('data-wall', 'data-wall data-layout="rail"')}<div id="box" style="overflow:auto;width:500px"></div>`,
+      start: `window.el = document.querySelector('[data-wall]');
+        window.options = { cell: 200, breaks: { 0: 2, 400: 6 }, tiles: { a: { size: { w: 3, h: 1, upTo: { 2: { w: 1, h: 1 } } } } } };
+        ${make}`,
+    });
+    await page.waitForFunction('wall.info()?.items.a.w === 3');
+    await page.evaluate('measured().then(measured)');
+    await page.evaluate(`box.style.width = '300px'`);
+    await page.waitForFunction('wall.info().items.a.w === 1');
+    await page.close();
+  });
+
   test.concurrent('resting tiles are not repainted and the loop stops', async () => {
     const page = await open(browser, {
       html: FIVE,

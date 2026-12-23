@@ -31,6 +31,7 @@ const isTile = (node: Node) => isElement(node) && node.hasAttribute('data-tile')
 
 export function createObservers(el: HTMLElement, changes: Changes): Observers {
   let host: HTMLElement | null = null;
+  let parent: HTMLElement | null = null;
   let watching = false;
   let measured = false;
 
@@ -45,7 +46,14 @@ export function createObservers(el: HTMLElement, changes: Changes): Observers {
   const markup = new MutationObserver((records) => {
     if (records.some(matters)) changes.markup();
   });
+  const followParent = () => {
+    if (el.parentElement === parent) return;
+    if (parent) sizes.unobserve(parent);
+    parent = el.parentElement;
+    if (parent) sizes.observe(parent);
+  };
   const sizes = new ResizeObserver(() => {
+    followParent();
     const first = !measured;
     measured = true;
     changes.size(first);
@@ -64,7 +72,7 @@ export function createObservers(el: HTMLElement, changes: Changes): Observers {
     },
     observeSize() {
       sizes.observe(el);
-      if (el.parentElement) sizes.observe(el.parentElement);
+      followParent();
     },
     takeChanges: () => markup.takeRecords().some(matters),
     stop() {
