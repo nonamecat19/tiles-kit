@@ -6,6 +6,8 @@ import { SITE, affected } from './affected.mjs';
 
 const BATCH = 2 ** 18;
 const COMPARED = /\.css$|\/src\/.*\.([cm]?[jt]sx?|vue|svelte)$|(^|\/)package\.json$|^pnpm-lock\.yaml$/;
+const PRETTIER = /^(@prettier\/|(@[^/]+\/)?prettier(-plugin-|$))/;
+const LOCKED_PRETTIER = /(@prettier\/[\w.-]+|(@[\w.-]+\/)?\bprettier(-plugin-[\w.-]+)?)@\d[^:\s()']*/g;
 
 const paths = (output) => output.split('\0').filter(Boolean);
 
@@ -112,10 +114,11 @@ function runAll(jobs) {
 }
 
 function prettierOf(file, text) {
-  if (file === 'pnpm-lock.yaml') return [...new Set(text.match(/\bprettier@\d[^:\s]*/g))].join();
+  if (file === 'pnpm-lock.yaml') return [...new Set(text.match(LOCKED_PRETTIER))].join();
   try {
     const { prettier, dependencies, devDependencies } = JSON.parse(text);
-    return JSON.stringify([prettier, dependencies?.prettier, devDependencies?.prettier]);
+    const used = Object.entries({ ...dependencies, ...devDependencies }).filter(([name]) => PRETTIER.test(name));
+    return JSON.stringify([prettier, used.sort()]);
   } catch {
     return text;
   }

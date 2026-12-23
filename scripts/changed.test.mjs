@@ -373,6 +373,23 @@ test('a new Prettier or a new config puts every file in scope', (t) => {
   assert.equal(listed(), './package.json\n');
   write('pnpm-lock.yaml', 'prettier@1.0.1:');
   assert.match(listed(), all);
+  git('commit', '-qam', 'more versions');
+  for (const plugin of ['prettier-plugin-svelte', '@prettier/plugin-xml', '@team/prettier-plugin-sort']) {
+    const versions = (one, two, at) =>
+      `{ "devDependencies": { "prettier": "1.0.0", "vite": "${one}", "${plugin}": "${two}", "a": "${at}" } }`;
+    write('package.json', versions(2, 1, 1));
+    write('pnpm-lock.yaml', `prettier@1.0.1:\n'${plugin}@1.0.0(prettier@1.0.1)(vite@1.0.0)':`);
+    git('commit', '-qam', plugin);
+    write('package.json', versions(3, 1, 2));
+    write('pnpm-lock.yaml', `prettier@1.0.1:\n'${plugin}@1.0.0(prettier@1.0.1)(vite@2.0.0)':`);
+    assert.equal(listed(), './package.json\n./pnpm-lock.yaml\n');
+    write('package.json', versions(3, 2, 2));
+    assert.match(listed(), all);
+    git('checkout', '-q', 'package.json');
+    write('pnpm-lock.yaml', `prettier@1.0.1:\n'${plugin}@1.1.0(prettier@1.0.1)(vite@2.0.0)':`);
+    assert.match(listed(), all);
+    git('checkout', '-q', 'pnpm-lock.yaml');
+  }
 });
 
 test('a long list of files is formatted in parts, and every part runs', (t) => {
