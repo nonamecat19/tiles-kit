@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import { initialsOf } from '@tile-kit/binding';
 import type { Scale, Tone } from '@tile-kit/components';
 
 export interface AvatarProps extends Omit<ComponentProps<'span'>, 'children'> {
@@ -11,15 +12,6 @@ export interface AvatarProps extends Omit<ComponentProps<'span'>, 'children'> {
   tone?: Tone | undefined;
   scale?: Scale | undefined;
 }
-
-const initialsOf = (name: string) => {
-  const words = name.trim().split(/\s+/);
-  const ends = words.length > 1 ? [words[0]!, words.at(-1)!] : words;
-  return ends
-    .map((word) => [...word][0] ?? '')
-    .join('')
-    .toUpperCase();
-};
 
 function Photo({ src }: { src: string }) {
   const photo = useRef<HTMLImageElement>(null);

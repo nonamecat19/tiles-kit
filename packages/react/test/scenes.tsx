@@ -271,6 +271,23 @@ function Shared() {
   );
 }
 
+function Greeter() {
+  const { show } = useNotifications();
+  const greet = (title: string) => show({ title, duration: 0, onClose: (why) => log(`${title} ${why}`) });
+  useLayoutEffect(() => greet('layout').close, []);
+  useEffect(() => greet('effect').close, []);
+  return null;
+}
+
+function Early() {
+  const { shown, label } = useScene({ shown: true, label: 'Early' });
+  return shown ? (
+    <Notifications label={label} duration={0}>
+      <Greeter />
+    </Notifications>
+  ) : null;
+}
+
 const PressTile = () => (
   <Wall cols={2} style={{ width: 300 }}>
     <Tile id="add" label="Alarm" tone="b" aria-label="Add an alarm" onPress={() => log('press')}>
@@ -455,6 +472,7 @@ export const SCENES: Record<string, ReactElement> = {
   awaited: <Awaited />,
   described: <Described />,
   shared: <Shared />,
+  early: <Early />,
   press: <PressTile />,
   themes: <Themes />,
   parts: <Parts />,

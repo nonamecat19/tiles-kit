@@ -1,15 +1,12 @@
-import { cloneElement, useId, useLayoutEffect, useReducer } from 'react';
+import { cloneElement, useId } from 'react';
 import type { ComponentProps, ReactElement, Ref } from 'react';
-import type { FloatPoint, Tone } from '@tile-kit/components';
+import { createFloatControl } from '@tile-kit/binding';
+import type { FloatApi } from '@tile-kit/binding';
+import type { Tone } from '@tile-kit/components';
+import { useControl, useExpose, useTurn } from '../binding/control';
 import { useLatest } from '../binding/ref';
-import { useWidget } from '../binding/widget';
 
-export interface FloatApi {
-  readonly element: HTMLElement;
-  readonly isOpen: boolean;
-  open(from?: Element | FloatPoint | null): void;
-  close(): void;
-}
+export type { FloatApi };
 
 export interface FloatProps extends Omit<ComponentProps<'div'>, 'title' | 'popover'> {
   trigger?: ReactElement<ComponentProps<'button'>> | undefined;
@@ -21,43 +18,16 @@ export interface FloatProps extends Omit<ComponentProps<'div'>, 'title' | 'popov
   api?: Ref<FloatApi> | undefined;
 }
 
-interface Handle<O> extends FloatApi {
-  readonly trigger: HTMLButtonElement | null;
-  set(options: O): unknown;
-  destroy(): void;
-}
-
 export function useFloat<O extends object>(
-  create: (el: HTMLElement, options: O) => Handle<O>,
+  create: Parameters<typeof createFloatControl<O>>[0],
   options: O,
   { trigger, open, onOpenChange, api, ref, id }: FloatProps,
 ): [id: string, attach: (node: HTMLDivElement) => () => void, trigger: ReactElement | undefined] {
   const own = useId();
   const name = id ?? own;
-  const latest = useLatest({ open, onOpenChange });
-  const [turn, recheck] = useReducer((n: number) => n + 1, 0);
-  const [attach, widget] = useWidget<HTMLDivElement, O, Handle<O>>(create, options, {
-    ref,
-    api: api as Ref<Handle<O>> | undefined,
-    rebuild: `${name} ${trigger !== undefined}`,
-    stale: (now) => now.trigger !== null && !now.trigger.isConnected,
-    listen: (el, signal) =>
-      el.addEventListener(
-        'toggle',
-        (event) => {
-          if (event.target !== el) return;
-          const now = (event as ToggleEvent).newState === 'open';
-          if (latest.current.open !== now) latest.current.onOpenChange?.(now);
-          recheck();
-        },
-        { signal },
-      ),
-  });
-  useLayoutEffect(() => {
-    const now = widget();
-    if (!now || open === undefined || now.isOpen === open) return;
-    if (open) now.open();
-    else now.close();
-  }, [open, turn]);
+  const [turn, recheck] = useTurn();
+  const expose = useExpose(api);
+  const latest = useLatest({ id: name, hasTrigger: trigger !== undefined, open, onOpenChange, expose });
+  const [attach] = useControl(ref, () => createFloatControl(create, options, () => latest.current, recheck), turn);
   return [name, attach, trigger && cloneElement(trigger, { popoverTarget: name })];
 }

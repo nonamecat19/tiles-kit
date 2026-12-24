@@ -19,6 +19,17 @@ const span = (page: Page, id: string) =>
 const dom = (page: Page) =>
   page.evaluate(`[...document.querySelectorAll('[data-wall]>[data-tile]')].map((e) => e.dataset.tile).join()`);
 const settled = (page: Page) => page.evaluate('stage.settled()');
+const pass = (page: Page, count: number) => page.evaluate(`(async () => { ${FRAMES} await frames(${count}); })()`);
+const placed = (page: Page) => page.evaluate('JSON.stringify(info.items)');
+const restUntilMoved = async (page: Page, x: number, y: number, before: unknown) => {
+  let step = 0;
+  await expect
+    .poll(async () => {
+      await page.mouse.move(x + (++step % 2), y);
+      return placed(page);
+    })
+    .not.toBe(before);
+};
 const middle = async (page: Page, id: string) => {
   const box = (await page.locator(`[data-tile="${id}"]`).boundingBox())!;
   return [box.x + box.width / 2, box.y + box.height / 2] as const;
@@ -138,6 +149,25 @@ describe.each(BROWSERS)('the React wall in %s', (name) => {
     expect(await log()).toEqual(['order b,a,c,grower', 'sizes {"a":{"w":2,"h":1}}']);
     await page.keyboard.press('ArrowRight');
     expect((await log()).filter((line) => line.startsWith('sizes'))).toHaveLength(1);
+    expect(problems).toEqual([]);
+    await page.close();
+  });
+
+  test.each(['board', 'plain'])('a tile keeps the focus through every keyboard move, scene %s', async (scene) => {
+    const { page, problems } = await open(scene);
+    const focused = () => page.evaluate('document.activeElement.dataset.tile');
+    const ids = String(await dom(page)).split(',');
+    const seen = new Set<unknown>();
+    for (const id of ids) {
+      await page.locator(`[data-tile="${id}"]`).focus();
+      for (const key of [...ids.map(() => 'ArrowLeft'), ...ids.map(() => 'ArrowRight')]) {
+        await page.keyboard.press(key);
+        await page.evaluate(`(async () => { ${FRAMES} await frames(2); })()`);
+        expect([key, await focused()]).toEqual([key, id]);
+        seen.add(await dom(page));
+      }
+    }
+    expect(seen.size).toBeGreaterThan(ids.length);
     expect(problems).toEqual([]);
     await page.close();
   });
@@ -271,16 +301,16 @@ describe.each(BROWSERS)('the React wall in %s', (name) => {
     await page.mouse.move((ax + bx) / 2, (ay + by) / 2, { steps: 4 });
     const drag = () => page.locator('[data-wall]').getAttribute('data-drag');
     expect(await drag()).toBe('move');
-    await page.waitForTimeout(80);
+    await pass(page, 6);
     expect(await drag()).toBe('move');
     await page.evaluate(`set({ tiles: { clock: { w: 2, h: 2 }, mail: { w: 1, h: 1 }, map: { w: 2, h: 1 } } })`);
     expect([await drag(), await span(page, 'map'), await span(page, 'mail')]).toEqual(['move', '2x1', '1x1']);
     await page.evaluate(`set({ gap: 14 })`);
     expect(await drag()).toBe('move');
     const [cx, cy] = await middle(page, 'notes');
+    const start = await placed(page);
     await page.mouse.move(cx, cy, { steps: 6 });
-    await page.waitForTimeout(250);
-    await page.mouse.move(cx + 1, cy);
+    await restUntilMoved(page, cx, cy, start);
     expect(await log()).toEqual([]);
     await page.mouse.up();
     await expect.poll(async () => (await log()).length).toBe(1);
@@ -302,9 +332,9 @@ describe.each(BROWSERS)('the React wall in %s', (name) => {
     const [bx, by] = await middle(page, 'notes');
     await page.mouse.move(ax, ay);
     await page.mouse.down();
+    const start = await placed(page);
     await page.mouse.move(bx, by, { steps: 6 });
-    await page.waitForTimeout(250);
-    await page.mouse.move(bx + 1, by);
+    await restUntilMoved(page, bx, by, start);
     await page.mouse.up();
     await expect.poll(async () => (await log()).length).toBe(1);
     await settled(page);

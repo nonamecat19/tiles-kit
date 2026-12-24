@@ -8,6 +8,7 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "paths": {
+      "@tile-kit/binding": ["../../packages/binding/src/index.ts"],
       "@tile-kit/core": ["../../packages/core/src/index.ts"],
       "@tile-kit/core/engine": ["../../packages/core/src/engine.ts"],
       "@tile-kit/components": ["../../packages/components/src/index.ts"],

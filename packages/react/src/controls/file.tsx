@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement } from 'react';
 import { file } from '@tile-kit/components';
 import type { FileOptions, Scale } from '@tile-kit/components';
-import { useWidget } from '../binding/widget';
+import { useWidget } from '../binding/control';
 import { useIds } from './fields';
 
 export interface FileInputProps extends Omit<ComponentProps<'input'>, 'type' | 'value' | 'defaultValue'> {

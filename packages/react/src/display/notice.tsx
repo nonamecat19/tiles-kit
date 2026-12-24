@@ -1,13 +1,7 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import { KIND_WORDS } from '@tile-kit/binding';
 import type { NotificationKind, Tone } from '@tile-kit/components';
 import type { HeadingLevel } from './header';
-
-const WORDS: Record<NotificationKind, string> = {
-  info: 'Information',
-  done: 'Done',
-  warning: 'Warning',
-  error: 'Error',
-};
 
 export interface NoticeProps extends Omit<ComponentProps<'div'>, 'title'> {
   kind?: NotificationKind | undefined;
@@ -19,7 +13,7 @@ export interface NoticeProps extends Omit<ComponentProps<'div'>, 'title'> {
 
 export function Notice({
   kind = 'info',
-  word = WORDS[kind],
+  word = KIND_WORDS[kind],
   title,
   actions,
   tone,

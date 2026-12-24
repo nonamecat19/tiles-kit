@@ -4,6 +4,8 @@ import { BROWSERS, launch } from '../../components/test/browser.helpers';
 import { bundle, load, press, render } from './harness';
 import { scene } from './overlays.scenes';
 
+const TEN_FRAMES = '(async () => { for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame); })()';
+
 let script = '';
 beforeAll(async () => {
   script = await bundle('./overlays.client.tsx');
@@ -88,7 +90,7 @@ describe.each(BROWSERS)('overlays in React in %s', (name) => {
     await page.evaluate('set({ refuse: true })');
     await press(page, 'Filter');
     await page.waitForFunction('!popover.current.isOpen');
-    await page.waitForTimeout(100);
+    await page.evaluate(TEN_FRAMES);
     expect(await isOpen()).toBe(false);
     expect(await log()).toEqual(['filter true', 'filter false', 'filter true']);
     expect(problems).toEqual([]);
@@ -118,7 +120,7 @@ describe.each(BROWSERS)('overlays in React in %s', (name) => {
     for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
     expect(await page.getByRole('button', { name: 'Delete now' }).getAttribute('data-kind')).toBe('error');
     await page.getByRole('button', { name: 'Delete now' }).click({ force: true });
-    await page.waitForTimeout(100);
+    await page.evaluate(TEN_FRAMES);
     expect([await answers(), await box.isVisible()]).toEqual([['cancel'], true]);
     await page.evaluate('set({ busy: false })');
     await press(page, 'Delete now');

@@ -1,7 +1,7 @@
 import type { ChangeEvent, ComponentProps, ReactElement } from 'react';
 import { stepper } from '@tile-kit/components';
 import type { Scale } from '@tile-kit/components';
-import { useWidget } from '../binding/widget';
+import { useWidget } from '../binding/control';
 import { Button } from './button';
 import { useIds } from './fields';
 import { Glyph } from './glyph';

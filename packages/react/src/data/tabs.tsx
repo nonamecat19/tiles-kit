@@ -1,9 +1,10 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { tabs } from '@tile-kit/components';
-import type { Scale, Tabs as TabsWidget, TabsOptions } from '@tile-kit/components';
+import { createTabsControl } from '@tile-kit/binding';
+import type { TabsInput } from '@tile-kit/binding';
+import type { Scale } from '@tile-kit/components';
+import { useControl } from '../binding/control';
 import { useLatest } from '../binding/ref';
-import { useWidget } from '../binding/widget';
 
 export interface TabItem<Id extends string = string> {
   id: Id;
@@ -38,46 +39,8 @@ export function Tabs<Id extends string = string>({
   ...rest
 }: TabsProps<Id>): ReactElement {
   const uid = useId();
-  const [first] = useState<string>(() => selected ?? defaultSelected ?? items.find((item) => !item.disabled)?.id ?? '');
-  const last = useRef(first);
-  const latest = useLatest({ selected, onSelectedChange });
-  const panel = (id: string) => `${uid}-${id}`;
-  const idOf = (name: string) => name.slice(uid.length + 1) as Id;
-  const has = (id: string) => items.some((item) => item.id === id);
-
-  const [attach, widget] = useWidget<HTMLDivElement, TabsOptions, TabsWidget>(
-    (el, options) => {
-      if (!items.length) return null;
-      const made = tabs(el, options);
-      const wanted = selected ?? last.current;
-      if (has(wanted)) made.select(panel(wanted));
-      last.current = idOf(made.selected);
-      return made;
-    },
-    { manual },
-    {
-      ref,
-      rebuild: JSON.stringify([vertical, items.map(({ id, disabled = false }) => [id, disabled])]),
-      listen: (el, signal) =>
-        el.addEventListener(
-          'tk-change',
-          (event) => {
-            if (event.target !== el) return;
-            const id = idOf(event.detail.id);
-            if (latest.current.selected !== undefined) event.preventDefault();
-            else last.current = id;
-            latest.current.onSelectedChange?.(id);
-          },
-          { signal },
-        ),
-    },
-  );
-
-  useLayoutEffect(() => {
-    if (selected === undefined || !has(selected)) return;
-    last.current = selected;
-    widget()?.select(panel(selected));
-  }, [selected]);
+  const latest = useLatest<TabsInput<Id>>({ items, selected, defaultSelected, onSelectedChange, manual, vertical });
+  const [attach, { first, panel }] = useControl(ref, () => createTabsControl(uid, () => latest.current));
 
   return (
     <div

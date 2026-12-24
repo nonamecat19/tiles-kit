@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from 'react';
+import { barShares } from '@tile-kit/binding';
 import { bars } from '@tile-kit/components';
 import type { Bars as BarsWidget, BarsItem, BarsOptions, Scale } from '@tile-kit/components';
-import { useWidget } from '../binding/widget';
+import { useWidget } from '../binding/control';
 
 export interface BarsProps<T extends BarsItem = BarsItem>
   extends Omit<ComponentProps<'figure'>, 'onSelect' | 'children'>, Omit<BarsOptions<T>, 'data' | 'label'> {
@@ -31,11 +32,11 @@ export function Bars<T extends BarsItem = BarsItem>({
   ...rest
 }: BarsProps<T>): ReactElement {
   const [plot] = useState(() => {
-    const top = Math.max(1e-9, max ?? 0, ...data.map((item) => item.value ?? 0));
+    const shares = barShares(data, max);
     return (
       <ul role="list" data-part="plot" style={{ '--tk-n': data.length } as CSSProperties}>
         {data.map((item, i) => (
-          <li key={i} data-part="bar" style={{ '--tk-to': Math.max(0, item.value ?? 0) / top } as CSSProperties}>
+          <li key={i} data-part="bar" style={{ '--tk-to': shares[i] } as CSSProperties}>
             <span data-part="label">{item.label}</span> <span data-part="value">{item.value}</span>
           </li>
         ))}

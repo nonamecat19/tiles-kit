@@ -189,6 +189,9 @@ importers:
 
   packages/react:
     dependencies:
+      '@tile-kit/binding':
+        specifier: workspace:*
+        version: link:../binding
       '@tile-kit/components':
         specifier: workspace:*
         version: link:../components

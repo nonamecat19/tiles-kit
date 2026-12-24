@@ -1,17 +1,11 @@
-import { createContext, use, useId, useLayoutEffect, useRef } from 'react';
+import { createContext, use, useId, useLayoutEffect } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode, Ref } from 'react';
-import { field, slider, sliderView, textarea } from '@tile-kit/components';
-import type {
-  Field as FieldWidget,
-  FieldControl,
-  FieldOptions,
-  Scale,
-  SliderOptions,
-  TextareaOptions,
-  Tone,
-} from '@tile-kit/components';
+import { createFieldBinding, describedBy, hintId } from '@tile-kit/binding';
+import type { FieldApi } from '@tile-kit/binding';
+import { slider, sliderView, textarea } from '@tile-kit/components';
+import type { FieldControl, Scale, SliderOptions, TextareaOptions, Tone } from '@tile-kit/components';
+import { useControl, useExpose, useWidget } from '../binding/control';
 import { useLatest } from '../binding/ref';
-import { useWidget } from '../binding/widget';
 import { Button } from './button';
 
 interface FieldIds {
@@ -25,19 +19,14 @@ const FieldContext = createContext<FieldIds | null>(null);
 
 export const useLabel = (): string | undefined => use(FieldContext)?.label;
 
-export const useIds = (id: string | undefined, describedBy: string | undefined) => {
+export const useIds = (id: string | undefined, own: string | undefined) => {
   const around = use(FieldContext);
-  const names = [describedBy, around?.hint].flatMap((text) => text?.split(/\s+/).filter(Boolean) ?? []);
-  const described = [...new Set(names)].join(' ') || undefined;
+  const described = describedBy(own, around?.hint);
   useLayoutEffect(() => around?.refresh(), [described]);
   return { inField: around !== null, id: id ?? around?.id, 'aria-describedby': described };
 };
 
-const CONTROL =
-  '[data-tk="input"],[data-tk="select"],[data-tk="file"],[data-tk="rating"]>input,[data-tk="range"]>input';
-const findControl = (el: HTMLElement) => el.querySelector<FieldControl>(CONTROL);
-
-export type FieldApi = Pick<FieldWidget, 'element' | 'control' | 'check' | 'setError'>;
+export type { FieldApi };
 
 export interface FieldProps extends Omit<ComponentProps<'div'>, 'id'> {
   label: ReactNode;
@@ -50,65 +39,15 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'id'> {
 
 export function Field({ label, id, hint, error, message, api, ref, children, ...rest }: FieldProps): ReactElement {
   const own = useId();
-  const node = useRef<HTMLDivElement | null>(null);
-  const applied = useRef<string | null>(null);
-  const [attach, widget] = useWidget<HTMLDivElement, FieldOptions, FieldWidget>(
-    (el, options) => {
-      node.current = el;
-      applied.current = null;
-      return findControl(el) && field(el, options);
-    },
-    { message },
-    { ref, api: api as Ref<FieldWidget> | undefined, stale: (made) => made.control !== findControl(made.element) },
-  );
-
+  const expose = useExpose(api);
+  const latest = useLatest({ error, message, expose });
+  const [attach, control] = useControl(ref, () => createFieldBinding(() => latest.current));
   const ids: FieldIds = {
     id: id ?? own,
     label: typeof label === 'string' ? label : undefined,
-    hint: hint == null ? undefined : `${id ?? own}-hint`,
-    refresh: () => widget()?.refresh(),
+    hint: hint == null ? undefined : hintId(id ?? own),
+    refresh: control.refresh,
   };
-
-  useLayoutEffect(() => {
-    const el = node.current!;
-    const controls = [...el.querySelectorAll<HTMLElement>(`${CONTROL},[data-tk="slider"]`)];
-    const known = new Set<string>();
-    for (const { id: name } of controls) {
-      if (name && known.has(name))
-        throw new Error('tile-kit: a Field holds one control; give the second one its own id');
-      known.add(name);
-    }
-    const target = findControl(el) ?? controls[0];
-    const text = el.querySelector<HTMLLabelElement>(':scope>label');
-    const named = target?.closest('[data-tk="rating"]')?.id || target?.id;
-    if (text && named && text.htmlFor !== named) text.htmlFor = named;
-    widget()?.refresh();
-  });
-
-  const wanted = useLatest(error || null);
-  const apply = () => {
-    const now = widget();
-    if (!now || wanted.current === applied.current) return;
-    applied.current = wanted.current;
-    now.setError(wanted.current);
-  };
-  useLayoutEffect(apply);
-
-  useLayoutEffect(() => {
-    const el = node.current!;
-    let timer = 0;
-    const again = (event: Event) => {
-      if (!(event.target as Element).contains(el)) return;
-      applied.current = null;
-      clearTimeout(timer);
-      timer = window.setTimeout(apply);
-    };
-    el.ownerDocument.addEventListener('submit', again, true);
-    return () => {
-      clearTimeout(timer);
-      el.ownerDocument.removeEventListener('submit', again, true);
-    };
-  }, []);
 
   return (
     <FieldContext value={ids}>
@@ -141,10 +80,10 @@ export function Input({
   after,
   reveal,
   id,
-  'aria-describedby': describedBy,
+  'aria-describedby': describing,
   ...rest
 }: InputProps): ReactElement {
-  const { inField: _, ...ids } = useIds(id, describedBy);
+  const { inField: _, ...ids } = useIds(id, describing);
   const boxed = before != null || after != null || reveal != null;
   const input = <input {...rest} {...ids} data-tk="input" data-tone={tone} data-scale={scale} />;
   if (!boxed) return input;
@@ -176,11 +115,11 @@ export function Textarea({
   count = false,
   rows,
   id,
-  'aria-describedby': describedBy,
+  'aria-describedby': describing,
   ref,
   ...rest
 }: TextareaProps): ReactElement {
-  const { inField: _, ...ids } = useIds(id, describedBy);
+  const { inField: _, ...ids } = useIds(id, describing);
   const counted = Boolean(count);
   const options: TextareaOptions = { max, text: typeof count === 'function' ? count : undefined };
   const [attach, widget] = useWidget(
@@ -212,8 +151,8 @@ export interface SelectProps extends ComponentProps<'select'> {
   scale?: Scale | undefined;
 }
 
-export function Select({ tone, scale, id, 'aria-describedby': describedBy, ...rest }: SelectProps): ReactElement {
-  const { inField: _, ...ids } = useIds(id, describedBy);
+export function Select({ tone, scale, id, 'aria-describedby': describing, ...rest }: SelectProps): ReactElement {
+  const { inField: _, ...ids } = useIds(id, describing);
   return <select {...rest} {...ids} data-tk="select" data-tone={tone} data-scale={scale} />;
 }
 
@@ -239,13 +178,13 @@ export function Slider({
   format,
   marks,
   id,
-  'aria-describedby': describedBy,
+  'aria-describedby': describing,
   style,
   ref,
   ...rest
 }: SliderProps): ReactElement {
   const own = useId();
-  const { inField, ...ids } = useIds(id, describedBy);
+  const { inField, ...ids } = useIds(id, describing);
   const view = sliderView({ value: value ?? defaultValue ?? min + (max - min) / 2, min, max, format });
   const list = marks ? `${ids.id ?? own}-marks` : undefined;
   const [attach, widget] = useWidget(

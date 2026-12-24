@@ -1,14 +1,13 @@
 import { useId } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode, Ref } from 'react';
-import { progress, progressView } from '@tile-kit/components';
+import { progressLook } from '@tile-kit/binding';
+import { progress } from '@tile-kit/components';
 import type { ProgressOptions, Scale, StatusKind } from '@tile-kit/components';
-import { useWidget } from '../binding/widget';
+import { useWidget } from '../binding/control';
 
 function useProgress<T extends HTMLElement>(ref: Ref<T> | undefined, options: ProgressOptions) {
   const [attach] = useWidget((el: T, given: ProgressOptions) => progress(el, given), options, { ref });
-  const isCertain = options.locale !== undefined || typeof options.format === 'function';
-  const { value, max, share, text } = progressView(options);
-  return { attach, value: value ?? undefined, max, share, text: isCertain ? text : undefined };
+  return { attach, ...progressLook(options) };
 }
 
 export interface ProgressProps

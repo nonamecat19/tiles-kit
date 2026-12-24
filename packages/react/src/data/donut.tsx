@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from 'react';
 import { donut, donutView } from '@tile-kit/components';
 import type { Donut as DonutWidget, DonutItem, DonutOptions, Scale } from '@tile-kit/components';
-import { useWidget } from '../binding/widget';
+import { useWidget } from '../binding/control';
 
 export interface DonutProps<T extends DonutItem = DonutItem>
   extends Omit<ComponentProps<'figure'>, 'onSelect' | 'children'>, Omit<DonutOptions<T>, 'data' | 'label'> {

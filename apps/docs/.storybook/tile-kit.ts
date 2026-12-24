@@ -10,6 +10,7 @@ const REACT = '\0tile-kit-react';
 const THEME = '\0tile-kit-theme:';
 
 export const alias = [
+  { find: /^@tile-kit\/binding$/, replacement: file('binding/src/index.ts') },
   { find: /^@tile-kit\/core$/, replacement: file('core/src/index.ts') },
   { find: /^@tile-kit\/core\/engine$/, replacement: file('core/src/engine.ts') },
   { find: /^@tile-kit\/components$/, replacement: file('components/src/index.ts') },

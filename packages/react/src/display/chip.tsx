@@ -1,5 +1,6 @@
 import type { ComponentProps, MouseEvent, ReactElement, ReactNode } from 'react';
 import type { Scale, Tone } from '@tile-kit/components';
+import { Glyph } from '../controls/glyph';
 
 export interface ChipParts {
   children: ReactNode;
@@ -69,9 +70,7 @@ export function Chip({
       {inside}
       {onRemove && (
         <button type="button" data-part="remove" aria-label={removeLabel} disabled={disabled} onClick={onRemove}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 7l10 10M17 7 7 17" />
-          </svg>
+          <Glyph name="remove" />
         </button>
       )}
     </span>

@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef } from 'react';
 import type { ComponentProps, CSSProperties, FormEvent, ReactElement } from 'react';
 import { range, rangeView } from '@tile-kit/components';
 import type { Range as RangeWidget, RangeOptions, Scale } from '@tile-kit/components';
-import { useWidget } from '../binding/widget';
+import { useWidget } from '../binding/control';
 import { useIds, useLabel } from './fields';
 
 export type RangeValue = readonly [low: number, high: number];

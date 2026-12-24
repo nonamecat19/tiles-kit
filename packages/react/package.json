@@ -26,6 +26,7 @@
     "test:dist": "node --test test/dist.test.mjs"
   },
   "dependencies": {
+    "@tile-kit/binding": "workspace:*",
     "@tile-kit/components": "workspace:*",
     "@tile-kit/core": "workspace:*",
     "@tile-kit/themes": "workspace:*"

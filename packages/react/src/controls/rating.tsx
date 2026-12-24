@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement } from 'react';
+import { ratingWords } from '@tile-kit/binding';
 import type { Scale } from '@tile-kit/components';
 import { useIds, useLabel } from './fields';
 
@@ -17,8 +18,6 @@ export interface RatingProps extends Omit<ComponentProps<'div'>, 'children' | 'd
   scale?: Scale | undefined;
 }
 
-const describe = (value: number, max: number) => `${value} of ${max}`;
-
 export function Rating({
   value,
   defaultValue = 0,
@@ -26,7 +25,7 @@ export function Rating({
   max = 5,
   name,
   empty,
-  words = describe,
+  words = ratingWords,
   readOnly = false,
   required,
   disabled,

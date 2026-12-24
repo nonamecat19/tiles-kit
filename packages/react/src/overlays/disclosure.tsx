@@ -1,7 +1,9 @@
-import { useLayoutEffect, useReducer, useRef } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode, ToggleEvent } from 'react';
+import { createDisclosureControl } from '@tile-kit/binding';
 import type { Scale, Tone } from '@tile-kit/components';
-import { useNode } from '../binding/ref';
+import { useTurn } from '../binding/control';
+import { useLatest, useNode } from '../binding/ref';
 
 export interface DisclosureProps extends Omit<ComponentProps<'details'>, 'title'> {
   title: ReactNode;
@@ -31,26 +33,19 @@ export function Disclosure({
   ...rest
 }: DisclosureProps): ReactElement {
   const [node, attach] = useNode(ref);
-  const last = useRef(open ?? defaultOpen);
-  const [turn, recheck] = useReducer((n: number) => n + 1, 0);
-  useLayoutEffect(() => {
-    if (open === undefined || !node.current) return;
-    last.current = open;
-    if (node.current.open !== open) node.current.open = open;
-  }, [open, turn]);
+  const [turn, recheck] = useTurn();
+  const latest = useLatest({ open, defaultOpen, onOpenChange });
+  const [control] = useState(() => createDisclosureControl(() => latest.current, recheck));
+  useLayoutEffect(() => control.sync(node.current, turn));
   const toggle = (event: ToggleEvent<HTMLDetailsElement>) => {
     if (event.target !== event.currentTarget) return;
     onToggle?.(event);
-    const now = event.currentTarget.open;
-    if (now === last.current) return;
-    last.current = now;
-    onOpenChange?.(now);
-    recheck();
+    control.toggled(event.currentTarget);
   };
   return (
     <details
       {...rest}
-      open={open ?? last.current}
+      open={open ?? control.isOpen}
       onToggle={toggle}
       data-tk="disclosure"
       data-look={look}

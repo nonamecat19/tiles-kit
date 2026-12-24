@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Button } from '../controls/button';
+import { Glyph } from '../controls/glyph';
 import { Dialog, DialogClose } from './dialog';
 import type { DialogProps } from './dialog';
 
@@ -45,11 +46,7 @@ export function Confirm({
             {cancelLabel}
           </DialogClose>
           <Button kind={danger ? 'error' : undefined} busy={busy} onClick={() => !busy && onConfirm()}>
-            {danger && (
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3.500 2.500 20h19ZM12 10v4.500M12 17.200v.01" />
-              </svg>
-            )}
+            {danger && <Glyph name="danger" />}
             {confirmLabel}
           </Button>
         </>

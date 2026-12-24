@@ -1,7 +1,9 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import { headerScale } from '@tile-kit/binding';
+import type { HeadingLevel } from '@tile-kit/binding';
 import type { Scale } from '@tile-kit/components';
 
-export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type { HeadingLevel };
 
 export interface HeaderProps extends Omit<ComponentProps<'div'>, 'title' | 'children'> {
   title: ReactNode;
@@ -16,7 +18,7 @@ export function Header({
   note,
   actions,
   level = 2,
-  scale = level === 1 ? 'l' : level === 2 ? 'm' : 's',
+  scale = headerScale(level),
   ...rest
 }: HeaderProps): ReactElement {
   const Title = `h${level}` as const;

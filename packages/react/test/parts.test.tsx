@@ -5,6 +5,8 @@ import { bundle, load, press, render } from './harness';
 import type { Opened } from './harness';
 import { Scene } from './scenes';
 
+const TEN_FRAMES = '(async () => { for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame); })()';
+
 let script = '';
 beforeAll(async () => {
   script = await bundle('./scenes.client.tsx');
@@ -26,8 +28,8 @@ describe.each(BROWSERS)('widgets in React in %s', (name) => {
   }, 60000);
   afterAll(() => browser.close());
 
-  const open = async (story = 'parts'): Promise<Opened> =>
-    load(browser, script, render(<Scene name={story} strict />), { data: { story, strict: 'true' } });
+  const open = async (story = 'parts', strict = true): Promise<Opened> =>
+    load(browser, script, render(<Scene name={story} strict={strict} />), { data: { story, strict: String(strict) } });
   const ready = async () => {
     const opened = await open();
     await opened.page.waitForSelector('[data-tk="bars"][data-live]');
@@ -94,7 +96,7 @@ describe.each(BROWSERS)('widgets in React in %s', (name) => {
     await page.mouse.click(5, 5);
     await expect.poll(log).toEqual(['close none', 'close none']);
     await expect.poll(isOpen).toBe(false);
-    await page.waitForTimeout(100);
+    await page.evaluate(TEN_FRAMES);
     expect(await log()).toHaveLength(2);
     expect(problems).toEqual([]);
     await page.close();
@@ -208,6 +210,22 @@ describe.each(BROWSERS)('widgets in React in %s', (name) => {
     await page.evaluate('set({ one: true, two: true })');
     await press(page, 'two');
     expect(await look()).toEqual(['Changed', 1]);
+    expect(problems).toEqual([]);
+    await page.close();
+  });
+
+  test.each([true, false])('a notification shown in the effect of a child stays, strict mode %s', async (strict) => {
+    const { page, problems } = await open('early', strict);
+    const region = page.locator('[data-tk="notifications"]');
+    const titles = () => page.locator('[data-tk="notification"] [data-part="title"]').allTextContents();
+    await expect.poll(async () => (await titles()).sort()).toEqual(['effect', 'layout']);
+    expect(await region.getAttribute('aria-label')).toBe('Early');
+    await page.evaluate(`set({ label: 'Later' })`);
+    expect([(await titles()).sort(), await region.getAttribute('aria-label')]).toEqual([['effect', 'layout'], 'Later']);
+    await page.evaluate('set({ shown: false })');
+    expect(await region.count()).toBe(0);
+    await page.evaluate('set({ shown: true })');
+    await expect.poll(async () => (await titles()).sort()).toEqual(['effect', 'layout']);
     expect(problems).toEqual([]);
     await page.close();
   });

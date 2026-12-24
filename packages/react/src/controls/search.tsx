@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { search } from '@tile-kit/components';
 import type { Scale, SearchOptions } from '@tile-kit/components';
-import { useWidget } from '../binding/widget';
+import { useWidget } from '../binding/control';
 import { Button } from './button';
 import { useIds } from './fields';
 import { Glyph } from './glyph';

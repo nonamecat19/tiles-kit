@@ -6,6 +6,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "paths": {
+      "@tile-kit/binding": ["../binding/src/index.ts"],
       "@tile-kit/core": ["../core/src/index.ts"],
       "@tile-kit/core/engine": ["../core/src/engine.ts"],
       "@tile-kit/components": ["../components/src/index.ts"],
