@@ -20,7 +20,7 @@
     }
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/types.mjs && node scripts/css.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/types.mjs && node ../../scripts/adapter-css.mjs react",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:dist": "node --test test/dist.test.mjs"

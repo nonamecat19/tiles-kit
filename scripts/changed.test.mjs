@@ -334,6 +334,13 @@ test('--since compares with the merge base', (t) => {
   assert.match(stderr, /git rev-parse failed/);
 });
 
+test('a script that writes dist runs the dist tests', (t) => {
+  const { write, run } = fixture(t);
+  write('scripts/adapter-css.mjs', '');
+  const { log } = run(['check']);
+  assert.deepEqual(log.slice(-2), ['core test:dist', 'ui test:dist']);
+});
+
 test('the chosen files run by package, and a failure does not stop the others', (t) => {
   const { write, run } = fixture(t);
   assert.match(run(['test']).stdout, /Nothing changed/);

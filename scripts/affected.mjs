@@ -8,6 +8,7 @@ const RUNNER = /^vite(st)?\.config\.[cm]?[jt]s$/;
 const QUIET = /\.md$|^LICENSE|^\.(git|prettier|editorconfig)/;
 const SHARED =
   /^(package\.json|pnpm-.*\.yaml|\.pnpmfile\.c?js|\.npmrc|\.env.*|tsconfig.*\.json|(?!prettier\.|lint-staged\.).*\.(config|workspace)\..+)$/;
+const FOR_DIST = /^scripts\/(types|adapter-css)\.mjs$/;
 const FOR_BUILD = /^tsconfig\..+\.json$/;
 const BUILT = /^test\/(dist\.test\.mjs$|consumer\/)/;
 
@@ -99,7 +100,7 @@ export function affected({ root, files, changes, before = new Map() }) {
     if (change.startsWith('scripts/') || (change === 'package.json' && onlyNotes(change))) {
       placed.add(change);
       scripts.add(change);
-      if (change === 'scripts/types.mjs') built(dirs, change);
+      if (FOR_DIST.test(change)) built(dirs, change);
       continue;
     }
     const dir = dirs.find((one) => change.startsWith(`${one}/`));
