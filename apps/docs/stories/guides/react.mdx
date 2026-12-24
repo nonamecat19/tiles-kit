@@ -146,6 +146,8 @@ export function Printable() {
 
 **`DialogClose` does not submit.** It closes the dialog even when required fields are empty.
 
+**Your own words for a wrong value go into `message`.** It is a function that gets the control. Without it `Field` shows the message of the browser.
+
 **An error from the server goes into `error`.** The text disappears when a person edits the field, so that the form can be sent again. If the next answer is the same error, it shows again.
 
 **Set `id` on `Field`, not on the slider or the input.** The label, the hint and the control get their ids from it.
@@ -156,6 +158,6 @@ export function Printable() {
 
 **A link of your router goes into `as`:** `<Button as={Link} href="/rooms">` and `<ListRow as={Link} href="/hall">`. `Card` takes it too.
 
-**Show notifications from events and effects.** `useNotifications()` works under `<Notifications>`. Titles and texts are strings, not elements. Two `<Notifications>` in one theme and one `place` share a region: it keeps the options of the first one and stays until both are gone.
+**Show notifications from events and effects.** `useNotifications()` works under `<Notifications>`. Titles and texts are strings, not elements. Two `<Notifications>` in one theme and one `place` share a region: it keeps the options of the first one and stays until both are gone. A hidden `<span>` goes before the children, so your own `:first-child` rule does not match the first of them.
 
 **Escape inside a dialog.** React handles events at the root of the page, later than the dialog does. `preventDefault()` in a React `onKeyDown` therefore does not stop the dialog from closing.
