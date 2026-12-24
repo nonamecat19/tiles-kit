@@ -1,39 +1,118 @@
 import { Meta, Source } from '@storybook/addon-docs/blocks';
-import component from './samples/vue/TileKitWall.vue?raw';
 import app from './samples/vue/App.vue?raw';
-import main from './samples/vue/main.js?raw';
+import board from './samples/vue/Board.vue?raw';
+import main from './samples/vue/main.ts?raw';
+import order from './samples/vue/Order.vue?raw';
+import rename from './samples/vue/Rename.vue?raw';
+import tools from './samples/vue/Tools.vue?raw';
 
 <Meta title="Guides/Vue" id="guides-vue" />
 
 # Vue
 
-There is no separate package for Vue. Below is a component for Vue 3 that you can copy.
+`@tile-kit/vue` has a component for the wall and for each of the components. It needs Vue 3.5. The package is not on npm yet.
 
-**Status: this version has not been run.** An earlier version of the sample was built with Vite and tested in Chromium. Vue is not installed in this repository, so the present one, for the new options of the wall, was neither compiled nor opened.
+**Status:** the package is tested in Chromium and Firefox. The samples on this page were compiled and run against the built package in both. Nuxt has not been tried.
 
-## Component
+In another package of this workspace, add the dependencies:
 
-<Source code={component} language="html" />
+```json
+{
+  "dependencies": {
+    "@tile-kit/themes": "workspace:*",
+    "@tile-kit/vue": "workspace:*",
+    "vue": "^3.5.0"
+  }
+}
+```
 
-## Usage
+## Styles and theme
+
+Import the styles once, in the root file of the app:
+
+<Source code={main} language="ts" />
+
+`@tile-kit/vue/css` holds the styles of the wall and of all components. It has no theme.
+
+Put everything inside a `Theme`, and what shows notifications inside `Notifications`:
 
 <Source code={app} language="html" />
 
-A fixed size goes into `data-w` and `data-h`. Sizes that depend on the number of columns and several cuts go into `options.tiles`, under the id of the tile.
+`Theme` is a `<div>` that takes a theme object. `page` gives it the background, text color and font of the theme and the height of the window. The font files are not included.
 
-## Start
+If you use a CSS file of a theme, you do not need `Theme`. Write `<div data-theme="masonry" data-mode="light" data-page>` instead. [Adding a theme](?path=/docs/guides-themes--docs) compares the two ways.
 
-<Source code={main} language="js" />
+## Wall
 
-The theme is applied before the app is mounted, because the wall reads its gap and radius from it. A [CSS file](?path=/docs/guides-themes--docs) works as well.
+<Source code={board} language="html" />
 
-## Why it is done this way
+**With `order` the tile goes into the `#tile` slot.** The slot gets the `id`. The wall sets the keys and Vue moves the tiles. Without `order`, put plain tiles into the default slot, with `v-for` and `v-if` if you need them.
 
-- The wall is created in `onMounted`, when the element is already in the document, and destroyed in `onBeforeUnmount`.
-- `WALL_OPTIONS` lists the names of all options. An option that disappears from the object is passed as `undefined` and goes back to its default.
-- The options are watched with `flush: 'post'`. Vue then writes the new markup first, and the wall reads both in one go.
-- The `tk-order` handler cancels moving the nodes and passes the order out. The parent has to update its list, otherwise the order in the DOM does not change.
-- When Vue moves a node, the browser can take focus away from it. So the component returns focus after `nextTick()`.
-- `:key` equals the `id` of the tile.
+**`sizes` holds only the sizes that a user has changed.** An empty object brings the tiles back to their own sizes.
 
-This sample has not been run in Nuxt.
+**`opened` is the expanded tile.** `null` means none. `Escape` closes the tile.
+
+`:order="order"` without `v-model` keeps the order as it is. To check a change first, listen to `@update:order` and set the state there, or leave it: the tile then goes back.
+
+## Forms
+
+<Source code={order} language="html" />
+
+`v-model` works on every form control except `FileInput`, which has a native `change` event. `Input`, `Textarea` and `Search` take the modifiers `.lazy` and `.trim`, `Input` also `.number`. `Checkbox` and `Switch` take an array, as native ones do.
+
+`Field` shows the message of the browser when a value is wrong. `message` replaces it with your own words. `error` is for an answer of the server: the text disappears when a person edits the field, and shows again if the next answer is the same.
+
+Without `v-model` a control keeps its own value. `default-value` and `default-checked` set the first one.
+
+## Dialogs, menus and notifications
+
+<Source code={rename} language="html" />
+
+- `@submit` runs when the form in the dialog is valid. Call `preventDefault()` on its event to keep the dialog open.
+- `@close` gets the `value` of the button that closed the dialog. `DialogClose` closes it even when required fields are empty.
+- `Menu` and `Popover` take their button in the `#trigger` slot, `Tooltip` in the default slot. The attributes that link the button are added for you.
+- `useNotifications()` works in a component under `<Notifications>`. Titles and texts are strings.
+- `KeepAlive` closes the overlays of a page that it puts away. A dialog, a menu or a popover whose `open` is still `true` opens again with the page.
+
+## Other v-models
+
+| `v-model`                            | Component                                            |
+| ------------------------------------ | ---------------------------------------------------- |
+| `v-model:order`, `:sizes`, `:opened` | `Wall`                                               |
+| `v-model:open`                       | `Dialog`, `Confirm`, `Popover`, `Menu`, `Disclosure` |
+| `v-model:selected`                   | `Tabs`, `Donut`                                      |
+| `v-model:checked`                    | `MenuCheck`                                          |
+| `v-model`                            | the form controls and `ListTask`                     |
+
+## Refs, slots and events
+
+<Source code={tools} language="html" />
+
+A template ref on `Wall`, `Dialog`, `Confirm`, `Popover`, `Menu`, `Field` and `Notifications` gives the functions that React has in `api`. On a form control, a `List` and a `Progress` it gives `{ element }`.
+
+## Server rendering
+
+```ts
+import { createSSRApp } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+import App from './App.vue';
+
+export const render = () => renderToString(createSSRApp(App));
+```
+
+In the browser call `createSSRApp(App).mount('#app')` instead of `createApp()`.
+
+- The styles of the theme are printed inside the first `Theme` that needs them. They move to `<head>` when the page is hydrated. With a content security policy set `nonce` on `Theme`.
+- The server does not know the screen width. Until the script runs, the wall is a CSS grid with tiles of the same width. [More about it](?path=/docs/guides-next--docs).
+
+## Differences from React
+
+The names of the components are the same, and the [table in the React guide](?path=/docs/guides-react--docs) holds for Vue too, apart from this:
+
+- Titles, icons, actions and other content go into slots with the name of the prop: `#title`, `#icon`, `#actions`, `#trigger`. A short text can stay a prop where the table of React has one, such as `title`, `label` or `note`.
+- `Tabs` takes the content of a tab in the slot `#panel-<id>`, or of all tabs in `#panel`.
+- `value`, `checked` and their `on…Change` functions are a `v-model`. Other functions are events: `@press`, `@close`, `@submit`, `@confirm`, `@cancel`, `@clear`, `@remove`, `@select`, `@layout`, `@rest`, `@error`.
+- There are no `api` and `ref` props. Use a template ref.
+- An array or object that is changed in place, for example with `push()`, is noticed.
+- A component in `as` can be any component, such as `RouterLink`, but the types do not check its attributes.
+- A `format` function that reads other reactive state does not run again when only that state changes.

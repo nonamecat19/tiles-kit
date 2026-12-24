@@ -17,5 +17,6 @@
       "@tile-kit/themes/dom": ["../../packages/themes/src/dom.ts"]
     }
   },
-  "include": ["src", "stories", "test", ".storybook/*", "vitest.config.ts"]
+  "include": ["src", "stories", "test", ".storybook/*", "vitest.config.ts"],
+  "exclude": ["stories/guides/samples/vue", "stories/guides/samples/svelte", "stories/guides/samples/angular"]
 }
