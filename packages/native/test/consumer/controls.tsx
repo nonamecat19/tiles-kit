@@ -1,4 +1,6 @@
+import { createRef } from 'react';
 import {
+  Button,
   Checkbox,
   Chip,
   Choices,
@@ -11,13 +13,15 @@ import {
   Image,
   Input,
   Kbd,
+  Popover,
   Radio,
   Range,
   Select,
   Slider,
   Stepper,
+  Tooltip,
 } from '@tile-kit/native/components';
-import type { RangeValue, SelectOption } from '@tile-kit/native/components';
+import type { FloatApi, RangeValue, SelectOption } from '@tile-kit/native/components';
 
 type Fruit = 'apple' | 'plum';
 const options: readonly SelectOption<Fruit>[] = [
@@ -63,9 +67,15 @@ export const nameless = <Image src={null} />;
 // @ts-expect-error
 export const swatch = <ColorPicker swatches={[{ value: '#FFFFFF' }]} />;
 
+const api = createRef<FloatApi>();
 export const parts = (
   <>
-    <Kbd>Esc</Kbd>
+    <Popover api={api} title="Filter" side="start" trigger={<Button kind="done">Filter</Button>}>
+      <Kbd>Esc</Kbd>
+    </Popover>
+    <Tooltip text="Save the note" label>
+      <Button icon>S</Button>
+    </Tooltip>
     <Divider label="or" />
   </>
 );

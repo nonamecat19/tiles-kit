@@ -114,7 +114,7 @@ test('every worklet is defined after the helpers it captures', () => {
 });
 
 const COMPONENTS =
-  'Avatar Badge Button Calendar Card Checkbox Chip Choices ColorField ColorPicker Confirm DateField Dialog DialogClose Disclosure Divider Donut Dot Empty Field FitText Grid Header Heading Icon Image Input Kbd List ListRow ListTask Loading Menu MenuCheck MenuGroup MenuItem MenuRadio Notice Notifications Pressable Progress Radio Range Rating Ring Row Scope Screen Search Select Sheet Skeleton Slider Spinner Stack Stat Stepper Surface Switch Tabs Tags Text Textarea Theme TimeField fade useNotifications useTheme'.split(
+  'Avatar Badge Button Calendar Card Checkbox Chip Choices ColorField ColorPicker Confirm DateField Dialog DialogClose Disclosure Divider Donut Dot Empty Field FitText Grid Header Heading Icon Image Input Kbd List ListRow ListTask Loading Menu MenuCheck MenuGroup MenuItem MenuRadio Notice Notifications Popover Pressable Progress Radio Range Rating Ring Row Scope Screen Search Select Sheet Skeleton Slider Spinner Stack Stat Stepper Surface Switch Tabs Tags Text Textarea Theme TimeField Tooltip fade useNotifications useTheme'.split(
     ' ',
   );
 const OUTSIDE = ['@tile-kit/themes', 'react', 'react-native', 'react-native-svg', 'react/jsx-runtime'];

@@ -232,6 +232,11 @@ describe.each(BROWSERS)('%s', (name) => {
       expect(await focused(page), key).toBe(text);
     }
     await page.keyboard.press('Space');
+    await expect.poll(() => page.getByTestId('state').textContent()).toBe('true name');
+    expect(await menu.count()).toBe(1);
+    await page.keyboard.press('Space');
+    await expect.poll(() => page.getByTestId('state').textContent()).toBe('false name');
+    await page.keyboard.press('Enter');
     await gone(page);
     expect(await page.getByTestId('state').textContent()).toBe('true name');
     await expect.poll(() => focused(page)).toBe('Actions');

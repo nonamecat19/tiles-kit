@@ -99,6 +99,12 @@ export type {
   MenuRadioProps,
   MenuTriggerProps,
 } from './overlays/menu';
+export { Popover } from './overlays/popover';
+export type { PopoverProps } from './overlays/popover';
+export { Tooltip } from './overlays/tooltip';
+export type { TooltipProps, TooltipTriggerProps } from './overlays/tooltip';
+export type { FloatApi, FloatPoint } from './overlays/float';
+export type { FloatAlign, FloatSide } from './overlays/spot';
 export { Notifications, useNotifications } from './overlays/notifications';
 export type { NotificationsProps } from './overlays/notifications';
 export type {

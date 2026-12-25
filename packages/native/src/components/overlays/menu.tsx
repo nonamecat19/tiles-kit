@@ -1,7 +1,7 @@
-import { cloneElement, createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
-import { Animated, I18nManager, ScrollView, View, useWindowDimensions } from 'react-native';
-import type { GestureResponderEvent, HostInstance, ViewProps } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
+import type { Animated, GestureResponderEvent, HostInstance, ViewProps } from 'react-native';
 import type { Tone } from '@tile-kit/themes';
 import { Button, HEIGHTS } from '../controls/button';
 import { Pressable } from '../controls/pressable';
@@ -10,43 +10,35 @@ import { Glyph } from '../controls/glyph';
 import { Mark } from '../display/signs';
 import { InRow } from '../layout/axis';
 import { Paint, cornerStyle } from '../surface/paint';
-import { Text } from '../text/text';
 import { SCALES } from '../text/type';
 import type { Scale } from '../text/type';
-import { Words } from '../text/words';
+import { Words, textOf } from '../text/words';
 import { Scope, innerRadius, useTheme } from '../theme/theme';
-import { focusedNode, isRtl, nodeOf, webOnly } from '../web';
+import { focusedNode, nodeOf, webOnly } from '../web';
 import type { PageNode } from '../web';
 import { Dialog } from './dialog';
+import { Placed, useFloat } from './float';
+import type { FloatApi, FloatTriggerProps } from './float';
 import { Overlay } from './overlay';
 import type { Insets } from './overlay';
+import type { Anchor, FloatAlign, FloatSide } from './spot';
 
-export interface MenuTriggerProps {
-  onPress?: PressableProps['onPress'];
-  ref?: Ref<HostInstance> | undefined;
-}
+export type MenuTriggerProps = FloatTriggerProps;
 
 export interface MenuProps extends ViewProps {
   label: string;
   trigger?: ReactElement<MenuTriggerProps> | undefined;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
-  side?: 'top' | 'bottom' | undefined;
-  align?: 'start' | 'center' | 'end' | undefined;
+  api?: Ref<FloatApi> | undefined;
+  side?: FloatSide | undefined;
+  align?: FloatAlign | undefined;
   look?: 'float' | 'sheet' | undefined;
   closeLabel?: string | undefined;
   tone?: Tone | undefined;
   scale?: Scale | undefined;
   insets?: Insets | undefined;
   children?: ReactNode;
-}
-
-interface Anchor {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  rtl: boolean;
 }
 
 interface MenuKeyEvent {
@@ -59,10 +51,11 @@ interface MenuKeyEvent {
 }
 
 const NARROW = 600;
-const EDGE = 8;
 const PAUSE = 500;
 const ITEMS = '[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]';
-const SWAPS = I18nManager.isRTL && I18nManager.doLeftAndRightSwapInRTL;
+
+const itemsOf = (list: HostInstance | null): PageNode[] =>
+  [...(nodeOf(list)?.querySelectorAll(ITEMS) ?? [])].filter((item) => item.getAttribute('aria-disabled') !== 'true');
 
 interface MenuState {
   scale: Scale;
@@ -79,8 +72,7 @@ function useKeys(list: { current: HostInstance | null }, close: () => void) {
       close();
       return;
     }
-    const all = [...(nodeOf(list.current)?.querySelectorAll(ITEMS) ?? [])];
-    const items = all.filter((item) => item.getAttribute('aria-disabled') !== 'true');
+    const items = itemsOf(list.current);
     if (!items.length) return;
     const at = items.indexOf(focusedNode() as PageNode);
     const steps: Record<string, number> = {
@@ -108,106 +100,88 @@ function useKeys(list: { current: HostInstance | null }, close: () => void) {
   };
 }
 
-interface FloatProps extends Omit<MenuProps, 'onKeyDown'> {
+interface FloatProps extends MenuProps {
   anchor: Anchor;
   shown: Animated.Value;
-  onKeyDown: (event: MenuKeyEvent) => void;
-  list: Ref<HostInstance>;
 }
 
-function Float({
-  label,
-  anchor,
-  shown,
-  side = 'bottom',
-  align = 'start',
-  tone = 'c',
-  insets = {},
-  onKeyDown,
-  list,
-  style,
-  children,
-}: FloatProps) {
+function Float({ anchor, shown, side = 'bottom', align = 'start', tone = 'c', insets, style, children }: FloatProps) {
   const { skin, wall, type } = useTheme(tone);
-  const window = useWindowDimensions();
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-  const { x, y, w, h, rtl } = anchor;
-  const top = EDGE + (insets.top ?? 0);
-  const bottom = window.height - EDGE - (insets.bottom ?? 0);
-  const [above, below] = [y - EDGE / 2 - top, bottom - (y + h + EDGE / 2)];
-  const high = size?.h ?? 0;
-  const up = side === 'top' ? above >= high || above > below : below < high && above > below;
-  const wide = size?.w ?? 0;
-  const atStart = align === 'start' ? !rtl : rtl;
-  const wantedX = align === 'center' ? x + (w - wide) / 2 : atStart ? x : x + w - wide;
-  const left = Math.max(EDGE, Math.min(wantedX, window.width - EDGE - wide));
   const radius = wall.r;
   return (
     <Scope tone={tone} ink={skin.ink} size={type.size} inner={innerRadius(radius, 6)}>
-      <Animated.View
-        onLayout={({ nativeEvent: { layout } }) => {
-          const next = { w: layout.width, h: layout.height };
-          setSize((now) => (now?.w === next.w && now.h === next.h ? now : next));
-        }}
-        style={[
-          {
-            position: 'absolute',
-            [SWAPS ? 'right' : 'left']: left,
-            minWidth: 180,
-            maxWidth: Math.min(320, window.width - 2 * EDGE),
-            maxHeight: Math.max(120, up ? above : below),
-          },
-          up ? { bottom: window.height - y + EDGE / 2 } : { top: y + h + EDGE / 2 },
-          style,
-          { opacity: size ? shown : 0 },
-        ]}
-      >
+      <Placed {...{ anchor, shown, side, align, insets }} gap={4} width={320} style={[{ minWidth: 180 }, style]}>
         <Paint body={skin.body} rim={skin.rim} shadow={skin.shadow} {...{ radius }} ink={skin.ink} />
         <ScrollView
           style={[{ flexGrow: 0 }, cornerStyle(radius, wall.corner)]}
           contentContainerStyle={{ padding: 6 }}
           keyboardShouldPersistTaps="handled"
         >
-          <View ref={list} role="menu" aria-label={label} {...webOnly({ onKeyDown })}>
-            {children}
-          </View>
+          {children}
         </ScrollView>
-      </Animated.View>
+      </Placed>
     </Scope>
   );
 }
 
+interface MenuListProps {
+  label: string;
+  atEnd: { current: boolean };
+  onClose: () => void;
+  children: ReactNode;
+}
+
+function MenuList({ label, atEnd, onClose, children }: MenuListProps) {
+  const list = useRef<HostInstance>(null);
+  const onKeyDown = useKeys(list, onClose);
+  useEffect(() => {
+    if (atEnd.current) itemsOf(list.current).at(-1)?.focus();
+    atEnd.current = false;
+  }, [atEnd]);
+  const onMouseMove = (event: { target: PageNode }) => {
+    const item = event.target.closest(ITEMS);
+    if (item && item !== focusedNode() && item.getAttribute('aria-disabled') !== 'true')
+      item.focus({ preventScroll: true });
+  };
+  return (
+    <View ref={list} role="menu" aria-label={label} {...webOnly({ onKeyDown, onMouseMove })}>
+      {children}
+    </View>
+  );
+}
+
 export function Menu(props: MenuProps): ReactElement {
-  const { label, trigger, open, onOpenChange, look, closeLabel = 'Close', tone, scale = 'm', insets } = props;
-  const { side: _side, align: _align, children, ...given } = props;
+  const { label, trigger, open, onOpenChange, api, look, closeLabel = 'Close', tone, scale = 'm', insets } = props;
+  const { side: _side, align: _align, api: _api, children, ...given } = props;
   const { trigger: _trigger, open: _open, onOpenChange: _change, look: _look, closeLabel: _close, ...kept } = given;
   const { label: _label, scale: _scale, insets: _insets, tone: _tone, ...rest } = kept;
   const window = useWindowDimensions();
-  const [own, setOwn] = useState(false);
-  const isOpen = open ?? own;
-  const [anchor, setAnchor] = useState<Anchor | null>(null);
-  const host = useRef<HostInstance | null>(null);
-  const list = useRef<HostInstance>(null);
   const waiting = useRef<(() => void) | null>(null);
-  const sheet = look ? look === 'sheet' : window.width < NARROW || !trigger;
-
-  const change = (next: boolean) => {
-    setOwn(next);
-    if (next !== isOpen) onOpenChange?.(next);
-  };
-  const close = () => change(false);
+  const atEnd = useRef(false);
+  const isSheet = (hasPlace: boolean) => (look ? look === 'sheet' : window.width < NARROW || !hasPlace);
+  const float = useFloat({
+    trigger,
+    open,
+    onOpenChange,
+    api,
+    popup: 'menu',
+    measured: (hasPlace) => !isSheet(hasPlace),
+    onKeyDown(event) {
+      if (event.defaultPrevented || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+      event.preventDefault();
+      atEnd.current = event.key === 'ArrowUp';
+      float.change(true);
+    },
+  });
+  const { isOpen, anchor } = float;
+  const close = () => float.change(false);
   const settle = () => {
     const run = waiting.current;
     waiting.current = null;
     run?.();
   };
   useEffect(() => settle, []);
-  useEffect(() => {
-    if (!isOpen || sheet) return;
-    host.current?.measureInWindow((x, y, w, h) => setAnchor({ x, y, w, h, rtl: isRtl(host.current) }));
-  }, [isOpen, sheet, window.width, window.height]);
 
-  const onKeyDown = useKeys(list, close);
   const state: MenuState = {
     scale,
     pick: (run) => {
@@ -215,27 +189,15 @@ export function Menu(props: MenuProps): ReactElement {
       close();
     },
   };
-  const rows = <MenuContext value={state}>{children}</MenuContext>;
-  const pressed = (event: GestureResponderEvent) => {
-    trigger?.props.onPress?.(event);
-    change(!isOpen);
-  };
-  const attach = (node: HostInstance | null) => {
-    host.current = node;
-    const ref = trigger?.props.ref;
-    if (typeof ref === 'function') ref(node);
-    else if (ref) ref.current = node;
-  };
+  const rows = (
+    <MenuList {...{ label, atEnd }} onClose={close}>
+      <MenuContext value={state}>{children}</MenuContext>
+    </MenuList>
+  );
   return (
     <>
-      {trigger &&
-        cloneElement(trigger, {
-          ref: attach,
-          onPress: pressed,
-          'aria-expanded': isOpen,
-          ...webOnly({ 'aria-haspopup': 'menu' }),
-        } as MenuTriggerProps)}
-      {sheet ? (
+      {float.trigger}
+      {isSheet(float.hasPlace) ? (
         <Dialog
           {...rest}
           open={isOpen}
@@ -251,9 +213,7 @@ export function Menu(props: MenuProps): ReactElement {
             </Button>
           }
         >
-          <View ref={list} role="menu" aria-label={label} {...webOnly({ onKeyDown })}>
-            {rows}
-          </View>
+          {rows}
         </Dialog>
       ) : (
         <Overlay
@@ -266,7 +226,7 @@ export function Menu(props: MenuProps): ReactElement {
         >
           {(shown) =>
             anchor && (
-              <Float {...props} {...{ anchor, shown, onKeyDown, list }}>
+              <Float {...props} {...{ anchor, shown }}>
                 {rows}
               </Float>
             )
@@ -323,7 +283,11 @@ function Item({
         role={kind as 'menuitem'}
         radius={inner}
         sink={0}
-        onPress={() => pick(() => onPress?.())}
+        onPress={(event: GestureResponderEvent) => {
+          const stays = checked !== undefined && (event as unknown as { key?: string }).key === ' ';
+          if (stays) onPress?.();
+          else pick(() => onPress?.());
+        }}
         style={[
           {
             flexDirection: 'row',
@@ -336,7 +300,7 @@ function Item({
           style,
         ]}
       >
-        {icon}
+        <Words>{icon}</Words>
         <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0 }}>
           <InRow value={false}>
             <Words weight={danger ? 700 : undefined}>{children}</Words>
@@ -385,14 +349,14 @@ export interface MenuRadioProps extends MenuItemProps {
 export const MenuRadio = (props: MenuRadioProps): ReactElement => <Item {...props} kind="menuitemradio" />;
 
 export interface MenuGroupProps extends ViewProps {
-  label: string;
+  label: ReactNode;
 }
 
 export function MenuGroup({ label, children, ...rest }: MenuGroupProps): ReactElement {
   const { inner, size } = useTheme();
   return (
-    <View role="group" aria-label={label} {...rest}>
-      <Text
+    <View role="group" aria-label={textOf(label)} {...rest}>
+      <Words
         aria-hidden
         muted
         weight={700}
@@ -405,7 +369,7 @@ export function MenuGroup({ label, children, ...rest }: MenuGroupProps): ReactEl
         }}
       >
         {label}
-      </Text>
+      </Words>
       {children}
     </View>
   );

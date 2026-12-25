@@ -1,5 +1,17 @@
-import { Button, Card, Divider, Donut, Kbd, Progress, Row, Text } from '../../src/components/index';
-import { mount } from './mount';
+import {
+  Button,
+  Card,
+  Divider,
+  Donut,
+  Kbd,
+  Menu,
+  MenuGroup,
+  MenuItem,
+  Progress,
+  Row,
+  Text,
+} from '../../src/components/index';
+import { log, mount } from './mount';
 
 const TONES = ['a', 'b', 'c', 'd'] as const;
 const LONG = 'Donaudampfschifffahrtsgesellschaftskapitän saves the whole family budget for the next month';
@@ -27,8 +39,22 @@ const Labels = () => (
   </>
 );
 
+const Selects = () => (
+  <>
+    <Row>
+      <Menu label="Note" look="float" trigger={<Button>Menu</Button>} side="end">
+        <MenuItem onPress={() => log('open')}>Open</MenuItem>
+        <MenuGroup label={<Text>Sort</Text>}>
+          <MenuItem>By name</MenuItem>
+        </MenuGroup>
+      </Menu>
+    </Row>
+  </>
+);
+
 mount({
   labels: Labels,
+  selects: Selects,
   themed: () => (
     <>
       <Labels />

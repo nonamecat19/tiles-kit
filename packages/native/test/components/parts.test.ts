@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import type { Page } from 'playwright-core';
-import { BROWSERS, inThemes, lowContrast, useStage } from './harness';
+import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
 
 const SCENE = './parts.scene.tsx';
 const boxOf = async (page: Page, id: string) => (await page.getByTestId(id).first().boundingBox())!;
+const focused = (page: Page) => page.evaluate('document.activeElement.textContent');
 describe.each(BROWSERS)('%s', (name) => {
   const stage = useStage(name, SCENE);
 
@@ -43,6 +44,32 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test('the arrows on a button open its menu at the first or the last item', async () => {
+    const { page } = await stage.open('selects', { width: 800 });
+    const trigger = page.getByRole('button', { name: 'Menu' });
+    for (const [key, text] of [
+      ['ArrowDown', 'Open'],
+      ['ArrowUp', 'By name'],
+    ] as const) {
+      await trigger.focus();
+      await page.keyboard.press(key);
+      await page.getByRole('menu').waitFor();
+      await expect.poll(() => focused(page)).toBe(text);
+      if (key === 'ArrowUp') {
+        await page.getByRole('menuitem', { name: 'Open' }).hover();
+        await expect.poll(() => focused(page)).toBe('Open');
+      }
+      await page.keyboard.press('Escape');
+      await expect.poll(() => page.getByRole('menu').count()).toBe(0);
+    }
+    const from = (await trigger.boundingBox())!;
+    await trigger.click();
+    await settle(page);
+    expect((await page.getByRole('menu').boundingBox())!.x).toBeGreaterThan(from.x + from.width);
+    expect(await page.getByRole('group', { name: 'Sort' }).count()).toBe(1);
+    await page.close();
+  });
+
   test.runIf(name === 'chromium')(
     'the words are readable in every theme',
     async () => {
@@ -65,7 +92,7 @@ describe.runIf(BROWSERS.includes('chromium')).each(['ios', 'android'] as const)(
   const stage = useStage('chromium', SCENE, os);
 
   test('with a large font the parts stay on the screen', async () => {
-    for (const scene of ['labels']) {
+    for (const scene of ['labels', 'selects']) {
       const { page } = await stage.open(scene, { width: 360, height: 1400, fontScale: 2 });
       expect(await page.evaluate('document.documentElement.scrollWidth'), scene).toBe(360);
       await page.close();
