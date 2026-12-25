@@ -69,6 +69,7 @@ mount({
       <Text>After</Text>
     </>
   ),
+  money: () => <Donut data={MONTH.slice(0, 2)} label="Split" center={{ value: '1 284 UAH' }} testID="money" />,
   long: () => (
     <Donut
       data={[

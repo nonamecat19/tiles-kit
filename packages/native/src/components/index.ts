@@ -67,6 +67,8 @@ export { Badge, Dot } from './display/badge';
 export type { BadgeProps, DotProps } from './display/badge';
 export { Image } from './display/image';
 export type { ImageParts, ImageProps } from './display/image';
+export { Kbd } from './display/kbd';
+export type { KbdProps } from './display/kbd';
 export { Header } from './display/header';
 export type { HeaderProps } from './display/header';
 export { Loading, Skeleton, Spinner } from './display/loading';

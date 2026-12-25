@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
-import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import type { ReactElement, ReactNode } from 'react';
+import { View, useWindowDimensions } from 'react-native';
 import type { HostInstance, ViewProps } from 'react-native';
 import Svg, { Circle, Defs, Path } from 'react-native-svg';
 import { Pressable } from '../controls/pressable';
@@ -10,6 +10,7 @@ import { Paint, flat } from '../surface/paint';
 import { Text } from '../text/text';
 import { SCALES } from '../text/type';
 import type { Scale } from '../text/type';
+import { Words, textOf } from '../text/words';
 import { useTheme } from '../theme/theme';
 import type { ThemeState } from '../theme/theme';
 import { useRoving } from '../pickers/roving';
@@ -28,6 +29,7 @@ export interface DonutCenter {
 export interface DonutProps<T extends DonutItem = DonutItem> extends Omit<ViewProps, 'children'> {
   data: readonly T[];
   label?: string | undefined;
+  caption?: ReactNode;
   look?: 'ring' | 'pie' | undefined;
   scale?: Scale | undefined;
   format?: DonutFormat | undefined;
@@ -191,9 +193,10 @@ function Tip({
   );
 }
 
-function Center({ value, label, size }: DonutCenter & { size: number }) {
+function Center({ value, label, size, grown }: DonutCenter & { size: number; grown: number }) {
   const { size: font } = useTheme();
-  const large = Math.max(font * 0.8, Math.min(size * 0.15, (size * 0.78) / Math.max(1, [...(value ?? '')].length)));
+  const fit = Math.min(size * 0.15, (size * 0.78) / Math.max(1, [...(value ?? '')].length));
+  const large = Math.max(font * 0.8, fit) / grown;
   return (
     <View
       style={{
@@ -223,7 +226,18 @@ function Center({ value, label, size }: DonutCenter & { size: number }) {
 }
 
 export function Donut<T extends DonutItem = DonutItem>(props: DonutProps<T>): ReactElement {
-  const { data, label, look = 'ring', scale = 'm', format, locale, empty = 'No data', style, ...others } = props;
+  const {
+    data,
+    caption,
+    label = textOf(caption) || undefined,
+    look = 'ring',
+    scale = 'm',
+    format,
+    locale,
+    empty = 'No data',
+    style,
+    ...others
+  } = props;
   const { center, legend = true, selected, onSelect, onLayout, ...rest } = others;
   const theme = useTheme();
   const id = `tk${useId().replace(/\W/g, '')}`;
@@ -233,7 +247,9 @@ export function Donut<T extends DonutItem = DonutItem>(props: DonutProps<T>): Re
   const [current, setCurrent] = useState(0);
   const box = useRef<HostInstance>(null);
   const pie = look === 'pie';
-  const size = width ? Math.min(SIZES[scale], width) : SIZES[scale];
+  const grown = Math.max(1, useWindowDimensions().fontScale);
+  const most = SIZES[scale] * grown;
+  const size = width ? Math.min(most, width) : most;
   const slices = slicesOf(data, { format, locale, empty });
   const inks = data.map((item, i) => inkOf(theme, item, slices[i]!.slot));
   const edge = theme.forcedColors ? 'CanvasText' : theme.ink;
@@ -289,7 +305,7 @@ export function Donut<T extends DonutItem = DonutItem>(props: DonutProps<T>): Re
     },
     onBlur: () => setFocused(-1),
   });
-  return (
+  const drawn = (
     <View
       ref={box as never}
       {...rest}
@@ -325,7 +341,7 @@ export function Donut<T extends DonutItem = DonutItem>(props: DonutProps<T>): Re
           onHover={onSelect || !legend ? setHovered : undefined}
           onPick={onSelect || !legend ? pick : undefined}
         />
-        {inside && <Center {...inside} size={size} />}
+        {inside && <Center {...inside} {...{ size, grown }} />}
         {group &&
           slices.map((slice, i) => {
             if (slice.to <= slice.from) return null;
@@ -422,6 +438,15 @@ export function Donut<T extends DonutItem = DonutItem>(props: DonutProps<T>): Re
           })}
         </View>
       )}
+    </View>
+  );
+  if (caption == null) return drawn;
+  return (
+    <View style={{ alignSelf: 'stretch', minWidth: 0, gap: 10 }}>
+      <Words {...webOnly({ 'aria-hidden': true })} style={{ fontSize: font * 1.02, lineHeight: font * 1.3 }}>
+        {caption}
+      </Words>
+      {drawn}
     </View>
   );
 }

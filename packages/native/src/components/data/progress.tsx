@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { ViewProps } from 'react-native';
 import type { StatusKind } from '@tile-kit/themes';
@@ -10,6 +10,7 @@ import { meanOf, solidOf } from '../surface/brush';
 import { Paint, cornerStyle } from '../surface/paint';
 import { Text } from '../text/text';
 import type { Scale } from '../text/type';
+import { Words, textOf } from '../text/words';
 import { fade } from '../theme/color';
 import { useTheme } from '../theme/theme';
 import { progressView } from './measure';
@@ -98,7 +99,7 @@ function Runner({ height, color }: { height: number; color: string }) {
 
 export interface ProgressProps extends Omit<ViewProps, 'children'>, ProgressOptions {
   value: number | null;
-  label: string;
+  label: ReactNode;
   hideLabel?: boolean | undefined;
   kind?: StatusKind | undefined;
   scale?: Scale | undefined;
@@ -133,7 +134,7 @@ export function Progress({
           style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12 }}
         >
           <InRow value={true}>
-            <Text style={words}>{label}</Text>
+            <Words style={words}>{label}</Words>
             {view.text !== '' && (
               <View>
                 {skin.plate && <Paint body={skin.plate} radius={2} />}
@@ -143,7 +144,7 @@ export function Progress({
           </InRow>
         </View>
       )}
-      <View {...spoken(view, label)} {...rest} style={[{ height, overflow: 'hidden' }, corners]}>
+      <View {...spoken(view, textOf(label))} {...rest} style={[{ height, overflow: 'hidden' }, corners]}>
         <Paint body={skin.controls.track.fill} radius={radius} />
         {view.share === null ? <Runner {...{ height, color }} /> : <Fill share={view.share} {...{ height, color }} />}
         <View

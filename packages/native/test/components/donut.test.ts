@@ -135,3 +135,21 @@ describe.each(BROWSERS)('%s', (name) => {
     90000,
   );
 });
+
+describe.runIf(BROWSERS.includes('chromium')).each(['ios', 'android'] as const)('on a device: %s', (os) => {
+  const stage = useStage('chromium', './donut.scene.tsx', os);
+
+  test.each([420, 320])('the ring grows with the font size of the system, and its value fits: %i px', async (width) => {
+    const { page } = await stage.open('money', { width, fontScale: 2 });
+    const ring = (await page.getByTestId('money').locator('svg').first().boundingBox())!.width;
+    expect(ring).toBe(width - 40);
+    const value = await page.getByText('1 284 UAH').evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().width;
+    });
+    expect(value * 2).toBeLessThanOrEqual(ring * 0.52);
+    expect(value * 2).toBeGreaterThan(ring * 0.3);
+    await page.close();
+  });
+});

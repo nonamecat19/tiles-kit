@@ -15,6 +15,7 @@ import {
   Notifications,
   Pressable,
   Progress,
+  Ring,
   Row,
   Screen,
   Sheet,
@@ -86,6 +87,10 @@ export const display = (
 export const look = <Button look="cold">Save</Button>;
 // @ts-expect-error
 export const kind = <Button kind="info">Save</Button>;
+// @ts-expect-error
+export const bar = <Progress label="Food" value={1} kind="info" />;
+// @ts-expect-error
+export const ring = <Ring label="Food" value={1} kind="info" />;
 // @ts-expect-error
 export const tone = <Card tone="z" />;
 // @ts-expect-error

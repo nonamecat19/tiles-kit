@@ -4,11 +4,13 @@ import {
   Choices,
   ColorField,
   ColorPicker,
+  Divider,
   Field,
   FitText,
   Grid,
   Image,
   Input,
+  Kbd,
   Radio,
   Range,
   Select,
@@ -60,3 +62,10 @@ export const basics = (
 export const nameless = <Image src={null} />;
 // @ts-expect-error
 export const swatch = <ColorPicker swatches={[{ value: '#FFFFFF' }]} />;
+
+export const parts = (
+  <>
+    <Kbd>Esc</Kbd>
+    <Divider label="or" />
+  </>
+);
