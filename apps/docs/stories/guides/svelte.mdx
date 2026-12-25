@@ -1,0 +1,131 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+import app from './samples/svelte/App.svelte?raw';
+import board from './samples/svelte/Board.svelte?raw';
+import main from './samples/svelte/main.ts?raw';
+import order from './samples/svelte/Order.svelte?raw';
+import rename from './samples/svelte/Rename.svelte?raw';
+import tools from './samples/svelte/Tools.svelte?raw';
+
+<Meta title="Guides/Svelte" id="guides-svelte" />
+
+# Svelte
+
+`@tile-kit/svelte` has a component for the wall and for each of the components. It needs Svelte 5.46.4 or later. The package is not on npm yet.
+
+**Status:** the package is tested with Svelte 5.63 in Chromium and Firefox. The samples on this page were compiled and run against the built package in both. SvelteKit has not been tried.
+
+In another package of this workspace, add the dependencies:
+
+```json
+{
+  "dependencies": {
+    "@tile-kit/svelte": "workspace:*",
+    "@tile-kit/themes": "workspace:*",
+    "svelte": "^5.46.4"
+  }
+}
+```
+
+The package contains `.svelte` files, so your bundler has to compile them. `@sveltejs/vite-plugin-svelte` does it.
+
+## Styles and theme
+
+Import the styles once, in the root file of the app:
+
+<Source code={main} language="ts" />
+
+`@tile-kit/svelte/css` holds the styles of the wall and of all components. It has no theme.
+
+Put everything inside a `Theme`, and what shows notifications inside `Notifications`:
+
+<Source code={app} language="html" />
+
+`Theme` is a `<div>` that takes a theme object. `page` gives it the background, text color and font of the theme and the height of the window. The font files are not included.
+
+If you use a CSS file of a theme, you do not need `Theme`. Write `<div data-theme="masonry" data-mode="light" data-page>` instead. [Adding a theme](?path=/docs/guides-themes--docs) compares the two ways.
+
+## Wall
+
+<Source code={board} language="html" />
+
+**With `order` the tile goes into the `children` snippet.** The snippet gets the id. The wall sets the keys and Svelte moves the tiles. Without `order`, pass plain tiles.
+
+**`sizes` holds only the sizes that a user has changed.** An empty object brings the tiles back to their own sizes.
+
+**`opened` is the expanded tile.** `null` means none. `Escape` closes the tile.
+
+**Write `tileSlot`, not `slot`, on a tile directly inside `Wall`.** Svelte gives `slot` on a component an old meaning of its own and does not show the tile.
+
+## Forms
+
+<Source code={order} language="html" />
+
+`Field` shows the message of the browser when a value is wrong. `message` replaces it with your own words. `error` is for an answer of the server: the text disappears when a person edits the field, and shows again if the next answer is the same.
+
+**To refuse a change, use a function binding.** A prop without `bind:` sets the value, but after a change by the user the control shows the new one, even if your state keeps the old one. A function binding decides:
+
+```svelte
+<Rating bind:value={() => stars, (next) => (stars = Math.max(next, 2))} />
+```
+
+`Radio` takes no function binding for `group`. To be able to refuse, give each radio `checked` and set the state in `onchange`:
+
+```svelte
+<Radio name="seam" value="wide" checked={seam === 'wide'} onchange={() => (seam = 'wide')}>Wide</Radio>
+```
+
+## Dialogs, menus and notifications
+
+<Source code={rename} language="html" />
+
+- `Menu`, `Popover` and `Tooltip` cannot reach your button by themselves. Their snippet gets props: spread them on the button.
+- `onSubmit` runs when the form in the dialog is valid. Call `preventDefault()` on its event to keep the dialog open.
+- `onClose` gets the `value` of the button that closed the dialog. `DialogClose` closes it even when required fields are empty.
+- `useNotifications()` works in a component under `<Notifications>`. Titles and texts are strings.
+
+## What can be bound
+
+| `bind:`                    | Component                                                                               |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `order`, `sizes`, `opened` | `Wall`                                                                                  |
+| `value`                    | `Input`, `Textarea`, `Select`, `Slider`, `Range`, `Stepper`, `Search`, `Tags`, `Rating` |
+| `checked`                  | `Checkbox`, `Switch`, `ListTask`, `MenuCheck`                                           |
+| `indeterminate`            | `Checkbox`                                                                              |
+| `group`                    | `Radio`                                                                                 |
+| `files`                    | `FileInput`                                                                             |
+| `open`                     | `Dialog`, `Confirm`, `Popover`, `Menu`, `Disclosure`                                    |
+| `selected`                 | `Tabs`, `Donut`                                                                         |
+
+The legend of a `Donut` gets buttons only with `onSelect`, also when `selected` is bound. Without it, `selected` marks a slice that a person cannot change.
+
+## Functions and snippets
+
+<Source code={tools} language="html" />
+
+`bind:this` gives the functions that React has in `api`: on `Wall`, `Field`, `Dialog`, `Menu` and `Popover`. `opened()` of the wall and `isOpen()` of the others are functions here, not properties.
+
+## Server rendering
+
+```ts
+import { render as renderApp } from 'svelte/server';
+import App from './App.svelte';
+
+export const render = () => renderApp(App);
+```
+
+The result has `head` and `body`. Put both into the page, because the styles of the theme are in `head`. In the browser call `hydrate()` instead of `mount()`.
+
+- With a content security policy set `nonce` on `Theme`.
+- Two themes side by side with the same theme object print its styles twice. One inside another prints them once.
+- The server does not know the screen width. Until the script runs, the wall is a CSS grid with tiles of the same width. [More about it](?path=/docs/guides-next--docs).
+
+## Differences from React
+
+The names of the components and props are the same, and the [table in the React guide](?path=/docs/guides-react--docs) holds for Svelte too, apart from this:
+
+- Titles, icons, notes, actions and other content are a string, a number or a snippet.
+- State goes through `bind:`. The `on…Change` functions of the table work as well.
+- Native events have the names of Svelte: `onclick`, `oninput`. The own ones keep theirs: `onPress`, `onClose`, `onSubmit`, `onSelect`.
+- There are no `api` and `ref` props. Use `bind:this`.
+- `Button`, `ListRow` and `MenuItem` have no `as`. `href` makes a link of them. `Card` takes `div`, `section`, `article` and `li` in `as`.
+- An array or object in `$state` that is changed in place, for example with `push()`, is noticed.
