@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { Animated, Platform, Pressable as Base, StyleSheet, View } from 'react-native';
 import type {
@@ -14,6 +14,7 @@ import type {
 } from 'react-native';
 import { cornerStyle } from '../surface/paint';
 import type { Radius } from '../surface/paint';
+import { rememberPress } from '../overlays/source';
 import { useMedia } from '../theme/preferences';
 import { useTheme } from '../theme/theme';
 import { onWeb, webOnly } from '../web';
@@ -74,6 +75,7 @@ function slopOf({ w, h }: { w: number; h: number }) {
 }
 
 export function Pressable({
+  ref,
   style,
   children,
   radius = 0,
@@ -100,6 +102,8 @@ export function Pressable({
 }: PressableProps): ReactElement {
   const { skin, wall, ink: around } = useTheme();
   const coarse = useMedia('any-pointer: coarse');
+  const host = useRef<HostInstance>(null);
+  useImperativeHandle(ref, () => host.current!, []);
   const [down, setDown] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -108,6 +112,10 @@ export function Pressable({
   const inert = Boolean(disabled) || Boolean(busy);
   const travel = sink ?? Math.max(1, skin.press.tile, skin.press.content);
   const translateY = useSink(down && !inert, travel);
+  const press = (event: GestureResponderEvent) => {
+    rememberPress(host);
+    onPress?.(event);
+  };
   const state = useMemo(
     () => ({ pressed: down && !inert, hovered: hovered && !inert, focused }),
     [down, hovered, focused, inert],
@@ -122,7 +130,7 @@ export function Pressable({
           (rest as { onKeyDown?: (event: unknown) => void }).onKeyDown?.(event);
           if (event.key !== ' ' || OWN_SPACE.has(spoken) || LINKS.has(spoken) || inert) return;
           event.preventDefault();
-          if (!event.repeat) onPress?.(event as unknown as GestureResponderEvent);
+          if (!event.repeat) press(event as unknown as GestureResponderEvent);
         },
       })
     : {
@@ -133,6 +141,7 @@ export function Pressable({
       };
   return (
     <AnimatedBase
+      ref={host}
       {...rest}
       {...states}
       role={Platform.OS === 'ios' && UNNAMED_ON_IOS.has(role) ? 'button' : role}
@@ -140,7 +149,7 @@ export function Pressable({
       aria-disabled={disabled || undefined}
       aria-busy={busy || undefined}
       hitSlop={hitSlop ?? slop ?? undefined}
-      onPress={inert ? undefined : onPress}
+      onPress={inert || !onPress ? undefined : press}
       onLongPress={inert ? undefined : onLongPress}
       onPressIn={(event: GestureResponderEvent) => {
         setDown(true);

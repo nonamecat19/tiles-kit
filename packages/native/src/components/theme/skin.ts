@@ -3,6 +3,7 @@ import type {
   Inputs,
   Look,
   Mode,
+  Paint,
   ResolvedBox,
   ResolvedColor,
   ResolvedControls,
@@ -19,6 +20,7 @@ import type {
 import { colorOf } from './color';
 
 export type Layers = readonly ResolvedLayer[];
+export type Drops = readonly ResolvedDrop[];
 export type StatusColors = Readonly<Record<StatusKind, { fill: string; on: string }>>;
 
 export interface Skin {
@@ -30,13 +32,17 @@ export interface Skin {
   numInk: string;
   status: StatusColors;
   body: Layers;
+  small: Layers;
   bodyAlt: Layers | null;
   rim: Layers;
-  shadow: readonly ResolvedDrop[];
+  shadow: Drops;
+  conic: Layers | null;
+  moving: { body: Layers | null; rim: Layers | null; shadow: Drops | null };
   pad: number;
   press: ResolvedSkin['press'];
   tint: Layers;
   plate: Layers | null;
+  thumb: Layers | null;
   field: { fill: Layers | null; ink: string | null; shadow: readonly ResolvedBox[] | null };
   button: { r: number | null; on: string; onHot: string };
   controls: ResolvedControls;
@@ -48,9 +54,12 @@ export interface ThemeValues {
   inputs: Inputs;
   wall: ResolvedWall;
   type: ResolvedTheme['type'];
-  page: { ground: string; ink: string; pick: string };
+  page: { ground: string; ink: string; pick: string; shadow: Drops; moving: { shadow: Drops | null } };
   plain: Skin;
   tones: Readonly<Record<Tone, Skin>>;
+  tile: Skin;
+  guest: Skin;
+  guests: Readonly<Record<Tone, Skin>>;
 }
 
 const TONES: readonly Tone[] = ['a', 'b', 'c', 'd'];
@@ -69,9 +78,12 @@ const changed = (theme: ThemeDefinition, change: (look: Look) => Look): ThemeDef
   dark: theme.dark && eachLook(theme.dark, change),
 });
 
+const orNone = (paint: Paint | null | undefined): Paint | undefined => (paint === null ? [] : paint);
+
 const paints = ({ controls, ...look }: Look): Look => ({
   ...look,
   bodyAlt: controls?.tint,
+  rim: orNone(controls?.thumb?.fill),
   moving: { body: controls?.plate, rim: controls?.field?.fill },
   controls: {
     ...controls,
@@ -81,6 +93,7 @@ const paints = ({ controls, ...look }: Look): Look => ({
 
 const inks = ({ controls, ...look }: Look): Look => ({
   ...look,
+  rim: orNone(look.onInk),
   bodyAlt: controls?.field?.ink,
   moving: { body: controls?.button?.onInk, rim: controls?.button?.onHot },
   controls,
@@ -94,27 +107,29 @@ function unpainted(look: Look): Look {
   return out as Look;
 }
 
+type Keep = 'painted' | 'unpainted' | 'nothing';
+
 const toneless = (
-  { tones: _tones, guest: _guest, guestTones: _guests, tile, ...layer }: ThemeLayer,
-  keepTile: boolean,
+  { tones: _tones, guest, guestTones: _guests, tile, ...layer }: ThemeLayer,
+  keep: Keep,
 ): ThemeLayer => ({
   ...layer,
-  tile: tile && keepTile ? unpainted(tile) : undefined,
+  tile: keep === 'painted' ? tile : keep === 'unpainted' && tile ? unpainted(tile) : undefined,
   tones: undefined,
-  guest: undefined,
+  guest: keep === 'painted' ? guest : undefined,
   guestTones: undefined,
 });
 
-function bare(theme: ThemeDefinition, keepTile: boolean): ThemeDefinition {
+function bare(theme: ThemeDefinition, keep: Keep): ThemeDefinition {
   const { common, page, dark } = theme;
   const ink = common.ink ?? page.ink;
   const night = common.ink ?? dark?.page?.ink ?? page.ink;
   return {
     ...theme,
-    ...toneless(theme, keepTile),
+    ...toneless(theme, keep),
     page,
     common: { ...common, ink },
-    dark: { ...toneless(dark ?? {}, keepTile), common: { ...dark?.common, ink: dark?.common?.ink ?? night } },
+    dark: { ...toneless(dark ?? {}, keep), common: { ...dark?.common, ink: dark?.common?.ink ?? night } },
   };
 }
 
@@ -131,6 +146,7 @@ function skinOf({ main, paints: paint, inks: color }: Parts, inputs: Inputs, gro
   const onHot = text(main.onHot);
   const status = (kind: StatusKind) => ({ fill: text(main.status[kind].fill), on: text(main.status[kind].on) });
   const conic = main.body.some((layer) => layer.paint.type === 'conic');
+  const body = (conic && main.moving.body) || main.body;
   return {
     ink,
     muted: text(main.muted),
@@ -139,14 +155,18 @@ function skinOf({ main, paints: paint, inks: color }: Parts, inputs: Inputs, gro
     onHot,
     numInk: text(main.numInk),
     status: { done: status('done'), warning: status('warning'), error: status('error') },
-    body: (conic && main.moving.body) || main.body,
+    body,
+    small: color.rim.length ? color.rim : body,
     bodyAlt: main.bodyAlt,
     rim: main.rim,
     shadow: main.shadow,
+    conic: conic ? main.body : null,
+    moving: main.moving,
     pad: main.pad,
     press: main.press,
     tint: paint.bodyAlt ?? [{ paint: { type: 'solid', color: { ink: 0.05 } } }],
     plate: paint.moving.body,
+    thumb: paint.rim.length ? paint.rim : null,
     field: {
       fill: paint.moving.rim,
       ink: single(color.bodyAlt),
@@ -167,23 +187,29 @@ function compute(theme: ThemeDefinition, mode: Mode): ThemeValues {
     paints: resolveTheme(changed(from, paints), mode),
     inks: resolveTheme(changed(from, inks), mode),
   });
-  const plainVariants = () => {
+  const untoned = (keep: Keep) => {
     try {
-      return variants(bare(theme, true));
+      return variants(bare(theme, keep));
     } catch {
-      return variants(bare(theme, false));
+      return variants(bare(theme, 'nothing'));
     }
   };
   const toned = variants(theme);
-  const plain = plainVariants();
+  const painted = untoned('painted');
   const { name, wall, type, page, hue } = toned.main;
   const inputs: Inputs = { mx: 0, my: 0, hue };
-  const skin = (from: typeof toned, tone: Tone) =>
+  const skin = (from: typeof toned, tone: Tone, place: 'tile' | 'guest' = 'tile') =>
     skinOf(
-      { main: from.main.tones[tone].tile, paints: from.paints.tones[tone].tile, inks: from.inks.tones[tone].tile },
+      {
+        main: from.main.tones[tone][place],
+        paints: from.paints.tones[tone][place],
+        inks: from.inks.tones[tone][place],
+      },
       inputs,
       page.ground,
     );
+  const each = (place: 'tile' | 'guest') =>
+    Object.fromEntries(TONES.map((tone) => [tone, skin(toned, tone, place)])) as Record<Tone, Skin>;
   return {
     name,
     mode,
@@ -194,9 +220,14 @@ function compute(theme: ThemeDefinition, mode: Mode): ThemeValues {
       ground: colorOf(page.ground, inputs),
       ink: colorOf(page.ink, inputs),
       pick: colorOf(page.pick, inputs),
+      shadow: page.shadow,
+      moving: page.moving,
     },
-    plain: skin(plain, 'a'),
-    tones: Object.fromEntries(TONES.map((tone) => [tone, skin(toned, tone)])) as Record<Tone, Skin>,
+    plain: skin(untoned('unpainted'), 'a'),
+    tones: each('tile'),
+    tile: skin(painted, 'a'),
+    guest: skin(painted, 'a', 'guest'),
+    guests: each('guest'),
   };
 }
 

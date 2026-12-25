@@ -44,6 +44,33 @@ test('a conic body becomes the flat look that the theme gives for motion', () =>
   expect(themeValues(pearl, 'light').tones.a.body[0]!.paint.type).toBe('linear');
 });
 
+test('a guest, a tile without a tone and a moving tile have their own look', () => {
+  const { guests, tones, guest, tile, plain } = themeValues(presets.silicone, 'light');
+  expect(guests.a.shadow).not.toEqual(tones.a.shadow);
+  expect(themeValues(tickets, 'light').guests.a.body).toHaveLength(3);
+  expect(guest.shadow).not.toEqual(tile.shadow);
+  expect(plain.shadow).toEqual([]);
+  const own = extendTheme(masonry, { name: 'own', tile: { body: '#112233' }, guest: { body: '#445566' } });
+  const { tile: paper, guest: patch, plain: page } = themeValues(own, 'light');
+  expect(solidOf(paper.body, inputs, INK)).toBe('rgba(17, 34, 51, 1)');
+  expect(solidOf(patch.body, inputs, INK)).toBe('rgba(68, 85, 102, 1)');
+  expect(page.body).toEqual([]);
+  const flaps = themeValues(presets.flaps, 'light').tones.a;
+  expect(flaps.moving.rim).toEqual([]);
+  expect(flaps.moving.body).not.toEqual(flaps.body);
+  expect(themeValues(masonry, 'light').tones.a.moving).toEqual({ body: null, rim: null, shadow: null });
+  expect(themeValues(pearl, 'light').tones.a.conic!.some(({ paint }) => paint.type === 'conic')).toBe(true);
+});
+
+test('the shadow of the whole wall comes from the page of a theme', () => {
+  const shadow = [{ dx: 0, dy: 6, color: '#000000' }];
+  const own = extendTheme(masonry, { name: 'own', page: { shadow, moving: { shadow: [] } } });
+  const { page } = themeValues(own, 'light');
+  expect(page.shadow).toMatchObject([{ dy: 6 }]);
+  expect(page.moving.shadow).toEqual([]);
+  expect(themeValues(masonry, 'light').page).toMatchObject({ shadow: [], moving: { shadow: null } });
+});
+
 test('a linear gradient follows the angle of CSS', () => {
   const fill: ResolvedFill = {
     type: 'linear',

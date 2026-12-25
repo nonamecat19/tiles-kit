@@ -2,30 +2,39 @@ import { useId, useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { LayoutChangeEvent, StyleProp, ViewProps, ViewStyle } from 'react-native';
-import Svg, { ClipPath, Defs, G, LinearGradient, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
-import type { Inputs, ResolvedBox, ResolvedDrop, ResolvedLayer } from '@tile-kit/themes';
+import Svg from 'react-native-svg';
+import type { ResolvedBox, ResolvedDrop } from '@tile-kit/themes';
 import { outline } from '../../geometry/index';
 import type { CornerStyle } from '../../settings';
-import { boxShadow, dropShadow, toRgba, toText } from '../theme/color';
+import { boxShadow, dropShadow, toRgba } from '../theme/color';
 import type { Layers } from '../theme/skin';
 import { useTheme } from '../theme/theme';
-import { brushOf, meanOf, regionOf, solidOf } from './brush';
-import type { Brush } from './brush';
+import { meanOf, solidOf } from './brush';
+import { Fill } from './layers';
 
-export type Radius = number | readonly [top: number, bottom: number];
+export type Radius =
+  | number
+  | readonly [top: number, bottom: number]
+  | readonly [topLeft: number, topRight: number, bottomRight: number, bottomLeft: number];
 
 const BLEED = 1;
 const ROUND_LIKE: Record<CornerStyle, number> = { round: 1, squircle: 0.81, bevel: 1.7 };
 
+function cornersOf(radius: Radius): readonly [tl: number, tr: number, br: number, bl: number] {
+  if (typeof radius === 'number') return [radius, radius, radius, radius];
+  const [first, second, third = second, fourth = second] = radius;
+  return radius.length === 2 ? [first, first, second, second] : [first, second, third, fourth];
+}
+
 export function cornerStyle(radius: Radius, corner: CornerStyle): ViewStyle {
   const like = (r: number) => r * ROUND_LIKE[corner];
   if (typeof radius === 'number') return { borderRadius: like(radius) };
-  const [top, bottom] = [like(radius[0]), like(radius[1])];
+  const [tl, tr, br, bl] = cornersOf(radius).map(like);
   return {
-    borderTopLeftRadius: top,
-    borderTopRightRadius: top,
-    borderBottomLeftRadius: bottom,
-    borderBottomRightRadius: bottom,
+    borderTopLeftRadius: tl!,
+    borderTopRightRadius: tr!,
+    borderBottomLeftRadius: bl!,
+    borderBottomRightRadius: br!,
   };
 }
 
@@ -49,114 +58,6 @@ export interface PaintProps {
   radius?: Radius | undefined;
   ink?: string | undefined;
   corner?: CornerStyle | undefined;
-}
-
-function stopsOf(stops: { at: number; color: string }[]) {
-  return stops.map(({ at, color }, i) => {
-    const [r, g, b, a] = toRgba(color);
-    return <Stop key={i} offset={at} stopColor={toText([r, g, b, 1])} stopOpacity={a} />;
-  });
-}
-
-function definition(brush: Brush, id: string) {
-  if (brush.type === 'linear') {
-    const { x1, y1, x2, y2 } = brush;
-    return (
-      <LinearGradient id={id} gradientUnits="userSpaceOnUse" x1={x1} y1={y1} x2={x2} y2={y2}>
-        {stopsOf(brush.stops)}
-      </LinearGradient>
-    );
-  }
-  if (brush.type !== 'radial') return null;
-  const { cx, cy, r, stretch } = brush;
-  return (
-    <RadialGradient
-      id={id}
-      gradientUnits="userSpaceOnUse"
-      cx={cx}
-      cy={cy}
-      fx={cx}
-      fy={cy}
-      r={r}
-      gradientTransform={`matrix(1 0 0 ${stretch} 0 ${cy * (1 - stretch)})`}
-    >
-      {stopsOf(brush.stops)}
-    </RadialGradient>
-  );
-}
-
-interface LayerProps {
-  layer: ResolvedLayer;
-  id: string;
-  shape: string;
-  size: Size;
-  inputs: Inputs;
-  ink: string;
-}
-
-function Layer({ layer, id, shape, size, inputs, ink }: LayerProps) {
-  const region = regionOf(layer, size.w, size.h, inputs);
-  const brush = brushOf(layer.paint, region?.w ?? size.w, region?.h ?? size.h, inputs, ink);
-  if (brush.type === 'conic') {
-    const move = region ? `translate(${region.x} ${region.y})` : '';
-    return (
-      <G clipPath={`url(#${id}-clip)`}>
-        <Defs>
-          <ClipPath id={`${id}-clip`}>
-            <Path d={shape} clipRule="evenodd" />
-          </ClipPath>
-        </Defs>
-        <G transform={move}>
-          {brush.wedges.map(({ d, color }, i) => (
-            <Path key={i} d={d} fill={color} />
-          ))}
-        </G>
-      </G>
-    );
-  }
-  const fill = brush.type === 'solid' ? brush.color : `url(#${id})`;
-  if (!region)
-    return (
-      <>
-        <Defs>{definition(brush, id)}</Defs>
-        <Path d={shape} fill={fill} fillRule="evenodd" />
-      </>
-    );
-  const { x, y, w, h, tiled } = region;
-  if (w <= 0 || h <= 0) return null;
-  if (tiled)
-    return (
-      <>
-        <Defs>
-          {definition(brush, id)}
-          <Pattern
-            id={`${id}-tile`}
-            patternUnits="userSpaceOnUse"
-            x={0}
-            y={0}
-            width={w}
-            height={h}
-            patternTransform={`translate(${x} ${y})`}
-          >
-            <Rect width={w} height={h} fill={fill} />
-          </Pattern>
-        </Defs>
-        <Path d={shape} fill={`url(#${id}-tile)`} fillRule="evenodd" />
-      </>
-    );
-  return (
-    <G clipPath={`url(#${id}-clip)`}>
-      <Defs>
-        {definition(brush, id)}
-        <ClipPath id={`${id}-clip`}>
-          <Path d={shape} clipRule="evenodd" />
-        </ClipPath>
-      </Defs>
-      <G transform={`translate(${x} ${y})`}>
-        <Rect width={w} height={h} fill={fill} />
-      </G>
-    </G>
-  );
 }
 
 interface Size {
@@ -183,8 +84,8 @@ export function Paint({
   const corner = shaped ?? wall.corner;
   const [layers, edges] = [body ?? [], (width > 0 && rim) || []];
   const [solid, line] = [solidOf(layers, inputs, ink), solidOf(edges, inputs, ink)];
-  const [top, bottom] = typeof radius === 'number' ? [radius, radius] : radius;
-  const simple = solid !== null && line !== null && (corner === 'round' || (!top && !bottom));
+  const [tl, tr, br, bl] = cornersOf(radius);
+  const simple = solid !== null && line !== null && (corner === 'round' || !(tl || tr || br || bl));
   const onLayout = ({ nativeEvent }: LayoutChangeEvent) => {
     const { width: w, height: h } = nativeEvent.layout;
     setSize((now) => (now?.w === w && now.h === h ? now : { w, h }));
@@ -219,15 +120,10 @@ export function Paint({
         ]}
       />
     );
-  const spec = { W: size.w, H: size.h, corner, r: { tl: top, tr: top, br: bottom, bl: bottom } };
+  const spec = { W: size.w, H: size.h, corner, r: { tl, tr, br, bl } };
   const shape = outline(spec);
   const frame = edges.length ? `${shape}${outline({ ...spec, inset: width })}` : '';
-  const paint = (list: Layers, d: string, name: string) =>
-    list
-      .map((layer, i) => (
-        <Layer key={`${name}${i}`} id={`${id}${name}${i}`} {...{ layer, size, inputs, ink }} shape={d} />
-      ))
-      .reverse();
+  const shared = { w: size.w, h: size.h, inputs, ink };
   return (
     <View onLayout={onLayout} style={base}>
       <Svg
@@ -237,8 +133,8 @@ export function Paint({
         style={{ position: 'absolute', top: -BLEED, left: -BLEED }}
         aria-hidden
       >
-        {paint(layers, shape, 'b')}
-        {paint(edges, frame, 'r')}
+        <Fill layers={layers} id={`${id}b`} d={shape} {...shared} />
+        <Fill layers={edges} id={`${id}r`} d={frame} {...shared} />
       </Svg>
     </View>
   );
