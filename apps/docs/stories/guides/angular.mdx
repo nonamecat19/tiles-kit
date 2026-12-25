@@ -1,0 +1,140 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+import app from './samples/angular/app.ts?raw';
+import board from './samples/angular/board.ts?raw';
+import main from './samples/angular/main.ts?raw';
+import order from './samples/angular/order.ts?raw';
+import rename from './samples/angular/rename.ts?raw';
+import tools from './samples/angular/tools.ts?raw';
+
+<Meta title="Guides/Angular" id="guides-angular" />
+
+# Angular
+
+`@tile-kit/angular` has a directive or a component for the wall and for each of the components. It needs Angular 22. The package is not on npm yet.
+
+**Status:** the package is tested in Chromium and Firefox, without zone.js. The samples on this page were compiled with strict templates and run against the built package in both. The Angular CLI, zone.js and signal forms have not been tried.
+
+In another package of this workspace, add the dependencies:
+
+```json
+{
+  "dependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@tile-kit/angular": "workspace:*",
+    "@tile-kit/themes": "workspace:*"
+  }
+}
+```
+
+`@angular/forms` is needed even if the app has no forms. The package is partially compiled, so the build has to run the Angular linker.
+
+## Styles and theme
+
+Import the styles once, in the root file of the app:
+
+<Source code={main} language="ts" />
+
+`@tile-kit/angular/css` holds the styles of the wall and of all components. It has no theme.
+
+You write the elements, and the attributes that start with `tk` turn them into components. Put everything inside `tkTheme`, and what shows notifications inside `tkNotifications`. One element can have both:
+
+<Source code={app} language="ts" />
+
+`tkTheme` takes a theme object. `page` gives the element the background, text color and font of the theme and the height of the window. The font files are not included.
+
+If you use a CSS file of a theme, you do not need `tkTheme`. Write `data-theme="masonry" data-mode="light" data-page` instead. [Adding a theme](?path=/docs/guides-themes--docs) compares the two ways.
+
+## Wall
+
+<Source code={board} language="ts" />
+
+**With `order` write the tiles in an `@for` over the order,** with `track id`. Without `order`, write plain tiles.
+
+**`sizes` holds only the sizes that a user has changed.** An empty object brings the tiles back to their own sizes.
+
+**`opened` is the expanded tile.** `null` means none. `Escape` closes the tile.
+
+To check a change first, write `[order]="order()"` and `(orderChange)` apart and set the state there, or leave it: the tile then goes back. The same holds for `value`, `checked`, `open` and `selected`.
+
+**Put a size with `upTo` into a field of the class.** Angular templates do not take numbers as keys of an object.
+
+## Forms
+
+The controls work with reactive forms, with `ngModel` and without a form, through `[(value)]` and `[(checked)]`.
+
+<Source code={order} language="ts" />
+
+| Control       | Value in the form                     | `null` shows                    |
+| ------------- | ------------------------------------- | ------------------------------- |
+| `tkRange`     | `[low, high]`                         | the whole span                  |
+| `tkSlider`    | a number                              | the default or the middle value |
+| `tkRating`    | a number                              | 0                               |
+| `tkStepper`   | a number, or `null` when it is empty  | an empty input                  |
+| `tkTags`      | an array of strings                   | no tags                         |
+| `tkFileInput` | an array of `File`, also for one file | no files                        |
+
+`tkInput`, `tkTextarea`, `tkSelect`, `tkCheckbox`, `tkRadio` and `tkSwitch` give the same values as the native elements in Angular.
+
+- `Stepper`, `Search`, `Tags` and `InputBox` hold an `<input tkInput>` that you write yourself. Its attributes, such as `min` and `placeholder`, go there. `required` for tags goes on `tkTags`.
+- Write the `type` of a checkbox, a radio and a switch in the template. Without it they throw an error.
+- `<button type="reset">` empties the controls and the model of an Angular form. Without one, a control bound with `[value]` or `[checked]` keeps showing your state.
+- An `[error]` made from the state of a control stays while the control is invalid.
+- `Validators.required` accepts 0 stars. Use `Validators.min(1)`.
+
+## Dialogs, menus and notifications
+
+<Source code={rename} language="ts" />
+
+- `[tkTriggerFor]` links a button with a menu or a popover, `[tkTooltipFor]` with a tooltip.
+- `(submitted)` runs when the form in the dialog is valid. Call `preventDefault()` on its event to keep the dialog open.
+- `(closed)` gets the `value` of the button that closed the dialog. `tkDialogClose` closes it even when required fields are empty.
+- `injectNotifications()` works in a component under `tkNotifications`. Titles and texts are strings.
+
+## Functions, templates and events
+
+<Source code={tools} language="ts" />
+
+`api()` of the wall, a dialog, a field, a menu and a popover gives the functions that React has in `api`. It is `null` until the element is on the page.
+
+## Server rendering
+
+Add `provideClientHydration()` to the providers. The package needs nothing else:
+
+```ts
+import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
+import '@tile-kit/angular/css';
+import { App } from './app';
+
+void bootstrapApplication(App, { providers: [provideClientHydration()] });
+```
+
+- With a content security policy provide `CSP_NONCE`, or set `nonce` on `tkTheme`.
+- `tkSelect` marks the chosen option in the HTML of the server by its `value`. Options with objects in `[ngValue]` are not marked.
+- The server does not know the screen width. Until the script runs, the wall is a CSS grid with tiles of the same width. [More about it](?path=/docs/guides-next--docs).
+
+## Differences from React
+
+The names are the ones in the [table of the React guide](?path=/docs/guides-react--docs) with `tk` in front: `tkButton`, `tkCard`, `tkListRow`. Most props are inputs with the same names. The differences:
+
+- You choose the element. Some need a certain one: `button` or `a` for `tkButton` and `tkMenuItem`, `dialog` for `tkDialog` and `tkConfirm`, `details` for `tkDisclosure`, `figure` for `tkBars` and `tkDonut`, `ul` for `tkList`. A link is an `<a>`, so there is no `as`, and `routerLink` goes on it.
+- Titles, icons, actions and other content are a string, a number or a template: `[actions]="actions"` with `<ng-template #actions>`.
+- `Checkbox`, `Radio` and `Switch` have no text of their own. Put them into a `<label tkChoice>`, which also takes the `hint`.
+- An `Input` with `before`, `after` or `reveal` is an `<input tkInput>` inside a `tkInputBox`.
+- State is an input with an output, so `[(order)]`, `[(value)]`, `[(checked)]`, `[(open)]` and `[(selected)]` work.
+- Some events have other names, so that they do not clash with the events of the DOM:
+
+| React                                     | Angular                               |
+| ----------------------------------------- | ------------------------------------- |
+| `onPress` of `Tile`                       | `(press)`                             |
+| `onLayout`, `onRest`, `onError` of `Wall` | `(laidOut)`, `(rested)`, `(failed)`   |
+| `onClose`, `onSubmit` of `Dialog`         | `(closed)`, `(submitted)`             |
+| `onConfirm`, `onCancel` of `Confirm`      | `(confirmed)`, `(cancelled)`          |
+| `onRemove` of `Chip`                      | `(removed)`                           |
+| `onClear` of `Search`                     | `(cleared)`                           |
+| `onSelect` of `Bars` and `Donut`          | `(itemSelect)` with `{ item, index }` |
+
+- A tile with `(press)` is a button, a chip with `(removed)` has a button to remove it. This is decided by the template and cannot change later without `@if`.
+- An attribute that a directive sets itself, such as `aria-label` on a tile, is given as plain text or through the input, not as `[attr.aria-label]`.
