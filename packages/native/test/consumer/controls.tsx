@@ -1,5 +1,6 @@
 import { createRef } from 'react';
 import {
+  Bars,
   Button,
   Checkbox,
   Chip,
@@ -70,6 +71,7 @@ export const swatch = <ColorPicker swatches={[{ value: '#FFFFFF' }]} />;
 const api = createRef<FloatApi>();
 export const parts = (
   <>
+    <Bars data={[{ label: 'Jan', value: 1, id: 7 }]} onSelect={(item) => item.id.toFixed()} highlight="max" />
     <Popover api={api} title="Filter" side="start" trigger={<Button kind="done">Filter</Button>}>
       <Kbd>Esc</Kbd>
     </Popover>
