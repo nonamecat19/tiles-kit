@@ -1,0 +1,6 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": [], "skipLibCheck": false },
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
+  "include": ["*.svelte"]
+}

@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "paths": {
+      "@tile-kit/binding": ["../binding/src/index.ts"],
+      "@tile-kit/core": ["../core/src/index.ts"],
+      "@tile-kit/core/engine": ["../core/src/engine.ts"],
+      "@tile-kit/components": ["../components/src/index.ts"],
+      "@tile-kit/themes": ["../themes/src/index.ts"],
+      "@tile-kit/themes/dom": ["../themes/src/dom.ts"]
+    }
+  },
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
+  "include": ["src", "test", "vite.config.ts", "svelte.config.js"],
+  "exclude": ["test/consumer"]
+}
