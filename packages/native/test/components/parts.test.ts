@@ -99,6 +99,59 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test('options have groups', async () => {
+    const { page, log } = await stage.open('selects', { width: 800 });
+    await page.getByRole('combobox', { name: 'Food' }).click();
+    const greens = page.getByRole('group', { name: 'Greens' });
+    await greens.waitFor();
+    expect(await greens.getByRole('option').allTextContents()).toEqual(['Kale', 'Leek']);
+    await page.getByRole('option', { name: 'Pear' }).click();
+    await expect.poll(log).toEqual(['pear']);
+    await expect.poll(() => page.getByRole('listbox').count()).toBe(0);
+    expect(await page.getByRole('combobox', { name: 'Food' }).textContent()).toBe('Pear');
+    await page.close();
+  });
+
+  test.each([390, 800])('a line parts the options, and the keys pass over it: %s wide', async (width) => {
+    const { page, log } = await stage.open('selects', { width });
+    await page.getByRole('combobox', { name: 'Order' }).click();
+    const list = page.getByRole('listbox');
+    await expect.poll(() => focused(page)).toBe('Old first');
+    const line = (await list.getByTestId('tk-separator').boundingBox())!;
+    const [old, own] = [
+      (await page.getByRole('option', { name: 'Old first' }).boundingBox())!,
+      (await page.getByRole('option', { name: 'My order' }).boundingBox())!,
+    ];
+    expect([line.height, line.y - old.y - old.height, own.y - line.y]).toEqual([1, 6, 7]);
+    expect(line.width).toBeGreaterThan(old.width * 0.8);
+    expect(await list.getByRole('option').count()).toBe(3);
+    await page.keyboard.press('ArrowDown');
+    expect(await focused(page)).toBe('My order');
+    await page.keyboard.press('Enter');
+    await expect.poll(log).toEqual(['own']);
+    expect(await page.getByRole('combobox', { name: 'Order' }).textContent()).toBe('My order');
+    await page.close();
+  });
+
+  test('many options can be chosen, and the list stays open', async () => {
+    const { page, log } = await stage.open('selects', { width: 800 });
+    const basket = page.getByRole('combobox', { name: 'Basket' });
+    expect(await basket.textContent()).toBe('Kale');
+    await basket.click();
+    const list = page.getByRole('listbox');
+    await list.waitFor();
+    expect(await list.getAttribute('aria-multiselectable')).toBe('true');
+    await page.getByRole('option', { name: 'Apple' }).click();
+    await page.getByRole('option', { name: 'Pear' }).click();
+    await page.getByRole('option', { name: 'Kale' }).click();
+    await expect.poll(log).toEqual(['apple,kale', 'apple,pear,kale', 'apple,pear']);
+    expect(await page.getByRole('option', { selected: true }).allTextContents()).toEqual(['Apple', 'Pear']);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => list.count()).toBe(0);
+    expect(await basket.textContent()).toBe('Apple, Pear');
+    await page.close();
+  });
+
   test('the arrows on a button open its menu at the first or the last item', async () => {
     const { page } = await stage.open('selects', { width: 800 });
     const trigger = page.getByRole('button', { name: 'Menu' });

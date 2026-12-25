@@ -12,9 +12,10 @@ import {
   MenuItem,
   Progress,
   Row,
+  Select,
   Text,
 } from '../../src/components/index';
-import type { PickedFile } from '../../src/components/index';
+import type { PickedFile, SelectOption } from '../../src/components/index';
 import { log, mount } from './mount';
 
 const TONES = ['a', 'b', 'c', 'd'] as const;
@@ -94,8 +95,42 @@ function Files() {
   );
 }
 
+type Fruit = 'apple' | 'pear' | 'plum' | 'kale' | 'leek';
+const GROUPS: readonly SelectOption<Fruit>[] = [
+  { value: 'apple', label: 'Apple', group: 'Fruit' },
+  { value: 'pear', label: 'Pear', group: 'Fruit' },
+  { value: 'kale', label: 'Kale', group: 'Greens' },
+  { value: 'leek', label: 'Leek', group: 'Greens', disabled: true },
+];
+
 const Selects = () => (
   <>
+    <Field label="Order">
+      <Select
+        options={[
+          { value: 'new', label: 'New first' },
+          { value: 'old', label: 'Old first' },
+          'separator',
+          { value: 'own', label: 'My order' },
+        ]}
+        defaultValue="old"
+        testID="order"
+        onValueChange={(value: 'new' | 'old' | 'own') => log(value)}
+      />
+    </Field>
+    <Field label="Food">
+      <Select options={GROUPS} testID="food" onValueChange={(value: Fruit) => log(value)} />
+    </Field>
+    <Field label="Basket">
+      <Select
+        multiple
+        options={GROUPS}
+        defaultValue={['kale']}
+        placeholder="Nothing"
+        testID="basket"
+        onValueChange={(values: Fruit[]) => log(values.join())}
+      />
+    </Field>
     <Row>
       <Menu label="Note" look="float" trigger={<Button>Menu</Button>} side="end">
         <MenuItem onPress={() => log('open')}>Open</MenuItem>

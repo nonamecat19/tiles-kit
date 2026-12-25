@@ -257,6 +257,12 @@ const Numbers = () => {
   );
 };
 
+const Corner = () => (
+  <View style={{ width: 300, alignSelf: 'flex-start' }}>
+    <Select aria-label="Corner" options={FRUIT} testID="corner" />
+  </View>
+);
+
 const Lists = () => {
   const [kept, setKept] = useState<string[]>(['a']);
   return (
@@ -306,4 +312,13 @@ const Long = () => (
   </Stack>
 );
 
-mount({ gallery: Gallery, texts: Texts, toggles: Toggles, chips: Chips, numbers: Numbers, lists: Lists, long: Long });
+mount({
+  gallery: Gallery,
+  texts: Texts,
+  toggles: Toggles,
+  chips: Chips,
+  numbers: Numbers,
+  lists: Lists,
+  long: Long,
+  corner: Corner,
+});

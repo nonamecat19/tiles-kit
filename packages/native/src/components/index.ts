@@ -30,7 +30,7 @@ export type { FieldProps } from './controls/field';
 export { Input, Search, Textarea } from './controls/input';
 export type { InputProps, SearchProps, TextareaProps } from './controls/input';
 export { Select } from './controls/select';
-export type { SelectOption, SelectProps } from './controls/select';
+export type { SelectManyProps, SelectOption, SelectProps } from './controls/select';
 export { Checkbox, Choices, Radio, Switch } from './controls/choice';
 export type { CheckboxProps, ChoicesProps, RadioProps, SwitchProps, ToggleProps, ToggleText } from './controls/choice';
 export { Chip } from './controls/chip';

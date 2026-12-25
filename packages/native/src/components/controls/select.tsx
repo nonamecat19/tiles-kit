@@ -10,8 +10,9 @@ import { Text } from '../text/text';
 import { SCALES } from '../text/type';
 import type { Scale } from '../text/type';
 import { fade } from '../theme/color';
+import { Words } from '../text/words';
 import { Scope, useTheme } from '../theme/theme';
-import { onWeb, webOnly } from '../web';
+import { LEFT, onWeb, webOnly } from '../web';
 import { HEIGHTS, controlRadius } from './button';
 import { useControl } from './field';
 import type { ControlProps } from './field';
@@ -26,13 +27,11 @@ export interface SelectOption<T extends string = string> {
   note?: string | undefined;
   icon?: ReactNode;
   disabled?: boolean | undefined;
+  group?: string | undefined;
 }
 
-export interface SelectProps<T extends string = string> extends ControlProps {
-  options: readonly SelectOption<T>[];
-  value?: T | null | undefined;
-  defaultValue?: T | undefined;
-  onValueChange?: ((value: T) => void) | undefined;
+interface SelectParts<T extends string> extends ControlProps {
+  options: readonly (SelectOption<T> | 'separator')[];
   placeholder?: string | undefined;
   tone?: Tone | undefined;
   scale?: Scale | undefined;
@@ -41,6 +40,43 @@ export interface SelectProps<T extends string = string> extends ControlProps {
   testID?: string | undefined;
   ref?: Ref<HostInstance> | undefined;
 }
+
+export interface SelectProps<T extends string = string> extends SelectParts<T> {
+  multiple?: false | undefined;
+  value?: T | null | undefined;
+  defaultValue?: T | undefined;
+  onValueChange?: ((value: T) => void) | undefined;
+}
+
+export interface SelectManyProps<T extends string = string> extends SelectParts<T> {
+  multiple: true;
+  value?: readonly T[] | undefined;
+  defaultValue?: readonly T[] | undefined;
+  onValueChange?: ((value: T[]) => void) | undefined;
+}
+
+interface Section<T extends string> {
+  group: string | undefined;
+  options: SelectOption<T>[];
+}
+
+const isOption = <T extends string>(one: SelectOption<T> | 'separator'): one is SelectOption<T> => one !== 'separator';
+
+function sectionsOf<T extends string>(
+  options: readonly (SelectOption<T> | 'separator')[],
+): (Section<T> | 'separator')[] {
+  const sections: (Section<T> | 'separator')[] = [];
+  for (const option of options) {
+    const last = sections.at(-1);
+    if (!isOption(option)) sections.push(option);
+    else if (last && last !== 'separator' && last.group === option.group) last.options.push(option);
+    else sections.push({ group: option.group, options: [option] });
+  }
+  return sections;
+}
+
+const listOf = <T extends string>(value: T | readonly T[] | null | undefined): readonly T[] | undefined =>
+  value === undefined ? undefined : value === null ? [] : typeof value === 'string' ? [value] : value;
 
 interface Spot {
   x: number;
@@ -71,7 +107,7 @@ function placeOf(spot: Spot, screen: { width: number; height: number }): ViewSty
   const width = Math.min(Math.max(spot.w, 200), screen.width - 2 * EDGE);
   return {
     position: 'absolute',
-    left: Math.max(EDGE, Math.min(spot.x, screen.width - EDGE - width)),
+    [LEFT]: Math.max(EDGE, Math.min(spot.x, screen.width - EDGE - width)),
     width,
     maxHeight: Math.min(MOST, Math.max(120, up ? above : below)),
     ...(up ? { bottom: screen.height - spot.y + EDGE } : { top: spot.y + spot.h + EDGE }),
@@ -89,7 +125,8 @@ const SHEET: ViewStyle = {
 };
 
 export function Select<T extends string = string>({
-  options,
+  options: items,
+  multiple = false,
   value,
   defaultValue,
   onValueChange,
@@ -102,33 +139,45 @@ export function Select<T extends string = string>({
   testID,
   ref,
   ...own
-}: SelectProps<T>): ReactElement {
+}: SelectProps<T> | SelectManyProps<T>): ReactElement {
   const trigger = useRef<HostInstance | null>(null);
   const rows = useRef(new Map<T, HostInstance | null>());
   const typed = useRef<{ text: string; timer?: ReturnType<typeof setTimeout> }>({ text: '' });
   useImperativeHandle(ref, () => trigger.current!, []);
   const theme = useTheme(tone);
   const screen = useWindowDimensions();
-  const [now, change] = useValue<T | null>(value, defaultValue ?? null, (next) => {
-    if (next !== null) onValueChange?.(next);
+  const [now, change] = useValue<readonly T[]>(listOf(value), listOf(defaultValue) ?? [], (next) => {
+    if (multiple) (onValueChange as SelectManyProps<T>['onValueChange'])?.([...next]);
+    else (onValueChange as SelectProps<T>['onValueChange'])?.(next[0]!);
   });
   const [spot, setSpot] = useState<Spot | null>(null);
   const [open, setOpen] = useState(false);
   const control = useControl({ ...own, required }, () => trigger.current?.focus());
-  const chosen = options.find((option) => option.value === now);
+  const options = items.filter(isOption);
+  const picked = options.filter((option) => now.includes(option.value));
+  const chosen = picked[0];
   const free = options.filter((option) => !option.disabled);
 
-  const show = () => {
-    if (disabled || open) return;
+  const measure = (then?: () => void) =>
     trigger.current?.measureInWindow((x, y, w, h) => {
       setSpot({ x, y, w, h });
-      setOpen(true);
+      then?.();
     });
+  const show = () => {
+    if (!disabled && !open) measure(() => setOpen(true));
   };
+  useEffect(() => {
+    if (open) measure();
+  }, [screen.width, screen.height]);
   const hide = () => setOpen(false);
   const pick = (option: SelectOption<T>) => {
+    if (multiple) {
+      const isOn = now.includes(option.value);
+      change(options.map((one) => one.value).filter((one) => (one === option.value ? !isOn : now.includes(one))));
+      return;
+    }
     hide();
-    if (option.value !== now) change(option.value);
+    if (!now.includes(option.value)) change([option.value]);
   };
 
   const target = (chosen && !chosen.disabled ? chosen : free[0])?.value;
@@ -175,7 +224,8 @@ export function Select<T extends string = string>({
   const { ink, paint } = frameOf(theme, { toned: tone !== undefined, invalid: control.invalid, focused: open });
   const panelInk = tone ? skin.ink : page.ink;
   const panelRadius = Math.min(wall.r, 22 + PAD);
-  const words = chosen?.label ?? placeholder;
+  const rowPad = Math.max(10, (panelRadius - PAD) * 0.5);
+  const words = picked.map(({ label }) => label).join(', ') || placeholder;
   const spoken = onWeb
     ? {
         ...control.spoken,
@@ -221,7 +271,7 @@ export function Select<T extends string = string>({
         <Paint {...paint} radius={radius} ink={ink} />
         <Scope tone={tone} ink={ink} size={font}>
           <InRow value>
-            {chosen?.icon}
+            {picked.length === 1 && <Words>{chosen?.icon}</Words>}
             <Text
               style={{
                 flexGrow: 1,
@@ -268,31 +318,39 @@ export function Select<T extends string = string>({
             <Scope tone={tone} ink={panelInk} size={font} inner={Math.max(0, panelRadius - PAD)}>
               <InRow value={false}>
                 <ScrollView
-                  {...webOnly({ role: 'listbox' })}
+                  {...webOnly({ role: 'listbox', 'aria-multiselectable': multiple || undefined })}
                   aria-label={control.label}
                   keyboardShouldPersistTaps="handled"
                   style={{ flexGrow: 0, flexShrink: 1 }}
                   contentContainerStyle={{ padding: PAD }}
                 >
-                  {options.map((option) => (
-                    <Row
-                      key={option.value}
-                      option={option}
-                      selected={option.value === now}
-                      ink={panelInk}
-                      radius={Math.max(0, panelRadius - PAD)}
-                      height={Math.max(44, height)}
-                      testID={testID && `${testID}-${option.value}`}
-                      hold={(host) => {
-                        rows.current.set(option.value, host);
-                      }}
-                      onPress={() => pick(option)}
-                      extra={webOnly({
-                        tabIndex: option.value === target ? 0 : -1,
-                        onKeyDown: (event: KeyDown) => onRowKey(event, option),
-                      })}
-                    />
-                  ))}
+                  {sectionsOf(items).map((section, i) =>
+                    section === 'separator' ? (
+                      <Line key={i} ink={panelInk} side={rowPad} />
+                    ) : (
+                      <Section key={i} group={section.group} pad={rowPad}>
+                        {section.options.map((option) => (
+                          <Row
+                            key={option.value}
+                            option={option}
+                            selected={now.includes(option.value)}
+                            ink={panelInk}
+                            radius={Math.max(0, panelRadius - PAD)}
+                            height={Math.max(44, height)}
+                            testID={testID && `${testID}-${option.value}`}
+                            hold={(host) => {
+                              rows.current.set(option.value, host);
+                            }}
+                            onPress={() => pick(option)}
+                            extra={webOnly({
+                              tabIndex: option.value === target ? 0 : -1,
+                              onKeyDown: (event: KeyDown) => onRowKey(event, option),
+                            })}
+                          />
+                        ))}
+                      </Section>
+                    ),
+                  )}
                 </ScrollView>
               </InRow>
             </Scope>
@@ -300,6 +358,41 @@ export function Select<T extends string = string>({
         </View>
       </Modal>
     </>
+  );
+}
+
+const Line = ({ ink, side }: { ink: string; side: number }) => (
+  <View
+    aria-hidden
+    testID="tk-separator"
+    style={[
+      { height: 0, marginVertical: 6, marginHorizontal: side },
+      { borderTopWidth: 1, borderStyle: 'solid', borderColor: fade(ink, HAIRLINE) },
+    ]}
+  />
+);
+
+function Section({ group, pad, children }: { group: string | undefined; pad: number; children: ReactNode }) {
+  const { size } = useTheme();
+  if (group === undefined) return children;
+  return (
+    <View role="group" aria-label={group}>
+      <Text
+        {...webOnly({ 'aria-hidden': true })}
+        muted
+        weight={700}
+        style={{
+          fontSize: size * 0.86,
+          lineHeight: size * 1.15,
+          paddingTop: size * 0.5,
+          paddingBottom: size * 0.2,
+          paddingHorizontal: pad,
+        }}
+      >
+        {group}
+      </Text>
+      {children}
+    </View>
   );
 }
 
@@ -341,7 +434,7 @@ function Row({ option, selected, ink, radius, height, testID, hold, onPress, ext
         paddingHorizontal: Math.max(10, radius * 0.5),
       }}
     >
-      {icon}
+      <Words>{icon}</Words>
       <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 }}>
         <Text weight={selected ? 700 : undefined}>{label}</Text>
         {note !== undefined && (

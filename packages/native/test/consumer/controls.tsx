@@ -83,8 +83,12 @@ export const parts = (
     <Tooltip text="Save the note" label>
       <Button icon>S</Button>
     </Tooltip>
+    <Select multiple options={options} value={['apple']} onValueChange={(values: Fruit[]) => values.length} />
     <Divider label="or" />
+    <Select options={[...options, 'separator', { value: 'plum', label: 'Plum' }]} value="apple" />
   </>
 );
 // @ts-expect-error
 export const unpicked = <FileInput />;
+// @ts-expect-error
+export const many = <Select options={options} value={['apple']} />;

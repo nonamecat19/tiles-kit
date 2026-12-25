@@ -324,6 +324,20 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test('an open list follows its field when the window changes', async () => {
+    const { page } = await stage.open('lists', { width: 700 });
+    const select = page.getByRole('combobox', { name: 'Fruit' });
+    await select.click();
+    const panel = page.getByTestId('fruit-options');
+    await panel.waitFor();
+    await page.setViewportSize({ width: 1000, height: 800 });
+    const [field, list] = [async () => (await select.boundingBox())!, async () => (await panel.boundingBox())!];
+    await expect.poll(async () => (await field()).width).toBe(960);
+    await expect.poll(async () => (await list()).width).toBe(960);
+    expect((await list()).x).toBe((await field()).x);
+    await page.close();
+  });
+
   test('the list of a select stays on the screen', async () => {
     const { page } = await stage.open('lists', { width: 900, height: 330 });
     await page.getByTestId('fruit').click();
@@ -401,4 +415,20 @@ describe.each(BROWSERS)('%s', (name) => {
     },
     90000,
   );
+});
+
+describe.runIf(BROWSERS.includes('chromium'))('on a device that mirrors left and right', () => {
+  const stage = useStage('chromium', './controls.scene.tsx', 'ios');
+
+  test('the list of a select opens at its field', async () => {
+    const { page } = await stage.open('corner', { width: 800, dir: 'rtl', isMirrored: true });
+    const field = page.getByTestId('corner');
+    await field.click();
+    const panel = page.getByTestId('corner-options');
+    await panel.waitFor();
+    const [from, list] = [(await field.boundingBox())!, (await panel.boundingBox())!];
+    expect(from.x).toBe(480);
+    expect([list.x, list.width]).toEqual([from.x, from.width]);
+    await page.close();
+  });
 });
