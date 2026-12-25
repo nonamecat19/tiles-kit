@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import type { Page } from 'playwright-core';
 import { columnsOf, shareOf } from '../../src/components/layout/columns';
 import { fitOf } from '../../src/components/text/fit';
-import { BROWSERS, PRESETS, lowContrast, settle, useStage } from './harness';
+import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
 
 const boxes = (page: Page, id: string) =>
   page.getByTestId(id).evaluateAll((all) =>
@@ -127,7 +127,7 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.evaluate(`window.seen = []; new MutationObserver((all) => new Set(all.map(({ target }) => target)).forEach((target) => target.dataset.testid &&
       window.seen.push(target.dataset.testid))).observe(document.querySelector('#app'), { attributes: true, attributeFilter: ['style'], subtree: true })`);
     await to(page, 150);
-    await page.waitForTimeout(400);
+    await settle(page);
     const seen = (await page.evaluate('window.seen')) as string[];
     for (const id of ['fit', 'wrap', 'loose', 'row']) expect(seen.filter((one) => one === id).length, id).toBe(1);
     await page.close();
@@ -173,9 +173,9 @@ describe.each(BROWSERS)('%s', (name) => {
     const { page, log } = await stage.open('grids');
     await page.getByRole('textbox', { name: 'Kept' }).fill('milk');
     await to(page, 150);
-    await page.waitForTimeout(300);
+    await settle(page);
     const before = (await log()).length;
-    await page.waitForTimeout(300);
+    await settle(page);
     expect((await log()).length).toBe(before);
     await page.setViewportSize({ width: 90, height: 800 });
     await settle(page);
@@ -186,20 +186,22 @@ describe.each(BROWSERS)('%s', (name) => {
   test.runIf(name === 'chromium')(
     'texts and fallbacks are readable in every theme',
     async () => {
-      const low: unknown[] = [];
-      for (const [theme, mode] of PRESETS)
+      const low = await inThemes(async (theme, mode) => {
+        const spots: unknown[] = [];
         for (const scene of ['images', 'fits', 'grids']) {
           const { page } = await stage.open(scene, { theme, mode, height: 1000 });
-          for (const spot of await lowContrast(page)) low.push([theme, mode, scene, ...spot]);
+          for (const spot of await lowContrast(page)) spots.push([theme, mode, scene, ...spot]);
           await page.close();
         }
+        return spots;
+      });
       expect(low).toEqual([]);
     },
     180000,
   );
 });
 
-describe.each(['ios', 'android'] as const)('on a device: %s', (os) => {
+describe.runIf(BROWSERS.includes('chromium')).each(['ios', 'android'] as const)('on a device: %s', (os) => {
   const stage = useStage('chromium', './basics.scene.tsx', os);
 
   test('a larger system font grows the text until its box ends', async () => {

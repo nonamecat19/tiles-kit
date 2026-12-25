@@ -1,5 +1,18 @@
 import { describe, expect, test } from 'vitest';
-import { BROWSERS, PRESETS, lowContrast, settle, useStage } from './harness';
+import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
+
+const turnsOf = (seen: readonly number[]): number => {
+  let [turns, way, far] = [0, 0, seen[0]!];
+  for (const at of seen) {
+    const next = Math.sign(at - far);
+    const isBack = next !== way && Math.abs(at - far) > 20;
+    if (isBack && way !== 0) turns++;
+    if (isBack) way = next;
+    if (isBack || next === way) far = at;
+  }
+  return turns;
+};
+const OFTEN = { interval: 20, timeout: 15000 };
 
 const OUTSIDE = `[...document.querySelectorAll('#app *')].filter((e) => {
   if (e.closest('[role=tablist],svg')) return false;
@@ -44,12 +57,12 @@ describe.each(BROWSERS)('%s', (name) => {
     for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       const { page } = await stage.open('messages', { context: { reducedMotion } });
       const read = () => page.getByTestId('bone').evaluate((el) => getComputedStyle(el).opacity);
-      const seen = new Set<string>();
-      for (let i = 0; i < 6; i++) {
-        seen.add(await read());
-        await page.waitForTimeout(60);
+      const first = await read();
+      if (reducedMotion === 'no-preference') await expect.poll(read).not.toBe(first);
+      else {
+        await settle(page);
+        expect(await read()).toBe(first);
       }
-      expect(seen.size > 1).toBe(reducedMotion === 'no-preference');
       await page.close();
     }
   });
@@ -78,29 +91,36 @@ describe.each(BROWSERS)('%s', (name) => {
   test.each(['ltr', 'rtl'] as const)('a waiting bar stays in its track: %s', async (dir) => {
     const { page } = await stage.open('data', { dir, context: { reducedMotion: 'no-preference' } });
     const seen: number[] = [];
-    for (let i = 0; i < 12; i++) {
+    const least: number[] = [];
+    const look = async () => {
       const [left, right] = (await page.getByTestId('waiting').evaluate((el) => {
         const [a, b] = [el.getBoundingClientRect(), el.children[1]!.getBoundingClientRect()];
         return [b.left - a.left, a.right - b.right];
       })) as [number, number];
-      expect(Math.min(left, right)).toBeGreaterThan(-1);
+      least.push(Math.min(left, right));
       seen.push(left);
-      await page.waitForTimeout(70);
-    }
-    expect(Math.max(...seen) - Math.min(...seen)).toBeGreaterThan(20);
+      return turnsOf(seen);
+    };
+    await expect.poll(look, OFTEN).toBeGreaterThan(1);
+    expect(Math.min(...least)).toBeGreaterThan(-1);
     await page.close();
   });
 
   test('the bar of a busy button stays inside, also from right to left', async () => {
     const { page } = await stage.open('data', { dir: 'rtl', context: { reducedMotion: 'no-preference' } });
-    for (let i = 0; i < 10; i++) {
-      const out = await page.getByTestId('busy').evaluate((el) => {
+    const rooms: number[] = [];
+    const least: number[] = [];
+    const look = async () => {
+      const [left, right] = (await page.getByTestId('busy').evaluate((el) => {
         const all = [el, ...el.querySelectorAll('[aria-hidden=true] > div')].map((one) => one.getBoundingClientRect());
-        return Math.max(all[0]!.left - all.at(-1)!.left, all.at(-1)!.right - all[0]!.right);
-      });
-      expect(out).toBeLessThan(1);
-      await page.waitForTimeout(90);
-    }
+        return [all.at(-1)!.left - all[0]!.left, all[0]!.right - all.at(-1)!.right];
+      })) as [number, number];
+      least.push(Math.min(left, right));
+      rooms.push(left);
+      return turnsOf(rooms);
+    };
+    await expect.poll(look, OFTEN).toBeGreaterThan(1);
+    expect(Math.min(...least)).toBeGreaterThan(-1);
     await page.close();
   });
 
@@ -215,15 +235,17 @@ describe.each(BROWSERS)('%s', (name) => {
   test.runIf(name === 'chromium')(
     'text is readable in every theme',
     async () => {
-      const low: unknown[] = [];
-      for (const [theme, mode] of PRESETS)
+      const low = await inThemes(async (theme, mode) => {
+        const spots: unknown[] = [];
         for (const scene of ['marks', 'messages', 'lists', 'tabs']) {
           const { page } = await stage.open(scene, { theme, mode, width: 760, height: 1500 });
           const least = theme === 'paper' && scene === 'marks' ? 2.8 : 4.5;
           for (const spot of await lowContrast(page, least))
-            if (spot[0] !== 'P') low.push([theme, mode, scene, ...spot]);
+            if (spot[0] !== 'P') spots.push([theme, mode, scene, ...spot]);
           await page.close();
         }
+        return spots;
+      });
       expect(low).toEqual([]);
     },
     180000,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Locator, Page } from 'playwright-core';
-import { BROWSERS, PRESETS, lowContrast, settle, useStage } from './harness';
+import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
 
 const attr = (at: Locator, name: string) => at.getAttribute(name);
 const described = (at: Locator): Promise<string> =>
@@ -390,12 +390,13 @@ describe.each(BROWSERS)('%s', (name) => {
   test.runIf(name === 'chromium')(
     'text is readable in every theme',
     async () => {
-      const low: unknown[] = [];
-      for (const [theme, mode] of PRESETS) {
+      const low = await inThemes(async (theme, mode) => {
+        const spots: unknown[] = [];
         const { page } = await stage.open('gallery', { theme, mode, width: 1160, height: 1300 });
-        for (const spot of await lowContrast(page)) low.push([theme, mode, ...spot]);
+        for (const spot of await lowContrast(page)) spots.push([theme, mode, ...spot]);
         await page.close();
-      }
+        return spots;
+      });
       expect(low).toEqual([]);
     },
     90000,

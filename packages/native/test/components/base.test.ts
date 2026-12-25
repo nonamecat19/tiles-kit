@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Page } from 'playwright-core';
-import { BROWSERS, PRESETS, lowContrast, settle, useStage } from './harness';
+import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
 
 const styleOf = (page: Page, id: string, name: string) =>
   page.getByTestId(id).evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), name);
@@ -54,11 +54,10 @@ describe.each(BROWSERS)('%s', (name) => {
     const card = (await page.getByTestId('card').boundingBox())!;
     await page.mouse.move(card.x + 30, card.y + 30);
     await page.mouse.down();
-    await page.waitForTimeout(100);
-    expect((await page.getByTestId('card').boundingBox())!.y - card.y).toBeCloseTo(6, 0);
+    const moved = async () => (await page.getByTestId('card').boundingBox())!.y - card.y;
+    await expect.poll(moved).toBeCloseTo(6, 0);
     await page.mouse.up();
-    await settle(page);
-    expect((await page.getByTestId('card').boundingBox())!.y).toBeCloseTo(card.y, 0);
+    await expect.poll(moved).toBeCloseTo(0, 0);
     await page.close();
   });
 
@@ -135,12 +134,13 @@ describe.each(BROWSERS)('%s', (name) => {
   test.runIf(name === 'chromium')(
     'text is readable in every theme',
     async () => {
-      const low: unknown[] = [];
-      for (const [theme, mode] of PRESETS) {
+      const low = await inThemes(async (theme, mode) => {
+        const spots: unknown[] = [];
         const { page } = await stage.open('gallery', { theme, mode, width: 760, height: 1300 });
-        for (const spot of await lowContrast(page)) low.push([theme, mode, ...spot]);
+        for (const spot of await lowContrast(page)) spots.push([theme, mode, ...spot]);
         await page.close();
-      }
+        return spots;
+      });
       expect(low).toEqual([]);
     },
     90000,

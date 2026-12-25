@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Page } from 'playwright-core';
 import { HUES, follow, inkOn, readHex, toHex, toHsv } from '../../src/components/pickers/colors';
-import { BROWSERS, PRESETS, lowContrast, settle, useStage } from './harness';
+import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
 
 const press = async (page: Page, ...keys: string[]) => {
   for (const key of keys) {
@@ -261,20 +261,22 @@ describe.each(BROWSERS)('%s', (name) => {
   test.runIf(name === 'chromium')(
     'the words are readable in every theme',
     async () => {
-      const low: unknown[] = [];
-      for (const [theme, mode] of PRESETS)
+      const low = await inThemes(async (theme, mode) => {
+        const spots: unknown[] = [];
         for (const scene of ['picker', 'list', 'field']) {
           const { page } = await stage.open(scene, { theme, mode, height: 1000 });
-          for (const spot of await lowContrast(page)) low.push([theme, mode, scene, ...spot]);
+          for (const spot of await lowContrast(page)) spots.push([theme, mode, scene, ...spot]);
           await page.close();
         }
+        return spots;
+      });
       expect(low).toEqual([]);
     },
     180000,
   );
 });
 
-describe.each(['ios', 'android'] as const)('on a device: %s', (os) => {
+describe.runIf(BROWSERS.includes('chromium')).each(['ios', 'android'] as const)('on a device: %s', (os) => {
   const stage = useStage('chromium', './colors.scene.tsx', os);
 
   test('parts are named together with the field', async () => {

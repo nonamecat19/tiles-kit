@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Page } from 'playwright-core';
-import { BROWSERS, PRESETS, lowContrast, settle, useStage } from './harness';
+import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
 
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 const focused = (page: Page) => page.evaluate('document.activeElement.textContent || document.activeElement.ariaLabel');
@@ -207,13 +207,11 @@ describe.each(BROWSERS)('%s', (name) => {
     const { page } = await stage.open('menus', { width: 390, context: { reducedMotion: 'no-preference' } });
     await press(page, 'Actions');
     await page.getByRole('heading', { name: 'Note' }).waitFor();
-    await page.waitForTimeout(250);
     expect(await page.getByRole('menu').getByRole('menuitem').count()).toBe(4);
     await page.getByRole('menuitem', { name: /Share/ }).click();
     await page.getByRole('dialog', { name: 'Share it' }).waitFor();
-    await page.waitForTimeout(250);
-    expect(await page.getByRole('dialog').count()).toBe(1);
-    expect(await focused(page)).toBe('Close');
+    await expect.poll(() => page.getByRole('dialog').count()).toBe(1);
+    await expect.poll(() => focused(page)).toBe('Close');
     await page.keyboard.press('Escape');
     await gone(page);
     await expect.poll(() => focused(page)).toBe('Actions');
@@ -246,12 +244,18 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test('a notification leaves by itself, but not under the pointer', async () => {
     const { page, log } = await stage.open('toasts');
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
     await press(page, 'Quick');
+    await page.clock.runFor(100);
     await page.getByRole('group').hover();
-    await page.waitForTimeout(700);
+    await page.clock.runFor(700);
     expect(await page.getByRole('group').count()).toBe(1);
     await page.mouse.move(5, 5);
-    await expect.poll(() => page.getByRole('group').count()).toBe(0);
+    await page.clock.runFor(200);
+    expect(await page.getByRole('group').count()).toBe(1);
+    await page.clock.runFor(150);
+    expect(await page.getByRole('group').count()).toBe(0);
     expect(await log()).toEqual(['timeout']);
     await page.close();
   });
@@ -301,12 +305,12 @@ describe.each(BROWSERS)('%s', (name) => {
   test.runIf(name === 'chromium')(
     'overlays are readable in every theme',
     async () => {
-      const low: unknown[] = [];
       const inside = async (page: Page) => {
         await page.evaluate(`document.querySelector('[role=dialog]').parentElement.id = 'app'`);
         await page.evaluate(`document.querySelector('#app').remove()`);
       };
-      for (const [theme, mode] of PRESETS) {
+      const low = await inThemes(async (theme, mode) => {
+        const spots: unknown[] = [];
         for (const [scene, button] of [
           ['dialogs', 'Open plain'],
           ['menus', 'Actions'],
@@ -315,10 +319,11 @@ describe.each(BROWSERS)('%s', (name) => {
           await press(page, button);
           await settle(page);
           await inside(page);
-          for (const spot of await lowContrast(page)) low.push([theme, mode, scene, ...spot]);
+          for (const spot of await lowContrast(page)) spots.push([theme, mode, scene, ...spot]);
           await page.close();
         }
-      }
+        return spots;
+      });
       expect(low).toEqual([]);
     },
     120000,

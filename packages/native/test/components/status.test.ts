@@ -193,17 +193,19 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
-  test.runIf(name === 'chromium').each(PRESETS)(
-    'status colors are readable and have an edge on every surface: %s %s',
-    async (theme, mode) => {
-      const options = { theme, mode, width: 1800, height: 1500 };
-      const { page } = await stage.open('gallery', { ...options, context: { deviceScaleFactor: 2 } });
-      for (const list of [MARKS, EDGED]) expect(await lostEdges(page, list)).toEqual([]);
-      await page.close();
-      const text = await stage.open('gallery', options);
-      expect(await lowContrast(text.page)).toEqual([]);
-      await text.page.close();
-    },
-    60000,
-  );
+  describe.runIf(name === 'chromium')('in every theme', () => {
+    test.concurrent.each(PRESETS)(
+      'status colors are readable and have an edge on every surface: %s %s',
+      async (theme, mode) => {
+        const options = { theme, mode, width: 1800, height: 1500 };
+        const { page } = await stage.open('gallery', { ...options, context: { deviceScaleFactor: 2 } });
+        for (const list of [MARKS, EDGED]) expect(await lostEdges(page, list)).toEqual([]);
+        await page.close();
+        const text = await stage.open('gallery', options);
+        expect(await lowContrast(text.page)).toEqual([]);
+        await text.page.close();
+      },
+      60000,
+    );
+  });
 });

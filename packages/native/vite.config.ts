@@ -7,6 +7,24 @@ const ENTRIES = {
   components: { entry: 'src/components/index.ts', file: 'components.js', banner: "'use client';" },
 };
 
+const BROWSERS = (process.env['TILE_KIT_BROWSERS'] ?? 'chromium,firefox').split(',');
+const SCENES = 'test/components/*.test.ts';
+const PLAIN = ['dates', 'flight', 'scale', 'slices', 'theme'].map((name) => `test/components/${name}.test.ts`);
+const DEVICES = 'test/components/wall.device.test.ts';
+
+const projects = [
+  { extends: true as const, test: { name: 'plain', include: ['test/*.test.ts', ...PLAIN] } },
+  ...BROWSERS.map((name) => ({
+    extends: true as const,
+    test: {
+      name,
+      include: [SCENES],
+      exclude: name === 'chromium' ? PLAIN : [...PLAIN, DEVICES],
+      env: { TILE_KIT_BROWSERS: name },
+    },
+  })),
+];
+
 export default defineConfig(({ mode }) => {
   const { entry, file, banner } = ENTRIES[mode as keyof typeof ENTRIES] ?? ENTRIES.engine;
   const engine = entry === ENTRIES.engine.entry;
@@ -19,7 +37,7 @@ export default defineConfig(({ mode }) => {
         },
       ].filter(() => mode === 'test'),
     },
-    test: { include: ['test/*.test.ts', 'test/components/*.test.{ts,tsx}'], maxWorkers: 3, testTimeout: 20000 },
+    test: { projects, maxWorkers: 6, maxConcurrency: 4, testTimeout: 20000 },
     build: {
       target: 'es2022',
       minify: false,

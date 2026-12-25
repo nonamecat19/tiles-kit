@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Page } from 'playwright-core';
-import { BROWSERS, PRESETS, lowContrast, settle, useStage } from './harness';
+import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
 
 const focused = (page: Page) =>
   page.evaluate('document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent');
@@ -161,12 +161,13 @@ describe.each(BROWSERS)('%s', (name) => {
   test.runIf(name === 'chromium')(
     'the fields are readable in every theme',
     async () => {
-      const low: unknown[] = [];
-      for (const [theme, mode] of PRESETS) {
+      const low = await inThemes(async (theme, mode) => {
+        const spots: unknown[] = [];
         const { page } = await stage.open('form', { theme, mode, height: 1000 });
-        for (const spot of await lowContrast(page)) low.push([theme, mode, ...spot]);
+        for (const spot of await lowContrast(page)) spots.push([theme, mode, ...spot]);
         await page.close();
-      }
+        return spots;
+      });
       expect(low).toEqual([]);
     },
     90000,

@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import type { ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { presets } from '@tile-kit/themes';
 import type { ThemeName } from '@tile-kit/themes';
@@ -13,16 +14,18 @@ export function mount(scenes: Record<string, () => ReactNode>): void {
   const show = (name: string, { theme = 'masonry', mode = 'light', bare = false }: SceneOptions) => {
     const Scene = scenes[name];
     if (!Scene) throw new Error(`no scene "${name}"`);
-    root.render(
-      <StrictMode>
-        {bare ? (
-          <Scene />
-        ) : (
-          <Theme theme={presets[theme as ThemeName]} mode={mode} page style={{ padding: 20, gap: 16 }}>
+    flushSync(() =>
+      root.render(
+        <StrictMode>
+          {bare ? (
             <Scene />
-          </Theme>
-        )}
-      </StrictMode>,
+          ) : (
+            <Theme theme={presets[theme as ThemeName]} mode={mode} page style={{ padding: 20, gap: 16 }}>
+              <Scene />
+            </Theme>
+          )}
+        </StrictMode>,
+      ),
     );
   };
   Object.assign(window, { show, unmount: () => root.unmount() });

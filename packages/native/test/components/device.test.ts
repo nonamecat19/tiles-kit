@@ -49,7 +49,7 @@ describe.each(BROWSERS)('%s', (name) => {
   });
 });
 
-describe.each(['ios', 'android'] as const)('on a device: %s', (os) => {
+describe.runIf(BROWSERS.includes('chromium')).each(['ios', 'android'] as const)('on a device: %s', (os) => {
   const stage = useStage('chromium', SCENE, os);
 
   test('a slider is adjustable, and a star is named with its field', async () => {
