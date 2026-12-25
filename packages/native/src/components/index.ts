@@ -41,6 +41,8 @@ export { Stepper } from './controls/stepper';
 export type { StepperProps } from './controls/stepper';
 export { Tags } from './controls/tags';
 export type { TagsProps, TagsWords } from './controls/tags';
+export { FileInput } from './controls/file-input';
+export type { FileInputProps, FileInputWords, PickedFile } from './controls/file-input';
 export { Rating } from './controls/rating';
 export type { RatingProps } from './controls/rating';
 export { Bars } from './data/bars';

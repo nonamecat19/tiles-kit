@@ -9,6 +9,7 @@ import {
   ColorPicker,
   Divider,
   Field,
+  FileInput,
   FitText,
   Grid,
   Image,
@@ -22,7 +23,7 @@ import {
   Stepper,
   Tooltip,
 } from '@tile-kit/native/components';
-import type { FloatApi, RangeValue, SelectOption } from '@tile-kit/native/components';
+import type { FloatApi, PickedFile, RangeValue, SelectOption } from '@tile-kit/native/components';
 
 type Fruit = 'apple' | 'plum';
 const options: readonly SelectOption<Fruit>[] = [
@@ -68,10 +69,14 @@ export const nameless = <Image src={null} />;
 // @ts-expect-error
 export const swatch = <ColorPicker swatches={[{ value: '#FFFFFF' }]} />;
 
+interface Photo extends PickedFile {
+  width: number;
+}
 const api = createRef<FloatApi>();
 export const parts = (
   <>
     <Bars data={[{ label: 'Jan', value: 1, id: 7 }]} onSelect={(item) => item.id.toFixed()} highlight="max" />
+    <FileInput<Photo> multiple pick={async () => null} onValueChange={(files) => files[0]?.width} />
     <Popover api={api} title="Filter" side="start" trigger={<Button kind="done">Filter</Button>}>
       <Kbd>Esc</Kbd>
     </Popover>
@@ -81,3 +86,5 @@ export const parts = (
     <Divider label="or" />
   </>
 );
+// @ts-expect-error
+export const unpicked = <FileInput />;

@@ -4,7 +4,16 @@ import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
 
 const SCENE = './parts.scene.tsx';
 const boxOf = async (page: Page, id: string) => (await page.getByTestId(id).first().boundingBox())!;
+const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 const focused = (page: Page) => page.evaluate('document.activeElement.textContent');
+const describedBy = (page: Page, id: string) =>
+  page.getByTestId(id).evaluate((el) =>
+    (el.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((one) => document.getElementById(one)?.textContent)
+      .join('|'),
+  );
+
 describe.each(BROWSERS)('%s', (name) => {
   const stage = useStage(name, SCENE);
 
@@ -41,6 +50,52 @@ describe.each(BROWSERS)('%s', (name) => {
   test('the label of a bar can be a node, and it still names the bar', async () => {
     const { page } = await stage.open('labels');
     expect(await page.getByRole('progressbar', { name: 'Left' }).getAttribute('aria-valuenow')).toBe('40');
+    await page.close();
+  });
+
+  test('a file is chosen by the app and its name is shown', async () => {
+    const { page, log } = await stage.open('files');
+    const one = page.getByTestId('one');
+    expect(await describedBy(page, 'one')).toBe('No file chosen|A picture or a document');
+    expect(await page.getByRole('button', { name: 'Receipt' }).count()).toBe(1);
+    await one.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => one.getAttribute('aria-busy')).toBe('true');
+    await one.click();
+    await page.evaluate('finish()');
+    await expect.poll(() => one.textContent()).toContain('report.pdf');
+    expect(await log()).toEqual(['pick false', 'report.pdf']);
+    await press(page, 'Fail');
+    await one.click();
+    await expect.poll(log).toEqual(['pick false', 'report.pdf', 'pick false', 'No access']);
+    expect(await one.textContent()).toContain('report.pdf');
+    await page.close();
+  });
+
+  test('many files are counted and listed, and a format lists one too', async () => {
+    const { page } = await stage.open('files');
+    const many = page.getByTestId('many');
+    expect((await boxOf(page, 'many')).height).toBeGreaterThanOrEqual(114);
+    await many.click();
+    await expect.poll(() => many.textContent()).toContain('2 files');
+    expect(await page.getByRole('listitem').allTextContents()).toEqual([
+      'report.pdf',
+      'photo.jpg',
+      'report.pdf, 1200 bytes',
+    ]);
+    expect(await describedBy(page, 'many')).toBe('2 files|report.pdfphoto.jpg');
+    await page.close();
+  });
+
+  test('a wrong file input says why, and one turned off does nothing', async () => {
+    const { page, log } = await stage.open('files', { width: 320 });
+    expect(await describedBy(page, 'wrong')).toBe('No file chosen|Choose a file');
+    const off = page.getByRole('button', { name: 'Off' });
+    expect(await off.isDisabled()).toBe(true);
+    expect(await off.textContent()).toBe('ОбратиНемає');
+    await off.click({ force: true });
+    expect(await log()).toEqual([]);
+    expect(await page.evaluate('document.documentElement.scrollWidth')).toBe(320);
     await page.close();
   });
 
@@ -92,10 +147,17 @@ describe.runIf(BROWSERS.includes('chromium')).each(['ios', 'android'] as const)(
   const stage = useStage('chromium', SCENE, os);
 
   test('with a large font the parts stay on the screen', async () => {
-    for (const scene of ['labels', 'selects']) {
+    for (const scene of ['files', 'labels', 'selects']) {
       const { page } = await stage.open(scene, { width: 360, height: 1400, fontScale: 2 });
       expect(await page.evaluate('document.documentElement.scrollWidth'), scene).toBe(360);
       await page.close();
     }
+  });
+
+  test('a file input is named by its field', async () => {
+    const { page } = await stage.open('files');
+    await page.getByRole('button', { name: 'Photos' }).click();
+    await expect.poll(() => page.getByTestId('many').textContent()).toContain('2 files');
+    await page.close();
   });
 });

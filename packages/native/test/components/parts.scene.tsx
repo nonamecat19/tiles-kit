@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import {
   Button,
   Card,
   Divider,
   Donut,
+  Field,
+  FileInput,
   Kbd,
   Menu,
   MenuGroup,
@@ -11,9 +14,14 @@ import {
   Row,
   Text,
 } from '../../src/components/index';
+import type { PickedFile } from '../../src/components/index';
 import { log, mount } from './mount';
 
 const TONES = ['a', 'b', 'c', 'd'] as const;
+const FILES: readonly PickedFile[] = [
+  { name: 'report.pdf', size: 1200 },
+  { name: 'photo.jpg', size: 3400 },
+];
 const LONG = 'Donaudampfschifffahrtsgesellschaftskapitän saves the whole family budget for the next month';
 
 const Labels = () => (
@@ -39,6 +47,53 @@ const Labels = () => (
   </>
 );
 
+function Files() {
+  const [fail, setFail] = useState(false);
+  const [one, setOne] = useState<readonly PickedFile[]>([]);
+  return (
+    <>
+      <Field label="Receipt" hint="A picture or a document">
+        <FileInput
+          required
+          testID="one"
+          value={one}
+          onValueChange={(files) => {
+            log(files.map(({ name }) => name).join());
+            setOne(files);
+          }}
+          pick={async ({ multiple }) => {
+            log(`pick ${multiple}`);
+            if (fail) throw new Error('No access');
+            await new Promise((done) => Object.assign(globalThis, { finish: done }));
+            return FILES;
+          }}
+          onPickError={(error) => log((error as Error).message)}
+        />
+      </Field>
+      <Field label="Photos">
+        <FileInput multiple look="drop" pick={() => FILES} testID="many" />
+      </Field>
+      <FileInput
+        testID="sized"
+        pick={() => null}
+        defaultValue={FILES.slice(0, 1)}
+        format={(file) => `${file.name}, ${file.size} bytes`}
+      />
+      <Field label="Wrong" error="Choose a file">
+        <FileInput pick={() => null} testID="wrong" />
+      </Field>
+      <FileInput
+        disabled
+        pick={() => (log('never'), null)}
+        aria-label="Off"
+        words={{ choose: 'Обрати', none: 'Немає' }}
+      />
+      <Button onPress={() => setFail(true)}>Fail</Button>
+      <FileInput pick={() => null} defaultValue={[{ name: LONG }]} testID="long" aria-label="Long" />
+    </>
+  );
+}
+
 const Selects = () => (
   <>
     <Row>
@@ -54,10 +109,12 @@ const Selects = () => (
 
 mount({
   labels: Labels,
+  files: Files,
   selects: Selects,
   themed: () => (
     <>
       <Labels />
+      <Files />
     </>
   ),
   cards: () => (
@@ -66,6 +123,8 @@ mount({
         <Card key={tone} tone={tone}>
           <Divider label="or" />
           <Kbd>Ctrl</Kbd>
+          <FileInput pick={() => null} aria-label={tone} />
+          <FileInput pick={() => null} aria-label={`Toned ${tone}`} tone={tone} look="drop" />
         </Card>
       ))}
     </>
