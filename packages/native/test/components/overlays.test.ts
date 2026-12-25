@@ -4,7 +4,22 @@ import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
 
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 const focused = (page: Page) => page.evaluate('document.activeElement.textContent || document.activeElement.ariaLabel');
-const gone = (page: Page) => expect.poll(() => page.getByRole('dialog').count()).toBe(0);
+const gone = (page: Page) => expect.poll(() => page.locator('[role=dialog],[role=alertdialog]').count()).toBe(0);
+
+const boxOf = (page: Page, id: string) =>
+  page.getByTestId(id).evaluate((el) => {
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    return [left, top, right, bottom];
+  });
+const skinOf = (page: Page) =>
+  page.getByTestId('grown').evaluate((el) => {
+    const [skin, content] = [...el.children] as HTMLElement[];
+    const { left, top, right, bottom } = skin!.getBoundingClientRect();
+    const veil = document.querySelector<HTMLElement>('[data-testid="tk-veil"]')!;
+    const seen = [skin!, content!, veil].map((one) => Number(getComputedStyle(one).opacity));
+    return { box: [left, top, right, bottom], seen };
+  });
+const away = (one: number[], other: number[]) => Math.max(...one.map((v, i) => Math.abs(v - other[i]!)));
 
 describe.each(BROWSERS)('%s', (name) => {
   const stage = useStage(name, './overlays.scene.tsx');
@@ -29,6 +44,60 @@ describe.each(BROWSERS)('%s', (name) => {
       await page.close();
     },
   );
+
+  test('a dialog grows out of its button and shrinks into it, also when it is stopped on the way', async () => {
+    const { page, log } = await stage.open('flights', { context: { reducedMotion: 'no-preference' } });
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    const source = await boxOf(page, 'source');
+    await press(page, 'Grow');
+    await page.getByRole('dialog').waitFor({ state: 'attached' });
+    const step = async (time: number) => {
+      await page.clock.runFor(time);
+      return skinOf(page);
+    };
+    await expect.poll(async () => away((await step(2)).box, source)).toBeLessThan(4);
+    expect((await skinOf(page)).seen.every((one) => one < 0.1)).toBe(true);
+    const half = await step(100);
+    const whole = await step(3000);
+    expect(whole.seen).toEqual([1, 1, 1]);
+    expect(away(whole.box, await boxOf(page, 'grown'))).toBeLessThan(0.5);
+    const far = away(source, whole.box);
+    expect(away(half.box, source)).toBeGreaterThan(far * 0.1);
+    expect(away(half.box, whole.box)).toBeGreaterThan(far * 0.02);
+
+    await press(page, 'Shrink');
+    const back = await step(60);
+    expect(away(back.box, whole.box)).toBeGreaterThan(far * 0.05);
+    expect(away(back.box, source)).toBeGreaterThan(far * 0.02);
+    await page.getByTestId('source').evaluate((el) => (el as HTMLElement).click());
+    const again = await step(17);
+    expect(away(again.box, back.box)).toBeLessThan(far * 0.5);
+    expect(away((await step(3000)).box, whole.box)).toBeLessThan(0.5);
+    expect(await log()).toEqual([]);
+
+    await press(page, 'Shrink');
+    await page.clock.runFor(3000);
+    expect(await page.getByRole('dialog').count()).toBe(0);
+    await expect.poll(log).toEqual(['gone']);
+    await page.clock.resume();
+    await expect.poll(() => focused(page)).toBe('Grow');
+    await page.close();
+  });
+
+  test('with reduced motion a dialog does not grow', async () => {
+    const { page } = await stage.open('flights');
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    await press(page, 'Grow');
+    await page.getByRole('dialog').waitFor();
+    const { box, seen } = await skinOf(page);
+    expect(seen).toEqual([1, 1, 1]);
+    expect(away(box, await boxOf(page, 'grown'))).toBeLessThan(0.5);
+    await press(page, 'Shrink');
+    await gone(page);
+    await page.close();
+  });
 
   test('a close button gives its value, a press beside closes, and a press inside does not', async () => {
     const { page, log } = await stage.open('dialogs');
@@ -119,7 +188,7 @@ describe.each(BROWSERS)('%s', (name) => {
   test('a question calls one of its two answers', async () => {
     const { page, log } = await stage.open('dialogs');
     await press(page, 'Open confirm');
-    const dialog = page.getByRole('dialog', { name: 'Leave the family?' });
+    const dialog = page.getByRole('alertdialog', { name: 'Leave the family?' });
     const described = await dialog.getAttribute('aria-describedby');
     expect(await page.locator(`[id="${described}"]`).textContent()).toBe('You will lose access');
     await press(page, 'Leave');
@@ -131,7 +200,7 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'OK' }).click({ force: true });
     await settle(page);
-    expect(await page.getByRole('dialog').count()).toBe(1);
+    expect(await page.getByRole('alertdialog').count()).toBe(1);
     expect(await log()).toEqual(['confirmed', 'canceled']);
     await page.close();
   });
@@ -328,4 +397,28 @@ describe.each(BROWSERS)('%s', (name) => {
     },
     120000,
   );
+});
+
+describe.runIf(BROWSERS.includes('chromium')).each(['ios', 'android'] as const)('on a device: %s', (os) => {
+  const stage = useStage('chromium', './overlays.scene.tsx', os);
+  test('a dialog grows out of the button that was pressed', async () => {
+    const { page, log } = await stage.open('flights', { context: { reducedMotion: 'no-preference' } });
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    const source = await boxOf(page, 'source');
+    await press(page, 'Grow');
+    await page.getByRole('dialog').waitFor({ state: 'attached' });
+    const near = async () => {
+      await page.clock.runFor(2);
+      return away((await skinOf(page)).box, source);
+    };
+    await expect.poll(near).toBeLessThan(4);
+    await page.clock.runFor(3000);
+    expect(away((await skinOf(page)).box, await boxOf(page, 'grown'))).toBeLessThan(0.5);
+    await press(page, 'Shrink');
+    await page.clock.runFor(3000);
+    expect(await page.getByRole('dialog').count()).toBe(0);
+    expect(await log()).toEqual(['gone']);
+    await page.close();
+  });
 });

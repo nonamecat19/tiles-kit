@@ -1,6 +1,6 @@
-import { createContext, useContext, useId } from 'react';
-import type { ReactElement, ReactNode } from 'react';
-import { Animated, ScrollView, View, useWindowDimensions } from 'react-native';
+import { createContext, useContext, useId, useRef } from 'react';
+import type { ComponentRef, ReactElement, ReactNode, Ref } from 'react';
+import { Animated, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 import type { Tone } from '@tile-kit/themes';
 import { Button } from '../controls/button';
@@ -8,14 +8,20 @@ import type { ButtonProps } from '../controls/button';
 import { Glyph } from '../controls/glyph';
 import { Mark } from '../display/signs';
 import { InRow } from '../layout/axis';
+import { ScrollerContext } from '../layout/scroller';
+import type { ScrollLock } from '../layout/scroller';
 import { Paint, cornerStyle } from '../surface/paint';
 import { Heading } from '../text/text';
 import type { Scale } from '../text/type';
 import { Words } from '../text/words';
 import { Scope, innerRadius, useTheme } from '../theme/theme';
 import { through, webOnly } from '../web';
+import { useFlight } from './flying';
+import type { Flight } from './flying';
 import { Overlay } from './overlay';
 import type { Insets } from './overlay';
+import { useSwipe } from './swipe';
+import type { Swipe } from './swipe';
 
 export interface DialogProps extends ViewProps {
   open: boolean;
@@ -30,11 +36,12 @@ export interface DialogProps extends ViewProps {
   dismiss?: boolean | undefined;
   locked?: boolean | undefined;
   scroll?: boolean | undefined;
+  swipe?: boolean | undefined;
   insets?: Insets | undefined;
   children?: ReactNode;
 }
 
-const CloseContext = createContext<((value?: string) => void) | null>(null);
+export const CloseContext = createContext<((value?: string) => void) | null>(null);
 const WIDTHS = {
   center: { s: 360, m: 480, l: 720 },
   bottom: { s: 480, m: 640, l: 960 },
@@ -47,9 +54,10 @@ const PLACES = {
   end: { alignItems: 'flex-end' },
 } as const satisfies Record<string, ViewStyle>;
 
-interface BodyProps extends DialogProps {
+interface BodyProps extends Omit<DialogProps, 'swipe'> {
   titleId: string;
-  shown: Animated.Value;
+  swipe: Swipe;
+  flight: Flight;
 }
 
 function Body({
@@ -63,7 +71,9 @@ function Body({
   scroll = true,
   insets = {},
   titleId,
-  shown,
+  flight,
+  swipe,
+  onLayout,
   style,
   children,
   open: _open,
@@ -85,7 +95,8 @@ function Body({
   };
   const widths = tall ? WIDTHS.side : side ? WIDTHS.bottom : WIDTHS.center;
   const width = Math.min(widths[scale], window.width - pads.paddingStart - pads.paddingEnd);
-  const travel = side === 'bottom' ? 80 : tall ? 0 : 12;
+  const { parts } = flight;
+  const scroller = useRef<ScrollLock>(null);
   const heading = title != null && (
     <Heading
       {...webOnly({ id: titleId })}
@@ -118,7 +129,9 @@ function Body({
             marginTop: side ? 'auto' : 4,
           }}
         >
-          <InRow value={true}>{actions}</InRow>
+          <InRow value={true}>
+            <Words>{actions}</Words>
+          </InRow>
         </View>
       )}
     </>
@@ -129,28 +142,56 @@ function Body({
         <View style={[{ flex: 1 }, through, pads, PLACES[place]]}>
           <Animated.View
             {...rest}
+            {...swipe.handlers}
+            ref={flight.hold}
+            onLayout={(event) => {
+              swipe.measure(event.nativeEvent.layout);
+              flight.laid();
+              onLayout?.(event);
+            }}
             style={[
               { width, flexShrink: 1, maxHeight: '100%' },
               tall && { flexGrow: 1 },
               style,
               {
-                opacity: shown,
-                transform: [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [travel, 0] }) }],
+                transform: [
+                  { translateX: parts.x },
+                  { translateY: parts.y },
+                  tall ? { translateX: swipe.drag } : { translateY: swipe.drag },
+                ],
               },
             ]}
           >
-            <Paint body={skin.body} rim={skin.rim} shadow={skin.shadow} radius={wall.r} ink={skin.ink} />
-            {scroll ? (
-              <ScrollView
-                keyboardShouldPersistTaps="handled"
-                style={[{ flexGrow: tall ? 1 : 0, flexShrink: 1 }, cornerStyle(wall.r, wall.corner)]}
-                contentContainerStyle={[box, tall && { flexGrow: 1 }]}
-              >
-                {inside}
-              </ScrollView>
-            ) : (
-              <View style={[box, { flexShrink: 1, minHeight: 0 }, tall && { flexGrow: 1 }]}>{inside}</View>
-            )}
+            <Animated.View
+              style={[
+                StyleSheet.absoluteFill,
+                { opacity: parts.skin, transform: [{ scaleX: parts.wide }, { scaleY: parts.high }] },
+                { pointerEvents: 'none' },
+              ]}
+            >
+              <Paint body={skin.body} rim={skin.rim} shadow={skin.shadow} radius={wall.r} ink={skin.ink} />
+            </Animated.View>
+            <Animated.View
+              style={[
+                { flexShrink: 1, minHeight: 0, opacity: parts.see, transform: [{ scale: parts.fit }] },
+                tall && { flexGrow: 1 },
+              ]}
+            >
+              {scroll ? (
+                <ScrollView
+                  ref={scroller as Ref<ComponentRef<typeof ScrollView>>}
+                  keyboardShouldPersistTaps="handled"
+                  {...(side === 'bottom' && { bounces: false, overScrollMode: 'never', scrollEventThrottle: 16 })}
+                  onScroll={swipe.onScroll}
+                  style={[{ flexGrow: tall ? 1 : 0, flexShrink: 1 }, cornerStyle(wall.r, wall.corner)]}
+                  contentContainerStyle={[box, tall && { flexGrow: 1 }]}
+                >
+                  <ScrollerContext value={scroller}>{inside}</ScrollerContext>
+                </ScrollView>
+              ) : (
+                <View style={[box, { flexShrink: 1, minHeight: 0 }, tall && { flexGrow: 1 }]}>{inside}</View>
+              )}
+            </Animated.View>
           </Animated.View>
         </View>
       </Scope>
@@ -158,23 +199,28 @@ function Body({
   );
 }
 
-export function Dialog(props: DialogProps): ReactElement {
-  const { open, onClose, onClosed, title, dismiss = true, locked = false, 'aria-label': label } = props;
+export function Dialog({ role, swipe: canSwipe = true, ...props }: DialogProps): ReactElement {
+  const { open, onClose, onClosed, title, side, dismiss = true, locked = false, 'aria-label': label } = props;
   const id = `${useId()}-title`;
+  const isAlert = role === 'alertdialog';
   const leave = () => {
     if (!locked) onClose('');
   };
+  const swipe = useSwipe({ open, side, can: canSwipe && dismiss && !locked, leave });
+  const flight = useFlight(open, swipe.take);
   return (
     <Overlay
       open={open}
+      flight={flight}
+      role={isAlert ? 'alertdialog' : undefined}
       onRequestClose={leave}
       onVeilPress={dismiss ? leave : undefined}
       onClosed={onClosed}
       label={label}
       labelledBy={title != null ? id : undefined}
-      describedBy={props['aria-describedby' as keyof DialogProps] as string | undefined}
+      describedBy={(props as { 'aria-describedby'?: string })['aria-describedby']}
     >
-      {(shown) => <Body {...props} titleId={id} shown={shown} />}
+      {() => <Body {...props} {...(isAlert ? {} : { role })} titleId={id} flight={flight} swipe={swipe} />}
     </Overlay>
   );
 }
@@ -205,7 +251,7 @@ export function DialogClose({ value, onPress, look = 'line', ...rest }: DialogCl
 
 export interface ConfirmProps extends Omit<
   DialogProps,
-  'onClose' | 'actions' | 'dismiss' | 'locked' | 'side' | 'closeLabel' | 'title' | 'scroll'
+  'onClose' | 'actions' | 'dismiss' | 'locked' | 'side' | 'closeLabel' | 'title' | 'scroll' | 'swipe'
 > {
   title: ReactNode;
   onConfirm: () => void;
@@ -232,6 +278,7 @@ export function Confirm({
     <Dialog
       {...webOnly({ 'aria-describedby': children != null ? id : undefined })}
       {...rest}
+      role="alertdialog"
       scale={scale}
       dismiss={false}
       locked={busy}

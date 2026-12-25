@@ -1,10 +1,13 @@
-import type { ReactElement, ReactNode } from 'react';
+import { useRef } from 'react';
+import type { ComponentRef, ReactElement, ReactNode, Ref } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import type { ScrollViewProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
 import type { Insets } from '../overlays/overlay';
 import { Scope, useTheme } from '../theme/theme';
 import { onWeb } from '../web';
 import { InRow } from './axis';
+import { ScrollerContext } from './scroller';
+import type { ScrollLock } from './scroller';
 import { spaceOf } from './stack';
 import type { Space } from './stack';
 
@@ -38,6 +41,7 @@ export function Screen({
   ...rest
 }: ScreenProps): ReactElement {
   const { page } = useTheme();
+  const scroller = useRef<ScrollLock>(null);
   const space = spaceOf(pad);
   const sides = { paddingStart: space + (insets.start ?? 0), paddingEnd: space + (insets.end ?? 0) };
   const middle: ViewStyle = maxWidth === undefined ? {} : { width: '100%', maxWidth, alignSelf: 'center' };
@@ -64,12 +68,13 @@ export function Screen({
           )}
           {scroll ? (
             <ScrollView
+              ref={scroller as Ref<ComponentRef<typeof ScrollView>>}
               keyboardShouldPersistTaps="handled"
               style={{ flex: 1 }}
               contentContainerStyle={content}
               {...(refreshControl ? { refreshControl } : {})}
             >
-              {children}
+              <ScrollerContext value={scroller}>{children}</ScrollerContext>
             </ScrollView>
           ) : (
             <View style={[content, { flexShrink: 1, flexBasis: 0, minHeight: 0 }]}>{children}</View>

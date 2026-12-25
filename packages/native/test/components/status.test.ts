@@ -172,7 +172,7 @@ describe.each(BROWSERS)('%s', (name) => {
     expect(await fills(page, 'delete')).toContain(error.fill);
     await item.click();
     await page.getByRole('button', { name: 'Ask' }).click();
-    const answer = page.getByRole('dialog').getByRole('button', { name: 'Delete' });
+    const answer = page.getByRole('alertdialog').getByRole('button', { name: 'Delete' });
     expect(await answer.locator('svg[viewBox="0 0 24 24"]').count()).toBe(1);
     expect(await answer.evaluate((el) => el.outerHTML)).toMatch(new RegExp(css(error.fill).replace(/^rgb\(|\)$/g, '')));
     await page.close();

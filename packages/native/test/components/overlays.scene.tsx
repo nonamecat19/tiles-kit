@@ -125,6 +125,21 @@ function Dialogs() {
   );
 }
 
+function Flights() {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <Button testID="source" style={{ alignSelf: 'flex-start' }} onPress={() => setOpen(true)}>
+        Grow
+      </Button>
+      <Dialog open={open} onClose={close} onClosed={() => log('gone')} title="Grown" testID="grown">
+        <DialogClose>Shrink</DialogClose>
+      </Dialog>
+    </>
+  );
+}
+
 function Menus() {
   const [done, setDone] = useState(false);
   const [sort, setSort] = useState('name');
@@ -220,4 +235,10 @@ const Toasts = ({ place }: { place?: NotificationPlace }) => (
   </Notifications>
 );
 
-mount({ dialogs: Dialogs, menus: Menus, toasts: () => <Toasts />, top: () => <Toasts place="top" /> });
+mount({
+  flights: Flights,
+  dialogs: Dialogs,
+  menus: Menus,
+  toasts: () => <Toasts />,
+  top: () => <Toasts place="top" />,
+});

@@ -18,6 +18,7 @@ export { Grid } from './layout/grid';
 export type { GridProps } from './layout/grid';
 export { Card } from './layout/card';
 export type { CardProps } from './layout/card';
+export type { ScrollLock } from './layout/scroller';
 export { Divider } from './layout/divider';
 export type { DividerProps } from './layout/divider';
 export { Pressable } from './controls/pressable';
