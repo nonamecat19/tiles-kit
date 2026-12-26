@@ -184,6 +184,7 @@ function useDrag(input: DragInput) {
   const latest = useLatest(input);
   const [handlers] = useState(() => {
     let drag: Drag | null = null;
+    let isLost = false;
     const room = () => Math.max(1, width.current - 2 * latest.current.shape.pad);
     const shares = () => latest.current.values.map((value) => shareOf(value, latest.current.limits));
     const place = (share: number) => {
@@ -196,8 +197,11 @@ function useDrag(input: DragInput) {
     };
     const free = () => !latest.current.disabled;
     return PanResponder.create({
-      onStartShouldSetPanResponder: free,
-      onMoveShouldSetPanResponder: free,
+      onStartShouldSetPanResponder: () => {
+        isLost = false;
+        return free();
+      },
+      onMoveShouldSetPanResponder: () => !isLost && free(),
       onPanResponderGrant: ({ nativeEvent }) => {
         const { shape, values } = latest.current;
         const near = (nativeEvent.locationX - shape.pad) / room();
@@ -228,6 +232,7 @@ function useDrag(input: DragInput) {
       onPanResponderTerminate: () => {
         if (drag) latest.current.restore(drag.before);
         drag = null;
+        isLost = true;
       },
       onPanResponderRelease: () => {
         if (drag?.thumb === null) latest.current.grab?.(1);

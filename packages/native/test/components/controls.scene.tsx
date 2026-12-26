@@ -257,6 +257,13 @@ const Numbers = () => {
   );
 };
 
+const Scrolling = () => (
+  <View>
+    <Slider aria-label="Page" defaultValue={50} onValueChange={(value) => log(String(value))} />
+    <View style={{ height: 3000 }} />
+  </View>
+);
+
 const Corner = () => (
   <View style={{ width: 300, alignSelf: 'flex-start' }}>
     <Select aria-label="Corner" options={FRUIT} testID="corner" />
@@ -320,5 +327,6 @@ mount({
   numbers: Numbers,
   lists: Lists,
   long: Long,
+  scrolling: Scrolling,
   corner: Corner,
 });

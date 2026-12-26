@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Locator, Page } from 'playwright-core';
 import { BROWSERS, inThemes, lowContrast, settle, useStage } from './harness';
+import { fingerOf } from './touch';
 
 const attr = (at: Locator, name: string) => at.getAttribute(name);
 const described = (at: Locator): Promise<string> =>
@@ -226,6 +227,27 @@ describe.each(BROWSERS)('%s', (name) => {
     await expect.poll(() => attr(slider, 'aria-valuenow')).toBe('50');
     await slider.press('ArrowRight');
     expect(await attr(slider, 'aria-valuenow')).toBe('45');
+    await page.close();
+  });
+
+  test.runIf(name === 'chromium')('a scroll of the page that starts on a slider keeps its value', async () => {
+    const { page, log } = await stage.open('scrolling', { context: { hasTouch: true } });
+    await page.addStyleTag({ content: 'html, body, #app { height: auto !important }' });
+    const slider = page.getByRole('slider', { name: 'Page' });
+    const box = (await slider.boundingBox())!;
+    const [x, y] = [box.x + 30, box.y + box.height / 2];
+    const finger = await fingerOf(page);
+    await page.evaluate(`window.ended = new Promise((done) => addEventListener('scrollend', () => done(true)));0`);
+    await finger.down([x, y]);
+    for (let i = 1; i <= 15; i++) await finger.move([x, y - i * 8]);
+    await finger.up();
+    expect(await page.evaluate('ended')).toBe(true);
+    expect(await page.evaluate('scrollY')).toBeGreaterThan(50);
+    expect(await attr(slider, 'aria-valuenow')).toBe('50');
+    expect((await log()).at(-1)).toBe('50');
+    await page.evaluate('scrollTo(0, 0)');
+    await page.touchscreen.tap(x, y);
+    await expect.poll(() => attr(slider, 'aria-valuenow')).not.toBe('50');
     await page.close();
   });
 
