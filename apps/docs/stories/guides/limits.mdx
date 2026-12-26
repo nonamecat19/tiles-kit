@@ -8,8 +8,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 - The packages are not published to npm, the version is `0.0.0`. The API may change.
 - There is no license yet.
-- `@tile-kit/native` has an engine and components for Expo and React Native. The components were tested only in browsers through `react-native-web`. Nothing was run on an iOS or Android device.
-- The present samples for Next.js and Vue have not been run in those frameworks. Their pages say what was checked.
+- `@tile-kit/native` has an engine, a wall and components for Expo and React Native. They were tested only in browsers through `react-native-web`. Nothing was ever run on an iOS or Android device or in a simulator.
+- The present sample for Next.js has not been run in Next.js. The packages for Vue, Svelte and Angular have not been tried in Nuxt, SvelteKit and the Angular CLI. The guides say what was checked.
 
 ## Browsers
 
@@ -56,6 +56,24 @@ The styles use native CSS nesting without a build step, so older browsers that d
 - If the parent changes `order` later than in `onOrderChange`, the tile first goes back to its old place.
 - With plain tiles, `opened` can name a tile that is not there yet. The wall does not open it when it is added later. Set `opened` again after you add the tile, or use `order`.
 - With a strict content security policy the `style` attributes in the HTML from the server are blocked until the page is hydrated.
+
+## Vue, Svelte and Angular
+
+- Vue: a `format` function that reads other reactive state does not run again when only that state changes.
+- Vue: the types do not check the attributes of a component given in `as`.
+- Svelte: `slot` on a tile directly inside `Wall` hides the tile. Use `tileSlot`.
+- Svelte: a prop without `bind:` cannot refuse a change of the user. Use a function binding.
+- Angular: `@angular/forms` must be installed, also without forms. Apps with zone.js and signal forms have not been tried.
+
+## React Native
+
+- While the wall is edited, buttons inside its tiles take no touches.
+- On a device the content of a tile is clipped by the corner radii, not by the cuts, and `glass`, `frost` and `smoke` do not blur what is behind them.
+- A `ScrollView` of your own must be passed to the wall as `scroller`, otherwise it can scroll during a drag on iOS.
+- `FileInput` takes no dropped files.
+- A scroll that starts on a `Slider` or a `Range` can change the value for a moment. It comes back, but `onValueChange` runs for both changes.
+- In a browser `<Theme>` reads the writing direction only when it appears.
+- The swipe that closes a sheet shares the finger with the scrolling of its content. This was not checked on a device.
 
 ## Glass in Chromium
 
