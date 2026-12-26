@@ -45,7 +45,7 @@ const code = (a: Args) => {
 </figure>
 
 <script type="module">
-import { bars } from '@tile-kit/components';
+import { bars } from 'tile-kit/components';
 
 bars('#steps', {
   ${lines.join(',\n  ')},

@@ -154,7 +154,7 @@ const inner = Math.max(0, ${R} - ${padding});`);
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { jointRadius, seatRadius } from '@tile-kit/core/engine';
+import { jointRadius, seatRadius } from 'tile-kit/core/engine';
 
 console.log('equal', jointRadius(40, 12, 'equal'));
 console.log('gap', jointRadius(40, 12, 'gap'));

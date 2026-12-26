@@ -278,7 +278,7 @@ export const Lab: StoryObj<Args> = {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { createModel, createMotion, frames, plan, resolveSettings, retarget, step } from '@tile-kit/core/engine';
+import { createModel, createMotion, frames, plan, resolveSettings, retarget, step } from 'tile-kit/core/engine';
 
 const settings = resolveSettings({ gap: 10, r: 20 });
 const specs = [

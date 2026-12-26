@@ -15,7 +15,7 @@ After `pnpm build` each package has ready files in its `dist` folder:
 | `core/dist/index.js`, `engine.js`                 | The wall as ES modules. `index.js` imports `engine.js`, so copy both            |
 | `components/dist/components.css`                  | Styles of the components                                                        |
 | `components/dist/tile-kit-components.iife.js`     | Components for a regular `<script>`, creates the global `TileKitComponents`     |
-| `components/dist/index.js`                        | Components as an ES module. Imports `@tile-kit/core/engine`                     |
+| `components/dist/index.js`                        | Components as an ES module. Imports `tile-kit/core/engine`                      |
 | `themes/dist/css/masonry.css` and 12 other themes | One complete theme per file                                                     |
 | `themes/dist/css/all.css`                         | All 13 themes                                                                   |
 | `themes/dist/index.js`, `dom.js`                  | Themes as objects and `applyTheme()`. `dom.js` imports `index.js`, so copy both |
@@ -26,7 +26,7 @@ Put `core.css`, `components.css`, `masonry.css` and the two `.iife.js` files nex
 
 <Source code={global} language="html" />
 
-`TileKit` has the same names as the `@tile-kit/core` module, such as `wall`, `scene` and `calm`. The functions of `@tile-kit/core/engine`, such as `pack` and `plan`, are not in it. Load `engine.js` as a module if you need them.
+`TileKit` has the same names as the `tile-kit/core` module, such as `wall`, `scene` and `calm`. The functions of `tile-kit/core/engine`, such as `pack` and `plan`, are not in it. Load `engine.js` as a module if you need them.
 
 A page without components needs neither `components.css` nor `tile-kit-components.iife.js`.
 
@@ -35,7 +35,7 @@ A page without components needs neither `components.css` nor `tile-kit-component
 `mount()` finds the components in the markup and turns their behavior on. Without arguments it searches the whole page. The second argument holds the options for each kind: an object, a function that gets the element and returns an object, or `false` to skip the kind.
 
 ```ts
-import { mount } from '@tile-kit/components';
+import { mount } from 'tile-kit/components';
 
 const page = mount('#settings', {
   progress: { waiting: 'Waiting' },

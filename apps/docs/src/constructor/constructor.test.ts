@@ -92,7 +92,7 @@ test('code holds only the changes', () => {
   expect(cssDiff(state)).toBe('[data-theme="noon"] {\n  --tk-gap: 4px;\n}\n');
   expect(JSON.parse(jsonDiff(state, 'mine'))).toEqual({ name: 'mine', wall: { gap: 4 } });
   expect(tsDiff(state, 'mine')).toContain(
-    "import { extendTheme, noon } from '@tile-kit/themes';\nimport type { ThemeDefinition } from '@tile-kit/themes';\n\nexport const theme: ThemeDefinition = extendTheme(noon, {\n  name: 'mine',\n  wall: { gap: 4 },\n});",
+    "import { extendTheme, noon } from 'tile-kit/themes';\nimport type { ThemeDefinition } from 'tile-kit/themes';\n\nexport const theme: ThemeDefinition = extendTheme(noon, {\n  name: 'mine',\n  wall: { gap: 4 },\n});",
   );
 });
 

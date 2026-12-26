@@ -8,7 +8,7 @@ import settings from './samples/react/Settings.tsx?raw';
 
 # React
 
-`@tile-kit/react` has a component for the wall and for each of the components. It needs React 19. The package is not on npm yet.
+`tile-kit/react` has a component for the wall and for each of the components. It needs React 19.
 
 The wall below runs in `StrictMode`. Reorder the tiles: React state keeps the order.
 
@@ -22,7 +22,7 @@ Import the styles once, in the root file of the app, and put everything inside a
 
 <Source code={main} language="tsx" />
 
-`@tile-kit/react/css` holds the styles of the wall and of all components. It has no theme.
+`tile-kit/react/css` holds the styles of the wall and of all components. It has no theme.
 
 `Theme` is a `<div>` that takes a theme object. `page` gives it the background, text color and font of the theme and the height of the window. The font files are not included.
 
@@ -33,7 +33,7 @@ If you use a CSS file of a theme, you do not need `Theme`. Write `<div data-them
 A size is an object. `upTo` sets other sizes for walls with fewer columns, `cut` cuts corners:
 
 ```tsx
-import { Tile, Wall } from '@tile-kit/react';
+import { Tile, Wall } from 'tile-kit/react';
 
 export const Home = () => (
   <Wall>
@@ -117,8 +117,8 @@ Other props go to the native element, `ref` included. A prop that you remove goe
 
 ```tsx
 import { useRef } from 'react';
-import { Tile, Wall } from '@tile-kit/react';
-import type { WallApi } from '@tile-kit/react';
+import { Tile, Wall } from 'tile-kit/react';
+import type { WallApi } from 'tile-kit/react';
 
 export function Printable() {
   const wall = useRef<WallApi>(null);

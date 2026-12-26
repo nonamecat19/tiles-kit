@@ -39,8 +39,8 @@ A [dialog](?path=/docs/components-dialog--docs) at the edge of the screen. `data
 ```
 
 ```ts
-import { dialog } from '@tile-kit/components';
-import '@tile-kit/components/css';
+import { dialog } from 'tile-kit/components';
+import 'tile-kit/components/css';
 
 dialog('#room');
 ```
@@ -55,7 +55,7 @@ At the side the sheet has the height of the screen, and the actions stand at its
 
 ```tsx
 import { useState } from 'react';
-import { Button, Dialog } from '@tile-kit/react';
+import { Button, Dialog } from 'tile-kit/react';
 
 export function RoomSettings() {
   const [open, setOpen] = useState(false);

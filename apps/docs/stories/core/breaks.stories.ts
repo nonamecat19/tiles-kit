@@ -162,7 +162,7 @@ export const Lab: StoryObj<Args> = {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { BREAKS, columnsFor } from '@tile-kit/core';
+import { BREAKS, columnsFor } from 'tile-kit/core';
 
 console.log('default', BREAKS);
 for (const width of [390, 768, 1280, 1920]) {

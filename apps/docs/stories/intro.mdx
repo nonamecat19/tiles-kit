@@ -24,8 +24,8 @@ The wall below is real. Press "Edit wall" and drag a tile. You can change the th
 ```
 
 ```ts
-import { wall } from '@tile-kit/core';
-import '@tile-kit/core/css';
+import { wall } from 'tile-kit/core';
+import 'tile-kit/core/css';
 
 wall('[data-wall]');
 ```
@@ -46,16 +46,16 @@ The [playground](?path=/docs/wall-playground--docs) is a good place to start: it
 
 ## Status of the parts
 
-| Part                             | Package                 | Status                                                                                                             |
-| -------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Core without the DOM             | `@tile-kit/core/engine` | available, for server rendering and tests                                                                          |
-| Wall                             | `@tile-kit/core`        | available                                                                                                          |
-| Themes                           | `@tile-kit/themes`      | available                                                                                                          |
-| Components                       | `@tile-kit/components`  | controls, overlays, lists, charts, cards, badges and messages, [all on one page](?path=/story/components-all--all) |
-| React package                    | `@tile-kit/react`       | the wall and all components, React 19                                                                              |
-| Vue package                      | `@tile-kit/vue`         | the wall and all components, Vue 3.5                                                                               |
-| Svelte package                   | `@tile-kit/svelte`      | the wall and all components, Svelte 5                                                                              |
-| Angular package                  | `@tile-kit/angular`     | the wall and all components, Angular 22                                                                            |
-| Package for Expo or React Native | `@tile-kit/native`      | engine, wall and [components](?path=/docs/guides-native-components--docs), never run on a device                   |
+| Part                             | Package                | Status                                                                                                             |
+| -------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Core without the DOM             | `tile-kit/core/engine` | available, for server rendering and tests                                                                          |
+| Wall                             | `tile-kit/core`        | available                                                                                                          |
+| Themes                           | `tile-kit/themes`      | available                                                                                                          |
+| Components                       | `tile-kit/components`  | controls, overlays, lists, charts, cards, badges and messages, [all on one page](?path=/story/components-all--all) |
+| React package                    | `tile-kit/react`       | the wall and all components, React 19                                                                              |
+| Vue package                      | `tile-kit/vue`         | the wall and all components, Vue 3.5                                                                               |
+| Svelte package                   | `tile-kit/svelte`      | the wall and all components, Svelte 5                                                                              |
+| Angular package                  | `tile-kit/angular`     | the wall and all components, Angular 22                                                                            |
+| Package for Expo or React Native | `tile-kit/native`      | engine, wall and [components](?path=/docs/guides-native-components--docs), never run on a device                   |
 
-The packages are not published to npm yet, and no license has been chosen. Until there is one, no rights to use the code are granted.
+Everything is in one npm package, `tile-kit`, under the MIT license.

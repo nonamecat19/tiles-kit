@@ -63,7 +63,7 @@ const messageOf = (a: Args): NotificationMessage => ({
   duration: a.duration * 1000,
 });
 const quote = (value: string) => `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
-const code = (a: Args) => `import { notifications } from '@tile-kit/components';
+const code = (a: Args) => `import { notifications } from 'tile-kit/components';
 
 const stack = notifications({ place: '${a.place}', max: ${a.max} });
 

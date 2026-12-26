@@ -291,7 +291,7 @@ outline({
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { offset, outline } from '@tile-kit/core/engine';
+import { offset, outline } from 'tile-kit/core/engine';
 
 const r = 24;
 const gap = 12;

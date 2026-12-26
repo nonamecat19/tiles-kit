@@ -42,7 +42,7 @@ const code = (a: Args) => {
 </figure>
 
 <script type="module">
-import { donut } from '@tile-kit/components';
+import { donut } from 'tile-kit/components';
 
 donut('#spending', {
   ${lines.join(',\n  ')},

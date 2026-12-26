@@ -26,8 +26,8 @@ A list of actions that a button opens. It is drawn in the top layer of the page,
 ```
 
 ```ts
-import { mount } from '@tile-kit/components';
-import '@tile-kit/components/css';
+import { mount } from 'tile-kit/components';
+import 'tile-kit/components/css';
 
 mount();
 ```
@@ -58,7 +58,7 @@ With `check: false` the attribute is left to your code.
 `open()` takes an element or an event with `clientX` and `clientY`. This makes a context menu:
 
 ```ts
-import { menu } from '@tile-kit/components';
+import { menu } from 'tile-kit/components';
 
 const list = menu('#wall-menu');
 
@@ -80,7 +80,7 @@ Such a menu closes when the page scrolls. The same actions need a visible button
 
 ```tsx
 import { useState } from 'react';
-import { Button, Menu, MenuCheck, MenuItem } from '@tile-kit/react';
+import { Button, Menu, MenuCheck, MenuItem } from 'tile-kit/react';
 
 export function WallMenu({ onDelete }: { onDelete: () => void }) {
   const [grid, setGrid] = useState(true);

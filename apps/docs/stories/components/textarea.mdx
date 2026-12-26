@@ -28,8 +28,8 @@ The browser does this by itself with the CSS property `field-sizing: content`. I
 Call it for the counter, and for growing in older browsers. Without JavaScript the textarea keeps its styles and its native rules.
 
 ```ts
-import { field, textarea } from '@tile-kit/components';
-import '@tile-kit/components/css';
+import { field, textarea } from 'tile-kit/components';
+import 'tile-kit/components/css';
 
 field('#note-field');
 textarea('#note', { max: 200 });

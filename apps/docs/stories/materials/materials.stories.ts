@@ -198,7 +198,7 @@ ${LAYERS.map(([, d]) => `    <div data-depth style="--d: ${d}">…</div>`).join(
 </section>
 
 <script type="module">
-  import { scene } from '@tile-kit/core';
+  import { scene } from 'tile-kit/core';
 
   const view = scene(document.querySelector('.stage'), { stiff: STIFF });
 </script>`;

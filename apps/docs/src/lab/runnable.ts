@@ -6,11 +6,11 @@ import * as themesDom from '@tile-kit/themes/dom';
 import { button, h, uid } from '../ui/index.ts';
 
 const MODULES: Record<string, object> = {
-  '@tile-kit/components': components,
-  '@tile-kit/core': core,
-  '@tile-kit/core/engine': engine,
-  '@tile-kit/themes': themes,
-  '@tile-kit/themes/dom': themesDom,
+  'tile-kit/components': components,
+  'tile-kit/core': core,
+  'tile-kit/core/engine': engine,
+  'tile-kit/themes': themes,
+  'tile-kit/themes/dom': themesDom,
 };
 
 const plain = (_: string, value: unknown) =>

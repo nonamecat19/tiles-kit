@@ -23,7 +23,7 @@ const to = async (page: Page, width: number) => {
 test('the guide shows the example that is checked here', () => {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
   const guide = read('../../../../apps/docs/stories/guides/native-components.mdx');
-  expect(guide).toContain(`\`\`\`tsx\n${read('./basics.example.tsx')}\`\`\``);
+  expect(guide).toContain(`\`\`\`tsx\n${read('./basics.example.tsx').replaceAll('@tile-kit/', 'tile-kit/')}\`\`\``);
 });
 
 test('columns come from the width, the least width and the most columns', () => {

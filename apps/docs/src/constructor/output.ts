@@ -30,8 +30,8 @@ export function cssDiff(state: Design): string {
 }
 
 export const extendCode = (base: ThemeName, changes: ThemeOverrides): string =>
-  `import { extendTheme, ${base} } from '@tile-kit/themes';
-import type { ThemeDefinition } from '@tile-kit/themes';
+  `import { extendTheme, ${base} } from 'tile-kit/themes';
+import type { ThemeDefinition } from 'tile-kit/themes';
 
 export const theme: ThemeDefinition = extendTheme(${base}, ${literal(changes, { open: true })});
 `;

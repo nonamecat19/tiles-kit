@@ -27,8 +27,8 @@ A native `<dialog>` painted like a tile. It grows out of the button that opened 
 ```
 
 ```ts
-import { dialog } from '@tile-kit/components';
-import '@tile-kit/components/css';
+import { dialog } from 'tile-kit/components';
+import 'tile-kit/components/css';
 
 const name = dialog('#name');
 name.element.addEventListener('close', () => console.log(name.element.returnValue));
@@ -43,7 +43,7 @@ In browsers that support `commandfor` and `command`, the dialog opens without Ja
 `ask()` opens the dialog and gives the value of the button that closed it. Every other way to close it gives an empty string. If you call it again before the dialog has closed, also during the closing motion, both calls get the answer of the next close.
 
 ```ts
-import { dialog } from '@tile-kit/components';
+import { dialog } from 'tile-kit/components';
 
 const box = dialog('#delete');
 const button = document.querySelector<HTMLButtonElement>('#delete-button')!;
@@ -76,7 +76,7 @@ In React this is `Confirm`:
 
 ```tsx
 import { useState } from 'react';
-import { Button, Confirm } from '@tile-kit/react';
+import { Button, Confirm } from 'tile-kit/react';
 
 export function DeleteWall({ onDelete }: { onDelete: () => Promise<void> }) {
   const [open, setOpen] = useState(false);

@@ -243,7 +243,7 @@ while (moving) {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { advance, spring } from '@tile-kit/core/engine';
+import { advance, spring } from 'tile-kit/core/engine';
 
 const s = spring(0);
 s.to = 100;

@@ -15,7 +15,7 @@ A text input that turns words into a list of tags.
 `tags()` adds the behavior. `mount()` calls it for every `data-tk="tags"`. The first tags come from the `value` of the input, with commas between them.
 
 ```ts
-import { tags } from '@tile-kit/components';
+import { tags } from 'tile-kit/components';
 
 const skills = tags('#skills-box', {
   onChange: (values) => console.log(values),

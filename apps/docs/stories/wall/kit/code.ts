@@ -23,7 +23,7 @@ const withOptions = (args: Args) => {
 };
 
 export const scriptCode = (args: Args, more = ''): string =>
-  `import { wall } from '@tile-kit/core';\nimport '@tile-kit/core/css';\n\nconst stage = wall('[data-wall]'${withOptions(args)});${more && `\n${more}`}`;
+  `import { wall } from 'tile-kit/core';\nimport 'tile-kit/core/css';\n\nconst stage = wall('[data-wall]'${withOptions(args)});${more && `\n${more}`}`;
 
 export const globalCode = (args: Args): string => `TileKit.wall('[data-wall]'${withOptions(args)});`;
 

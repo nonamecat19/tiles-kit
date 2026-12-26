@@ -30,6 +30,11 @@ export function tileKit(): Plugin {
       const theme = /^@tile-kit\/themes\/css\/([a-z]+)(\.css)?$/.exec(id);
       return theme ? { id: THEME + theme[1], moduleSideEffects: true } : undefined;
     },
+    transform(code, id) {
+      return /\/samples\/.*\?raw$/.test(id)
+        ? { code: code.replaceAll('@tile-kit/', 'tile-kit/'), map: null }
+        : undefined;
+    },
     load(id) {
       if (id === EMPTY) return 'export {};';
       if (id === REACT) return `import ${JSON.stringify(CORE_CSS)};\nimport ${JSON.stringify(COMPONENTS_CSS)};`;

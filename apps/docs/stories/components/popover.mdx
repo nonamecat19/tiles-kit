@@ -25,8 +25,8 @@ A panel next to the button that opened it. The rest of the page stays usable. It
 ```
 
 ```ts
-import { popover } from '@tile-kit/components';
-import '@tile-kit/components/css';
+import { popover } from 'tile-kit/components';
+import 'tile-kit/components/css';
 
 popover('#filters');
 ```
@@ -47,7 +47,7 @@ If the person must answer before going on, use a [dialog](?path=/docs/components
 
 ```tsx
 import { useState } from 'react';
-import { Button, Popover } from '@tile-kit/react';
+import { Button, Popover } from 'tile-kit/react';
 
 export function Filters() {
   const [open, setOpen] = useState(false);

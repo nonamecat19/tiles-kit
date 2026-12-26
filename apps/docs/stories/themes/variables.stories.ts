@@ -110,7 +110,7 @@ export const Variables: StoryObj = {
       return [
         h('h1', {}, 'Variables'),
         p(
-          'All variables that themes understand. The tables are built from the data of the `@tile-kit/themes` and `@tile-kit/core` packages, so the values match the code.',
+          'All variables that themes understand. The tables are built from the data of the `tile-kit/themes` and `tile-kit/core` packages, so the values match the code.',
           'doc-lead',
         ),
         p(

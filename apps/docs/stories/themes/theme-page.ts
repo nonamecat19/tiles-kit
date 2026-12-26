@@ -200,17 +200,17 @@ export function themePage(name: ThemeName) {
             'A theme is an object. In plain JS `applyTheme` puts it on an element, in React the `Theme` component does the same. Both load only the CSS of this theme.',
           ),
           code(
-            `import '@tile-kit/core/css';\nimport { ${name} } from '@tile-kit/themes';\nimport { applyTheme } from '@tile-kit/themes/dom';\n\nconst applied = applyTheme('#app', { theme: ${name}, mode: 'light', page: true });\napplied.set({ mode: 'dark' });`,
+            `import 'tile-kit/core/css';\nimport { ${name} } from 'tile-kit/themes';\nimport { applyTheme } from 'tile-kit/themes/dom';\n\nconst applied = applyTheme('#app', { theme: ${name}, mode: 'light', page: true });\napplied.set({ mode: 'dark' });`,
             'JS',
           ),
           code(
-            `import { Theme } from '@tile-kit/react';\nimport { ${name} } from '@tile-kit/themes';\nimport '@tile-kit/react/css';\n\n<Theme theme={${name}} mode="light" page>…</Theme>;`,
+            `import { Theme } from 'tile-kit/react';\nimport { ${name} } from 'tile-kit/themes';\nimport 'tile-kit/react/css';\n\n<Theme theme={${name}} mode="light" page>…</Theme>;`,
             'React',
           ),
           p(
             'Without JS, load the ready CSS file and write the attributes yourself. The file already contains the base styles.',
           ),
-          code(`import '@tile-kit/core/css';\nimport '@tile-kit/themes/css/${name}.css';`, 'Static CSS'),
+          code(`import 'tile-kit/core/css';\nimport 'tile-kit/themes/css/${name}.css';`, 'Static CSS'),
           code(
             `<div data-theme="${name}" data-mode="light" data-page>\n  <main data-wall>\n    <div data-tile="clock" data-w="3" data-h="2" data-tone="a">…</div>\n  </main>\n</div>`,
             'Markup',
@@ -235,10 +235,10 @@ export function themePage(name: ThemeName) {
 
           h('h2', {}, 'JSON for native'),
           p(
-            'The themes package builds JSON for apps without CSS: the same values, parsed into numbers, colors and layers. `@tile-kit/native` is only an engine and does not paint tiles, so your code has to apply these values.',
+            'The themes package builds JSON for apps without CSS: the same values, parsed into numbers, colors and layers. `tile-kit/native` is only an engine and does not paint tiles, so your code has to apply these values.',
           ),
           code(
-            `import theme from '@tile-kit/themes/json/${name}.json';\n\ntheme.theme;\ntheme.light;\ntheme.dark;`,
+            `import theme from 'tile-kit/themes/json/${name}.json';\n\ntheme.theme;\ntheme.light;\ntheme.dark;`,
             'JSON import',
           ),
           h('p', {}, 'Below is the part for the selected version.'),

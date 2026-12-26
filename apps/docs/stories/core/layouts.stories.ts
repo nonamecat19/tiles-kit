@@ -495,7 +495,7 @@ export const Size: StoryObj = {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { pack, sizeFor } from '@tile-kit/core/engine';
+import { pack, sizeFor } from 'tile-kit/core/engine';
 
 const cols = 8;
 const size = sizeFor({ w: 4, h: 3, upTo: { 4: { w: 4, h: 2 } } }, cols);

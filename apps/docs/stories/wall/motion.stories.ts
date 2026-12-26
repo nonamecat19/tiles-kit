@@ -184,7 +184,7 @@ export const Travel: StoryObj<Pick<WallOptions, 'stiff' | 'quant'>> = {
 
 export const Reduced: StoryObj = {
   name: 'Reduced motion',
-  parameters: { docs: codeOf(() => "import { calm } from '@tile-kit/core';\n\nconsole.log(calm());", 'ts') },
+  parameters: { docs: codeOf(() => "import { calm } from 'tile-kit/core';\n\nconsole.log(calm());", 'ts') },
   render: live(() => {
     const query = matchMedia('(prefers-reduced-motion: reduce)');
     const out = facts();

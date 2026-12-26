@@ -10,23 +10,14 @@ import tools from './samples/angular/tools.ts?raw';
 
 # Angular
 
-`@tile-kit/angular` has a directive or a component for the wall and for each of the components. It needs Angular 22. The package is not on npm yet.
+`tile-kit/angular` has a directive or a component for the wall and for each of the components. It needs Angular 22.
 
 **Status:** the package is tested in Chromium and Firefox, without zone.js. The samples on this page were compiled with strict templates and run against the built package in both. The Angular CLI, zone.js and signal forms have not been tried.
 
-In another package of this workspace, add the dependencies:
+Install the package:
 
-```json
-{
-  "dependencies": {
-    "@angular/common": "^22.0.0",
-    "@angular/core": "^22.0.0",
-    "@angular/forms": "^22.0.0",
-    "@angular/platform-browser": "^22.0.0",
-    "@tile-kit/angular": "workspace:*",
-    "@tile-kit/themes": "workspace:*"
-  }
-}
+```sh
+npm install tile-kit @angular/common @angular/core @angular/forms @angular/platform-browser
 ```
 
 `@angular/forms` is needed even if the app has no forms. The package is partially compiled, so the build has to run the Angular linker.
@@ -37,7 +28,7 @@ Import the styles once, in the root file of the app:
 
 <Source code={main} language="ts" />
 
-`@tile-kit/angular/css` holds the styles of the wall and of all components. It has no theme.
+`tile-kit/angular/css` holds the styles of the wall and of all components. It has no theme.
 
 You write the elements, and the attributes that start with `tk` turn them into components. Put everything inside `tkTheme`, and what shows notifications inside `tkNotifications`. One element can have both:
 
@@ -105,7 +96,7 @@ Add `provideClientHydration()` to the providers. The package needs nothing else:
 
 ```ts
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
-import '@tile-kit/angular/css';
+import 'tile-kit/angular/css';
 import { App } from './app';
 
 void bootstrapApplication(App, { providers: [provideClientHydration()] });
