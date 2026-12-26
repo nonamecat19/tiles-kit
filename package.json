@@ -1,6 +1,27 @@
 {
   "name": "tile-kit",
+  "version": "0.1.0",
   "private": true,
+  "description": "Tiles of different sizes in a grid, with components and themes for HTML, React, Vue, Svelte, Angular and React Native",
+  "keywords": [
+    "tiles",
+    "grid",
+    "layout",
+    "drag-and-drop",
+    "components",
+    "react",
+    "vue",
+    "svelte",
+    "angular",
+    "react-native"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nonamecat19/tile-kit.git"
+  },
+  "homepage": "https://github.com/nonamecat19/tile-kit#readme",
+  "bugs": "https://github.com/nonamecat19/tile-kit/issues",
   "packageManager": "pnpm@9.15.0",
   "scripts": {
     "prepare": "husky",
@@ -14,7 +35,9 @@
     "format:check": "node scripts/changed.mjs format:check",
     "format:check:all": "prettier --check .",
     "check": "node scripts/changed.mjs check",
-    "check:all": "pnpm format:check:all && pnpm typecheck && pnpm test:all && pnpm build && pnpm -r test:dist"
+    "check:all": "pnpm format:check:all && pnpm typecheck && pnpm test:all && pnpm build && pnpm -r test:dist && pnpm bundle && pnpm test:bundle",
+    "bundle": "node scripts/bundle.mjs",
+    "test:bundle": "node --test test/bundle.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
