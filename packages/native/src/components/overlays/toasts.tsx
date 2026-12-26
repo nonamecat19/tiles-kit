@@ -252,6 +252,9 @@ function Region({ store, look }: { store: Store; look: ToastLook }) {
     },
     onBlur: () => setFocused(false),
   });
+  useEffect(() => {
+    if (!shown.length) store.fill(0);
+  }, [store, shown.length]);
   const onLeave = (host: HostInstance | null) => {
     const active = focusedNode();
     if (!active || !nodeOf(host)?.contains(active)) return;
@@ -276,6 +279,7 @@ function Region({ store, look }: { store: Store; look: ToastLook }) {
           role="region"
           aria-label={label}
           {...events}
+          onLayout={(event) => store.fill(event.nativeEvent.layout.height / Math.max(1, window.height))}
           style={[{ width: width - pad('start') - pad('end'), gap: 12 }, through]}
         >
           {shown.map((item) => (

@@ -60,9 +60,12 @@ export interface Store extends Notify {
   remove(item: Item, reason: NotificationCloseReason): void;
   empty(reason: NotificationCloseReason): void;
   enter(host: string): () => void;
+  fill(part: number): void;
   onSay: (text: string, urgent: boolean) => void;
   onFocus: (item: Item) => void;
 }
+
+const MOST = 0.6;
 
 export const wordOf = (words: StoreOptions['words'], kind: NotificationKind): string => words[kind] ?? WORDS[kind];
 
@@ -70,6 +73,7 @@ export function createStore(first: StoreOptions): Store {
   let now: Snapshot = { shown: [], hosts: [] };
   let queue: readonly Item[] = [];
   let count = 0;
+  let filled = 0;
   const listeners = new Set<() => void>();
   const set = (next: Partial<Snapshot>) => {
     now = { ...now, ...next };
@@ -86,7 +90,8 @@ export function createStore(first: StoreOptions): Store {
     const came: Item[] = [];
     while (queue.length) {
       const item = queue[0]!;
-      if (now.shown.length + came.length >= store.options.max && !item.message.urgent) break;
+      const isFull = now.shown.length + came.length >= store.options.max || filled >= MOST;
+      if (isFull && !item.message.urgent) break;
       queue = queue.slice(1);
       came.push(item);
     }
@@ -107,6 +112,10 @@ export function createStore(first: StoreOptions): Store {
     enter(host) {
       set({ hosts: [...now.hosts, host] });
       return () => set({ hosts: now.hosts.filter((one) => one !== host) });
+    },
+    fill(part) {
+      filled = part;
+      advance();
     },
     remove(item, reason) {
       if (queue.includes(item)) queue = queue.filter((one) => one !== item);

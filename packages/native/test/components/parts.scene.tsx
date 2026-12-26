@@ -10,11 +10,13 @@ import {
   Menu,
   MenuGroup,
   MenuItem,
+  Notifications,
   Progress,
   Row,
   Select,
   Tabs,
   Text,
+  useNotifications,
 } from '../../src/components/index';
 import type { PickedFile, SelectOption } from '../../src/components/index';
 import { log, mount } from './mount';
@@ -158,11 +160,28 @@ const Selects = () => (
   </>
 );
 
+function Toaster() {
+  const { show } = useNotifications();
+  const [count, setCount] = useState(1);
+  const add = () => {
+    show({ title: `Note ${count}`, text: Array(6).fill(LONG).join(' ') });
+    setCount(count + 1);
+  };
+  return <Button onPress={add}>Add</Button>;
+}
+
+const Tall = () => (
+  <Notifications max={4}>
+    <Toaster />
+  </Notifications>
+);
+
 mount({
   verticals: Verticals,
   labels: Labels,
   files: Files,
   selects: Selects,
+  tall: Tall,
   themed: () => (
     <>
       <Verticals />

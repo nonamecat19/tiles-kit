@@ -237,6 +237,24 @@ describe.each(BROWSERS)('%s', (name) => {
     await page.close();
   });
 
+  test('tall notifications wait until there is room', async () => {
+    const { page } = await stage.open('tall', { width: 360, height: 600 });
+    const notes = page.getByRole('group');
+    const add = page.getByRole('button', { name: 'Add' });
+    await add.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => notes.count()).toBe(1);
+    await settle(page);
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await settle(page);
+    const shown = await notes.count();
+    expect(shown).toBeLessThan(3);
+    await page.getByRole('button', { name: 'Close' }).first().click();
+    await expect.poll(() => page.getByRole('group', { name: `Note ${shown + 1}` }).count()).toBe(1);
+    await page.close();
+  });
+
   test.runIf(name === 'chromium')(
     'the words are readable in every theme',
     async () => {
