@@ -13,6 +13,7 @@ import {
   Progress,
   Row,
   Select,
+  Tabs,
   Text,
 } from '../../src/components/index';
 import type { PickedFile, SelectOption } from '../../src/components/index';
@@ -24,6 +25,21 @@ const FILES: readonly PickedFile[] = [
   { name: 'photo.jpg', size: 3400 },
 ];
 const LONG = 'Donaudampfschifffahrtsgesellschaftskapitän saves the whole family budget for the next month';
+
+const TABS = [
+  { id: 'day', label: 'Day', content: 'Day panel' },
+  { id: 'week', label: 'The whole week', content: 'Week panel' },
+  { id: 'off', label: 'Off', content: 'Off panel', disabled: true },
+  { id: 'year', label: 'Year', content: 'Year panel' },
+] as const;
+
+const Verticals = () => (
+  <>
+    <Tabs label="Period" items={TABS} vertical onSelectedChange={(id) => log(id)} testID="vertical" />
+    <Tabs label="Line" items={TABS} vertical look="line" defaultSelected="week" testID="line" />
+    <Tabs label="Flat" items={TABS} testID="flat" />
+  </>
+);
 
 const Labels = () => (
   <>
@@ -143,11 +159,13 @@ const Selects = () => (
 );
 
 mount({
+  verticals: Verticals,
   labels: Labels,
   files: Files,
   selects: Selects,
   themed: () => (
     <>
+      <Verticals />
       <Labels />
       <Files />
     </>
@@ -160,6 +178,7 @@ mount({
           <Kbd>Ctrl</Kbd>
           <FileInput pick={() => null} aria-label={tone} />
           <FileInput pick={() => null} aria-label={`Toned ${tone}`} tone={tone} look="drop" />
+          <Tabs label={tone} items={TABS} vertical />
         </Card>
       ))}
     </>

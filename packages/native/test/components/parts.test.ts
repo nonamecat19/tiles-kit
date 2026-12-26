@@ -17,6 +17,65 @@ const describedBy = (page: Page, id: string) =>
 describe.each(BROWSERS)('%s', (name) => {
   const stage = useStage(name, SCENE);
 
+  test.each(['ltr', 'rtl'] as const)('vertical tabs stand beside the panel and follow the arrows: %s', async (dir) => {
+    const { page, log } = await stage.open('verticals', { dir });
+    const list = page.getByRole('tablist', { name: 'Period' });
+    expect(await list.getAttribute('aria-orientation')).toBe('vertical');
+    const [tab, panel] = [
+      (await list.getByRole('tab', { name: 'Day' }).boundingBox())!,
+      (await page.getByRole('tabpanel', { name: 'Day' }).first().boundingBox())!,
+    ];
+    if (dir === 'ltr') expect(panel.x).toBeGreaterThan(tab.x + tab.width);
+    else expect(panel.x + panel.width).toBeLessThan(tab.x);
+    await list.getByRole('tab', { name: 'Day' }).focus();
+    for (const [key, text] of [
+      ['ArrowDown', 'The whole week'],
+      ['ArrowDown', 'Year'],
+      ['ArrowDown', 'Day'],
+      ['ArrowUp', 'Year'],
+      ['ArrowRight', 'Year'],
+      ['Home', 'Day'],
+    ] as const) {
+      await page.keyboard.press(key);
+      expect(await focused(page), key).toBe(text);
+    }
+    expect(await log()).toEqual(['week', 'year', 'day', 'year', 'day']);
+    const line = page.getByRole('tablist', { name: 'Line' });
+    const chosen = line.getByRole('tab', { name: 'The whole week' });
+    const box = (await chosen.boundingBox())!;
+    const mark = await chosen.evaluate((el) => {
+      const bar = [...el.querySelectorAll('*')].find((one) => {
+        const { borderInlineStartWidth } = getComputedStyle(one);
+        return borderInlineStartWidth === '4px';
+      })!;
+      return bar.getBoundingClientRect().toJSON() as { x: number; width: number; height: number };
+    });
+    expect(mark.height).toBeCloseTo(box.height, 0);
+    expect(dir === 'ltr' ? mark.x : mark.x + mark.width).toBeCloseTo(dir === 'ltr' ? box.x : box.x + box.width, 0);
+    await page.close();
+  });
+
+  test('vertical tabs stay on a narrow screen', async () => {
+    const { page } = await stage.open('verticals', { width: 320 });
+    expect(await page.evaluate('document.documentElement.scrollWidth')).toBe(320);
+    await page.close();
+  });
+
+  test('the marker moves to the chosen tab', async () => {
+    const { page } = await stage.open('verticals', { context: { reducedMotion: 'no-preference' } });
+    const flat = page.getByRole('tablist', { name: 'Flat' });
+    const year = flat.getByRole('tab', { name: 'Year' });
+    await year.click();
+    const marker = () =>
+      year.evaluate((el) => {
+        const [first] = [...el.querySelectorAll<HTMLElement>('*')].filter((one) => one.style.transform);
+        return first ? first.getBoundingClientRect().x - el.getBoundingClientRect().x : NaN;
+      });
+    await expect.poll(marker).toBeCloseTo(0, 0);
+    expect(await year.getAttribute('aria-selected')).toBe('true');
+    await page.close();
+  });
+
   test('a divider has its label in the middle of two lines', async () => {
     const { page } = await stage.open('labels', { width: 320 });
     expect(await page.getByRole('separator').count()).toBe(0);
@@ -194,13 +253,25 @@ describe.each(BROWSERS)('%s', (name) => {
     },
     120000,
   );
+
+  test.runIf(name === 'chromium')('forced colors keep the marker of vertical tabs', async () => {
+    const { page } = await stage.open('verticals', { context: { forcedColors: 'active' } });
+    const width = await page
+      .getByRole('tab', { name: 'Day' })
+      .first()
+      .evaluate((el) =>
+        [...el.querySelectorAll('*')].some((one) => getComputedStyle(one).borderInlineStartWidth === '4px'),
+      );
+    expect(width).toBe(true);
+    await page.close();
+  });
 });
 
 describe.runIf(BROWSERS.includes('chromium')).each(['ios', 'android'] as const)('on a device: %s', (os) => {
   const stage = useStage('chromium', SCENE, os);
 
   test('with a large font the parts stay on the screen', async () => {
-    for (const scene of ['files', 'labels', 'selects']) {
+    for (const scene of ['files', 'verticals', 'labels', 'selects']) {
       const { page } = await stage.open(scene, { width: 360, height: 1400, fontScale: 2 });
       expect(await page.evaluate('document.documentElement.scrollWidth'), scene).toBe(360);
       await page.close();
