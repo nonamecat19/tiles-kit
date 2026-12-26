@@ -1,4 +1,6 @@
-import { View } from 'react-native';
+import { useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
+import { ScrollView, View } from 'react-native';
 import {
   Avatar,
   Badge,
@@ -23,10 +25,13 @@ import {
   Tabs,
   Text,
   Theme,
+  Tile,
+  Wall,
+  WallError,
   useNotifications,
   useTheme,
 } from '@tile-kit/native/components';
-import type { ButtonProps, ThemeState } from '@tile-kit/native/components';
+import type { ButtonProps, ThemeState, WallApi } from '@tile-kit/native/components';
 import { masonry } from '@tile-kit/themes';
 
 export const read = (state: ThemeState): string => state.skin.ink;
@@ -83,6 +88,53 @@ export const display = (
   </Notifications>
 );
 
+type Id = 'clock' | 'alarm' | 'notes';
+const SIZES = { clock: { w: 2, h: 2 }, alarm: undefined, notes: { w: 2, h: 1, upTo: { 4: { w: 4, h: 1 } } } } as const;
+export function Home() {
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const wall = useRef<WallApi<Id>>(null);
+  const [order, setOrder] = useState<readonly Id[]>(['clock', 'alarm', 'notes']);
+  const [opened, setOpened] = useState<Id | null>(null);
+  return (
+    <ScrollView ref={scroller}>
+      <Wall
+        order={order}
+        onOrderChange={(next) => setOrder(next)}
+        opened={opened}
+        onOpenedChange={setOpened}
+        onRest={() => wall.current?.save().order}
+        onError={(error) => error instanceof WallError && error.code}
+        api={wall}
+        scroller={scroller}
+        editing
+        cols={4}
+        gap={8}
+        labels={{ hint: 'Move with the arrow keys' }}
+      >
+        {(id) => (
+          <Tile
+            id={id}
+            size={SIZES[id]}
+            slot={id === 'alarm' ? 'clock' : undefined}
+            cut={id === 'clock' ? { br: { w: 1, h: 1 } } : undefined}
+            tone={id === 'notes' ? undefined : 'a'}
+            material={id === 'notes' ? 'glass' : undefined}
+            label={id}
+            onPress={() => wall.current?.open(id)}
+          >
+            <Text>{id}</Text>
+          </Tile>
+        )}
+      </Wall>
+      <Wall layout="rail">
+        <Tile id="one">One</Tile>
+      </Wall>
+    </ScrollView>
+  );
+}
+
+// @ts-expect-error
+export const material = <Tile id="one" material="wood" />;
 // @ts-expect-error
 export const look = <Button look="cold">Save</Button>;
 // @ts-expect-error
