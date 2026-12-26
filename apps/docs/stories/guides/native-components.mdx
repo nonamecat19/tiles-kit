@@ -6,7 +6,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 `@tile-kit/native/components` draws the themes with React Native views. It needs `react`, `react-native` and `react-native-svg`. The other entries of the package do not need them.
 
-**Status:** tested in browsers through `react-native-web`. Not run on iOS or Android yet.
+**Status:** tested only in browsers, through `react-native-web`. It was never run on iOS or Android, on a device or in a simulator. What the text below says about a device was checked in a browser that acts as one.
 
 ```tsx
 import { Button, Card, Heading, Row, Text, Theme } from '@tile-kit/native/components';
@@ -34,11 +34,126 @@ export const Screen = () => (
 
 `useTheme()` gives the values for your own views: `ink`, `skin`, `tone`, `page`, `type`, `wall`. `useTheme('b')` reads another tone. `<Scope tone="b">` changes the tone for everything inside, without a view.
 
+In a browser `<Theme>` reads the writing direction of the page, such as `<html dir="rtl">`, when it appears. If the direction changes later, mount the `<Theme>` again, for example with another `key`.
+
 On a device a font must be loaded first, so a theme does not set one there. Give the names of the loaded fonts:
 
 ```tsx
 <Theme theme={masonry} fonts={{ text: (weight) => (weight >= 600 ? 'Nunito_700Bold' : 'Nunito_400Regular') }} />
 ```
+
+## Wall and tiles
+
+`Wall` places the tiles, moves them and lets a user reorder and resize them, as on the web. `Tile` goes only into a `Wall`. In a `Screen` the wall takes the width it gets and grows in height.
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, Screen, Text, Tile, Wall } from '@tile-kit/native/components';
+import type { WallApi } from '@tile-kit/native/components';
+
+type Id = 'clock' | 'alarm' | 'mail';
+type Sizes = Record<string, { w: number; h: number }>;
+
+export function Home() {
+  const wall = useRef<WallApi<Id>>(null);
+  const [order, setOrder] = useState<Id[]>(['clock', 'alarm', 'mail']);
+  const [sizes, setSizes] = useState<Sizes>({});
+  const [opened, setOpened] = useState<Id | null>(null);
+  const [editing, setEditing] = useState(false);
+
+  return (
+    <Screen header={<Button onPress={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit'}</Button>}>
+      <Wall
+        api={wall}
+        cols={4}
+        editing={editing}
+        order={order}
+        onOrderChange={setOrder}
+        sizes={sizes}
+        onSizesChange={setSizes}
+        opened={opened}
+        onOpenedChange={setOpened}
+      >
+        {(id) => {
+          if (id === 'clock')
+            return (
+              <Tile id={id} size={{ w: 4, h: 2 }} cut={{ br: { w: 1, h: 1 } }} tone="a" label="Clock">
+                <Text num>14:05</Text>
+              </Tile>
+            );
+          if (id === 'alarm')
+            return (
+              <Tile id={id} slot="clock" tone="b" label="Alarm">
+                <Text>7:30</Text>
+              </Tile>
+            );
+          return (
+            <Tile id={id} size={{ w: 2, h: 1 }} tone="c" label="Mail" onPress={() => wall.current?.open('mail')}>
+              <Text>7 messages</Text>
+            </Tile>
+          );
+        }}
+      </Wall>
+    </Screen>
+  );
+}
+```
+
+- With `order` the child is a function that gets the id. Without it, pass plain tiles, and the wall keeps the order itself.
+- `order`, `sizes` and `opened` work like the `value` of an input. A function without its prop only reports.
+- `Wall` takes the [options of the web wall](?path=/docs/wall-api--docs) with the same names: `cols`, `breaks`, `areas`, `layout`, `gap`, `labels` and others. The gap and the radius come from the theme.
+- `api` has `open()`, `opened`, `save()`, `load()`, `info()`, `settled()` and `refresh()`. Give the type of the ids to `useRef` and to the state of `opened`, as above.
+- `onPress` makes the whole tile a button. `material` is `glass`, `frost`, `smoke`, `line` or `window`.
+- A wrong value or two tiles with one id go to `onError` as a `WallError`.
+
+### Editing
+
+With a finger, hold a tile for 0.3 seconds and drag it. With a mouse, drag at once. A press selects a tile, and the dot at its corner resizes it. In a browser the arrow keys move a tile, and with `Shift` they resize it.
+
+On a device a tile has accessibility actions instead of keys: "Move back", "Move forward", "Make wider" and others. `labels` replaces these words and the announcements.
+
+While `editing` is on, buttons inside the tiles take no touches.
+
+An expanded tile is closed by `Escape` or the Android back button.
+
+### Scrolling
+
+While a tile is dragged, the page must not scroll. `Screen` and `Dialog` take care of it. For a `ScrollView` of your own, pass its ref as `scroller`:
+
+```tsx
+import { useRef } from 'react';
+import type { ComponentRef } from 'react';
+import { ScrollView } from 'react-native';
+import { Tile, Wall } from '@tile-kit/native/components';
+
+export function Feed() {
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  return (
+    <ScrollView ref={scroller}>
+      <Wall scroller={scroller} editing>
+        <Tile id="clock">14:05</Tile>
+        <Tile id="mail">7 messages</Tile>
+      </Wall>
+    </ScrollView>
+  );
+}
+```
+
+`layout="rail"` has a horizontal `ScrollView` of its own. Switching to it or back makes the tiles anew.
+
+### What a tile looks like
+
+A tile in the cut of another one has the guest look of the theme. While tiles move, the theme can give them a cheaper body, rim and shadow. A tile without a `tone` has the plain look of the theme.
+
+On a device three things differ from the web:
+
+- The content is clipped by the corner radii, not by the cuts.
+- `glass`, `frost` and `smoke` do not blur what is behind them, and `window` shows no scene.
+- A blurred shadow is drawn as several outlines on top of each other.
+
+## Text in components
+
+A string in a `Card`, a `Tile`, a `Dialog` or in a prop such as `icon`, `note` or `actions` becomes a text of the theme. `Screen`, `Stack`, `Row` and `Grid` are plain views: put a `<Text>` into them.
 
 ## Icons
 
@@ -49,6 +164,7 @@ On a device a font must be loaded first, so a theme does not set one there. Give
 | Group   | Components                                                           |
 | ------- | -------------------------------------------------------------------- |
 | Text    | `Field`, `Input`, `Textarea`, `Search`, `Tags`                       |
+| Files   | `FileInput`                                                          |
 | Choice  | `Select`, `Checkbox`, `Radio`, `Choices`, `Switch`, `Chip`, `Rating` |
 | Numbers | `Slider`, `Range`, `Stepper`                                         |
 
@@ -93,20 +209,61 @@ Text controls call `onChangeText`, the others call `onValueChange` with the new 
 
 `Radio` works inside `Choices`, which holds the chosen `value`. `Choices look="segments"` draws one row of buttons.
 
-`Select` takes `options` and not children. The list opens at the bottom of a narrow screen and next to the control on a wide one.
+`Select` takes `options` and not children. The list opens at the bottom of a narrow screen and next to the control on a wide one. `group` on options puts them under a heading, `'separator'` between options draws a line. With `multiple` the value is an array.
+
+```tsx
+import { useState } from 'react';
+import { Select } from '@tile-kit/native/components';
+
+const rooms = [
+  { value: 'hall', label: 'Hall', group: 'Ground floor' },
+  { value: 'kitchen', label: 'Kitchen', group: 'Ground floor' },
+  'separator',
+  { value: 'attic', label: 'Attic', note: 'Cold in winter' },
+] as const;
+
+export function Rooms() {
+  const [chosen, setChosen] = useState<('hall' | 'kitchen' | 'attic')[]>(['hall']);
+  return <Select multiple aria-label="Rooms" options={rooms} value={chosen} onValueChange={setChosen} />;
+}
+```
+
+`FileInput` does not open a file picker by itself. Give it a `pick` function that does, for example with `expo-document-picker`. It returns the files, or `null` when nothing was chosen, and can be async:
+
+```tsx
+import { Field, FileInput } from '@tile-kit/native/components';
+import type { PickedFile } from '@tile-kit/native/components';
+
+export const Photos = ({ choose }: { choose: (many: boolean) => Promise<PickedFile[] | null> }) => (
+  <Field label="Photos">
+    <FileInput
+      multiple
+      pick={({ multiple }) => choose(multiple)}
+      onPickError={(error) => console.warn(error)}
+      onValueChange={(files) => console.log(files.map((file) => file.name))}
+    />
+  </Field>
+);
+```
+
+`look="drop"` is a large dashed frame. It does not take dropped files.
 
 `Chip` is plain text. With `pressed` it is a toggle, with `onRemove` and `removeLabel` it has a button to remove it.
 
 ## Display, lists and overlays
 
-| Group         | Components                                                               |
-| ------------- | ------------------------------------------------------------------------ |
-| Page          | `Screen`, `Header`, `Grid`                                               |
-| Display       | `Badge`, `Dot`, `Avatar`, `Image`, `FitText`, `Stat`, `Progress`, `Ring` |
-| States        | `Spinner`, `Skeleton`, `Loading`, `Empty`, `Notice`                      |
-| Lists         | `List`, `ListRow`, `ListTask`, `Tabs`, `Disclosure`                      |
-| Overlays      | `Dialog`, `DialogClose`, `Sheet`, `Confirm`, `Menu` with its items       |
-| Notifications | `Notifications`, `useNotifications()`                                    |
+| Group         | Components                                                                      |
+| ------------- | ------------------------------------------------------------------------------- |
+| Page          | `Screen`, `Header`, `Grid`, `Divider`                                           |
+| Display       | `Badge`, `Dot`, `Kbd`, `Avatar`, `Image`, `FitText`, `Stat`, `Progress`, `Ring` |
+| States        | `Spinner`, `Skeleton`, `Loading`, `Empty`, `Notice`                             |
+| Lists         | `List`, `ListRow`, `ListTask`, `Tabs`, `Disclosure`                             |
+| Charts        | `Bars`, `Donut`                                                                 |
+| Overlays      | `Dialog`, `DialogClose`, `Sheet`, `Confirm`, `Menu` with its items, `Popover`   |
+| Hints         | `Tooltip`                                                                       |
+| Notifications | `Notifications`, `useNotifications()`                                           |
+
+`Tabs vertical` puts the tabs in a column. `Divider` takes a `label` between two lines.
 
 A test runs this example through `react-native-web`:
 
@@ -200,9 +357,33 @@ The package does not read the safe area. `Screen`, `Dialog`, `Sheet`, `Menu` and
 
 - `Dialog` is open while `open` is true. `onClose` gets the `value` of the pressed `DialogClose`, or an empty string after Escape, the Android back button or a press beside the dialog.
 - `dismiss={false}` ignores a press beside the dialog. `locked` also ignores Escape and the back button.
-- `side` moves a dialog to `bottom`, `start` or `end`. `Sheet` is a dialog at the bottom with a close button. There is no swipe to close.
+- `side` moves a dialog to `bottom`, `start` or `end`. `Sheet` is a dialog at the bottom with a close button.
+- A dialog with a `side` closes by a swipe to that side, with a finger only. `swipe={false}` turns it off, `locked` and `dismiss={false}` too.
+- A dialog, a sheet and a `Menu` in the form of a sheet grow out of the pressed button and shrink back into it. If the button is not visible, they grow from their own place. With reduced motion they appear at once.
 - `onClosed` runs after the dialog has left the screen. Open the next dialog there.
 - On a window narrower than 600 points a `Menu` is a sheet. `look="float"` or `look="sheet"` sets one form. The `onPress` of an item runs after the menu has closed.
+- `side` and `align` place a floating `Menu`. `api` opens it without a trigger, at a point or at an element: `api.current?.open({ x, y })`.
+
+### Popovers and tooltips
+
+```tsx
+import { Button, Popover, Row, Text, Tooltip } from '@tile-kit/native/components';
+
+export const Help = () => (
+  <Row>
+    <Popover title="Working hours" side="bottom" align="start" trigger={<Button look="soft">Hours</Button>}>
+      <Text>Every day from 9 to 18</Text>
+    </Popover>
+    <Tooltip text="Everyone with the link sees it">
+      <Button look="line">Share</Button>
+    </Tooltip>
+  </Row>
+);
+```
+
+- `Popover` holds any content next to its button. `DialogClose` closes it. It holds the focus while it is open.
+- `Tooltip` opens on hover and on keyboard focus. With a finger it opens on a long press and stays until the next touch. On a device a screen reader also gets the text as a hint. With `label` the text is the name of the button. `style` changes the tooltip itself.
+- The child of a `Tooltip` is a `Button` or a `Pressable`, not a text field.
 
 ### Notifications
 
@@ -344,6 +525,31 @@ One line of text gets smaller until it fits its box. It stops at `minScale` (0.5
 
 `Slider` can paint its track too: `ramp={['#000000', '#1E90FF']}`.
 
+## Bar chart
+
+```tsx
+import { Bars } from '@tile-kit/native/components';
+
+const steps = [
+  { label: 'Mon', value: 6200 },
+  { label: 'Tue', value: 8100 },
+  { label: 'Wed', value: null },
+];
+
+export const Week = () => (
+  <Bars
+    label="Steps"
+    data={steps}
+    grid
+    highlight="max"
+    mark={{ value: 7000, label: 'Goal' }}
+    onSelect={(item) => console.log(item.label)}
+  />
+);
+```
+
+The options are the ones of [bars()](?path=/docs/components-bars--docs) on the web. `look="rows"` draws lying bars. A press or the arrow keys show the full value.
+
 ## Donut
 
 `Donut` shows the parts of a whole. Each part has its own pattern, so it can be told apart without color. Zero, negative and missing values are listed, but take no part of the ring.
@@ -367,7 +573,7 @@ export const Month = () => (
 );
 ```
 
-`look="pie"` fills the middle, `legend={false}` hides the list. A press on a part then shows its value.
+`look="pie"` fills the middle, `legend={false}` hides the list, `caption` adds a visible title. `label` is only spoken. The ring grows with the font size of the system, as far as the width allows. A press on a part then shows its value.
 
 ## Floating button
 
@@ -390,11 +596,11 @@ Add the safe area to `bottom` in your app.
 - `onPress` replaces `onClick`. A busy button does not react to a press.
 - A small button has a touch area of at least 44 points.
 - A `Card` with `onPress` is one button, so it takes no `actions`. Text and controls in a `footer` can be mixed.
-- Corners of the shadow are round, also under a squircle.
 - `onValueChange` replaces `onChange` and `onCheckedChange`.
-- `Tabs` has no vertical form, and a panel is rendered when its tab is first opened.
-- `Confirm` has the role `dialog` in a browser, not `alertdialog`.
-- There is no `Tooltip`, `Popover` or `Kbd`.
-- `Divider` has no `label`.
+- Corners of the shadow are round, also under a squircle. This does not concern the tiles of a `Wall`.
+- A panel of `Tabs` is rendered when its tab is first opened.
 - On iOS a tab, a menu item and a `Select` are spoken as buttons, because the system has no such roles.
-- A conic gradient is drawn as the simpler gradient that the theme gives for motion.
+- A conic gradient is drawn only on the tiles of a `Wall` at rest. Elsewhere the simpler gradient that the theme gives for motion is used.
+- `Field` takes `error` and has no `message` and no `api`: there is no validation by the browser. `Dialog` has no `onSubmit`.
+- `Disclosure` has no `name` that keeps one of a group open. Do it with `open`.
+- There are no links: no `href` and no `as`. Navigate in `onPress`.

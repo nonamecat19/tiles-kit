@@ -4,18 +4,21 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Expo and React Native
 
-`@tile-kit/native` calculates the layout, the outlines and the motion of a wall. Your code draws the tiles. Ready components are in [React Native components](?path=/docs/guides-native-components--docs).
+`@tile-kit/native` has two levels:
+
+- `@tile-kit/native/components` has a ready `Wall` and `Tile` and the other components. Start there: [React Native components](?path=/docs/guides-native-components--docs).
+- `@tile-kit/native` only calculates the layout, the outlines and the motion of a wall, and your code draws the tiles. This page describes it.
 
 | Part                                                     | Status                         |
 | -------------------------------------------------------- | ------------------------------ |
 | Layout, outlines, springs, drag: `@tile-kit/native`      | available, tested in Node only |
 | Motion for worklets: `@tile-kit/native/worklet`          | available, tested in Node only |
 | Themes as data: `resolveTheme()` from `@tile-kit/themes` | available                      |
-| Components: `@tile-kit/native/components`                | tested in browsers only        |
+| Wall and components: `@tile-kit/native/components`       | tested in browsers only        |
 
 ## What has not been tested
 
-The package has not been run on devices, on iOS or in Hermes. Its speed on a phone is unknown. An earlier trial app ran only on an Android emulator and used an older engine, not this package.
+The package has never been run on a device, in a simulator or in Hermes. The components, `Wall` and `Tile` included, were tested only through `react-native-web` in Chromium and Firefox. Their speed on a phone is unknown. An earlier trial app ran only on an Android emulator and used an older engine, not this package.
 
 ## Layout
 
@@ -145,5 +148,5 @@ These parts of a theme are only for the web and are missing in the result: `ligh
 
 The web engine in `@tile-kit/core/engine` and this one are separate packages and do not import each other. Each is tested against its own copy of the same saved layouts.
 
-- `pressKey()` is missing: it reads the key names of a browser. Use `nudge()`.
+- `pressKey()` is missing: it reads the key names of a browser. Use `nudge()`. The ready `Wall` handles the keys itself.
 - `wall()`, `scene()` and the CSS from this documentation work only in a browser.
