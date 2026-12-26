@@ -190,6 +190,10 @@ const Toggles = () => {
         <Radio value="list">List</Radio>
         <Radio value="grid">Grid</Radio>
       </Choices>
+      <Choices legend="Alerts" error="Choose a way">
+        <Checkbox>By mail</Checkbox>
+        <Switch>At night</Switch>
+      </Choices>
       <Choices legend="Days" look="segments">
         <Checkbox>Mon</Checkbox>
         <Checkbox defaultChecked>Tue</Checkbox>

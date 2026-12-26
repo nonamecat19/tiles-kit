@@ -136,8 +136,7 @@ function Lever({ on, factor: k, state, invalid }: MarkProps) {
   const thumbRadius = pill ? Math.min(w, h) / 2 : thumb.r * u;
   const edge = invalid ? 4 : state.hovered ? 3 : 2;
   const onHot = skin.button.onHot;
-  const own = thumb.fill.some(({ paint }) => paint.type !== 'solid') || skin.controls.thumb.shadow.length > 0;
-  const fill = own ? thumb.fill : flat(on ? onHot : ink);
+  const fill = skin.thumb ?? flat(on ? onHot : ink);
   return (
     <View
       style={[{ width: w + 2 * pad + travel, height, justifyContent: 'center', borderRadius: 6 }, ringOf(state, ink)]}
@@ -226,7 +225,7 @@ function Choice({
         : { ...own, 'aria-label': textOf(text) };
   const control = useControl({ ...names, required }, () => host.current?.focus());
   const spoken = { ...control.spoken, id: own.id } as Record<string, unknown>;
-  const invalid = control.invalid || (group?.invalid ?? false);
+  const invalid = control.invalid || (kind !== 'switch' && (group?.invalid ?? false));
   if (onWeb) {
     if (hint != null) spoken['aria-describedby'] = [`${id}-hint`, spoken['aria-describedby']].filter(Boolean).join(' ');
     spoken['aria-invalid'] = (kind !== 'radio' && invalid) || undefined;

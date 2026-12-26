@@ -7,12 +7,12 @@ import { useLoop } from '../motion/loop';
 import { cornerStyle } from '../surface/paint';
 import { SCALES } from '../text/type';
 import type { Scale } from '../text/type';
-import { Words } from '../text/words';
+import { Words, textOf } from '../text/words';
 import { fade } from '../theme/color';
 import { useTheme } from '../theme/theme';
 
 export interface SpinnerProps extends Omit<ViewProps, 'children'> {
-  label: string;
+  label: ReactNode;
   hideLabel?: boolean | undefined;
   scale?: Scale | undefined;
 }
@@ -29,7 +29,7 @@ export function Spinner({ label, hideLabel = false, scale = 'm', style, ...rest 
   return (
     <View
       role="status"
-      aria-label={label}
+      aria-label={textOf(label)}
       accessible
       {...rest}
       style={[{ flexDirection: 'row', alignItems: 'center', gap: size * 0.6, minWidth: 0, maxWidth: '100%' }, style]}
@@ -100,18 +100,28 @@ export function Skeleton({ shape = 'line', scale = 'm', style, ...rest }: Skelet
 }
 
 export interface LoadingProps extends ViewProps {
-  label: string;
+  label: ReactNode;
   lines?: number | undefined;
   children?: ReactNode;
 }
 
 export function Loading({ label, lines = 3, style, children, ...rest }: LoadingProps): ReactElement {
   return (
-    <View role="status" aria-busy aria-label={label} accessible {...rest} style={[{ gap: 8, minWidth: 0 }, style]}>
-      {children ??
+    <View
+      role="status"
+      aria-busy
+      aria-label={textOf(label)}
+      accessible
+      {...rest}
+      style={[{ gap: 8, minWidth: 0 }, style]}
+    >
+      {children == null ? (
         Array.from({ length: lines }, (_, i) => (
           <Skeleton key={i} style={i > 0 && i === lines - 1 ? { width: '60%' } : undefined} />
-        ))}
+        ))
+      ) : (
+        <Words>{children}</Words>
+      )}
     </View>
   );
 }

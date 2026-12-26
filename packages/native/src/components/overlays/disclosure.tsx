@@ -102,7 +102,7 @@ export function Disclosure({
             paddingHorizontal: x,
           }}
         >
-          {icon}
+          <Words>{icon}</Words>
           <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0 }}>
             <InRow value={false}>
               <Words weight={700}>{title}</Words>

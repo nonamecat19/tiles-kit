@@ -77,7 +77,7 @@ export function Chip({
   const solid = Boolean(pressed) && !tone;
   const ink = solid ? skin.button.on : own;
   const rim = pressed ? { rim: flat(own), ring: 3 } : { rim: flat(fade(own, HAIRLINE)), ring: 1 };
-  const paint: PaintProps = { body: solid ? flat(own) : tone ? skin.body : skin.tint, ...rim };
+  const paint: PaintProps = { body: solid ? flat(own) : tone ? skin.small : skin.tint, ...rim };
   const box: StyleProp<ViewStyle> = [
     {
       flexDirection: 'row',
@@ -106,7 +106,7 @@ export function Chip({
           }}
         >
           <InRow value>
-            {icon}
+            <Words>{icon}</Words>
             <Words style={{ lineHeight: font * 1.2 }}>{children}</Words>
           </InRow>
         </View>

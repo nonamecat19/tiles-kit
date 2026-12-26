@@ -9,6 +9,7 @@ import { HAIRLINE } from '../layout/divider';
 import { Paint, cornerStyle, flat } from '../surface/paint';
 import { Text } from '../text/text';
 import type { Scale } from '../text/type';
+import { Words } from '../text/words';
 import { fade } from '../theme/color';
 import { Scope, useTheme } from '../theme/theme';
 
@@ -81,16 +82,18 @@ export function Avatar({
       style={[{ width: box, height: box, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }, style]}
     >
       <Paint
-        body={tone ? skin.body : skin.tint}
+        body={tone ? skin.small : skin.tint}
         rim={flat(fade(ink, HAIRLINE))}
         ring={1}
         {...{ radius, corner, ink }}
       />
       <Scope tone={tone} ink={ink} size={icon ? SIZES[scale] * 0.4 : letters}>
-        {icon ?? (
+        {icon == null ? (
           <Text aria-hidden style={{ lineHeight: letters * 1.2 }} numberOfLines={1}>
             {initials}
           </Text>
+        ) : (
+          <Words>{icon}</Words>
         )}
       </Scope>
       {source && <Photo key={typeof src === 'string' ? src : JSON.stringify(src)} {...{ source, radius, corner }} />}

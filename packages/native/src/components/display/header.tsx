@@ -52,7 +52,7 @@ export function Header({
           maxWidth: '100%',
         }}
       >
-        {start}
+        <Words>{start}</Words>
         <InRow value={false}>
           <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0, gap: size * 0.25 }}>
             {title != null && (
@@ -70,7 +70,9 @@ export function Header({
       </View>
       {actions != null && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
-          <InRow value={true}>{actions}</InRow>
+          <InRow value={true}>
+            <Words>{actions}</Words>
+          </InRow>
         </View>
       )}
     </View>

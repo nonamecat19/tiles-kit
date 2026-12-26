@@ -44,14 +44,13 @@ export function Badge({
   const { skin } = useTheme(tone);
   const height = HEIGHTS[scale];
   const font = size * FONTS[scale];
-  const own = tone ? skin.ink : around;
-  const edge: PaintProps = { rim: flat(fade(own, HAIRLINE)), ring: 1 };
+  const edge = (ink: string): PaintProps => ({ rim: flat(fade(ink, HAIRLINE)), ring: 1 });
   const looks: Record<'hot' | 'soft' | 'line' | 'plain' | 'none', [ink: string, paint: PaintProps]> = {
     hot: [skin.button.onHot, { body: flat(skin.hot) }],
-    soft: [own, { body: skin.tint, ...edge }],
-    line: [own, { rim: flat(own), ring: Math.min(2, Math.max(1.5, wall.ring)) }],
-    plain: [own, {}],
-    none: tone ? [own, { body: skin.body, ...edge }] : [skin.button.on, { body: flat(around) }],
+    soft: [around, { body: skin.tint, ...edge(around) }],
+    line: [around, { rim: flat(around), ring: Math.min(2, Math.max(1.5, wall.ring)) }],
+    plain: [around, {}],
+    none: tone ? [skin.ink, { body: skin.small, ...edge(skin.ink) }] : [skin.button.on, { body: flat(around) }],
   };
   const solid = status !== null && (!look || look === 'hot');
   const [ink, paint]: [ink: string, paint: PaintProps] = solid

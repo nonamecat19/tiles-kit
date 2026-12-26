@@ -67,7 +67,9 @@ export function Notice({
             )}
             {actions != null && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-                <InRow value={true}>{actions}</InRow>
+                <InRow value={true}>
+                  <Words>{actions}</Words>
+                </InRow>
               </View>
             )}
           </View>
@@ -97,7 +99,11 @@ export function Empty({ title, icon, actions, level, style, children, ...rest }:
       ]}
     >
       <InRow value={false}>
-        {icon != null && <Scope size={size * 1.7}>{icon}</Scope>}
+        {icon != null && (
+          <Scope size={size * 1.7}>
+            <Words>{icon}</Words>
+          </Scope>
+        )}
         {title != null &&
           (level ? (
             <Heading level={level} align="center" style={{ fontSize: big, lineHeight: big * 1.3, maxWidth: '100%' }}>
@@ -119,7 +125,9 @@ export function Empty({ title, icon, actions, level, style, children, ...rest }:
           <View
             style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: size * 0.5 }}
           >
-            <InRow value={true}>{actions}</InRow>
+            <InRow value={true}>
+              <Words>{actions}</Words>
+            </InRow>
           </View>
         )}
       </InRow>

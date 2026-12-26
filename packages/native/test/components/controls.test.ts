@@ -148,6 +148,8 @@ describe.each(BROWSERS)('%s', (name) => {
     expect(await log()).toEqual(['plan month', 'plan day']);
     const wrong = page.getByRole('radiogroup', { name: 'Wrong' });
     expect(await attr(wrong, 'aria-invalid')).toBe('true');
+    expect(await attr(page.getByRole('checkbox', { name: 'By mail' }), 'aria-invalid')).toBe('true');
+    expect(await attr(page.getByRole('switch', { name: 'At night' }), 'aria-invalid')).toBeNull();
     expect(await described(wrong)).toContain('Choose one');
     expect(await attr(wrong.getByRole('radio'), 'aria-disabled')).toBe('true');
     await page.close();

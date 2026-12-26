@@ -135,7 +135,7 @@ function RowFrame({
           }}
         />
       )}
-      {icon}
+      <Words>{icon}</Words>
       <InRow value={false}>
         <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: size * 0.1 }}>
           <Words
@@ -184,7 +184,9 @@ function RowFrame({
       )}
       {actions != null && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginHorizontal: 4, flexShrink: 0 }}>
-          {actions}
+          <InRow value={true}>
+            <Words>{actions}</Words>
+          </InRow>
         </View>
       )}
     </View>

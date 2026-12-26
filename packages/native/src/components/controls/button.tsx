@@ -71,9 +71,8 @@ function lookOf({ look, tone, pressed }: ButtonLook, skin: Skin, around: string,
     return { ink, paint: { body: flat(skin.hot), ...chosen(ink) } };
   }
   if (look && !pressed) {
-    const ink = tone ? skin.ink : around;
-    const rim = look === 'soft' ? flat(fade(ink, HAIRLINE)) : look === 'line' ? flat(ink) : null;
-    return { ink, paint: { body: look === 'soft' ? skin.tint : null, rim, ring: look === 'soft' ? 1 : ring } };
+    const rim = look === 'soft' ? flat(fade(around, HAIRLINE)) : look === 'line' ? flat(around) : null;
+    return { ink: around, paint: { body: look === 'soft' ? skin.tint : null, rim, ring: look === 'soft' ? 1 : ring } };
   }
   if (tone && !look)
     return { ink: skin.ink, paint: { body: skin.body, rim: skin.rim, shadow: skin.shadow, ...chosen(skin.ink) } };
@@ -129,8 +128,9 @@ export function Button(props: ButtonProps): ReactElement {
   const font = size * SCALES[scale];
   const ring = Math.max(1.5, wall.ring);
   const given = { look, tone, pressed };
-  const { ink, paint, marked, layer } = kind
-    ? statusLook(given, skin.status[kind], skin.tint, around, ring)
+  const status = kind && skin.status[kind];
+  const { ink, paint, marked, layer } = status
+    ? statusLook(given, status, skin.tint, around, ring)
     : lookOf(given, skin, around, ring);
   const box: StyleProp<ViewStyle> = icon
     ? { width: height, height, flexShrink: 0 }
@@ -158,9 +158,9 @@ export function Button(props: ButtonProps): ReactElement {
           <Edge {...paint} shadow={down && paint.shadow ? skin.press.shadow : paint.shadow} radius={radius} ink={ink} />
           <Scope tone={tone} ink={ink} size={font}>
             {pieces(
-              marked && kind ? (
+              marked && status ? (
                 <>
-                  <StatusDot fill={skin.status[kind].fill} {...{ ink }} size={Math.round(font * 0.75)} corner={icon} />
+                  <StatusDot fill={status.fill} {...{ ink }} size={Math.round(font * 0.75)} corner={icon} />
                   {children}
                 </>
               ) : (

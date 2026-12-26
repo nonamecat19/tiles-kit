@@ -81,10 +81,12 @@ export function Card(props: CardProps): ReactElement {
                   (active ? <Text weight={700}>{title}</Text> : <Heading level={level}>{title}</Heading>)}
                 {note != null && <Note>{note}</Note>}
               </View>
-              {actions}
+              <InRow value={true}>
+                <Words>{actions}</Words>
+              </InRow>
             </View>
           )}
-          {children}
+          <Words>{children}</Words>
           {footer != null && (
             <View style={{ marginTop: 'auto', gap: 4 }}>
               <Note>{footer}</Note>

@@ -64,7 +64,11 @@ export function Stat({
           )}
         </View>
       </InRow>
-      {icon != null && <Scope size={size * 1.2}>{icon}</Scope>}
+      {icon != null && (
+        <Scope size={size * 1.2}>
+          <Words>{icon}</Words>
+        </Scope>
+      )}
     </View>
   );
 }
