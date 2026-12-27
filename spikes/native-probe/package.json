@@ -28,5 +28,16 @@
     "ios": "expo run:ios",
     "web": "expo start --web"
   },
-  "private": true
+  "private": true,
+  "pnpm": {
+    "overrides": {
+      "function-bind": "npm:@socketregistry/function-bind@^1.0.8",
+      "hasown": "npm:@socketregistry/hasown@^1.0.8",
+      "is-core-module": "npm:@socketregistry/is-core-module@^1.0.12",
+      "minimatch@<11.0.8": "^11.0.8",
+      "object-assign": "npm:@socketregistry/object-assign@^1.0.5",
+      "path-parse": "npm:@socketregistry/path-parse@^1.0.8",
+      "safe-buffer": "npm:@socketregistry/safe-buffer@^1.0.9"
+    }
+  }
 }
