@@ -1,6 +1,6 @@
 {
   "name": "tiles-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Tiles of different sizes in a grid, with components and themes for HTML, React, Vue, Svelte, Angular and React Native",
   "keywords": [
@@ -20,7 +20,7 @@
     "type": "git",
     "url": "git+https://github.com/nonamecat19/tiles-kit.git"
   },
-  "homepage": "https://github.com/nonamecat19/tiles-kit#readme",
+  "homepage": "https://nonamecat19.github.io/tiles-kit/",
   "bugs": "https://github.com/nonamecat19/tiles-kit/issues",
   "packageManager": "pnpm@9.15.0",
   "scripts": {
