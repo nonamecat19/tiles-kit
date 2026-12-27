@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes, MouseEventHandler } from 'svelte/elements';
-  import type { TileLook } from '@tile-kit/binding';
+  import type { TileLook } from '@tiles-kit/binding';
 
   export interface TileProps extends Omit<HTMLAttributes<HTMLDivElement>, keyof TileLook>, TileLook {
     tileSlot?: string | undefined;
@@ -10,8 +10,8 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { snapshot, tileMarks, tileOptions } from '@tile-kit/binding';
-  import type { TileOptions } from '@tile-kit/core';
+  import { snapshot, tileMarks, tileOptions } from '@tiles-kit/binding';
+  import type { TileOptions } from '@tiles-kit/core';
   import { merge } from '../binding/attributes.js';
   import { followStyle } from '../binding/style.svelte.js';
   import { findWall } from './hold.js';

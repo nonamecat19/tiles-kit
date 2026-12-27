@@ -1,15 +1,15 @@
 import { defineComponent, h, inject, onBeforeUnmount, provide, shallowRef } from 'vue';
 import type { InjectionKey } from 'vue';
-import { createNotifyControl } from '@tile-kit/binding';
-import type { Notify, NotifyInput } from '@tile-kit/binding';
-import type { Tone } from '@tile-kit/components';
+import { createNotifyControl } from '@tiles-kit/binding';
+import type { Notify, NotifyInput } from '@tiles-kit/binding';
+import type { Tone } from '@tiles-kit/components';
 import { follow, useDrawn } from '../binding/control';
 import type { Part, Props, Slot } from '../binding/part';
 import { count, given, text } from '../binding/props';
 
 export type { Notify };
 
-const NOTIFY: InjectionKey<Notify | null> = Symbol('tile-kit notify');
+const NOTIFY: InjectionKey<Notify | null> = Symbol('tiles-kit notify');
 
 const input = {
   place: text<NonNullable<NotifyInput['place']>>(),
@@ -49,6 +49,6 @@ export const Notifications = defineComponent({
 
 export function useNotifications(): Notify {
   const notify = inject(NOTIFY, null);
-  if (!notify) throw new Error('tile-kit: useNotifications() needs <Notifications> above it');
+  if (!notify) throw new Error('tiles-kit: useNotifications() needs <Notifications> above it');
   return notify;
 }

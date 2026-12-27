@@ -1,4 +1,4 @@
-import type { ResolvedWall } from '@tile-kit/themes';
+import type { ResolvedWall } from '@tiles-kit/themes';
 import { isSize } from '../../layout/size';
 import { CORNERS } from '../../layout/types';
 import type { Areas, Corner, Cuts, Size, TileSize } from '../../layout/types';
@@ -45,7 +45,7 @@ function expected(name: keyof Settings): string {
 }
 
 const wrong = (name: string, value: unknown, wanted: string) =>
-  `tile-kit: the wall has the option ${name}: ${show(value)}. Expected ${wanted}.`;
+  `tiles-kit: the wall has the option ${name}: ${show(value)}. Expected ${wanted}.`;
 
 export function readSettings(own: WallSettings, theme: Partial<ResolvedWall>, told: Told): Settings {
   const read = (name: keyof Settings) => {
@@ -100,7 +100,7 @@ function readCut(cut: Cuts | undefined, told: Told): Cuts | undefined {
 }
 
 export function readTile({ size, sizePlain, cut }: TileOptions, id: string, told: Told): TileOptions {
-  const tell: Told = (text) => told(`tile-kit: tile "${id}" ${text}`);
+  const tell: Told = (text) => told(`tiles-kit: tile "${id}" ${text}`);
   return {
     size: readSize(size, 'size', tell),
     sizePlain: readSize(sizePlain, 'sizePlain', tell),

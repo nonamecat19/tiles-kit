@@ -1,8 +1,8 @@
 {
-  "name": "@tile-kit/native",
+  "name": "@tiles-kit/native",
   "version": "0.0.0",
   "private": true,
-  "description": "DOM-free tile-kit engine and React Native components for Expo and React Native.",
+  "description": "DOM-free tiles-kit engine and React Native components for Expo and React Native.",
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -29,7 +29,7 @@
     "test:dist": "node --test test/dist.test.mjs"
   },
   "dependencies": {
-    "@tile-kit/themes": "workspace:*"
+    "@tiles-kit/themes": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.0.0",

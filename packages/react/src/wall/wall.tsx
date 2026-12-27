@@ -1,8 +1,8 @@
 import { Fragment, useLayoutEffect, useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode, Ref } from 'react';
-import { createWallControl, splitWall } from '@tile-kit/binding';
-import type { WallApi, WallSettings, WallState } from '@tile-kit/binding';
-import type { WallOptions } from '@tile-kit/core';
+import { createWallControl, splitWall } from '@tiles-kit/binding';
+import type { WallApi, WallSettings, WallState } from '@tiles-kit/binding';
+import type { WallOptions } from '@tiles-kit/core';
 import { useTurn } from '../binding/control';
 import { give, useLatest, useNode } from '../binding/ref';
 import { TilesContext } from './tile';

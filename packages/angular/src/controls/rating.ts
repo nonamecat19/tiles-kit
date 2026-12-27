@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
-import { ratingWords } from '@tile-kit/binding';
-import type { Scale } from '@tile-kit/components';
+import { ratingWords } from '@tiles-kit/binding';
+import type { Scale } from '@tiles-kit/components';
 import { flag, num } from '../binding/attributes';
 import { hostElement, useReset, useSync, useTurn } from '../binding/control';
 import { FormLink, useFirst, useForm } from '../binding/form';

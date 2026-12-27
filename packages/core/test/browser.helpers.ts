@@ -6,7 +6,7 @@ import { build } from 'vite';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-export const BROWSERS = (process.env['TILE_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
+export const BROWSERS = (process.env['TILES_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
   'chromium' | 'firefox' | 'webkit'
 )[];
 
@@ -25,7 +25,7 @@ export const library = () =>
       target: 'es2022',
       lib: {
         entry: fileURLToPath(new URL('../src/index.ts', import.meta.url)),
-        name: 'TileKit',
+        name: 'TilesKit',
         formats: ['iife'],
         fileName: () => 'k.js',
       },
@@ -67,7 +67,7 @@ export async function open(
   await page.evaluate(`window.demoTiles = ${demoTiles()};${WAITS}`);
   await page.evaluate(
     options.start ??
-      `window.el = document.querySelector('[data-wall]'); window.wall = TileKit.wall(el, ${options.html ? JSON.stringify(options.options ?? {}) : '{ tiles: demoTiles }'})`,
+      `window.el = document.querySelector('[data-wall]'); window.wall = TilesKit.wall(el, ${options.html ? JSON.stringify(options.options ?? {}) : '{ tiles: demoTiles }'})`,
   );
   return page;
 }

@@ -20,12 +20,12 @@ export async function bundle(entry: URL, extra: InlineConfig = {}, name = 'Clien
     define: { 'process.env.NODE_ENV': '"development"', ...extra.define },
     resolve: {
       alias: [
-        { find: /^@tile-kit\/binding$/, replacement: path('../src/index.ts') },
-        { find: /^@tile-kit\/core$/, replacement: path('../../core/src/index.ts') },
-        { find: /^@tile-kit\/core\/engine$/, replacement: path('../../core/src/engine.ts') },
-        { find: /^@tile-kit\/components$/, replacement: path('../../components/src/index.ts') },
-        { find: /^@tile-kit\/themes$/, replacement: path('../../themes/src/index.ts') },
-        { find: /^@tile-kit\/themes\/dom$/, replacement: path('../../themes/src/dom.ts') },
+        { find: /^@tiles-kit\/binding$/, replacement: path('../src/index.ts') },
+        { find: /^@tiles-kit\/core$/, replacement: path('../../core/src/index.ts') },
+        { find: /^@tiles-kit\/core\/engine$/, replacement: path('../../core/src/engine.ts') },
+        { find: /^@tiles-kit\/components$/, replacement: path('../../components/src/index.ts') },
+        { find: /^@tiles-kit\/themes$/, replacement: path('../../themes/src/index.ts') },
+        { find: /^@tiles-kit\/themes\/dom$/, replacement: path('../../themes/src/dom.ts') },
       ],
     },
     build: {
@@ -72,12 +72,12 @@ export function samples(name: 'vue' | 'svelte' | 'angular'): Plugin {
   const kit = path(`../../${name}/src/index.ts`);
   const outside = path('../../../apps/docs/stories/guides/samples/');
   return {
-    name: 'tile-kit-samples',
+    name: 'tiles-kit-samples',
     enforce: 'pre',
     resolveId(id, importer) {
-      if (id === `@tile-kit/${name}`) return kit;
-      if (id === `@tile-kit/${name}/css`) return '\0css';
-      return importer?.startsWith(outside) && !/^[./\0]|^@tile-kit\//.test(id)
+      if (id === `@tiles-kit/${name}`) return kit;
+      if (id === `@tiles-kit/${name}/css`) return '\0css';
+      return importer?.startsWith(outside) && !/^[./\0]|^@tiles-kit\//.test(id)
         ? this.resolve(id, home, { skipSelf: true })
         : null;
     },

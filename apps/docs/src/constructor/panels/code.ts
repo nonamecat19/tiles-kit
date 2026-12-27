@@ -1,5 +1,5 @@
-import { checkTheme } from '@tile-kit/themes';
-import type { ThemeProblem } from '@tile-kit/themes';
+import { checkTheme } from '@tiles-kit/themes';
+import type { ThemeProblem } from '@tiles-kit/themes';
 import { whereOf } from '../../reference/index.ts';
 import { choice, codeBlock, h } from '../../ui/index.ts';
 import type { Bench } from '../fields/controls.ts';
@@ -46,7 +46,7 @@ export function codePanel({ session, onSync }: Bench): HTMLElement[] {
     nameRow.hidden = output === 'css';
     if (output === 'ts') {
       hint.textContent =
-        'A new theme based on the preset. Pass it to Theme from tile-kit/react or to applyTheme from tile-kit/themes/dom. Values without a field of their own, such as pasted gradients, are in vars.';
+        'A new theme based on the preset. Pass it to Theme from tiles-kit/react or to applyTheme from tiles-kit/themes/dom. Values without a field of their own, such as pasted gradients, are in vars.';
       block.set(tsDiff(state, themeName));
     }
     if (output === 'json') {

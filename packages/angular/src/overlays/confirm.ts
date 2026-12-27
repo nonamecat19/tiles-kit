@@ -1,5 +1,5 @@
 import { Component, computed, input, output, signal, forwardRef } from '@angular/core';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { flag } from '../binding/attributes';
 import { None, Show } from '../binding/content';
 import type { Content } from '../binding/content';

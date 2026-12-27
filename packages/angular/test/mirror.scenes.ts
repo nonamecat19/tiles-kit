@@ -1,6 +1,6 @@
 import { Component, afterNextRender } from '@angular/core';
 import type { Type } from '@angular/core';
-import { masonry } from '@tile-kit/themes';
+import { masonry } from '@tiles-kit/themes';
 import {
   Bars,
   Button,

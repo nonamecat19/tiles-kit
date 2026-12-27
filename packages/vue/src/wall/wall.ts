@@ -10,9 +10,9 @@ import {
   shallowRef,
 } from 'vue';
 import type { HTMLAttributes, PublicProps } from 'vue';
-import { WALL_SETTINGS, createWallControl } from '@tile-kit/binding';
-import type { WallApi, WallSettings } from '@tile-kit/binding';
-import type { Sizes, WallError, WallInfo } from '@tile-kit/core';
+import { WALL_SETTINGS, createWallControl } from '@tiles-kit/binding';
+import type { WallApi, WallSettings } from '@tiles-kit/binding';
+import type { Sizes, WallError, WallInfo } from '@tiles-kit/core';
 import { follow, handle, useTurn } from '../binding/control';
 import { flatten, useStyle } from '../binding/nodes';
 import type { PartInstance, Slot } from '../binding/part';

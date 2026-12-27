@@ -1,10 +1,10 @@
-import { notifications } from '@tile-kit/components';
+import { notifications } from '@tiles-kit/components';
 import type {
   NotificationHandle,
   NotificationMessage,
   Notifications,
   NotificationsOptions,
-} from '@tile-kit/components';
+} from '@tiles-kit/components';
 import { same, snapshot } from '../same';
 
 export interface Notify {
@@ -51,7 +51,7 @@ export function createNotifyControl(
 
   const get = () => {
     const node = find();
-    if (!node) throw new Error('tile-kit: show notifications from an event handler or an effect, not while rendering');
+    if (!node) throw new Error('tiles-kit: show notifications from an event handler or an effect, not while rendering');
     const root = node.closest<HTMLElement>('[data-theme]') ?? node.ownerDocument.body;
     const input = read();
     const given = optionsOf(input);

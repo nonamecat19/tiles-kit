@@ -12,7 +12,7 @@ const meta: Meta = {
   title: 'Wall/Saving',
   id: 'wall-saving',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' } },
+  parameters: { tilesKit: { surface: 'lab' } },
 };
 
 export default meta;
@@ -89,7 +89,7 @@ export const Json: StoryObj = {
   },
 };
 
-const KEY = 'tile-kit-docs-wall';
+const KEY = 'tiles-kit-docs-wall';
 
 const STORAGE = `const KEY = '${KEY}';
 

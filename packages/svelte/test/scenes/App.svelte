@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { masonry } from '@tile-kit/themes';
+  import { masonry } from '@tiles-kit/themes';
   import { Notifications, Theme } from '../../src/index';
   import Data from './Data.svelte';
   import Dialogs from './Dialogs.svelte';

@@ -10,14 +10,14 @@ import tools from './samples/svelte/Tools.svelte?raw';
 
 # Svelte
 
-`tile-kit/svelte` has a component for the wall and for each of the components. It needs Svelte 5.46.4 or later.
+`tiles-kit/svelte` has a component for the wall and for each of the components. It needs Svelte 5.46.4 or later.
 
 **Status:** the package is tested with Svelte 5.63 in Chromium and Firefox. The samples on this page were compiled and run against the built package in both. SvelteKit has not been tried.
 
 Install the package:
 
 ```sh
-npm install tile-kit svelte
+npm install tiles-kit svelte
 ```
 
 The package contains `.svelte` files, so your bundler has to compile them. `@sveltejs/vite-plugin-svelte` does it.
@@ -28,7 +28,7 @@ Import the styles once, in the root file of the app:
 
 <Source code={main} language="ts" />
 
-`tile-kit/svelte/css` holds the styles of the wall and of all components. It has no theme.
+`tiles-kit/svelte/css` holds the styles of the wall and of all components. It has no theme.
 
 Put everything inside a `Theme`, and what shows notifications inside `Notifications`:
 

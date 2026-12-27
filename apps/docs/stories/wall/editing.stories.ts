@@ -1,5 +1,5 @@
-import { wall } from '@tile-kit/core';
-import type { Labels } from '@tile-kit/core';
+import { wall } from '@tiles-kit/core';
+import type { Labels } from '@tiles-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { choice } from '../../src/argtypes.ts';
@@ -17,7 +17,7 @@ const meta: Meta = {
   title: 'Wall/Editing',
   id: 'wall-editing',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' } },
+  parameters: { tilesKit: { surface: 'lab' } },
 };
 
 export default meta;

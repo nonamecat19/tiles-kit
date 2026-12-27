@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { HeadingLevel } from '@tile-kit/binding';
-  import type { Scale } from '@tile-kit/components';
+  import type { HeadingLevel } from '@tiles-kit/binding';
+  import type { Scale } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface HeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
@@ -14,7 +14,7 @@
 </script>
 
 <script lang="ts">
-  import { headerScale } from '@tile-kit/binding';
+  import { headerScale } from '@tiles-kit/binding';
   import { merge } from '../binding/attributes.js';
   import Show from '../binding/Show.svelte';
 

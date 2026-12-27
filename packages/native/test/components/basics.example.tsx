@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, ColorField, ColorPicker, Field, FitText, Grid, Image, Text } from '@tile-kit/native/components';
+import { Card, ColorField, ColorPicker, Field, FitText, Grid, Image, Text } from '@tiles-kit/native/components';
 
 const colors = [
   { value: '#FFD54A', label: 'Yellow' },

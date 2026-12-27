@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
-import { Notifications, Theme } from '@tile-kit/angular';
-import { masonry } from '@tile-kit/themes';
+import { Notifications, Theme } from '@tiles-kit/angular';
+import { masonry } from '@tiles-kit/themes';
 import { Board } from './board';
 import { Order } from './order';
 import { Rename } from './rename';

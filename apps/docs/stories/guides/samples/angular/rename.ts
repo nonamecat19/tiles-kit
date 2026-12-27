@@ -11,7 +11,7 @@ import {
   TooltipFor,
   TriggerFor,
   injectNotifications,
-} from '@tile-kit/angular';
+} from '@tiles-kit/angular';
 
 @Component({
   selector: 'app-rename',

@@ -2,7 +2,7 @@ import { useId, useImperativeHandle, useRef, useState } from 'react';
 import type { ReactElement, Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { HostInstance, StyleProp, ViewStyle } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { InRow } from '../layout/axis';
 import { Paint, cornerStyle, flat } from '../surface/paint';
 import { Text } from '../text/text';

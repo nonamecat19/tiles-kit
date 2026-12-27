@@ -1,7 +1,7 @@
 import type { InputSignalWithTransform, OutputEmitterRef } from '@angular/core';
 import { expectTypeOf } from 'vitest';
-import type { WallSettings } from '@tile-kit/binding';
-import type { ThemeDefinition } from '@tile-kit/themes';
+import type { WallSettings } from '@tiles-kit/binding';
+import type { ThemeDefinition } from '@tiles-kit/themes';
 import type {
   Badge,
   Bars,

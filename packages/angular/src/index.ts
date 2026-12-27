@@ -50,7 +50,7 @@ export type {
   HeadingLevel,
   Notify,
   WallApi,
-} from '@tile-kit/binding';
+} from '@tiles-kit/binding';
 export type {
   BarsFormat,
   BarsItem,
@@ -67,7 +67,7 @@ export type {
   StatusKind,
   TagsWords,
   Tone,
-} from '@tile-kit/components';
+} from '@tiles-kit/components';
 export type {
   Areas,
   Breaks,
@@ -81,4 +81,4 @@ export type {
   WallError,
   WallInfo,
   WallOptions,
-} from '@tile-kit/core';
+} from '@tiles-kit/core';

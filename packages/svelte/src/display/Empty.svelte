@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { HeadingLevel } from '@tile-kit/binding';
+  import type { HeadingLevel } from '@tiles-kit/binding';
   import type { Content } from '../binding/content.js';
 
   export interface EmptyProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {

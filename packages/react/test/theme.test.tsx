@@ -2,7 +2,7 @@ import { PassThrough } from 'node:stream';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
 import { renderToPipeableStream } from 'react-dom/server';
-import { compileTheme, masonry } from '@tile-kit/themes';
+import { compileTheme, masonry } from '@tiles-kit/themes';
 import { BROWSERS, launch } from '../../components/test/browser.helpers';
 import { Theme } from '../src/index';
 import { bundle, load, render } from './harness';

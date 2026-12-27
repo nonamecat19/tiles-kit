@@ -1,6 +1,6 @@
 import { createContext, use, useId, useLayoutEffect } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { useNode } from '../binding/ref';
 
 export interface ToggleProps extends Omit<ComponentProps<'input'>, 'type'> {

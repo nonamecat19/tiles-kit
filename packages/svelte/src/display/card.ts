@@ -1,7 +1,7 @@
 import type { Snippet } from 'svelte';
 import type { HTMLAnchorAttributes, HTMLAttributes, HTMLButtonAttributes, MouseEventHandler } from 'svelte/elements';
-import type { HeadingLevel } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import type { HeadingLevel } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import type { Content } from '../binding/content.js';
 
 export interface CardParts {

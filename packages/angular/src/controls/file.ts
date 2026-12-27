@@ -1,6 +1,6 @@
 import { DOCUMENT, Directive, inject, input } from '@angular/core';
-import { file } from '@tile-kit/components';
-import type { FileInput as FileWidget, FileOptions, Scale } from '@tile-kit/components';
+import { file } from '@tiles-kit/components';
+import type { FileInput as FileWidget, FileOptions, Scale } from '@tiles-kit/components';
 import { hostElement, useSync, useWidget } from '../binding/control';
 import { FormLink, useForm } from '../binding/form';
 import { FieldPart } from './context';

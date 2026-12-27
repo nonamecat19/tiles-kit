@@ -1,5 +1,5 @@
-import { TONES, extendTheme, isThemeName, presets, themeRules } from '@tile-kit/themes';
-import type { Mode, ThemeDefinition, ThemeName, ThemePlace, ThemeRule, Tone } from '@tile-kit/themes';
+import { TONES, extendTheme, isThemeName, presets, themeRules } from '@tiles-kit/themes';
+import type { Mode, ThemeDefinition, ThemeName, ThemePlace, ThemeRule, Tone } from '@tiles-kit/themes';
 import { defaultOf, layerRules } from '../reference/index.ts';
 import { overrides } from './overrides.ts';
 

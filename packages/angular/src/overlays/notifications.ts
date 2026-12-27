@@ -1,6 +1,6 @@
 import { Directive, inject, input } from '@angular/core';
-import { createNotifyControl } from '@tile-kit/binding';
-import type { Notify, NotifyInput } from '@tile-kit/binding';
+import { createNotifyControl } from '@tiles-kit/binding';
+import type { Notify, NotifyInput } from '@tiles-kit/binding';
 import { num } from '../binding/attributes';
 import { hostElement, useSync } from '../binding/control';
 
@@ -41,6 +41,6 @@ export class Notifications {
 
 export function injectNotifications(): Notify {
   const around = inject(Notifications, { optional: true });
-  if (!around) throw new Error('tile-kit: injectNotifications() needs an element with tkNotifications above it');
+  if (!around) throw new Error('tiles-kit: injectNotifications() needs an element with tkNotifications above it');
   return around.notify;
 }

@@ -1,5 +1,5 @@
-import { THEME_FIELDS, presets, themeDefaults, themeRules } from '@tile-kit/themes';
-import type { ThemeDefinition, ThemeField, ThemeLayer, ThemeName, ThemePlace, ThemeRule } from '@tile-kit/themes';
+import { THEME_FIELDS, presets, themeDefaults, themeRules } from '@tiles-kit/themes';
+import type { ThemeDefinition, ThemeField, ThemeLayer, ThemeName, ThemePlace, ThemeRule } from '@tiles-kit/themes';
 
 export type Token = ThemeField['token'];
 

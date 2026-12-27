@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import type { NotificationKind, Scale } from '@tile-kit/components';
+import type { NotificationKind, Scale } from '@tiles-kit/components';
 import { Show } from '../binding/content';
 import type { Content } from '../binding/content';
 

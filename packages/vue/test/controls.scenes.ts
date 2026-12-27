@@ -1,5 +1,5 @@
 import { defineComponent, h } from 'vue';
-import { masonry } from '@tile-kit/themes';
+import { masonry } from '@tiles-kit/themes';
 import { Choices, Field, FileInput, Radio, Range, Rating, Search, Stepper, Tags, Theme } from '../src/index';
 import { log, useScene } from './page';
 

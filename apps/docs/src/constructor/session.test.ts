@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { ThemePlace } from '@tile-kit/themes';
+import type { ThemePlace } from '@tiles-kit/themes';
 import { createSession } from './session.ts';
 import { change, design, encode } from './state.ts';
 

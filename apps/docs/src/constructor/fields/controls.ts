@@ -1,4 +1,4 @@
-import type { ThemePlace } from '@tile-kit/themes';
+import type { ThemePlace } from '@tiles-kit/themes';
 import { choice, h, uid } from '../../ui/index.ts';
 import type { Session } from '../session.ts';
 import { change, current, isChanged } from '../state.ts';

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { extendTheme, flaps, masonry } from '@tile-kit/themes';
+  import { extendTheme, flaps, masonry } from '@tiles-kit/themes';
   import { Theme, Tile, Wall } from '../../src/index';
   import { count, useScene } from './scene.svelte';
 

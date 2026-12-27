@@ -14,8 +14,8 @@ import {
 } from '@angular/core';
 import type { AfterContentChecked, ComponentRef } from '@angular/core';
 import { NgControl } from '@angular/forms';
-import { textarea } from '@tile-kit/components';
-import type { Scale, TextareaOptions, Tone } from '@tile-kit/components';
+import { textarea } from '@tiles-kit/components';
+import type { Scale, TextareaOptions, Tone } from '@tiles-kit/components';
 import type { Flag } from '../binding/attributes';
 import { flag, given, num } from '../binding/attributes';
 import { hostElement, useReset, useSync, useTurn, useWidget } from '../binding/control';

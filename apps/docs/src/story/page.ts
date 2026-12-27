@@ -1,4 +1,4 @@
-import type { Mode } from '@tile-kit/themes';
+import type { Mode } from '@tiles-kit/themes';
 import { addons } from 'storybook/preview-api';
 import { MODES, choice, doc } from '../ui/index.ts';
 import type { Field } from '../ui/index.ts';
@@ -40,7 +40,7 @@ export function page(build: (context: PageContext) => readonly (Node | string)[]
 
 export const pageParameters = {
   layout: 'fullscreen',
-  tileKit: { surface: 'none', pad: false },
+  tilesKit: { surface: 'none', pad: false },
   controls: { disable: true },
   actions: { disable: true },
 };

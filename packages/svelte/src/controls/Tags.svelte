@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLInputAttributes } from 'svelte/elements';
-  import type { Scale, TagsWords } from '@tile-kit/components';
+  import type { Scale, TagsWords } from '@tiles-kit/components';
 
   export interface TagsProps extends Omit<HTMLInputAttributes, 'children' | 'type' | 'value' | 'defaultValue'> {
     value?: readonly string[] | undefined;
@@ -13,7 +13,7 @@
 </script>
 
 <script lang="ts">
-  import { createTagsControl } from '@tile-kit/binding';
+  import { createTagsControl } from '@tiles-kit/binding';
   import { merge } from '../binding/attributes.js';
   import { follow, touch } from '../binding/control.svelte.js';
   import { useIds } from './ids.svelte.js';

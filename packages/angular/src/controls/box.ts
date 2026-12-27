@@ -1,5 +1,5 @@
 import { Component, input, forwardRef } from '@angular/core';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { Show } from '../binding/content';
 import type { Content } from '../binding/content';
 import { Button } from './button';

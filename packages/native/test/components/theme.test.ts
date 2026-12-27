@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { extendTheme, keys, masonry, noon, pearl, presets, silence, tickets } from '@tile-kit/themes';
-import type { ResolvedFill } from '@tile-kit/themes';
+import { extendTheme, keys, masonry, noon, pearl, presets, silence, tickets } from '@tiles-kit/themes';
+import type { ResolvedFill } from '@tiles-kit/themes';
 import { brushOf, regionOf, solidOf } from '../../src/components/surface/brush';
 import { boxShadow, dropShadow, fade } from '../../src/components/theme/color';
 import { themeValues } from '../../src/components/theme/skin';

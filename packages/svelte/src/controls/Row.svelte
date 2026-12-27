@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
   import Show from '../binding/Show.svelte';
 

@@ -1,8 +1,8 @@
-import '@tile-kit/vue/css';
+import '@tiles-kit/vue/css';
 import { h, ref } from 'vue';
-import { Button, Dialog, Field, Input, Theme, Tile, Wall } from '@tile-kit/vue';
-import type { ButtonProps, DialogProps, WallApi } from '@tile-kit/vue';
-import { masonry } from '@tile-kit/themes';
+import { Button, Dialog, Field, Input, Theme, Tile, Wall } from '@tiles-kit/vue';
+import type { ButtonProps, DialogProps, WallApi } from '@tiles-kit/vue';
+import { masonry } from '@tiles-kit/themes';
 
 const order = ref<string[]>(['a']);
 const name = ref('');

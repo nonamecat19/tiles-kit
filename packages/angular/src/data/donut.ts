@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output, computed, input, untracked } from '@angular/core';
-import { donut, donutView } from '@tile-kit/components';
-import type { Donut as DonutWidget, DonutItem, DonutOptions, Scale } from '@tile-kit/components';
+import { donut, donutView } from '@tiles-kit/components';
+import type { Donut as DonutWidget, DonutItem, DonutOptions, Scale } from '@tiles-kit/components';
 import { flag } from '../binding/attributes';
 import { useWidget } from '../binding/control';
 import { Show } from '../binding/content';

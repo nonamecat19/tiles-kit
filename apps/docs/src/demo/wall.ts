@@ -1,7 +1,7 @@
-import { scene, wall } from '@tile-kit/core';
-import type { Tiles, Wall, WallOptions } from '@tile-kit/core';
-import { isThemeName, presets } from '@tile-kit/themes';
-import type { Mode } from '@tile-kit/themes';
+import { scene, wall } from '@tiles-kit/core';
+import type { Tiles, Wall, WallOptions } from '@tiles-kit/core';
+import { isThemeName, presets } from '@tiles-kit/themes';
+import type { Mode } from '@tiles-kit/themes';
 import { uid } from '../ui/index.ts';
 import './demo.css';
 import { backScene, windowsScene } from './scenes.ts';

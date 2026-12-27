@@ -1,4 +1,4 @@
-import type { Corner, Nest, Tiles, WallOptions } from '@tile-kit/core';
+import type { Corner, Nest, Tiles, WallOptions } from '@tiles-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
 import { choice, pickArgTypes, range } from '../../src/argtypes.ts';
@@ -14,7 +14,7 @@ const meta: Meta = {
   title: 'Wall/Cuts and slots',
   id: 'wall-nesting',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' } },
+  parameters: { tilesKit: { surface: 'lab' } },
 };
 
 export default meta;

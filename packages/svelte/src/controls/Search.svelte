@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLInputAttributes } from 'svelte/elements';
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface SearchProps extends Omit<HTMLInputAttributes, 'children' | 'type'> {
@@ -12,8 +12,8 @@
 </script>
 
 <script lang="ts">
-  import { search } from '@tile-kit/components';
-  import type { SearchOptions } from '@tile-kit/components';
+  import { search } from '@tiles-kit/components';
+  import type { SearchOptions } from '@tiles-kit/components';
   import { merge } from '../binding/attributes.js';
   import { useWidget } from '../binding/control.svelte.js';
   import Show from '../binding/Show.svelte';

@@ -1,6 +1,6 @@
 import { Component, Directive, HOST_TAG_NAME, ViewContainerRef, effect, inject, input } from '@angular/core';
 import type { ComponentRef } from '@angular/core';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { given } from '../binding/attributes';
 import { Show } from '../binding/content';
 import type { Content } from '../binding/content';

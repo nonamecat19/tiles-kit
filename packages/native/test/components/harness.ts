@@ -3,11 +3,11 @@ import { chromium, firefox, webkit } from 'playwright-core';
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core';
 import { build } from 'vite';
 import { afterAll, beforeAll, expect } from 'vitest';
-import { presets } from '@tile-kit/themes';
+import { presets } from '@tiles-kit/themes';
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-export const BROWSERS = (process.env['TILE_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
+export const BROWSERS = (process.env['TILES_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
   'chromium' | 'firefox' | 'webkit'
 )[];
 export const PRESETS = Object.keys(presets).flatMap((theme) =>
@@ -102,8 +102,8 @@ export async function bundle(scene: string, os?: Device): Promise<string> {
     resolve: {
       extensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js', '.mjs', '.json'],
       alias: [
-        { find: /^@tile-kit\/themes$/, replacement: path('../../../themes/src/index.ts') },
-        { find: /^@tile-kit\/native\/components$/, replacement: path('../../src/components/index.ts') },
+        { find: /^@tiles-kit\/themes$/, replacement: path('../../../themes/src/index.ts') },
+        { find: /^@tiles-kit\/native\/components$/, replacement: path('../../src/components/index.ts') },
       ],
     },
     build: {

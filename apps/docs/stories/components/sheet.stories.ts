@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { mount } from '@tile-kit/components';
+import { mount } from '@tiles-kit/components';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice } from '../../src/argtypes.ts';
 import { live } from '../../src/story/index.ts';

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { ComponentProps, ElementType, MouseEvent, ReactElement, ReactNode } from 'react';
-import { menu } from '@tile-kit/components';
-import type { MenuOptions, Scale } from '@tile-kit/components';
+import { menu } from '@tiles-kit/components';
+import type { MenuOptions, Scale } from '@tiles-kit/components';
 import { useFloat } from './float';
 import type { FloatApi, FloatProps } from './float';
 

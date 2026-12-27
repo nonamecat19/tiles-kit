@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { Tone } from '@tile-kit/components';
+  import type { Tone } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface TooltipTrigger {
@@ -24,8 +24,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { createAttachmentKey } from 'svelte/attachments';
-  import { tooltip } from '@tile-kit/components';
-  import type { TooltipOptions } from '@tile-kit/components';
+  import { tooltip } from '@tiles-kit/components';
+  import type { TooltipOptions } from '@tiles-kit/components';
   import { merge } from '../binding/attributes.js';
   import { useWidget } from '../binding/control.svelte.js';
   import Show from '../binding/Show.svelte';

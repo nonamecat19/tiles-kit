@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Page } from 'playwright-core';
-import { presets } from '@tile-kit/themes';
-import type { ThemeName } from '@tile-kit/themes';
+import { presets } from '@tiles-kit/themes';
+import type { ThemeName } from '@tiles-kit/themes';
 import { toRgba } from '../../src/components/theme/color';
 import { themeValues } from '../../src/components/theme/skin';
 import { BROWSERS, PRESETS, lowContrast, settle, useStage } from './harness';

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { presets } from '@tile-kit/themes';
+import { presets } from '@tiles-kit/themes';
 import { CORE_TOKENS, GROUPS, customTokens, defaultOf, pathOf, placements, usedBy } from '../../src/reference/index.ts';
 import type { Token, TokenInfo } from '../../src/reference/index.ts';
 import { keep, page, pageCleanup, pageParameters, storyLink } from '../../src/story/index.ts';
@@ -110,7 +110,7 @@ export const Variables: StoryObj = {
       return [
         h('h1', {}, 'Variables'),
         p(
-          'All variables that themes understand. The tables are built from the data of the `tile-kit/themes` and `tile-kit/core` packages, so the values match the code.',
+          'All variables that themes understand. The tables are built from the data of the `tiles-kit/themes` and `tiles-kit/core` packages, so the values match the code.',
           'doc-lead',
         ),
         p(

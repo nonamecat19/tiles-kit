@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
-import type { StatusKind, Tone } from '@tile-kit/themes';
+import type { StatusKind, Tone } from '@tiles-kit/themes';
 import { HAIRLINE } from '../layout/divider';
 import { Edge } from '../surface/edge';
 import type { EdgeProps } from '../surface/edge';

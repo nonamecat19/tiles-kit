@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
-  import type { ButtonLook } from '@tile-kit/binding';
+  import type { ButtonLook } from '@tiles-kit/binding';
 
   export interface DialogCloseProps
     extends Omit<HTMLButtonAttributes, keyof ButtonLook | 'children' | 'value' | 'type'>, ButtonLook {

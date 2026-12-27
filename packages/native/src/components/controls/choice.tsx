@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode, Ref } from 'react';
 import { Animated, View } from 'react-native';
 import type { HostInstance, StyleProp, ViewProps, ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { evalNum } from '@tile-kit/themes';
+import { evalNum } from '@tiles-kit/themes';
 import { InRow } from '../layout/axis';
 import { meanOf } from '../surface/brush';
 import { Paint, flat } from '../surface/paint';

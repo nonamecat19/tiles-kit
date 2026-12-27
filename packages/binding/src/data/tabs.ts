@@ -1,5 +1,5 @@
-import { tabs } from '@tile-kit/components';
-import type { Tabs, TabsOptions } from '@tile-kit/components';
+import { tabs } from '@tiles-kit/components';
+import type { Tabs, TabsOptions } from '@tiles-kit/components';
 import { createGate } from '../gate';
 import { createWidgetControl } from '../widget';
 

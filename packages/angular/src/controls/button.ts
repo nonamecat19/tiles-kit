@@ -1,7 +1,7 @@
 import { Directive, HOST_TAG_NAME, computed, inject, input } from '@angular/core';
-import { buttonMarks } from '@tile-kit/binding';
-import type { ButtonLook } from '@tile-kit/binding';
-import type { Scale, StatusKind, Tone } from '@tile-kit/components';
+import { buttonMarks } from '@tiles-kit/binding';
+import type { ButtonLook } from '@tiles-kit/binding';
+import type { Scale, StatusKind, Tone } from '@tiles-kit/components';
 import { flag, given } from '../binding/attributes';
 
 @Directive({

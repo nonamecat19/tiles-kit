@@ -1,6 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { HTMLInputAttributes } from 'svelte/elements';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import type { Content } from '../binding/content.js';
 
 export interface ToggleProps extends Omit<

@@ -1,5 +1,5 @@
-import { isThemeName, presets, themeToCss } from '@tile-kit/themes';
-import type { Mode } from '@tile-kit/themes';
+import { isThemeName, presets, themeToCss } from '@tiles-kit/themes';
+import type { Mode } from '@tiles-kit/themes';
 import { demoWall } from '../demo/index.ts';
 import { track } from '../story/index.ts';
 import { MODES, choice, copy, h, p } from '../ui/index.ts';
@@ -27,7 +27,7 @@ export interface Constructor {
   load(state: string): void;
 }
 
-const NAME = 'tile-kit-constructor';
+const NAME = 'tiles-kit-constructor';
 
 const group = (title: string, open: boolean, ...children: (Node | string)[]) =>
   h('details', { class: 'maker-group', open }, h('summary', {}, title), h('div', { class: 'maker-body' }, ...children));
@@ -43,7 +43,7 @@ export function createConstructor(options: ConstructorOptions): Constructor {
   };
   let frame = 0;
 
-  const style = document.head.appendChild(h('style', { 'data-tile-kit': 'constructor' }, css()));
+  const style = document.head.appendChild(h('style', { 'data-tiles-kit': 'constructor' }, css()));
   const demo = demoWall({
     theme: NAME,
     themeLabel: label(),

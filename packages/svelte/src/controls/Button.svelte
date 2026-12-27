@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
   import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
-  import type { ButtonLook } from '@tile-kit/binding';
+  import type { ButtonLook } from '@tiles-kit/binding';
 
   interface Shared extends ButtonLook {
     children?: Snippet | undefined;
@@ -14,7 +14,7 @@
 </script>
 
 <script lang="ts">
-  import { buttonMarks } from '@tile-kit/binding';
+  import { buttonMarks } from '@tiles-kit/binding';
   import { merge } from '../binding/attributes.js';
 
   let { look, kind, tone, scale, icon, busy, pressed, children, ...rest }: ButtonProps = $props();

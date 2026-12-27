@@ -1,5 +1,5 @@
-import { jointRadius, offset, outline, seatRadius } from '@tile-kit/core/engine';
-import type { CornerStyle, Joint, Seat } from '@tile-kit/core';
+import { jointRadius, offset, outline, seatRadius } from '@tiles-kit/core/engine';
+import type { CornerStyle, Joint, Seat } from '@tiles-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { choice, range } from '../../src/argtypes.ts';
@@ -24,7 +24,7 @@ const meta: Meta<Args> = {
   title: 'Core/Radii',
   id: 'core-radii',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' } },
+  parameters: { tilesKit: { surface: 'lab' } },
   args: { R: 40, gap: 12, joint: 'gap', size: 8, inset: 12, seat: 'concentric', padding: 22, corner: 'round' },
   argTypes: {
     R: range('Shared', 'Radius of the outer corner.', [0, 60, 1], undefined, 'px'),
@@ -154,7 +154,7 @@ const inner = Math.max(0, ${R} - ${padding});`);
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { jointRadius, seatRadius } from 'tile-kit/core/engine';
+import { jointRadius, seatRadius } from 'tiles-kit/core/engine';
 
 console.log('equal', jointRadius(40, 12, 'equal'));
 console.log('gap', jointRadius(40, 12, 'gap'));

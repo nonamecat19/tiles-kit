@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps } from 'vue';
 import type { HTMLAttributes } from 'vue';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { content, list } from '../binding/nodes';
 import type { Part, Props, Slot } from '../binding/part';
 import { count, flag, text, words } from '../binding/props';

@@ -1,7 +1,7 @@
 import { onActivated, onBeforeUnmount, onDeactivated, onMounted, onUpdated, ref, shallowRef } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
-import { createWidgetControl, snapshot } from '@tile-kit/binding';
-import type { Expose, Handle, WidgetControl, WidgetInput } from '@tile-kit/binding';
+import { createWidgetControl, snapshot } from '@tiles-kit/binding';
+import type { Expose, Handle, WidgetControl, WidgetInput } from '@tiles-kit/binding';
 
 interface Synced<E> {
   sync(el: E | null, turn?: number): void;

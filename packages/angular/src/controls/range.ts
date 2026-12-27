@@ -1,6 +1,6 @@
 import { Component, computed, input, output, untracked } from '@angular/core';
-import { range, rangeView } from '@tile-kit/components';
-import type { Range as RangeWidget, RangeOptions, Scale } from '@tile-kit/components';
+import { range, rangeView } from '@tiles-kit/components';
+import type { Range as RangeWidget, RangeOptions, Scale } from '@tiles-kit/components';
 import type { Numeric } from '../binding/attributes';
 import { flag, num } from '../binding/attributes';
 import { hostElement, useReset, useSync, useTurn, useWidget } from '../binding/control';

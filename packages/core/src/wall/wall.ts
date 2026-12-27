@@ -48,7 +48,7 @@ const describe = (p: Plan): WallInfo => ({
 function toWallError(error: unknown): WallError {
   if (error instanceof LayoutError) return new WallError('areas', error.message, error.tiles);
   const text = error instanceof Error ? error.message : String(error);
-  return new WallError('invalid-value', `tile-kit: ${text}`);
+  return new WallError('invalid-value', `tiles-kit: ${text}`);
 }
 
 export function wall<Id extends string = string>(
@@ -192,7 +192,7 @@ function createWall(el: HTMLElement, own: WallOptions): Wall {
     if (!width) return false;
     if (!resized) {
       for (const id of roster.repeated)
-        faults.push(new WallError('duplicate-id', `tile-kit: two tiles share the id "${id}"`, [id]));
+        faults.push(new WallError('duplicate-id', `tiles-kit: two tiles share the id "${id}"`, [id]));
       specs = survey.tiles(roster.tiles, ({ id, message }) =>
         faults.push(new WallError('invalid-value', message, [id])),
       );
@@ -314,7 +314,7 @@ function createWall(el: HTMLElement, own: WallOptions): Wall {
       const isUnknown = id !== null && !roster.tiles.has(id);
       settle(
         'open',
-        isUnknown ? [new WallError('unknown-tile', `tile-kit: open("${id}"): the wall has no such tile`, [id])] : [],
+        isUnknown ? [new WallError('unknown-tile', `tiles-kit: open("${id}"): the wall has no such tile`, [id])] : [],
       );
       if (isUnknown || dead || id === state.model.opened) return api;
       input.release();

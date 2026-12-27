@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { KIND_WORDS } from '@tile-kit/binding';
-import type { NotificationKind, Tone } from '@tile-kit/components';
+import { KIND_WORDS } from '@tiles-kit/binding';
+import type { NotificationKind, Tone } from '@tiles-kit/components';
 import type { HeadingLevel } from './header';
 
 export interface NoticeProps extends Omit<ComponentProps<'div'>, 'title'> {

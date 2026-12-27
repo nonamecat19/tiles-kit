@@ -1,5 +1,5 @@
 import { Component, EventEmitter, HOST_TAG_NAME, Output, inject, input } from '@angular/core';
-import type { Scale, Tone } from '@tile-kit/components';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { flag, given } from '../binding/attributes';
 import { Show } from '../binding/content';
 import type { Content } from '../binding/content';

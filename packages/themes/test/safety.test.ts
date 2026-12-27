@@ -109,8 +109,8 @@ const theme = (change: object) => ({ ...masonry, ...change }) as ThemeDefinition
 
 describe('nothing in a theme can leave its declaration', () => {
   test.each(Object.entries(REFUSED))('%s is refused', (_name, change) => {
-    expect(() => themeToCss(theme(change))).toThrow(/^tile-kit: theme /);
-    expect(() => compileTheme(theme(change))).toThrow(/^tile-kit: theme /);
+    expect(() => themeToCss(theme(change))).toThrow(/^tiles-kit: theme /);
+    expect(() => compileTheme(theme(change))).toThrow(/^tiles-kit: theme /);
     if (!('name' in change)) expect(checkTheme(theme(change)).length).toBeGreaterThan(0);
   });
 
@@ -125,6 +125,6 @@ describe('nothing in a theme can leave its declaration', () => {
 test('the message names the place and the way out', () => {
   const clay = theme({ name: 'clay', tones: { a: { body: 'linear-gradient(red,blue)' } } });
   expect(() => themeToCss(clay)).toThrow(
-    `tile-kit: theme "clay", light, tones.a: body "linear-gradient(red,blue)" is not a color. Use { type: 'linear', stops: [...] } for a gradient, null for unset, [] for none, or vars for raw CSS`,
+    `tiles-kit: theme "clay", light, tones.a: body "linear-gradient(red,blue)" is not a color. Use { type: 'linear', stops: [...] } for a gradient, null for unset, [] for none, or vars for raw CSS`,
   );
 });

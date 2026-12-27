@@ -10,7 +10,7 @@ const meta: Meta = {
   title: 'Introduction',
   id: 'intro',
   tags: ['!autodocs'],
-  parameters: { tileKit: { pad: false }, controls: { disable: true } },
+  parameters: { tilesKit: { pad: false }, controls: { disable: true } },
 };
 
 export default meta;

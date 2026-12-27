@@ -1,5 +1,5 @@
 import type { ComponentProps, ElementType, MouseEvent, ReactElement, ReactNode } from 'react';
-import type { Scale, Tone } from '@tile-kit/components';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { Header } from './header';
 import type { HeadingLevel } from './header';
 

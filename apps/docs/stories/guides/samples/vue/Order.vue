@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { Button, Checkbox, Choices, Field, Input, Range, Select, Stepper, Tags } from '@tile-kit/vue';
-import type { FieldControl, RangeValue } from '@tile-kit/vue';
+import { Button, Checkbox, Choices, Field, Input, Range, Select, Stepper, Tags } from '@tiles-kit/vue';
+import type { FieldControl, RangeValue } from '@tiles-kit/vue';
 
 const TAKEN = ['Ann'];
 

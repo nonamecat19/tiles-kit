@@ -21,9 +21,9 @@ import { promisify } from 'node:util';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const run = promisify(execFile);
-const app = mkdtempSync(join(tmpdir(), 'tile-kit-'));
+const app = mkdtempSync(join(tmpdir(), 'tiles-kit-'));
 const modules = join(app, 'node_modules');
-const kit = join(modules, 'tile-kit');
+const kit = join(modules, 'tiles-kit');
 const CONSUMERS = {
   angular: 'packages/angular/node_modules/.bin/ngc',
   components: 'node_modules/.bin/tsc',
@@ -50,7 +50,7 @@ const read = (path) => readFileSync(join(kit, path), 'utf8');
 
 function link(from) {
   for (const name of readdirSync(from)) {
-    if (name.startsWith('.') || name === '@tile-kit') continue;
+    if (name.startsWith('.') || name === '@tiles-kit') continue;
     if (name.startsWith('@')) {
       mkdirSync(join(modules, name), { recursive: true });
       for (const inner of readdirSync(join(from, name)))
@@ -62,7 +62,7 @@ function link(from) {
 before(() => {
   mkdirSync(kit, { recursive: true });
   const packed = execFileSync('npm', ['pack', '--json', '--pack-destination', app], {
-    cwd: join(root, 'dist/tile-kit'),
+    cwd: join(root, 'dist/tiles-kit'),
     encoding: 'utf8',
   });
   const [{ filename }] = Object.values(JSON.parse(packed));
@@ -78,7 +78,7 @@ before(() => {
       const text = readFileSync(join(to, file), 'utf8');
       writeFileSync(
         join(to, file),
-        text.replaceAll('@tile-kit/', 'tile-kit/').replace('../../../../tsconfig.base.json', '../tsconfig.base.json'),
+        text.replaceAll('@tiles-kit/', 'tiles-kit/').replace('../../../../tsconfig.base.json', '../tsconfig.base.json'),
       );
     }
   }
@@ -90,7 +90,7 @@ after(() => rmSync(app, { recursive: true, force: true }));
 
 test('the manifest can be published and has the license and the readme', () => {
   const manifest = JSON.parse(read('package.json'));
-  assert.equal(manifest.name, 'tile-kit');
+  assert.equal(manifest.name, 'tiles-kit');
   assert.equal(manifest.license, 'MIT');
   assert.equal(manifest.private, undefined);
   assert.equal(manifest.dependencies, undefined);
@@ -109,7 +109,7 @@ test('every export is a file, and the shared part is hidden', () => {
 test('no file names a package of the workspace, and every relative import is a file', () => {
   for (const file of globSync('**/*.{js,ts,svelte,css,json}', { cwd: kit })) {
     const text = read(file);
-    assert.doesNotMatch(text, /@tile-kit\/|workspace:/, file);
+    assert.doesNotMatch(text, /@tiles-kit\/|workspace:/, file);
     if (!/\.(js|ts|svelte)$/.test(file)) continue;
     for (const [, , path] of text.matchAll(RELATIVE)) {
       const target = join(kit, dirname(file), path);
@@ -130,7 +130,7 @@ test('the entries import without window', async () => {
   const { resolve } = createRequire(join(app, 'index.js'));
   assert.equal(typeof globalThis.window, 'undefined');
   for (const entry of IN_NODE)
-    assert.ok(Object.keys(await import(pathToFileURL(resolve(`tile-kit/${entry}`)).href)).length, entry);
+    assert.ok(Object.keys(await import(pathToFileURL(resolve(`tiles-kit/${entry}`)).href)).length, entry);
 });
 
 test('a Svelte app is bundled from the package', async () => {

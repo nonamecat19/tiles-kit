@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
   import type { FloatApi, FloatProps } from './float.svelte.js';
 
   export type MenuApi = FloatApi;
@@ -11,8 +11,8 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { menu } from '@tile-kit/components';
-  import type { MenuOptions } from '@tile-kit/components';
+  import { menu } from '@tiles-kit/components';
+  import type { MenuOptions } from '@tiles-kit/components';
   import { merge } from '../binding/attributes.js';
   import { followStyle } from '../binding/style.svelte.js';
   import { useFloat } from './float.svelte.js';

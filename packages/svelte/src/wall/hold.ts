@@ -1,5 +1,5 @@
 import { getContext, setContext } from 'svelte';
-import type { TileRegistry } from '@tile-kit/binding';
+import type { TileRegistry } from '@tiles-kit/binding';
 
 export interface Hold {
   add(tile: HTMLElement): () => void;
@@ -31,6 +31,6 @@ export interface WallContext {
   readonly hold: Hold;
 }
 
-const KEY = Symbol('tile-kit wall');
+const KEY = Symbol('tiles-kit wall');
 export const giveWall = (wall: WallContext): WallContext => setContext(KEY, wall);
 export const findWall = (): WallContext | undefined => getContext(KEY);

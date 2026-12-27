@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { InRow } from '../layout/axis';
 import { HAIRLINE } from '../layout/divider';
 import { Paint, flat } from '../surface/paint';

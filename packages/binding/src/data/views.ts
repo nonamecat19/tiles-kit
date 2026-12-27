@@ -1,5 +1,5 @@
-import { progressView } from '@tile-kit/components';
-import type { BarsItem, ProgressOptions } from '@tile-kit/components';
+import { progressView } from '@tiles-kit/components';
+import type { BarsItem, ProgressOptions } from '@tiles-kit/components';
 
 export function barShares(data: readonly BarsItem[], max?: number | undefined): number[] {
   const top = Math.max(1e-9, max ?? 0, ...data.map((item) => item.value ?? 0));

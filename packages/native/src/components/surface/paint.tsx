@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { LayoutChangeEvent, StyleProp, ViewProps, ViewStyle } from 'react-native';
 import Svg from 'react-native-svg';
-import type { ResolvedBox, ResolvedDrop } from '@tile-kit/themes';
+import type { ResolvedBox, ResolvedDrop } from '@tiles-kit/themes';
 import { outline } from '../../geometry/index';
 import type { CornerStyle } from '../../settings';
 import { boxShadow, dropShadow, toRgba } from '../theme/color';

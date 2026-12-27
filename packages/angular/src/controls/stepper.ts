@@ -1,7 +1,7 @@
 import { Component, Renderer2, computed, contentChild, inject, input, output, forwardRef } from '@angular/core';
 import type { AfterContentInit } from '@angular/core';
-import { stepper } from '@tile-kit/components';
-import type { Scale, Stepper as StepperWidget } from '@tile-kit/components';
+import { stepper } from '@tiles-kit/components';
+import type { Scale, Stepper as StepperWidget } from '@tiles-kit/components';
 import { num } from '../binding/attributes';
 import { useReset, useSync, useTurn, useWidget } from '../binding/control';
 import { FormLink, useForm, useStart } from '../binding/form';

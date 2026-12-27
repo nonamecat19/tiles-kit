@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
 
   export interface SkeletonProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
     shape?: 'line' | 'block' | 'circle' | undefined;

@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, useId } from 'vue';
 import type { HTMLAttributes } from 'vue';
-import { range, rangeView } from '@tile-kit/components';
-import type { Range as RangeWidget, RangeOptions, Scale } from '@tile-kit/components';
+import { range, rangeView } from '@tiles-kit/components';
+import type { Range as RangeWidget, RangeOptions, Scale } from '@tiles-kit/components';
 import { elementOf, useDrawn, useTurn, useWidget } from '../binding/control';
 import { roots } from '../binding/nodes';
 import type { Control, Part, Props } from '../binding/part';

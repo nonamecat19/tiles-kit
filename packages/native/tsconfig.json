@@ -7,8 +7,8 @@
     "types": ["node"],
     "resolveJsonModule": true,
     "paths": {
-      "@tile-kit/themes": ["../themes/src/index.ts"],
-      "@tile-kit/native/components": ["./src/components/index.ts"]
+      "@tiles-kit/themes": ["../themes/src/index.ts"],
+      "@tiles-kit/native/components": ["./src/components/index.ts"]
     }
   },
   "include": ["src", "test", "vite.config.ts"],

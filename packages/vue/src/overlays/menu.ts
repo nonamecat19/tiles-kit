@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, useId } from 'vue';
 import type { ButtonHTMLAttributes, HTMLAttributes, Slots, VNode } from 'vue';
-import { menu } from '@tile-kit/components';
-import type { MenuOptions, Scale } from '@tile-kit/components';
+import { menu } from '@tiles-kit/components';
+import type { MenuOptions, Scale } from '@tiles-kit/components';
 import { box, content, element, list, roots } from '../binding/nodes';
 import type { AnyTag, As, Part, Props, Slot } from '../binding/part';
 import { event, flag, given, needed, text, words } from '../binding/props';

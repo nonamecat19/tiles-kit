@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Button, Dialog, DialogClose, Field, Input, Menu, MenuItem, Tooltip, useNotifications } from '@tile-kit/vue';
+import { Button, Dialog, DialogClose, Field, Input, Menu, MenuItem, Tooltip, useNotifications } from '@tiles-kit/vue';
 
 const name = defineModel<string>({ required: true });
 const draft = ref('');

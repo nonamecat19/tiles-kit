@@ -1,5 +1,5 @@
 import { StrictMode, useEffect, useState } from 'react';
-import { masonry } from '@tile-kit/themes';
+import { masonry } from '@tiles-kit/themes';
 import {
   Bars,
   Button,

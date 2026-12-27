@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import { popover } from '@tile-kit/components';
-import type { PopoverOptions, Scale } from '@tile-kit/components';
+import { popover } from '@tiles-kit/components';
+import type { PopoverOptions, Scale } from '@tiles-kit/components';
 import { useFloat } from './float';
 import type { FloatApi, FloatProps } from './float';
 

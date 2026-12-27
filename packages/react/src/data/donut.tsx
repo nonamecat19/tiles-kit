@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from 'react';
-import { donut, donutView } from '@tile-kit/components';
-import type { Donut as DonutWidget, DonutItem, DonutOptions, Scale } from '@tile-kit/components';
+import { donut, donutView } from '@tiles-kit/components';
+import type { Donut as DonutWidget, DonutItem, DonutOptions, Scale } from '@tiles-kit/components';
 import { useWidget } from '../binding/control';
 
 export interface DonutProps<T extends DonutItem = DonutItem>

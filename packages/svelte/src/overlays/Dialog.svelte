@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import type { HTMLDialogAttributes } from 'svelte/elements';
-  import type { DialogSubmitEvent } from '@tile-kit/binding';
-  import type { Scale, Tone } from '@tile-kit/components';
+  import type { DialogSubmitEvent } from '@tiles-kit/binding';
+  import type { Scale, Tone } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface DialogApi {
@@ -28,8 +28,8 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { createDialogControl } from '@tile-kit/binding';
-  import type { DialogApi as Api } from '@tile-kit/binding';
+  import { createDialogControl } from '@tiles-kit/binding';
+  import type { DialogApi as Api } from '@tiles-kit/binding';
   import { merge } from '../binding/attributes.js';
   import { createTurn, follow } from '../binding/control.svelte.js';
   import Show from '../binding/Show.svelte';

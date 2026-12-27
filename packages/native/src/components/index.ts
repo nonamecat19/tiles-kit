@@ -1,4 +1,4 @@
-export type { Mode, StatusKind, ThemeDefinition, Tone } from '@tile-kit/themes';
+export type { Mode, StatusKind, ThemeDefinition, Tone } from '@tiles-kit/themes';
 export { Scope, Theme, useTheme } from './theme/theme';
 export type { FontFace, ScopeProps, ThemeFonts, ThemeProps, ThemeState } from './theme/theme';
 export type { Layers, Skin, StatusColors } from './theme/skin';

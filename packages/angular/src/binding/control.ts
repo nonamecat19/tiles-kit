@@ -1,7 +1,7 @@
 import { DestroyRef, DOCUMENT, ElementRef, afterRenderEffect, inject, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
-import { createWidgetControl } from '@tile-kit/binding';
-import type { Expose, Handle, WidgetControl, WidgetInput } from '@tile-kit/binding';
+import { createWidgetControl } from '@tiles-kit/binding';
+import type { Expose, Handle, WidgetControl, WidgetInput } from '@tiles-kit/binding';
 
 export const hostElement = <E extends HTMLElement = HTMLElement>(): E =>
   inject<ElementRef<E>>(ElementRef).nativeElement;

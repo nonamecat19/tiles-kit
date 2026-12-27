@@ -1,6 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes, HTMLButtonAttributes, MouseEventHandler } from 'svelte/elements';
-import type { Scale, Tone } from '@tile-kit/components';
+import type { Scale, Tone } from '@tiles-kit/components';
 import type { Content } from '../binding/content.js';
 
 export interface ChipParts {

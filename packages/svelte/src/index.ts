@@ -14,7 +14,7 @@ export type {
   StatusKind,
   TagsWords,
   Tone,
-} from '@tile-kit/components';
+} from '@tiles-kit/components';
 export type {
   Areas,
   Breaks,
@@ -28,8 +28,8 @@ export type {
   WallError,
   WallInfo,
   WallOptions,
-} from '@tile-kit/core';
-export type { ButtonLook, DialogSubmitEvent, HeadingLevel, Notify } from '@tile-kit/binding';
+} from '@tiles-kit/core';
+export type { ButtonLook, DialogSubmitEvent, HeadingLevel, Notify } from '@tiles-kit/binding';
 export type { Content } from './binding/content.js';
 export { default as Wall } from './wall/Wall.svelte';
 export type { WallApi, WallBaseProps, WallProps } from './wall/Wall.svelte';

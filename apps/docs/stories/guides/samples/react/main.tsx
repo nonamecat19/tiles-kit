@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Theme } from '@tile-kit/react';
-import '@tile-kit/react/css';
-import { masonry } from '@tile-kit/themes';
+import { Theme } from '@tiles-kit/react';
+import '@tiles-kit/react/css';
+import { masonry } from '@tiles-kit/themes';
 import { App } from './App';
 
 createRoot(document.querySelector('#root')!).render(

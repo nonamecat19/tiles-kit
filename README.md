@@ -1,30 +1,30 @@
-# tile-kit
+# tiles-kit
 
-tile-kit places tiles of different sizes in a grid, draws their outlines and animates reordering. A user can reorder and resize the tiles with a mouse, by touch or from the keyboard. It works with plain HTML, React, Vue, Svelte, Angular and React Native.
+tiles-kit places tiles of different sizes in a grid, draws their outlines and animates reordering. A user can reorder and resize the tiles with a mouse, by touch or from the keyboard. It works with plain HTML, React, Vue, Svelte, Angular and React Native.
 
 ```sh
-npm install tile-kit
+npm install tiles-kit
 ```
 
 It is one package. Each part has its own import, and an app gets only the parts it imports. React, Vue, Svelte, Angular and React Native are optional peer dependencies: install the one you use.
 
-| Import                | What is in it                                                                                                                                 |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tile-kit/core`       | The wall for the browser. `tile-kit/core/engine` is the layout without the DOM                                                                |
-| `tile-kit/themes`     | 13 themes as objects and as CSS files, tools for your own theme                                                                               |
-| `tile-kit/components` | Components, such as button, input, dialog, tabs, card and bar chart                                                                           |
-| `tile-kit/react`      | The wall, the components and themes for React 19                                                                                              |
-| `tile-kit/vue`        | The wall, the components and themes for Vue 3.5                                                                                               |
-| `tile-kit/svelte`     | The wall, the components and themes for Svelte 5                                                                                              |
-| `tile-kit/angular`    | The wall, the components and themes for Angular 22                                                                                            |
-| `tile-kit/native`     | An engine, a wall and components for Expo and React Native. They were tested in browsers through `react-native-web` and never run on a device |
+| Import                 | What is in it                                                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tiles-kit/core`       | The wall for the browser. `tiles-kit/core/engine` is the layout without the DOM                                                               |
+| `tiles-kit/themes`     | 13 themes as objects and as CSS files, tools for your own theme                                                                               |
+| `tiles-kit/components` | Components, such as button, input, dialog, tabs, card and bar chart                                                                           |
+| `tiles-kit/react`      | The wall, the components and themes for React 19                                                                                              |
+| `tiles-kit/vue`        | The wall, the components and themes for Vue 3.5                                                                                               |
+| `tiles-kit/svelte`     | The wall, the components and themes for Svelte 5                                                                                              |
+| `tiles-kit/angular`    | The wall, the components and themes for Angular 22                                                                                            |
+| `tiles-kit/native`     | An engine, a wall and components for Expo and React Native. They were tested in browsers through `react-native-web` and never run on a device |
 
 ## Work on the repository
 
 ```sh
 pnpm install
 pnpm build
-pnpm --filter @tile-kit/docs dev
+pnpm --filter @tiles-kit/docs dev
 ```
 
 The last command opens the documentation at http://localhost:6006.
@@ -40,10 +40,10 @@ The last command opens the documentation at http://localhost:6006.
 ```
 
 ```ts
-import { wall } from 'tile-kit/core';
-import 'tile-kit/core/css';
-import { masonry } from 'tile-kit/themes';
-import { applyTheme } from 'tile-kit/themes/dom';
+import { wall } from 'tiles-kit/core';
+import 'tiles-kit/core/css';
+import { masonry } from 'tiles-kit/themes';
+import { applyTheme } from 'tiles-kit/themes/dom';
 
 applyTheme(document.body, { theme: masonry, page: true });
 wall('[data-wall]').edit(true);
@@ -55,9 +55,9 @@ A page without a build step is in the guide [HTML without a build](apps/docs/sto
 
 ```tsx
 import { useState } from 'react';
-import { Theme, Tile, Wall } from 'tile-kit/react';
-import 'tile-kit/react/css';
-import { masonry } from 'tile-kit/themes';
+import { Theme, Tile, Wall } from 'tiles-kit/react';
+import 'tiles-kit/react/css';
+import { masonry } from 'tiles-kit/themes';
 
 export function App() {
   const [order, setOrder] = useState(['clock', 'mail', 'map']);

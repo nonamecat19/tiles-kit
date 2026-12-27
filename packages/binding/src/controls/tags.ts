@@ -1,5 +1,5 @@
-import { tags } from '@tile-kit/components';
-import type { Tags, TagsOptions, TagsWords } from '@tile-kit/components';
+import { tags } from '@tiles-kit/components';
+import type { Tags, TagsOptions, TagsWords } from '@tiles-kit/components';
 import { createGate } from '../gate';
 import { createWidgetControl } from '../widget';
 

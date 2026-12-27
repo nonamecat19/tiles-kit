@@ -234,7 +234,7 @@ describe.each(BROWSERS)('widgets in React in %s', (name) => {
     const { page, problems } = await open('doubled');
     await expect
       .poll(() => problems.join())
-      .toContain('tile-kit: a Field holds one control; give the second one its own id');
+      .toContain('tiles-kit: a Field holds one control; give the second one its own id');
     await page.close();
   });
 });

@@ -1,8 +1,8 @@
 import { Component, input, output } from '@angular/core';
 import type { OnInit } from '@angular/core';
-import { createDisclosureControl } from '@tile-kit/binding';
-import type { DisclosureControl } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { createDisclosureControl } from '@tiles-kit/binding';
+import type { DisclosureControl } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { flag } from '../binding/attributes';
 import { hostElement, useSync, useTurn } from '../binding/control';
 import { Show } from '../binding/content';

@@ -1,7 +1,7 @@
 import { Component, computed, linkedSignal, signal } from '@angular/core';
 import type { Type } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { masonry } from '@tile-kit/themes';
+import { masonry } from '@tiles-kit/themes';
 import {
   Button,
   Checkbox,

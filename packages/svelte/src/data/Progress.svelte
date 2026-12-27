@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLProgressAttributes } from 'svelte/elements';
-  import type { ProgressOptions, Scale, StatusKind } from '@tile-kit/components';
+  import type { ProgressOptions, Scale, StatusKind } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface ProgressProps
@@ -14,7 +14,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { progressLook } from '@tile-kit/binding';
+  import { progressLook } from '@tiles-kit/binding';
   import { joinStyle, merge } from '../binding/attributes.js';
   import { useWidget } from '../binding/control.svelte.js';
   import Show from '../binding/Show.svelte';

@@ -60,7 +60,7 @@ export async function serve(plugin = compiled(SERVER)): Promise<Server> {
     },
   });
   const { code } = (out as unknown as { output: { code: string }[] }).output[0]!;
-  const folder = await mkdtemp(join(tmpdir(), 'tile-kit-angular-'));
+  const folder = await mkdtemp(join(tmpdir(), 'tiles-kit-angular-'));
   const file = join(folder, 'server.mjs');
   await writeFile(file, code);
   try {

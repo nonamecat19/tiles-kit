@@ -1,7 +1,7 @@
-import '@tile-kit/react/css';
-import { Button, Dialog, Theme, Tile, Wall } from '@tile-kit/react';
-import type { WallApi } from '@tile-kit/react';
-import { masonry } from '@tile-kit/themes';
+import '@tiles-kit/react/css';
+import { Button, Dialog, Theme, Tile, Wall } from '@tiles-kit/react';
+import type { WallApi } from '@tiles-kit/react';
+import { masonry } from '@tiles-kit/themes';
 
 export const save = (stage: WallApi<'a'>): 'a'[] => stage.save().order;
 export const page = (

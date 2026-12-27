@@ -15,7 +15,7 @@ A native `<input type="file">` with `data-tk="file"`. Files can be chosen or dro
 For several files a browser shows only their number. `file()` lists the names under the input and marks the input while files are dragged over it. `mount()` calls it for every `data-tk="file"`.
 
 ```ts
-import { file } from 'tile-kit/components';
+import { file } from 'tiles-kit/components';
 
 file('#photos', { name: (one) => `${one.name}, ${Math.ceil(one.size / 1024)} KB` });
 ```

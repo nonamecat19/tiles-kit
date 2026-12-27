@@ -1,8 +1,8 @@
 import { isPlatformServer } from '@angular/common';
 import { Component, HOST_TAG_NAME, PLATFORM_ID, computed, inject, input } from '@angular/core';
-import { headerScale } from '@tile-kit/binding';
-import type { HeadingLevel } from '@tile-kit/binding';
-import type { Scale } from '@tile-kit/components';
+import { headerScale } from '@tiles-kit/binding';
+import type { HeadingLevel } from '@tiles-kit/binding';
+import type { Scale } from '@tiles-kit/components';
 import { flag } from '../binding/attributes';
 import { Show } from '../binding/content';
 import type { Content } from '../binding/content';

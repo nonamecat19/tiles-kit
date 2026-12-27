@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { alias } from './.storybook/tile-kit.ts';
+import { alias } from './.storybook/tiles-kit.ts';
 
 export default defineConfig({
   resolve: { alias },

@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, withMemo } from 'vue';
 import type { HTMLAttributes, PublicProps, VNode, VNodeChild } from 'vue';
-import { donut, donutView } from '@tile-kit/components';
-import type { Donut as DonutWidget, DonutItem, DonutOptions, Scale } from '@tile-kit/components';
+import { donut, donutView } from '@tiles-kit/components';
+import type { Donut as DonutWidget, DonutItem, DonutOptions, Scale } from '@tiles-kit/components';
 import { follow, useWidget } from '../binding/control';
 import { content, list } from '../binding/nodes';
 import type { PartInstance, Slot } from '../binding/part';

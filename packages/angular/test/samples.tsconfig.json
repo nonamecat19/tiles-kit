@@ -3,13 +3,13 @@
   "compilerOptions": {
     "paths": {
       "@angular/*": ["../node_modules/@angular/*"],
-      "@tile-kit/angular": ["../src/index.ts"],
-      "@tile-kit/angular/css": ["./samples.css.d.ts"],
-      "@tile-kit/binding": ["../../binding/src/index.ts"],
-      "@tile-kit/core": ["../../core/src/index.ts"],
-      "@tile-kit/core/engine": ["../../core/src/engine.ts"],
-      "@tile-kit/components": ["../../components/src/index.ts"],
-      "@tile-kit/themes": ["../../themes/src/index.ts"]
+      "@tiles-kit/angular": ["../src/index.ts"],
+      "@tiles-kit/angular/css": ["./samples.css.d.ts"],
+      "@tiles-kit/binding": ["../../binding/src/index.ts"],
+      "@tiles-kit/core": ["../../core/src/index.ts"],
+      "@tiles-kit/core/engine": ["../../core/src/engine.ts"],
+      "@tiles-kit/components": ["../../components/src/index.ts"],
+      "@tiles-kit/themes": ["../../themes/src/index.ts"]
     }
   }
 }

@@ -19,11 +19,11 @@
     <script type="importmap">
       {
         "imports": {
-          "@tile-kit/core": "./core/index.js",
-          "@tile-kit/core/engine": "./core/engine.js",
-          "@tile-kit/components": "./components/index.js",
-          "@tile-kit/themes": "./themes/index.js",
-          "@tile-kit/themes/dom": "./themes/dom.js"
+          "@tiles-kit/core": "./core/index.js",
+          "@tiles-kit/core/engine": "./core/engine.js",
+          "@tiles-kit/components": "./components/index.js",
+          "@tiles-kit/themes": "./themes/index.js",
+          "@tiles-kit/themes/dom": "./themes/dom.js"
         }
       }
     </script>
@@ -39,10 +39,10 @@
       <div data-tile="map" data-label="Map" data-w="2" data-tone="d"><div data-in>Map</div></div>
     </main>
     <script type="module">
-      import { notifications } from '@tile-kit/components';
-      import { wall } from '@tile-kit/core';
-      import { extendTheme, masonry } from '@tile-kit/themes';
-      import { applyTheme } from '@tile-kit/themes/dom';
+      import { notifications } from '@tiles-kit/components';
+      import { wall } from '@tiles-kit/core';
+      import { extendTheme, masonry } from '@tiles-kit/themes';
+      import { applyTheme } from '@tiles-kit/themes/dom';
 
       const theme = extendTheme(masonry, { name: 'my-masonry', wall: { gap: 10, r: 28 } });
       applyTheme(document.body, { theme, mode: 'light', page: true });

@@ -1,7 +1,7 @@
 import { createContext, use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { createNotifyControl } from '@tile-kit/binding';
-import type { Notify, NotifyInput } from '@tile-kit/binding';
+import { createNotifyControl } from '@tiles-kit/binding';
+import type { Notify, NotifyInput } from '@tiles-kit/binding';
 import { useLatest } from '../binding/ref';
 
 export type { Notify };
@@ -34,6 +34,6 @@ export function Notifications({ children, ...input }: NotificationsProps): React
 
 export function useNotifications(): Notify {
   const notify = use(NotifyContext);
-  if (!notify) throw new Error('tile-kit: useNotifications() needs <Notifications> above it');
+  if (!notify) throw new Error('tiles-kit: useNotifications() needs <Notifications> above it');
   return notify;
 }

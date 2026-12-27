@@ -1,5 +1,5 @@
-import { presets } from '@tile-kit/themes';
-import type { ThemeName } from '@tile-kit/themes';
+import { presets } from '@tiles-kit/themes';
+import type { ThemeName } from '@tiles-kit/themes';
 import { wall } from '../../../core/src/index';
 import type { WallOptions } from '../../../core/src/index';
 import { applyTheme } from '../../../themes/src/dom';

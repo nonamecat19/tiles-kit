@@ -1,4 +1,4 @@
-import { DEFAULTS, advance, lead, spring } from '@tile-kit/core/engine';
+import { DEFAULTS, advance, lead, spring } from '@tiles-kit/core/engine';
 
 export interface Motion {
   stiff: number;

@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { RangeOptions, Scale } from '@tile-kit/components';
+  import type { RangeOptions, Scale } from '@tiles-kit/components';
 
   export type RangeValue = readonly [low: number, high: number];
 
@@ -20,7 +20,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { range, rangeView } from '@tile-kit/components';
+  import { range, rangeView } from '@tiles-kit/components';
   import { joinStyle, merge } from '../binding/attributes.js';
   import { createTurn, useWidget } from '../binding/control.svelte.js';
   import { onReset } from '../binding/reset.svelte.js';

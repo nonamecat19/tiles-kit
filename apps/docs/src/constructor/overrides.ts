@@ -1,5 +1,5 @@
-import { TONES, valueToCss } from '@tile-kit/themes';
-import type { ThemeField, ThemeLayer, ThemeOverrides } from '@tile-kit/themes';
+import { TONES, valueToCss } from '@tiles-kit/themes';
+import type { ThemeField, ThemeLayer, ThemeOverrides } from '@tiles-kit/themes';
 import { FIELDS } from '../reference/index.ts';
 import type { Design, Layer, Vars } from './state.ts';
 

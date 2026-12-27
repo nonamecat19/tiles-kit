@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import type { Animated, GestureResponderEvent, HostInstance, ViewProps } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { Button, HEIGHTS } from '../controls/button';
 import { Pressable } from '../controls/pressable';
 import type { PressableProps } from '../controls/pressable';

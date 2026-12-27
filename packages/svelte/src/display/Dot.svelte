@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { NotificationKind, Scale } from '@tile-kit/components';
+  import type { NotificationKind, Scale } from '@tiles-kit/components';
 
   export interface DotProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
     label: string;

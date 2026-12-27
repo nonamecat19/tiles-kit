@@ -1,7 +1,7 @@
-import { CHOICES, DEFAULTS } from '@tile-kit/core';
-import type { Settings } from '@tile-kit/core';
-import { THEME_FIELDS, themeDefaults, valueToCss } from '@tile-kit/themes';
-import type { ResolvedTheme } from '@tile-kit/themes';
+import { CHOICES, DEFAULTS } from '@tiles-kit/core';
+import type { Settings } from '@tiles-kit/core';
+import { THEME_FIELDS, themeDefaults, valueToCss } from '@tiles-kit/themes';
+import type { ResolvedTheme } from '@tiles-kit/themes';
 import { expect, expectTypeOf, test } from 'vitest';
 import { CHOICES as NATIVE_CHOICES, DEFAULTS as NATIVE_DEFAULTS } from '../../../packages/native/src/settings.ts';
 

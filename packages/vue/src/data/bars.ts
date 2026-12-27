@@ -1,8 +1,8 @@
 import { defineComponent, h, mergeProps, withMemo } from 'vue';
 import type { HTMLAttributes, PublicProps, VNode } from 'vue';
-import { barShares } from '@tile-kit/binding';
-import { bars } from '@tile-kit/components';
-import type { Bars as BarsWidget, BarsItem, BarsOptions, Scale } from '@tile-kit/components';
+import { barShares } from '@tiles-kit/binding';
+import { bars } from '@tiles-kit/components';
+import type { Bars as BarsWidget, BarsItem, BarsOptions, Scale } from '@tiles-kit/components';
 import { follow, useWidget } from '../binding/control';
 import { content, list } from '../binding/nodes';
 import type { PartInstance, Slot } from '../binding/part';

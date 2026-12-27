@@ -1,7 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { KIND_WORDS } from '@tile-kit/binding';
-import type { HeadingLevel } from '@tile-kit/binding';
-import type { NotificationKind, Tone } from '@tile-kit/components';
+import { KIND_WORDS } from '@tiles-kit/binding';
+import type { HeadingLevel } from '@tiles-kit/binding';
+import type { NotificationKind, Tone } from '@tiles-kit/components';
 import { given } from '../binding/attributes';
 import { None, Show } from '../binding/content';
 import type { Content } from '../binding/content';

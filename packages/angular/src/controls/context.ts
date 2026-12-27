@@ -1,7 +1,7 @@
 import { DestroyRef, Directive, InjectionToken, computed, inject, input } from '@angular/core';
 import type { OnInit, Signal } from '@angular/core';
-import { describedBy } from '@tile-kit/binding';
-import type { Scale } from '@tile-kit/components';
+import { describedBy } from '@tiles-kit/binding';
+import type { Scale } from '@tiles-kit/components';
 import { TooltipFor } from '../overlays/tooltip';
 
 export interface Output {

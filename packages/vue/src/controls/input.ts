@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps, shallowRef } from 'vue';
 import type { InputHTMLAttributes } from 'vue';
-import type { Scale, Tone } from '@tile-kit/components';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { elementOf } from '../binding/control';
 import { content, list } from '../binding/nodes';
 import type { Control, Part, Props, Slot } from '../binding/part';

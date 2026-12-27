@@ -1,8 +1,8 @@
 import { defineComponent, h, inject, mergeProps, provide, shallowRef, useId } from 'vue';
 import type { DialogHTMLAttributes, InjectionKey } from 'vue';
-import { createDialogControl } from '@tile-kit/binding';
-import type { DialogApi, DialogSubmitEvent } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { createDialogControl } from '@tiles-kit/binding';
+import type { DialogApi, DialogSubmitEvent } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { handle, useDrawn, useExpose, useLayer, useTurn } from '../binding/control';
 import { box, content, useStyle } from '../binding/nodes';
 import type { Part, Props, Slot } from '../binding/part';
@@ -13,7 +13,7 @@ import { glyph } from '../controls/glyph';
 
 export type { DialogApi, DialogSubmitEvent };
 
-const CLOSE: InjectionKey<((value?: string) => void) | null> = Symbol('tile-kit close');
+const CLOSE: InjectionKey<((value?: string) => void) | null> = Symbol('tiles-kit close');
 
 const dialog = {
   open: flag,

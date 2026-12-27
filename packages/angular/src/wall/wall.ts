@@ -1,8 +1,8 @@
 import { Directive, EventEmitter, Output, input, output, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
-import { WALL_SETTINGS, createWallControl } from '@tile-kit/binding';
-import type { WallApi, WallInput, WallSettings } from '@tile-kit/binding';
-import type { Sizes, WallError, WallInfo } from '@tile-kit/core';
+import { WALL_SETTINGS, createWallControl } from '@tiles-kit/binding';
+import type { WallApi, WallInput, WallSettings } from '@tiles-kit/binding';
+import type { Sizes, WallError, WallInfo } from '@tiles-kit/core';
 import { flag, num } from '../binding/attributes';
 import { hostElement, useSync, useTurn } from '../binding/control';
 import { keepFocus } from './focus';

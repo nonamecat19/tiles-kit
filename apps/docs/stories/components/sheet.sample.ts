@@ -1,4 +1,4 @@
-import { mount } from '@tile-kit/components';
+import { mount } from '@tiles-kit/components';
 import { NAME_FIELD, icon, openButton, unique } from '../../src/showcase/markup.ts';
 
 const CLOSE = icon('M6 6l12 12M18 6 6 18');

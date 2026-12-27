@@ -15,7 +15,7 @@ const meta: Meta = {
   title: 'Guides/React',
   id: 'guides-react',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' }, docs: { source: { code: app, language: 'tsx' } } },
+  parameters: { tilesKit: { surface: 'lab' }, docs: { source: { code: app, language: 'tsx' } } },
 };
 
 export default meta;

@@ -1,4 +1,4 @@
-import { donutView, mount } from '@tile-kit/components';
+import { donutView, mount } from '@tiles-kit/components';
 
 export const SPENDING = [
   { label: 'Rent', value: 1200 },

@@ -1,5 +1,5 @@
-import { isThemeName, themeRules } from '@tile-kit/themes';
-import type { ThemeName, ThemeOverrides, ThemePlace } from '@tile-kit/themes';
+import { isThemeName, themeRules } from '@tiles-kit/themes';
+import type { ThemeName, ThemeOverrides, ThemePlace } from '@tiles-kit/themes';
 import { FIELDS, layerRules } from '../reference/index.ts';
 import { literal } from '../ui/literal.ts';
 import { overrides } from './overrides.ts';
@@ -30,8 +30,8 @@ export function cssDiff(state: Design): string {
 }
 
 export const extendCode = (base: ThemeName, changes: ThemeOverrides): string =>
-  `import { extendTheme, ${base} } from 'tile-kit/themes';
-import type { ThemeDefinition } from 'tile-kit/themes';
+  `import { extendTheme, ${base} } from 'tiles-kit/themes';
+import type { ThemeDefinition } from 'tiles-kit/themes';
 
 export const theme: ThemeDefinition = extendTheme(${base}, ${literal(changes, { open: true })});
 `;

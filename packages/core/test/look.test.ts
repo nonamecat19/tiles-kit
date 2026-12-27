@@ -322,7 +322,7 @@ describe.each(BROWSERS)('%s', (name) => {
     const page = await open(browser, {
       html: FIVE,
       css: '#root{width:900px}',
-      start: `window.el = document.querySelector('[data-wall]'); window.wall = TileKit.wall(el); root.style.width = '880px'`,
+      start: `window.el = document.querySelector('[data-wall]'); window.wall = TilesKit.wall(el); root.style.width = '880px'`,
     });
     await page.waitForFunction('wall.info().width === 880');
     expect(await marked(page)).toEqual(CLEAR);
@@ -521,7 +521,7 @@ describe.each(BROWSERS)('%s', (name) => {
         window.setTimeout = (run, ms) => { const id = set(() => { timers.delete(id); run(); }, ms); timers.add(id); return id; };
         window.clearTimeout = (id) => { timers.delete(id); clear(id); };
         window.el = document.querySelector('[data-wall]');
-        window.wall = TileKit.wall(el);`,
+        window.wall = TilesKit.wall(el);`,
     });
     await measured(page);
     const end = `window.seen = el.hasAttribute('data-moving'); window.held = timers.size; wall.destroy(); window.pending = timers.size;`;

@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLInputAttributes } from 'svelte/elements';
-  import type { Scale, Tone } from '@tile-kit/components';
+  import type { Scale, Tone } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface InputProps extends Omit<HTMLInputAttributes, 'children'> {

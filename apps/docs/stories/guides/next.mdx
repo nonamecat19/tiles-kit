@@ -9,7 +9,7 @@ import board from './samples/next/app/Board.tsx?raw';
 
 **Status: not run in Next.js.** An earlier version of this sample was built and opened in Next.js 16 with the App Router. The present one was checked without Next.js: its types are correct, React renders it on the server, and it is hydrated in Chromium and Firefox without errors.
 
-The components of `tile-kit/react` are marked `'use client'`, so a server component can use them directly. A file of your own needs `'use client'` when it has state or passes functions such as `onOrderChange`.
+The components of `tiles-kit/react` are marked `'use client'`, so a server component can use them directly. A file of your own needs `'use client'` when it has state or passes functions such as `onOrderChange`.
 
 `Theme` has no such mark. It is meant to stay on the server together with the theme object, so the browser gets only the CSS.
 
@@ -23,8 +23,8 @@ With a strict content security policy use the CSS file of the theme. Whether Nex
 
 ```tsx
 import type { ReactNode } from 'react';
-import 'tile-kit/react/css';
-import 'tile-kit/themes/css/masonry.css';
+import 'tiles-kit/react/css';
+import 'tiles-kit/themes/css/masonry.css';
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
@@ -51,7 +51,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
 ```tsx
 import Link from 'next/link';
-import { Button, List, ListRow } from 'tile-kit/react';
+import { Button, List, ListRow } from 'tiles-kit/react';
 
 export const Rooms = () => (
   <>

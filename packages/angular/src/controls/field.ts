@@ -1,8 +1,8 @@
 import { Component, afterEveryRender, computed, contentChild, input, signal, forwardRef } from '@angular/core';
 import { NgControl } from '@angular/forms';
-import { createFieldBinding, hintId } from '@tile-kit/binding';
-import type { FieldApi } from '@tile-kit/binding';
-import type { FieldControl } from '@tile-kit/components';
+import { createFieldBinding, hintId } from '@tiles-kit/binding';
+import type { FieldApi } from '@tiles-kit/binding';
+import type { FieldControl } from '@tiles-kit/components';
 import { hostElement, useApi, useSync } from '../binding/control';
 import { Show } from '../binding/content';
 import type { Content } from '../binding/content';

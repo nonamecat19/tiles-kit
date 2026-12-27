@@ -1,8 +1,8 @@
 import { defineComponent, h, mergeProps } from 'vue';
 import type { HTMLAttributes } from 'vue';
-import { KIND_WORDS } from '@tile-kit/binding';
-import type { HeadingLevel } from '@tile-kit/binding';
-import type { NotificationKind, Tone } from '@tile-kit/components';
+import { KIND_WORDS } from '@tiles-kit/binding';
+import type { HeadingLevel } from '@tiles-kit/binding';
+import type { NotificationKind, Tone } from '@tiles-kit/components';
 import { box, content, list } from '../binding/nodes';
 import type { Part, Props, Slot } from '../binding/part';
 import { given, text, words } from '../binding/props';

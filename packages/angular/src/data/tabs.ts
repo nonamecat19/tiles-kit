@@ -1,8 +1,8 @@
 import { Component, input, output } from '@angular/core';
 import type { OnInit } from '@angular/core';
-import { createTabsControl } from '@tile-kit/binding';
-import type { TabsControl } from '@tile-kit/binding';
-import type { Scale } from '@tile-kit/components';
+import { createTabsControl } from '@tiles-kit/binding';
+import type { TabsControl } from '@tiles-kit/binding';
+import type { Scale } from '@tiles-kit/components';
 import { flag } from '../binding/attributes';
 import { hostElement, useSync } from '../binding/control';
 import { Show } from '../binding/content';

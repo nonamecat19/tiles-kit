@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { DonutItem, DonutOptions, Scale } from '@tile-kit/components';
+  import type { DonutItem, DonutOptions, Scale } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface DonutProps<T extends DonutItem = DonutItem>
@@ -13,7 +13,7 @@
 
 <script lang="ts" generics="T extends DonutItem = DonutItem">
   import { untrack } from 'svelte';
-  import { donut, donutView } from '@tile-kit/components';
+  import { donut, donutView } from '@tiles-kit/components';
   import { joinStyle, merge } from '../binding/attributes.js';
   import { useWidget } from '../binding/control.svelte.js';
   import Show from '../binding/Show.svelte';

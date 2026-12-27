@@ -3,10 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright-core';
 import type { Browser, LaunchOptions, Page } from 'playwright-core';
 import { build } from 'vite';
-import { baseCss, presets, themeToCss } from '@tile-kit/themes';
+import { baseCss, presets, themeToCss } from '@tiles-kit/themes';
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
-export const BROWSERS = (process.env['TILE_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
+export const BROWSERS = (process.env['TILES_KIT_BROWSERS'] ?? 'chromium,firefox').split(',') as (
   'chromium' | 'firefox' | 'webkit'
 )[];
 export const launch = async (name: (typeof BROWSERS)[number], options: LaunchOptions = {}): Promise<Browser> => {
@@ -19,7 +19,7 @@ const library = () =>
   (bundle ??= build({
     configFile: false,
     logLevel: 'silent',
-    resolve: { alias: [{ find: '@tile-kit/core/engine', replacement: path('../../core/src/engine.ts') }] },
+    resolve: { alias: [{ find: '@tiles-kit/core/engine', replacement: path('../../core/src/engine.ts') }] },
     build: {
       write: false,
       target: 'es2022',

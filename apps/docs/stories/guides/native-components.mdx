@@ -4,13 +4,13 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # React Native components
 
-`tile-kit/native/components` draws the themes with React Native views. It needs `react`, `react-native` and `react-native-svg`. The other entries of the package do not need them.
+`tiles-kit/native/components` draws the themes with React Native views. It needs `react`, `react-native` and `react-native-svg`. The other entries of the package do not need them.
 
 **Status:** tested only in browsers, through `react-native-web`. It was never run on iOS or Android, on a device or in a simulator. What the text below says about a device was checked in a browser that acts as one.
 
 ```tsx
-import { Button, Card, Heading, Row, Text, Theme } from 'tile-kit/native/components';
-import { masonry } from 'tile-kit/themes';
+import { Button, Card, Heading, Row, Text, Theme } from 'tiles-kit/native/components';
+import { masonry } from 'tiles-kit/themes';
 
 export const Screen = () => (
   <Theme theme={masonry} mode="system" page>
@@ -48,8 +48,8 @@ On a device a font must be loaded first, so a theme does not set one there. Give
 
 ```tsx
 import { useRef, useState } from 'react';
-import { Button, Screen, Text, Tile, Wall } from 'tile-kit/native/components';
-import type { WallApi } from 'tile-kit/native/components';
+import { Button, Screen, Text, Tile, Wall } from 'tiles-kit/native/components';
+import type { WallApi } from 'tiles-kit/native/components';
 
 type Id = 'clock' | 'alarm' | 'mail';
 type Sizes = Record<string, { w: number; h: number }>;
@@ -124,7 +124,7 @@ While a tile is dragged, the page must not scroll. `Screen` and `Dialog` take ca
 import { useRef } from 'react';
 import type { ComponentRef } from 'react';
 import { ScrollView } from 'react-native';
-import { Tile, Wall } from 'tile-kit/native/components';
+import { Tile, Wall } from 'tiles-kit/native/components';
 
 export function Feed() {
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -170,7 +170,7 @@ A string in a `Card`, a `Tile`, a `Dialog` or in a prop such as `icon`, `note` o
 
 ```tsx
 import { useState } from 'react';
-import { Checkbox, Choices, Field, Input, Radio, Select, Slider, Stepper } from 'tile-kit/native/components';
+import { Checkbox, Choices, Field, Input, Radio, Select, Slider, Stepper } from 'tiles-kit/native/components';
 
 const fruit = [
   { value: 'apple', label: 'Apple' },
@@ -213,7 +213,7 @@ Text controls call `onChangeText`, the others call `onValueChange` with the new 
 
 ```tsx
 import { useState } from 'react';
-import { Select } from 'tile-kit/native/components';
+import { Select } from 'tiles-kit/native/components';
 
 const rooms = [
   { value: 'hall', label: 'Hall', group: 'Ground floor' },
@@ -231,8 +231,8 @@ export function Rooms() {
 `FileInput` does not open a file picker by itself. Give it a `pick` function that does, for example with `expo-document-picker`. It returns the files, or `null` when nothing was chosen, and can be async:
 
 ```tsx
-import { Field, FileInput } from 'tile-kit/native/components';
-import type { PickedFile } from 'tile-kit/native/components';
+import { Field, FileInput } from 'tiles-kit/native/components';
+import type { PickedFile } from 'tiles-kit/native/components';
 
 export const Photos = ({ choose }: { choose: (many: boolean) => Promise<PickedFile[] | null> }) => (
   <Field label="Photos">
@@ -285,8 +285,8 @@ import {
   Screen,
   Theme,
   useNotifications,
-} from 'tile-kit/native/components';
-import { masonry } from 'tile-kit/themes';
+} from 'tiles-kit/native/components';
+import { masonry } from 'tiles-kit/themes';
 
 function Budget() {
   const [asking, setAsking] = useState(false);
@@ -367,7 +367,7 @@ The package does not read the safe area. `Screen`, `Dialog`, `Sheet`, `Menu` and
 ### Popovers and tooltips
 
 ```tsx
-import { Button, Popover, Row, Text, Tooltip } from 'tile-kit/native/components';
+import { Button, Popover, Row, Text, Tooltip } from 'tiles-kit/native/components';
 
 export const Help = () => (
   <Row>
@@ -424,7 +424,7 @@ Put `<Notifications>` inside the `<Theme>` that fills the page. While a dialog i
 
 ```tsx
 import { useState } from 'react';
-import { DateField, Field, TimeField } from 'tile-kit/native/components';
+import { DateField, Field, TimeField } from 'tiles-kit/native/components';
 
 export function Reminder() {
   const [day, setDay] = useState('');
@@ -459,7 +459,7 @@ In a browser the arrows, `Home`, `End`, `PageUp` and `PageDown` move over the da
 
 ```tsx
 import { useState } from 'react';
-import { Card, ColorField, ColorPicker, Field, FitText, Grid, Image, Text } from 'tile-kit/native/components';
+import { Card, ColorField, ColorPicker, Field, FitText, Grid, Image, Text } from 'tiles-kit/native/components';
 
 const colors = [
   { value: '#FFD54A', label: 'Yellow' },
@@ -528,7 +528,7 @@ One line of text gets smaller until it fits its box. It stops at `minScale` (0.5
 ## Bar chart
 
 ```tsx
-import { Bars } from 'tile-kit/native/components';
+import { Bars } from 'tiles-kit/native/components';
 
 const steps = [
   { label: 'Mon', value: 6200 },
@@ -555,7 +555,7 @@ The options are the ones of [bars()](?path=/docs/components-bars--docs) on the w
 `Donut` shows the parts of a whole. Each part has its own pattern, so it can be told apart without color. Zero, negative and missing values are listed, but take no part of the ring.
 
 ```tsx
-import { Donut } from 'tile-kit/native/components';
+import { Donut } from 'tiles-kit/native/components';
 
 const spending = [
   { label: 'Rent', value: 900 },

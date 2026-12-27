@@ -1,4 +1,4 @@
-import { scene } from '@tile-kit/core';
+import { scene } from '@tiles-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
 import { choice, range } from '../../src/argtypes.ts';
@@ -15,7 +15,7 @@ const meta: Meta = {
   title: 'Materials',
   id: 'materials',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' } },
+  parameters: { tilesKit: { surface: 'lab' } },
 };
 
 export default meta;
@@ -198,7 +198,7 @@ ${LAYERS.map(([, d]) => `    <div data-depth style="--d: ${d}">…</div>`).join(
 </section>
 
 <script type="module">
-  import { scene } from 'tile-kit/core';
+  import { scene } from 'tiles-kit/core';
 
   const view = scene(document.querySelector('.stage'), { stiff: STIFF });
 </script>`;

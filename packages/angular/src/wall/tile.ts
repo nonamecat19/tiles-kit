@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, EventEmitter, Output, afterRenderEffect, computed, inject, input } from '@angular/core';
-import { same, tileMarks, tileOptions } from '@tile-kit/binding';
-import type { TileLook } from '@tile-kit/binding';
+import { same, tileMarks, tileOptions } from '@tiles-kit/binding';
+import type { TileLook } from '@tiles-kit/binding';
 import { Wall } from './wall';
 
 @Component({

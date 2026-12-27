@@ -1,4 +1,4 @@
-import { resolveTheme } from '@tile-kit/themes';
+import { resolveTheme } from '@tiles-kit/themes';
 import type {
   Inputs,
   Look,
@@ -16,7 +16,7 @@ import type {
   ThemeDefinition,
   ThemeLayer,
   Tone,
-} from '@tile-kit/themes';
+} from '@tiles-kit/themes';
 import { colorOf } from './color';
 
 export type Layers = readonly ResolvedLayer[];

@@ -59,8 +59,8 @@ export function applyTheme(
   if (!element)
     throw new TypeError(
       typeof target === 'string'
-        ? `tile-kit: applyTheme() found no element for "${target}"`
-        : `tile-kit: applyTheme() needs an element, got ${String(target)}`,
+        ? `tiles-kit: applyTheme() found no element for "${target}"`
+        : `tiles-kit: applyTheme() needs an element, got ${String(target)}`,
     );
   const known = applied.get(element);
   if (known) return known.set(options);

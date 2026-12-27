@@ -22,8 +22,8 @@ import {
   Slider,
   Stepper,
   Tooltip,
-} from '@tile-kit/native/components';
-import type { FloatApi, PickedFile, RangeValue, SelectOption } from '@tile-kit/native/components';
+} from '@tiles-kit/native/components';
+import type { FloatApi, PickedFile, RangeValue, SelectOption } from '@tiles-kit/native/components';
 
 type Fruit = 'apple' | 'plum';
 const options: readonly SelectOption<Fruit>[] = [

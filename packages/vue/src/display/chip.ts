@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps } from 'vue';
 import type { ButtonHTMLAttributes } from 'vue';
-import type { Scale, Tone } from '@tile-kit/components';
+import type { Scale, Tone } from '@tiles-kit/components';
 import type { Part, Props, Slot } from '../binding/part';
 import { call, flag, tell, text } from '../binding/props';
 import { glyph } from '../controls/glyph';

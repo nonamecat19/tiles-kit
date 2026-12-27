@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { headerScale } from '@tile-kit/binding';
-import type { HeadingLevel } from '@tile-kit/binding';
-import type { Scale } from '@tile-kit/components';
+import { headerScale } from '@tiles-kit/binding';
+import type { HeadingLevel } from '@tiles-kit/binding';
+import type { Scale } from '@tiles-kit/components';
 
 export type { HeadingLevel };
 

@@ -1,6 +1,6 @@
-import { wall } from '@tile-kit/core';
-import type { Cuts, Tiles, Wall, WallInfo } from '@tile-kit/core';
-import { cells } from '@tile-kit/core/engine';
+import { wall } from '@tiles-kit/core';
+import type { Cuts, Tiles, Wall, WallInfo } from '@tiles-kit/core';
+import { cells } from '@tiles-kit/core/engine';
 import { expect, waitFor } from 'storybook/test';
 
 const frame = () => new Promise<number>((done) => requestAnimationFrame(done));

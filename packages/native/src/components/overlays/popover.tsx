@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { ScrollView } from 'react-native';
 import type { ViewProps } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { HAIRLINE } from '../layout/divider';
 import { Paint, cornerStyle, flat } from '../surface/paint';
 import { Heading } from '../text/text';

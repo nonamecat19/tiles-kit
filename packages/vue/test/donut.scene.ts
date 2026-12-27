@@ -1,5 +1,5 @@
 import { defineComponent, h, ref } from 'vue';
-import { masonry } from '@tile-kit/themes';
+import { masonry } from '@tiles-kit/themes';
 import { Donut, Theme } from '../src/index';
 import { log, useScene } from './page';
 

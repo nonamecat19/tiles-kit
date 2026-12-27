@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Text as Plain, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { keys, silence } from '@tile-kit/themes';
+import { keys, silence } from '@tiles-kit/themes';
 import {
   Button,
   Card,

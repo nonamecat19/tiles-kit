@@ -1,4 +1,4 @@
-import { mount } from '@tile-kit/components';
+import { mount } from '@tiles-kit/components';
 import { PLUS, SEARCH, unique } from '../../src/showcase/markup.ts';
 
 export const sample = (): string => {

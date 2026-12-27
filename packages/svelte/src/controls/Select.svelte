@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLSelectAttributes } from 'svelte/elements';
-  import type { Scale, Tone } from '@tile-kit/components';
+  import type { Scale, Tone } from '@tiles-kit/components';
 
   export interface SelectProps extends HTMLSelectAttributes {
     tone?: Tone | undefined;

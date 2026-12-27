@@ -1,5 +1,5 @@
-import { advance, lead, spring } from '@tile-kit/core/engine';
-import type { Spring } from '@tile-kit/core/engine';
+import { advance, lead, spring } from '@tiles-kit/core/engine';
+import type { Spring } from '@tiles-kit/core/engine';
 import type { Motion } from '../../shared/motion';
 
 export interface Shape {

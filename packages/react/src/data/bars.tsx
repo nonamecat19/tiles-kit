@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from 'react';
-import { barShares } from '@tile-kit/binding';
-import { bars } from '@tile-kit/components';
-import type { Bars as BarsWidget, BarsItem, BarsOptions, Scale } from '@tile-kit/components';
+import { barShares } from '@tiles-kit/binding';
+import { bars } from '@tiles-kit/components';
+import type { Bars as BarsWidget, BarsItem, BarsOptions, Scale } from '@tiles-kit/components';
 import { useWidget } from '../binding/control';
 
 export interface BarsProps<T extends BarsItem = BarsItem>

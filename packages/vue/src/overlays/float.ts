@@ -1,8 +1,8 @@
 import { mergeProps, shallowRef, useId } from 'vue';
 import type { ShallowRef, Slots, VNodeChild } from 'vue';
-import { createFloatControl } from '@tile-kit/binding';
-import type { FloatApi } from '@tile-kit/binding';
-import type { Tone } from '@tile-kit/components';
+import { createFloatControl } from '@tiles-kit/binding';
+import type { FloatApi } from '@tiles-kit/binding';
+import type { Tone } from '@tiles-kit/components';
 import { handle, useExpose, useLayer, useTurn } from '../binding/control';
 import { content, dressFirst, list, useStyle } from '../binding/nodes';
 import type { Slot } from '../binding/part';

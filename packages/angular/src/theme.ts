@@ -1,6 +1,6 @@
 import { CSP_NONCE, DOCUMENT, DestroyRef, Directive, Injectable, computed, effect, inject, input } from '@angular/core';
-import { compileTheme } from '@tile-kit/themes';
-import type { CompiledCss, ThemeDefinition } from '@tile-kit/themes';
+import { compileTheme } from '@tiles-kit/themes';
+import type { CompiledCss, ThemeDefinition } from '@tiles-kit/themes';
 import { flag } from './binding/attributes';
 
 const MARK = 'data-tk-style';

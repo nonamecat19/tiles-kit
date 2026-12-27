@@ -1,5 +1,5 @@
-import type { Tone } from '@tile-kit/components';
-import type { Corner, Cuts, Material, Size, TileOptions, TileSize } from '@tile-kit/core';
+import type { Tone } from '@tiles-kit/components';
+import type { Corner, Cuts, Material, Size, TileOptions, TileSize } from '@tiles-kit/core';
 
 export interface TileLook {
   id: string;

@@ -6,16 +6,16 @@ const source = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta
 export default defineConfig(({ mode }) => ({
   resolve: {
     alias: [
-      { find: /^@tile-kit\/core$/, replacement: source('core/src/index.ts') },
-      { find: /^@tile-kit\/core\/engine$/, replacement: source('core/src/engine.ts') },
-      { find: /^@tile-kit\/components$/, replacement: source('components/src/index.ts') },
-      { find: /^@tile-kit\/themes$/, replacement: source('themes/src/index.ts') },
+      { find: /^@tiles-kit\/core$/, replacement: source('core/src/index.ts') },
+      { find: /^@tiles-kit\/core\/engine$/, replacement: source('core/src/engine.ts') },
+      { find: /^@tiles-kit\/components$/, replacement: source('components/src/index.ts') },
+      { find: /^@tiles-kit\/themes$/, replacement: source('themes/src/index.ts') },
     ].filter(() => mode === 'test'),
   },
   test: { include: ['test/*.test.ts'], maxWorkers: 4, testTimeout: 30000 },
   build: {
     target: 'es2022',
     lib: { entry: 'src/index.ts', formats: ['es' as const], fileName: () => 'index.js' },
-    rolldownOptions: { external: [/^@tile-kit\//] },
+    rolldownOptions: { external: [/^@tiles-kit\//] },
   },
 }));

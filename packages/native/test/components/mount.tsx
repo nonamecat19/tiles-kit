@@ -2,8 +2,8 @@ import { StrictMode } from 'react';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { presets } from '@tile-kit/themes';
-import type { ThemeName } from '@tile-kit/themes';
+import { presets } from '@tiles-kit/themes';
+import type { ThemeName } from '@tiles-kit/themes';
 import { Theme } from '../../src/components/index';
 import type { SceneOptions } from './harness';
 

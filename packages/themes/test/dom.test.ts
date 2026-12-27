@@ -140,12 +140,12 @@ describe.each(BROWSERS)('%s', (name) => {
         empty: message(() => K.applyTheme(null as never, { theme: K.masonry })),
       };
     });
-    expect(got.refused).toBe('tile-kit: theme "masonry", light, root: wall.gap needs a number, got NaN');
+    expect(got.refused).toBe('tiles-kit: theme "masonry", light, root: wall.gap needs a number, got NaN');
     expect(got.text).toBe(got.refused);
     expect(got.none).toEqual([0, false]);
     expect(got.state).toEqual([2, got.scope, 'light']);
     expect(got.mode).toBe('dark');
-    expect(got.missing).toBe('tile-kit: applyTheme() found no element for "#nope"');
-    expect(got.empty).toBe('tile-kit: applyTheme() needs an element, got null');
+    expect(got.missing).toBe('tiles-kit: applyTheme() found no element for "#nope"');
+    expect(got.empty).toBe('tiles-kit: applyTheme() needs an element, got null');
   });
 });

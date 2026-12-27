@@ -1,2 +1,2 @@
 export * from '../src/index';
-export { popover } from '@tile-kit/components';
+export { popover } from '@tiles-kit/components';

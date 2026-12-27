@@ -1,8 +1,8 @@
-import '@tile-kit/themes/css/masonry.css';
-import theme from '@tile-kit/themes/json/tone.json';
-import { masonry } from '@tile-kit/themes';
-import type { ResolvedColor, ResolvedTheme, StatusLook, ThemeDefinition } from '@tile-kit/themes';
-import { applyTheme } from '@tile-kit/themes/dom';
+import '@tiles-kit/themes/css/masonry.css';
+import theme from '@tiles-kit/themes/json/tone.json';
+import { masonry } from '@tiles-kit/themes';
+import type { ResolvedColor, ResolvedTheme, StatusLook, ThemeDefinition } from '@tiles-kit/themes';
+import { applyTheme } from '@tiles-kit/themes/dom';
 
 export const light: ResolvedTheme = theme.light;
 export const dark: ResolvedTheme = theme.dark;

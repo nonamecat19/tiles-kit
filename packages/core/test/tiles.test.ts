@@ -9,7 +9,7 @@ function read(data: Record<string, string>, tiles?: unknown) {
   const tile = readTile({ tile: 'clock', ...data }, tiles as Tiles, ({ id, message }) =>
     said.push(`${id}: ${message}`),
   );
-  return { ...tile, said: said.map((text) => text.replace('clock: tile-kit: tile "clock" has ', '')) };
+  return { ...tile, said: said.map((text) => text.replace('clock: tiles-kit: tile "clock" has ', '')) };
 }
 
 test('attributes give a size and one cut', () => {

@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, Directive, InjectionToken, computed, inject, input, output, forwardRef } from '@angular/core';
-import { createDialogControl } from '@tile-kit/binding';
-import type { ButtonLook, DialogApi, DialogSubmitEvent } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { createDialogControl } from '@tiles-kit/binding';
+import type { ButtonLook, DialogApi, DialogSubmitEvent } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { flag } from '../binding/attributes';
 import { hostElement, listenLast, useApi, useSync, useTurn } from '../binding/control';
 import { Show } from '../binding/content';

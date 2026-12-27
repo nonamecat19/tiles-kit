@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import type { Insets } from './overlay';
 import { createStore } from './store';
 import type { NotificationKind, NotificationPlace, Notify } from './store';
@@ -52,6 +52,6 @@ export function Notifications({
 
 export function useNotifications(): Notify {
   const toasts = useContext(ToastContext);
-  if (!toasts) throw new Error('tile-kit: useNotifications() needs <Notifications> above it');
+  if (!toasts) throw new Error('tiles-kit: useNotifications() needs <Notifications> above it');
   return toasts.store;
 }

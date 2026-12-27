@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLInputAttributes } from 'svelte/elements';
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
 
   export interface SliderProps extends Omit<
     HTMLInputAttributes,
@@ -18,8 +18,8 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { slider, sliderView } from '@tile-kit/components';
-  import type { SliderOptions } from '@tile-kit/components';
+  import { slider, sliderView } from '@tiles-kit/components';
+  import type { SliderOptions } from '@tiles-kit/components';
   import { joinStyle, merge } from '../binding/attributes.js';
   import { createTurn, useWidget } from '../binding/control.svelte.js';
   import { onReset } from '../binding/reset.svelte.js';

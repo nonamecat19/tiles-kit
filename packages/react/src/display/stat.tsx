@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import type { NotificationKind, Scale } from '@tile-kit/components';
+import type { NotificationKind, Scale } from '@tiles-kit/components';
 
 export interface StatProps extends Omit<ComponentProps<'div'>, 'children'> {
   caption: ReactNode;

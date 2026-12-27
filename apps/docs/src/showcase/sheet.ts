@@ -1,4 +1,4 @@
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { attach } from './attach.ts';
 import { cards, shortCards } from './cards.ts';
 

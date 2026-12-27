@@ -1,4 +1,4 @@
-import type { Joint, WallOptions } from '@tile-kit/core';
+import type { Joint, WallOptions } from '@tiles-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, waitFor } from 'storybook/test';
 import { pickArgTypes } from '../../src/argtypes.ts';
@@ -14,7 +14,7 @@ const meta: Meta = {
   title: 'Wall/Corners and seams',
   id: 'wall-corners',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' } },
+  parameters: { tilesKit: { surface: 'lab' } },
 };
 
 export default meta;

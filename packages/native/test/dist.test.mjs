@@ -17,8 +17,8 @@ const specs = [
 test('both entries import without window', async () => {
   assert.equal(typeof globalThis.window, 'undefined');
   assert.equal(typeof globalThis.document, 'undefined');
-  const engine = await import('@tile-kit/native');
-  const worklet = await import('@tile-kit/native/worklet');
+  const engine = await import('@tiles-kit/native');
+  const worklet = await import('@tiles-kit/native/worklet');
   assert.equal(engine.pack([{ id: 'a', w: 2, h: 1 }], 4).rows, 1);
   for (const name of Object.keys(worklet)) assert.equal(typeof engine[name], typeof worklet[name], name);
 });
@@ -117,7 +117,7 @@ const COMPONENTS =
   'Avatar Badge Bars Button Calendar Card Checkbox Chip Choices ColorField ColorPicker Confirm DateField Dialog DialogClose Disclosure Divider Donut Dot Empty Field FileInput FitText Grid Header Heading Icon Image Input Kbd List ListRow ListTask Loading Menu MenuCheck MenuGroup MenuItem MenuRadio Notice Notifications Popover Pressable Progress Radio Range Rating Ring Row Scope Screen Search Select Sheet Skeleton Slider Spinner Stack Stat Stepper Surface Switch Tabs Tags Text Textarea Theme Tile TimeField Tooltip Wall WallError fade useNotifications useTheme'.split(
     ' ',
   );
-const OUTSIDE = ['@tile-kit/themes', 'react', 'react-native', 'react-native-svg', 'react/jsx-runtime'];
+const OUTSIDE = ['@tiles-kit/themes', 'react', 'react-native', 'react-native-svg', 'react/jsx-runtime'];
 
 test('the engine files import nothing', () => {
   for (const name of ['index.js', 'worklet.js'])

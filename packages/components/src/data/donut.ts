@@ -1,5 +1,5 @@
-import { advance, spring } from '@tile-kit/core/engine';
-import type { Spring } from '@tile-kit/core/engine';
+import { advance, spring } from '@tiles-kit/core/engine';
+import type { Spring } from '@tiles-kit/core/engine';
 import { calm, readMotion } from '../shared/motion';
 import { numberWriter } from '../shared/numbers';
 import type { NumberFormat } from '../shared/numbers';

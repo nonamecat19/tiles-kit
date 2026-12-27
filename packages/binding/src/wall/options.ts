@@ -1,5 +1,5 @@
-import { WALL_OPTIONS } from '@tile-kit/core';
-import type { WallOptions } from '@tile-kit/core';
+import { WALL_OPTIONS } from '@tiles-kit/core';
+import type { WallOptions } from '@tiles-kit/core';
 
 export type WallSettings = Omit<WallOptions, 'tiles'>;
 

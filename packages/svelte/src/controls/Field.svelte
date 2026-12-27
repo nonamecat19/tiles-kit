@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { FieldControl } from '@tile-kit/components';
+  import type { FieldControl } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface FieldApi {
@@ -20,8 +20,8 @@
 </script>
 
 <script lang="ts">
-  import { createFieldBinding, hintId } from '@tile-kit/binding';
-  import type { FieldApi as Api } from '@tile-kit/binding';
+  import { createFieldBinding, hintId } from '@tiles-kit/binding';
+  import type { FieldApi as Api } from '@tiles-kit/binding';
   import { merge } from '../binding/attributes.js';
   import { createTurn, follow } from '../binding/control.svelte.js';
   import Show from '../binding/Show.svelte';

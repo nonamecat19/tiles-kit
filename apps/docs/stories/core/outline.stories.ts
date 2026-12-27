@@ -1,5 +1,5 @@
-import { offset, outline } from '@tile-kit/core/engine';
-import type { CornerStyle, OutlineSpec } from '@tile-kit/core/engine';
+import { offset, outline } from '@tiles-kit/core/engine';
+import type { CornerStyle, OutlineSpec } from '@tiles-kit/core/engine';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { choice, range } from '../../src/argtypes.ts';
@@ -35,7 +35,7 @@ const meta: Meta<Args> = {
   title: 'Core/Outline',
   id: 'core-outline',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' } },
+  parameters: { tilesKit: { surface: 'lab' } },
   args: { W: 440, H: 260, r: 30, cutW: 190, cutH: 120, gap: 14, corner: 'round' },
   argTypes: {
     W: range(SIZES, 'Tile width.', LIMIT.W, undefined, 'px'),
@@ -291,7 +291,7 @@ outline({
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { offset, outline } from 'tile-kit/core/engine';
+import { offset, outline } from 'tiles-kit/core/engine';
 
 const r = 24;
 const gap = 12;

@@ -9,7 +9,7 @@
     MenuItem,
     Tooltip,
     useNotifications,
-  } from '@tile-kit/svelte';
+  } from '@tiles-kit/svelte';
 
   let { name = $bindable() }: { name: string } = $props();
   let draft = $state('');

@@ -24,8 +24,8 @@ You can mix them: write the theme as an object and [build a CSS file from it](#a
 ## An object in plain JavaScript
 
 ```ts
-import { masonry } from 'tile-kit/themes';
-import { applyTheme } from 'tile-kit/themes/dom';
+import { masonry } from 'tiles-kit/themes';
+import { applyTheme } from 'tiles-kit/themes/dom';
 
 const theme = applyTheme(document.body, { theme: masonry, mode: 'dark', page: true });
 
@@ -42,8 +42,8 @@ theme.destroy();
 ## An object in React
 
 ```tsx
-import { Theme } from 'tile-kit/react';
-import { masonry } from 'tile-kit/themes';
+import { Theme } from 'tiles-kit/react';
+import { masonry } from 'tiles-kit/themes';
 
 export const Page = () => (
   <Theme theme={masonry} mode="light" page>
@@ -61,7 +61,7 @@ export const Page = () => (
 <body data-theme="masonry" data-mode="light" data-page></body>
 ```
 
-With a bundler, import `tile-kit/themes/css/masonry.css`. Each file is complete. `base.css` is a part of every one of them, so there is nothing else to load.
+With a bundler, import `tiles-kit/themes/css/masonry.css`. Each file is complete. `base.css` is a part of every one of them, so there is nothing else to load.
 
 `data-mode="dark"` turns the dark mode on. The mode does not follow the system by itself.
 
@@ -70,7 +70,7 @@ With a bundler, import `tile-kit/themes/css/masonry.css`. Each file is complete.
 Extend a ready one. The new theme needs a new name:
 
 ```ts
-import { extendTheme, masonry } from 'tile-kit/themes';
+import { extendTheme, masonry } from 'tiles-kit/themes';
 
 export const calm = extendTheme(masonry, {
   name: 'calm',
@@ -82,7 +82,7 @@ export const calm = extendTheme(masonry, {
 Or describe it from the start. `page` with its three colors, `hot` and `onHot` are required. `ink` is the text color of the tiles. The CSS works without it, but `checkTheme()`, `resolveTheme()` and so React Native need it, in `common` or in every tone:
 
 ```ts
-import type { ThemeDefinition } from 'tile-kit/themes';
+import type { ThemeDefinition } from 'tiles-kit/themes';
 
 export const clay: ThemeDefinition = {
   name: 'clay',
@@ -104,7 +104,7 @@ Define a theme outside of a component and do not change it later. The library re
 A theme has three status colors: `done`, `warning` and `error`. Each one is a fill, and `onDone`, `onWarning` and `onError` are the colors of the text and icons on it:
 
 ```ts
-import { extendTheme, masonry } from 'tile-kit/themes';
+import { extendTheme, masonry } from 'tiles-kit/themes';
 
 export const alert = extendTheme(masonry, {
   name: 'alert',
@@ -127,7 +127,7 @@ Run this at build time and put the result next to your other styles:
 
 ```ts
 import { writeFileSync } from 'node:fs';
-import { baseCss, themeToCss } from 'tile-kit/themes';
+import { baseCss, themeToCss } from 'tiles-kit/themes';
 import { clay } from './clay';
 
 writeFileSync('clay.css', baseCss() + themeToCss(clay));
@@ -153,8 +153,8 @@ On the server the option of React has to be an object. With a plain string React
 ```tsx
 import type { Writable } from 'node:stream';
 import { renderToPipeableStream } from 'react-dom/server';
-import { Theme } from 'tile-kit/react';
-import { masonry } from 'tile-kit/themes';
+import { Theme } from 'tiles-kit/react';
+import { masonry } from 'tiles-kit/themes';
 
 export function send(response: Writable, nonce: string) {
   const { pipe } = renderToPipeableStream(
@@ -179,8 +179,8 @@ Values are checked before they become CSS. A value cannot leave its place in the
 `checkTheme()` lists every mistake with its place. Use it for themes that come from a file or a server:
 
 ```ts
-import { checkTheme } from 'tile-kit/themes';
-import type { ThemeDefinition } from 'tile-kit/themes';
+import { checkTheme } from 'tiles-kit/themes';
+import type { ThemeDefinition } from 'tiles-kit/themes';
 
 export function explain(theme: ThemeDefinition): string[] {
   return checkTheme(theme).map(({ mode, path, message }) => `${mode}, ${path}: ${message}`);

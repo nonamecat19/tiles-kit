@@ -1,5 +1,5 @@
 {
-  "name": "@tile-kit/core",
+  "name": "@tiles-kit/core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -22,7 +22,7 @@
       "types": "./dist/css.d.ts",
       "default": "./dist/core.css"
     },
-    "./iife": "./dist/tile-kit.iife.js"
+    "./iife": "./dist/tiles-kit.iife.js"
   },
   "scripts": {
     "build": "vite build && vite build --mode iife && tsc -p tsconfig.build.json && node ../../scripts/types.mjs && node scripts/css.mjs",

@@ -1,6 +1,6 @@
 import { Component, ElementRef, afterRenderEffect, computed, input, signal, viewChild } from '@angular/core';
-import { initialsOf } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { initialsOf } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { flag, given } from '../binding/attributes';
 import { Show } from '../binding/content';
 import type { Content } from '../binding/content';

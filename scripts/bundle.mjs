@@ -1,9 +1,9 @@
 import { cpSync, globSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 
-const [root, out] = [resolve(process.argv[2] ?? '.'), resolve(process.argv[3] ?? 'dist/tile-kit')];
+const [root, out] = [resolve(process.argv[2] ?? '.'), resolve(process.argv[3] ?? 'dist/tiles-kit')];
 const HIDDEN = ['binding'];
-const IMPORT = /(["'])@tile-kit\/([\w-]+)((?:\/[\w.-]+)*)\1/g;
+const IMPORT = /(["'])@tiles-kit\/([\w-]+)((?:\/[\w.-]+)*)\1/g;
 const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 
 const main = json('package.json');
@@ -18,7 +18,7 @@ const moved = (part, target) =>
 
 const targetOf = (part, path, types) => {
   const entry = packages.get(part)?.exports[`.${path}`];
-  if (!entry) throw new Error(`nothing is exported as @tile-kit/${part}${path}`);
+  if (!entry) throw new Error(`nothing is exported as @tiles-kit/${part}${path}`);
   const { types: declared, default: code } = typeof entry === 'string' ? { default: entry } : entry;
   return move(part, types && declared ? declared.replace(/\.d\.ts$/, '.js') : code);
 };
@@ -37,7 +37,7 @@ for (const file of globSync('**/*.{js,ts,svelte}', { cwd: out })) {
   const text = readFileSync(join(out, file), 'utf8');
   const next = text
     .replace(IMPORT, (_, quote, part, path) => `${quote}${relative(file, targetOf(part, path, types))}${quote}`)
-    .replaceAll('@tile-kit/', `${main.name}/`);
+    .replaceAll('@tiles-kit/', `${main.name}/`);
   if (next !== text) writeFileSync(join(out, file), next);
 }
 

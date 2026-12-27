@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps } from 'vue';
 import type { InputHTMLAttributes } from 'vue';
-import { file } from '@tile-kit/components';
-import type { FileOptions, Scale } from '@tile-kit/components';
+import { file } from '@tiles-kit/components';
+import type { FileOptions, Scale } from '@tiles-kit/components';
 import { elementOf, useWidget } from '../binding/control';
 import type { Control, Part, Props } from '../binding/part';
 import { given, text } from '../binding/props';

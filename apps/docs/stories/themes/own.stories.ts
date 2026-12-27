@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { extendTheme, masonry, themeToCss } from '@tile-kit/themes';
-import type { ThemeDefinition, ThemeOverrides } from '@tile-kit/themes';
+import { extendTheme, masonry, themeToCss } from '@tiles-kit/themes';
+import type { ThemeDefinition, ThemeOverrides } from '@tiles-kit/themes';
 import { extendCode } from '../../src/constructor/index.ts';
 import { demoWall } from '../../src/demo/index.ts';
 import type { DemoTileId } from '../../src/demo/index.ts';
@@ -113,7 +113,7 @@ function sample(
   tiles: readonly DemoTileId[] = SAMPLE_TILES,
 ): HTMLElement {
   const { name, label = name } = theme;
-  const style = document.head.appendChild(h('style', { 'data-tile-kit': name }, themeToCss(theme)));
+  const style = document.head.appendChild(h('style', { 'data-tiles-kit': name }, themeToCss(theme)));
   const demo = demoWall({ theme: name, themeLabel: label, mode: context.mode, tiles, frame: 'small', running: false });
   context.onMode((mode) => demo.demo.setMode(mode));
   return track(h('div', { class: 'doc-stage' }, demo), () => {
@@ -124,7 +124,7 @@ function sample(
 
 function measured(context: PageContext, theme: ThemeDefinition, part: Reading['part']): HTMLElement {
   const { name } = theme;
-  const style = document.head.appendChild(h('style', { 'data-tile-kit': name }, themeToCss(theme)));
+  const style = document.head.appendChild(h('style', { 'data-tiles-kit': name }, themeToCss(theme)));
   const out = h('p', { role: 'status' });
   const made = toneWall(name, context.mode, (all) => {
     const bad = all.filter((r) => r.part === part && !passes(r.range));
@@ -166,16 +166,16 @@ export const Own: StoryObj = {
           'Every field is optional except `name`. TypeScript reports a wrong name or a wrong value. Numbers are in px where the field is a length. These colors and sizes are enough to start.',
         ),
         beside(
-          `import type { ThemeDefinition } from 'tile-kit/themes';\n\nexport const clay: ThemeDefinition = ${literal(FIRST, { open: true })};`,
+          `import type { ThemeDefinition } from 'tiles-kit/themes';\n\nexport const clay: ThemeDefinition = ${literal(FIRST, { open: true })};`,
           sample(context, { ...FIRST, name: 'clay-1' }),
           'First step',
         ),
         p('Put the theme on an element. `page` paints the background of that element, for example of the whole page.'),
         code(
-          `import { applyTheme } from 'tile-kit/themes/dom';\n\nconst applied = applyTheme('#app', { theme: clay, mode: 'light', page: true });\n\napplied.set({ mode: 'dark' });\napplied.destroy();`,
+          `import { applyTheme } from 'tiles-kit/themes/dom';\n\nconst applied = applyTheme('#app', { theme: clay, mode: 'light', page: true });\n\napplied.set({ mode: 'dark' });\napplied.destroy();`,
           'JS',
         ),
-        code(`import { Theme } from 'tile-kit/react';\n\n<Theme theme={clay} mode="light" page>…</Theme>;`, 'React'),
+        code(`import { Theme } from 'tiles-kit/react';\n\n<Theme theme={clay} mode="light" page>…</Theme>;`, 'React'),
         p('There is no dark version yet, so the switch does not change this theme.'),
 
         h('h2', {}, '2. Tones'),
@@ -258,12 +258,12 @@ export const Own: StoryObj = {
           '`themeToCss` turns a theme into CSS text, for example for a static file. `baseCss` gives the base styles, which a page needs once. Write `data-theme` and `data-mode` in the markup yourself. `data-page` paints the background.',
         ),
         code(
-          `import { baseCss, themeToCss } from 'tile-kit/themes';\nimport { writeFileSync } from 'node:fs';\n\nwriteFileSync('clay.css', baseCss() + themeToCss(clay));`,
+          `import { baseCss, themeToCss } from 'tiles-kit/themes';\nimport { writeFileSync } from 'node:fs';\n\nwriteFileSync('clay.css', baseCss() + themeToCss(clay));`,
           'Static file',
         ),
         code(`<div data-theme="clay" data-mode="light" data-page>\n  <main data-wall>…</main>\n</div>`, 'Markup'),
         p(
-          'You can also write the variables by hand. The “Variables” page shows the variable for each field. Load `tile-kit/themes/css/base.css` first: it gives default sizes for the slider, bars and fonts.',
+          'You can also write the variables by hand. The “Variables” page shows the variable for each field. Load `tiles-kit/themes/css/base.css` first: it gives default sizes for the slider, bars and fonts.',
         ),
         code(BY_HAND, 'CSS by hand'),
         note(

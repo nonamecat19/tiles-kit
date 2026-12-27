@@ -1,5 +1,5 @@
-import { dialog } from '@tile-kit/components';
-import type { Dialog, DialogOptions } from '@tile-kit/components';
+import { dialog } from '@tiles-kit/components';
+import type { Dialog, DialogOptions } from '@tiles-kit/components';
 import { createGate } from '../gate';
 import { createWidgetControl } from '../widget';
 import type { WidgetShared } from '../widget';

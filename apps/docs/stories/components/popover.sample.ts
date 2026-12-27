@@ -1,4 +1,4 @@
-import { mount } from '@tile-kit/components';
+import { mount } from '@tiles-kit/components';
 import { button, choice, unique } from '../../src/showcase/markup.ts';
 import { opener } from './menu.sample.ts';
 

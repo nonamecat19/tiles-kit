@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactElement } from 'react';
-import type { NotificationKind, Scale, Tone } from '@tile-kit/components';
+import type { NotificationKind, Scale, Tone } from '@tiles-kit/components';
 
 export interface BadgeProps extends ComponentProps<'span'> {
   kind?: NotificationKind | undefined;

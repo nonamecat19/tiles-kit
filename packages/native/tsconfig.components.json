@@ -5,7 +5,7 @@
     "jsx": "react-jsx",
     "lib": ["ES2022"],
     "types": [],
-    "paths": { "@tile-kit/themes": ["../themes/src/index.ts"] }
+    "paths": { "@tiles-kit/themes": ["../themes/src/index.ts"] }
   },
   "include": ["src/components"]
 }

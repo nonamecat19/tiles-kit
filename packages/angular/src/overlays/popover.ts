@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { popover } from '@tile-kit/components';
+import { popover } from '@tiles-kit/components';
 import { Show } from '../binding/content';
 import type { Content } from '../binding/content';
 import { FloatPart } from './float';

@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement } from 'react';
-import { ratingWords } from '@tile-kit/binding';
-import type { Scale } from '@tile-kit/components';
+import { ratingWords } from '@tiles-kit/binding';
+import type { Scale } from '@tiles-kit/components';
 import { useIds, useLabel } from './fields';
 
 export interface RatingProps extends Omit<ComponentProps<'div'>, 'children' | 'defaultValue' | 'onChange'> {

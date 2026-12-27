@@ -1,4 +1,4 @@
-import type { ResolvedLayer } from '@tile-kit/themes';
+import type { ResolvedLayer } from '@tiles-kit/themes';
 import { flat } from '../surface/paint';
 import type { Layers } from '../theme/skin';
 

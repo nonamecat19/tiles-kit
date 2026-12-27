@@ -1,4 +1,4 @@
-import { mount } from '@tile-kit/components';
+import { mount } from '@tiles-kit/components';
 
 export const WEEK = [
   { label: 'Mon', value: 6200 },

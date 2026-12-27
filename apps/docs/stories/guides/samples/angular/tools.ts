@@ -1,6 +1,6 @@
 import { Component, signal, viewChild } from '@angular/core';
-import { Bars, Button, Card, Tabs, Tile, Wall } from '@tile-kit/angular';
-import type { Cuts, TileSize } from '@tile-kit/angular';
+import { Bars, Button, Card, Tabs, Tile, Wall } from '@tiles-kit/angular';
+import type { Cuts, TileSize } from '@tiles-kit/angular';
 
 @Component({
   selector: 'app-tools',

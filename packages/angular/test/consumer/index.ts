@@ -1,8 +1,8 @@
-import '@tile-kit/angular/css';
+import '@tiles-kit/angular/css';
 import { Component, signal, viewChild } from '@angular/core';
-import { Button, Dialog, DialogClose, Field, Input, Tabs, Theme, Tile, Wall } from '@tile-kit/angular';
-import type { Sizes, WallApi } from '@tile-kit/angular';
-import { masonry } from '@tile-kit/themes';
+import { Button, Dialog, DialogClose, Field, Input, Tabs, Theme, Tile, Wall } from '@tiles-kit/angular';
+import type { Sizes, WallApi } from '@tiles-kit/angular';
+import { masonry } from '@tiles-kit/themes';
 
 type Room = 'hall' | 'study';
 

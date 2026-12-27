@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { ThemeDefinition } from '@tile-kit/themes';
+  import type { ThemeDefinition } from '@tiles-kit/themes';
 
   export interface ThemeProps extends HTMLAttributes<HTMLDivElement> {
     theme: ThemeDefinition;
@@ -12,9 +12,9 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { compileTheme } from '@tile-kit/themes';
-  import { applyTheme } from '@tile-kit/themes/dom';
-  import type { AppliedTheme } from '@tile-kit/themes/dom';
+  import { compileTheme } from '@tiles-kit/themes';
+  import { applyTheme } from '@tiles-kit/themes/dom';
+  import type { AppliedTheme } from '@tiles-kit/themes/dom';
   import { merge } from './binding/attributes.js';
   import { findPrinted, givePrinted, printStyles } from './theme.js';
 

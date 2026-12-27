@@ -1,8 +1,8 @@
-import '@tile-kit/core/css';
-import { wall } from '@tile-kit/core';
-import type { TileOptions, WallInfo } from '@tile-kit/core';
-import { createModel, load, plan, resolveSettings } from '@tile-kit/core/engine';
-import type { Plan } from '@tile-kit/core/engine';
+import '@tiles-kit/core/css';
+import { wall } from '@tiles-kit/core';
+import type { TileOptions, WallInfo } from '@tiles-kit/core';
+import { createModel, load, plan, resolveSettings } from '@tiles-kit/core/engine';
+import type { Plan } from '@tiles-kit/core/engine';
 
 export const stage = wall('[data-wall]', { gap: 8, layout: 'rows', tiles: { clock: { size: { w: 2, h: 1 } } } });
 export const info: WallInfo | null = stage.info();

@@ -203,7 +203,7 @@ test('an area error names the tiles and a row given as text is refused', () => {
     pack(items, 3, { layout: 'areas', areas: { 3: rows as AreaGrid } });
   const a: Item = { id: 'a', w: 1, h: 1 };
   expect(run(['aab'], [a])).toThrow(
-    'tile-kit: areas row 1 must be an array of names, for example { 4: [["clock", "clock", "mail", null]] }',
+    'tiles-kit: areas row 1 must be an array of names, for example { 4: [["clock", "clock", "mail", null]] }',
   );
   expect(run('aab', [a])).toThrow(/needs a grid/);
   expect(run([['a', 'a'], 'aa'], [a])).toThrow(/areas row 2 must be an array/);

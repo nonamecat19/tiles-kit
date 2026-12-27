@@ -1,11 +1,11 @@
 import { getContext, setContext } from 'svelte';
-import type { CompiledCss } from '@tile-kit/themes';
+import type { CompiledCss } from '@tiles-kit/themes';
 
 export interface PrintedStyles {
   has(id: string): boolean;
 }
 
-const KEY = Symbol('tile-kit theme');
+const KEY = Symbol('tiles-kit theme');
 export const givePrinted = (printed: PrintedStyles): PrintedStyles => setContext(KEY, printed);
 export const findPrinted = (): PrintedStyles | undefined => getContext(KEY);
 
@@ -15,6 +15,6 @@ export const printStyles = (styles: readonly CompiledCss[], nonce: string | null
   styles
     .map(({ id, css }) => {
       const mark = nonce == null ? '' : ` nonce="${escape(nonce)}"`;
-      return `<style data-tile-kit="${escape(id)}"${mark}>${css}</style>`;
+      return `<style data-tiles-kit="${escape(id)}"${mark}>${css}</style>`;
     })
     .join('');

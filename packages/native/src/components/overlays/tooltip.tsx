@@ -2,7 +2,7 @@ import { cloneElement, useEffect, useId, useRef, useState } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { Animated, Text as Plain, View, useWindowDimensions } from 'react-native';
 import type { HostInstance, StyleProp, ViewStyle } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { isKeyboardFocus } from '../controls/pressable';
 import type { PressableProps } from '../controls/pressable';
 import { useLatest } from '../controls/value';

@@ -1,6 +1,6 @@
 import { Component, contentChild, input, output, forwardRef } from '@angular/core';
-import { search } from '@tile-kit/components';
-import type { Scale, Search as SearchWidget, SearchOptions } from '@tile-kit/components';
+import { search } from '@tiles-kit/components';
+import type { Scale, Search as SearchWidget, SearchOptions } from '@tiles-kit/components';
 import { useWidget } from '../binding/control';
 import { Show } from '../binding/content';
 import type { Content } from '../binding/content';

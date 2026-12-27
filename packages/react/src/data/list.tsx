@@ -1,5 +1,5 @@
 import type { ComponentProps, ElementType, MouseEvent, ReactElement, ReactNode } from 'react';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { Checkbox } from '../controls/choices';
 import type { ToggleProps } from '../controls/choices';
 

@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { NotificationKind, Scale, Tone } from '@tile-kit/components';
+  import type { NotificationKind, Scale, Tone } from '@tiles-kit/components';
 
   export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
     kind?: NotificationKind | undefined;

@@ -48,19 +48,19 @@ export function fault(name: string, el: Element, reason: string): Error {
   const marks = (shown.length ? shown : ['data-tk'].filter((key) => el.getAttribute(key)))
     .map((key) => ` ${key}="${el.getAttribute(key)}"`)
     .join('');
-  return new Error(`tile-kit: ${name}() on <${el.localName}${marks}>: ${reason}`);
+  return new Error(`tiles-kit: ${name}() on <${el.localName}${marks}>: ${reason}`);
 }
 
 export function resolveTarget(name: string, target: unknown): Element {
   if (typeof target === 'string') {
     const found = document.querySelector(target);
     if (found) return found;
-    throw new TypeError(`tile-kit: ${name}() found no element for "${target}"`);
+    throw new TypeError(`tiles-kit: ${name}() found no element for "${target}"`);
   }
   if (isElement(target)) return target;
   const got = target === null ? 'null' : typeof target === 'object' ? 'an object' : typeof target;
   throw new TypeError(
-    `tile-kit: ${name}() needs an element, got ${got}. Check the selector and that the script runs after the markup.`,
+    `tiles-kit: ${name}() needs an element, got ${got}. Check the selector and that the script runs after the markup.`,
   );
 }
 

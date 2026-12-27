@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, useId } from 'vue';
 import type { InputHTMLAttributes } from 'vue';
-import { slider, sliderView } from '@tile-kit/components';
-import type { Scale, Slider as SliderWidget, SliderOptions } from '@tile-kit/components';
+import { slider, sliderView } from '@tiles-kit/components';
+import type { Scale, Slider as SliderWidget, SliderOptions } from '@tiles-kit/components';
 import { elementOf, useDrawn, useTurn, useWidget } from '../binding/control';
 import { roots } from '../binding/nodes';
 import type { Control, Part, Props } from '../binding/part';

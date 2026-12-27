@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import type { Page } from 'playwright-core';
-import { presets, resolveTheme } from '@tile-kit/themes';
-import type { ThemeName } from '@tile-kit/themes';
+import { presets, resolveTheme } from '@tiles-kit/themes';
+import type { ThemeName } from '@tiles-kit/themes';
 import { themeValues } from '../../src/components/theme/skin';
 import type { Skin } from '../../src/components/theme/skin';
 import { shadowRings } from '../../src/components/wall/shadow';
@@ -520,7 +520,7 @@ describe.each(BROWSERS)('the native wall in %s', (name) => {
       times.sort((a, b) => a - b);
       return { frames: times.length, median: times[times.length >> 1], p95: times[Math.floor(times.length * .95)], paths: paths.size, nodes, layouts: layouts - before };
     })()`)) as { frames: number; median: number; p95: number; paths: number; nodes: number; layouts: number };
-    if (process.env['TILE_KIT_COST']) process.stderr.write(`${name} ${JSON.stringify(cost)}\n`);
+    if (process.env['TILES_KIT_COST']) process.stderr.write(`${name} ${JSON.stringify(cost)}\n`);
     expect(cost.frames).toBeGreaterThan(5);
     expect(cost.paths).toBeGreaterThan(3);
     expect([cost.nodes, cost.layouts]).toEqual([0, 0]);

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Tile, Wall } from '@tile-kit/react';
-import type { Sizes, TileSize } from '@tile-kit/react';
+import { Tile, Wall } from '@tiles-kit/react';
+import type { Sizes, TileSize } from '@tiles-kit/react';
 
 export interface Item {
   id: string;

@@ -1,7 +1,7 @@
-import { CHOICES } from '@tile-kit/core';
-import type { AreaGrid, Areas, Corner, LayoutName, TileSize } from '@tile-kit/core';
-import { CORNERS, offset, outline, pack, sizeFor } from '@tile-kit/core/engine';
-import type { Item, PackOptions, Placed } from '@tile-kit/core/engine';
+import { CHOICES } from '@tiles-kit/core';
+import type { AreaGrid, Areas, Corner, LayoutName, TileSize } from '@tiles-kit/core';
+import { CORNERS, offset, outline, pack, sizeFor } from '@tiles-kit/core/engine';
+import type { Item, PackOptions, Placed } from '@tiles-kit/core/engine';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { choice, flag, object, range } from '../../src/argtypes.ts';
@@ -78,7 +78,7 @@ const meta: Meta<Args> = {
   title: 'Core/Layouts',
   id: 'core-layouts',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' } },
+  parameters: { tilesKit: { surface: 'lab' } },
   args: { layout: 'dense', cols: 8, fill: false, rows: 4, areas: PLAN },
   argTypes: {
     layout: choice('Parameters', 'How tiles are placed.', NAMES, 'dense'),
@@ -495,7 +495,7 @@ export const Size: StoryObj = {
 export const Code: StoryObj = {
   name: 'Run the code',
   ...sample(`
-import { pack, sizeFor } from 'tile-kit/core/engine';
+import { pack, sizeFor } from 'tiles-kit/core/engine';
 
 const cols = 8;
 const size = sizeFor({ w: 4, h: 3, upTo: { 4: { w: 4, h: 2 } } }, cols);

@@ -101,7 +101,7 @@ export function readTile(
   report?: (problem: TileProblem) => void,
 ): TileSpec {
   const id = data['tile']!;
-  const told: Told | undefined = report && ((text) => report({ id, message: `tile-kit: tile "${id}" ${text}` }));
+  const told: Told | undefined = report && ((text) => report({ id, message: `tiles-kit: tile "${id}" ${text}` }));
   const given = givenTile(tiles && Object.hasOwn(tiles, id) ? tiles[id] : undefined, told);
   return {
     id,

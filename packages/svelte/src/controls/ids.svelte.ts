@@ -1,5 +1,5 @@
 import { getContext, setContext, untrack } from 'svelte';
-import { describedBy } from '@tile-kit/binding';
+import { describedBy } from '@tiles-kit/binding';
 
 export interface FieldIds {
   readonly id: string;
@@ -9,7 +9,7 @@ export interface FieldIds {
   changed(): void;
 }
 
-const KEY = Symbol('tile-kit field');
+const KEY = Symbol('tiles-kit field');
 export const giveField = (ids: FieldIds): FieldIds => setContext(KEY, ids);
 
 export interface ControlIds {

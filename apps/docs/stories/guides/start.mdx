@@ -43,16 +43,16 @@ Serve the folder with any web server. Modules do not load from a `file:` address
 Install the package:
 
 ```sh
-npm install tile-kit
+npm install tiles-kit
 ```
 
 The markup stays the same, without the theme attributes on `<body>`. The theme is an object here:
 
 ```ts
-import { wall } from 'tile-kit/core';
-import 'tile-kit/core/css';
-import { masonry } from 'tile-kit/themes';
-import { applyTheme } from 'tile-kit/themes/dom';
+import { wall } from 'tiles-kit/core';
+import 'tiles-kit/core/css';
+import { masonry } from 'tiles-kit/themes';
+import { applyTheme } from 'tiles-kit/themes/dom';
 
 applyTheme(document.body, { theme: masonry, mode: 'light', page: true });
 const stage = wall('[data-wall]');
@@ -74,7 +74,7 @@ The [Adding a theme](?path=/docs/guides-themes--docs) guide compares the object 
 An attribute holds one value. What depends on the number of columns goes into the `tiles` option, under the id of the tile:
 
 ```ts
-import { wall } from 'tile-kit/core';
+import { wall } from 'tiles-kit/core';
 
 wall('[data-wall]', {
   tiles: {
@@ -94,7 +94,7 @@ The wall counts columns from its own width. Change the width of the container:
 The wall sends `tk-save` after every change a user makes. `load()` takes the same object back:
 
 ```ts
-import { wall } from 'tile-kit/core';
+import { wall } from 'tiles-kit/core';
 
 const stage = wall('[data-wall]');
 
@@ -111,11 +111,11 @@ stage.element.addEventListener('tk-save', (event) => {
 The library has no cascade layers of its own. To make your styles win without longer selectors, import all of its CSS into one layer:
 
 ```css
-@layer tile-kit;
+@layer tiles-kit;
 
-@import 'tile-kit/core/css' layer(tile-kit);
-@import 'tile-kit/components/css' layer(tile-kit);
-@import 'tile-kit/themes/css/masonry.css' layer(tile-kit);
+@import 'tiles-kit/core/css' layer(tiles-kit);
+@import 'tiles-kit/components/css' layer(tiles-kit);
+@import 'tiles-kit/themes/css/masonry.css' layer(tiles-kit);
 ```
 
 Any style outside a layer now beats the library. This includes old CSS resets such as `button { padding: 0 }`, so put them in an earlier layer. A theme added with `applyTheme()` or the component `Theme` is not in this layer. To change it, [extend the theme](?path=/docs/guides-themes--docs).

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright-core';
-import { compileTheme, masonry } from '@tile-kit/themes';
+import { compileTheme, masonry } from '@tiles-kit/themes';
 import { BROWSERS, launch } from '../../components/test/browser.helpers';
 import { Theme } from '../src/index';
 import { openScene, plain, render, renderScene, scenes } from './harness';

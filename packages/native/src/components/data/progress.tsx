@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { ViewProps } from 'react-native';
-import type { StatusKind } from '@tile-kit/themes';
+import type { StatusKind } from '@tiles-kit/themes';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { InRow } from '../layout/axis';
 import { useLoop } from '../motion/loop';

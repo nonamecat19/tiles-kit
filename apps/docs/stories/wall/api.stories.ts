@@ -1,4 +1,4 @@
-import type { WallOptions } from '@tile-kit/core';
+import type { WallOptions } from '@tiles-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect } from 'storybook/test';
 import { facts, lab } from '../../src/lab/index.ts';
@@ -15,7 +15,7 @@ const meta: Meta = {
   title: 'Wall/API',
   id: 'wall-api',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' } },
+  parameters: { tilesKit: { surface: 'lab' } },
 };
 
 export default meta;

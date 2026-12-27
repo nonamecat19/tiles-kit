@@ -8,7 +8,7 @@ import { build } from 'vite';
 import { compileScript, parse } from 'vue/compiler-sfc';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const css = (name) => readFileSync(fileURLToPath(import.meta.resolve(`@tile-kit/${name}/css`)), 'utf8');
+const css = (name) => readFileSync(fileURLToPath(import.meta.resolve(`@tiles-kit/${name}/css`)), 'utf8');
 const NAMES =
   'Avatar Badge Bars Button Card Checkbox Chip Choices Confirm Dialog DialogClose Disclosure Divider Donut Dot Empty Field FileInput Header Input Kbd List ListRow ListTask Loading Menu MenuCheck MenuGroup MenuItem MenuRadio Notice Notifications Popover Progress Radio Range Rating Ring Search Select Skeleton Slider Spinner Stat Stepper Switch Tabs Tags Textarea Theme Tile Tooltip Wall useNotifications'.split(
     ' ',
@@ -16,20 +16,20 @@ const NAMES =
 
 test('dist is one script that imports without window and has the listed names', async () => {
   assert.equal(typeof globalThis.window, 'undefined');
-  assert.deepEqual(Object.keys(await import('@tile-kit/vue')).sort(), NAMES);
+  assert.deepEqual(Object.keys(await import('@tiles-kit/vue')).sort(), NAMES);
   const files = readdirSync(new URL('../dist/', import.meta.url));
   assert.deepEqual(
     files.filter((name) => name.endsWith('.js')),
     ['index.js'],
   );
   const script = read('../dist/index.js');
-  for (const name of ['vue', '@tile-kit/binding', '@tile-kit/themes'])
+  for (const name of ['vue', '@tiles-kit/binding', '@tiles-kit/themes'])
     assert.match(script, new RegExp(`from\\s*["']${name}["']`));
 });
 
 test('vue.css is the core styles followed by the component styles', () => {
   assert.equal(read('../dist/vue.css'), css('core') + css('components'));
-  assert.equal(import.meta.resolve('@tile-kit/vue/css'), new URL('../dist/vue.css', import.meta.url).href);
+  assert.equal(import.meta.resolve('@tiles-kit/vue/css'), new URL('../dist/vue.css', import.meta.url).href);
   assert.equal(read('../dist/css.d.ts'), 'export {};\n');
 });
 

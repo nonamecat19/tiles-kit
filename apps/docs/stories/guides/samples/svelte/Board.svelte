@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Field, Slider, Switch, Tile, Wall } from '@tile-kit/svelte';
-  import type { Sizes } from '@tile-kit/svelte';
+  import { Field, Slider, Switch, Tile, Wall } from '@tiles-kit/svelte';
+  import type { Sizes } from '@tiles-kit/svelte';
 
   const TILES = {
     clock: { size: { w: 3, h: 2 }, tone: 'a', text: '14:05' },

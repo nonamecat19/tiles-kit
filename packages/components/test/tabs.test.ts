@@ -167,25 +167,25 @@ describe.each(BROWSERS)('tabs in %s', (name) => {
         `(() => { const box = document.createElement('div'); box.innerHTML = ${JSON.stringify(html)}; const before = box.innerHTML; try { UI.tabs(box.firstChild); return 'made'; } catch (e) { return [e.message, box.innerHTML === before]; } })()`,
       );
     expect(await fails(`<div id="settings"></div>`)).toEqual([
-      'tile-kit: tabs() on <div id="settings">: needs a child with data-part="list"',
+      'tiles-kit: tabs() on <div id="settings">: needs a child with data-part="list"',
       true,
     ]);
     expect(await fails(`<div data-tk="tabs"><div data-part="list"></div></div>`)).toEqual([
-      'tile-kit: tabs() on <div data-tk="tabs">: the list has no element with data-part="tab"',
+      'tiles-kit: tabs() on <div data-tk="tabs">: the list has no element with data-part="tab"',
       true,
     ]);
     expect(
       await fails(`<div id="settings"><nav data-part="list"><a data-part="tab" href="#share">Share</a></nav></div>`),
     ).toEqual([
-      'tile-kit: tabs() on <div id="settings">: tab "Share" points to "share", but there is no panel with that id',
+      'tiles-kit: tabs() on <div id="settings">: tab "Share" points to "share", but there is no panel with that id',
       true,
     ]);
     expect(
       await fails(`<div id="settings"><div data-part="list"><button data-part="tab">One</button></div></div>`),
-    ).toEqual(['tile-kit: tabs() on <div id="settings">: tab "One" has no panel', true]);
+    ).toEqual(['tiles-kit: tabs() on <div id="settings">: tab "One" has no panel', true]);
     await start(page);
     expect(await page.evaluate(`(() => { try { api.select('nope'); } catch (e) { return e.message; } })()`)).toBe(
-      'tile-kit: tabs() on <div id="t">: there is no panel with the id "nope"',
+      'tiles-kit: tabs() on <div id="t">: there is no panel with the id "nope"',
     );
     await page.evaluate(`UI.tabs(t, { manual: true })`);
     await page.keyboard.press('Tab');

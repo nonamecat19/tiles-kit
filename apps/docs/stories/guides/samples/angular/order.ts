@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Button, Checkbox, Choice, Field, Input, Range, Select, Stepper, Tags } from '@tile-kit/angular';
-import type { RangeValue } from '@tile-kit/angular';
+import { Button, Checkbox, Choice, Field, Input, Range, Select, Stepper, Tags } from '@tiles-kit/angular';
+import type { RangeValue } from '@tiles-kit/angular';
 
 @Component({
   selector: 'app-order',

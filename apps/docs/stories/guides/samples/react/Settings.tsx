@@ -11,7 +11,7 @@ import {
   Tabs,
   Tooltip,
   useNotifications,
-} from '@tile-kit/react';
+} from '@tiles-kit/react';
 
 function Rename({ name, onRename }: { name: string; onRename: (name: string) => void }) {
   const [open, setOpen] = useState(false);

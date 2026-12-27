@@ -15,8 +15,8 @@ import {
   Screen,
   Theme,
   useNotifications,
-} from '@tile-kit/native/components';
-import { masonry } from '@tile-kit/themes';
+} from '@tiles-kit/native/components';
+import { masonry } from '@tiles-kit/themes';
 
 function Budget() {
   const [asking, setAsking] = useState(false);

@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps, provide, ref, useId } from 'vue';
 import type { FieldsetHTMLAttributes } from 'vue';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { box, content, list } from '../binding/nodes';
 import type { Part, Props, Slot } from '../binding/part';
 import { flag, text, words } from '../binding/props';

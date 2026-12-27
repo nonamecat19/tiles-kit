@@ -1,7 +1,7 @@
 import { defineComponent, h } from 'vue';
 import type { HTMLAttributes } from 'vue';
-import { popover } from '@tile-kit/components';
-import type { Scale } from '@tile-kit/components';
+import { popover } from '@tiles-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { box, content, roots } from '../binding/nodes';
 import type { Part, Props, Slot } from '../binding/part';
 import { text, words } from '../binding/props';

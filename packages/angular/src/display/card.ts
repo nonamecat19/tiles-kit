@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, HOST_TAG_NAME, computed, inject, input, signal } from '@angular/core';
-import type { HeadingLevel } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import type { HeadingLevel } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { flag, given } from '../binding/attributes';
 import { None, Show } from '../binding/content';
 import type { Content } from '../binding/content';

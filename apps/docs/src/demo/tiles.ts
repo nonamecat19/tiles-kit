@@ -1,5 +1,5 @@
-import type { Corner, Size, TileSize } from '@tile-kit/core';
-import type { Tone } from '@tile-kit/themes';
+import type { Corner, Size, TileSize } from '@tiles-kit/core';
+import type { Tone } from '@tiles-kit/themes';
 
 export type DemoTileId =
   | 'clock'

@@ -35,7 +35,7 @@ const NAMES = [
 
 test('dist is one script that imports without window and has the listed names', async () => {
   assert.equal(typeof globalThis.window, 'undefined');
-  assert.deepEqual(Object.keys(await import('@tile-kit/binding')).sort(), NAMES);
+  assert.deepEqual(Object.keys(await import('@tiles-kit/binding')).sort(), NAMES);
   const files = readdirSync(new URL('../dist/', import.meta.url));
   assert.deepEqual(
     files.filter((name) => name.endsWith('.js')),
@@ -43,10 +43,10 @@ test('dist is one script that imports without window and has the listed names', 
   );
 });
 
-test('only tile-kit packages are imported', () => {
+test('only tiles-kit packages are imported', () => {
   const code = readFileSync(new URL('../dist/index.js', import.meta.url), 'utf8');
   const from = [...code.matchAll(/\bfrom\s*["']([^"']+)["']/g)].map((match) => match[1]);
-  assert.deepEqual([...new Set(from)].sort(), ['@tile-kit/components', '@tile-kit/core', '@tile-kit/core/engine']);
+  assert.deepEqual([...new Set(from)].sort(), ['@tiles-kit/components', '@tiles-kit/core', '@tiles-kit/core/engine']);
 });
 
 test('the types work for a consumer with either module resolution', () => {

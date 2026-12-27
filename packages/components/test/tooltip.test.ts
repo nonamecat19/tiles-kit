@@ -140,7 +140,7 @@ describe.each(BROWSERS)('tooltip in %s', (name) => {
         `(() => { try { tip.set({ trigger: b2 }); } catch (e) { return [e.message, UI.tooltip(t1, { trigger: b1 }) === tip, tip.isOpen]; } })()`,
       ),
     ).toEqual([
-      'tile-kit: tooltip() on <span id="t1">: the trigger is fixed; destroy the tooltip and make a new one',
+      'tiles-kit: tooltip() on <span id="t1">: the trigger is fixed; destroy the tooltip and make a new one',
       true,
       true,
     ]);

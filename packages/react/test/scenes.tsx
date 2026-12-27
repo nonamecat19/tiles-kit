@@ -1,8 +1,8 @@
 import { StrictMode, Suspense, use, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { extendTheme, flaps, masonry } from '@tile-kit/themes';
-import type { ThemeDefinition } from '@tile-kit/themes';
+import { extendTheme, flaps, masonry } from '@tiles-kit/themes';
+import type { ThemeDefinition } from '@tiles-kit/themes';
 import {
   Bars,
   Button,

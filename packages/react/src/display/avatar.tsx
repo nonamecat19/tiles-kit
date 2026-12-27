@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { initialsOf } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { initialsOf } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 
 export interface AvatarProps extends Omit<ComponentProps<'span'>, 'children'> {
   name?: string | undefined;

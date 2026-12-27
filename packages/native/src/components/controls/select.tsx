@@ -2,7 +2,7 @@ import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { Modal, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { HostInstance, StyleProp, ViewStyle } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { InRow } from '../layout/axis';
 import { HAIRLINE } from '../layout/divider';
 import { Paint, flat } from '../surface/paint';

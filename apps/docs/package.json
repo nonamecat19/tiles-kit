@@ -1,5 +1,5 @@
 {
-  "name": "@tile-kit/docs",
+  "name": "@tiles-kit/docs",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -26,10 +26,10 @@
     "@fontsource/onest": "^5.3.2",
     "@fontsource/rubik": "^5.3.1",
     "@fontsource/unbounded": "^5.3.1",
-    "@tile-kit/components": "workspace:*",
-    "@tile-kit/core": "workspace:*",
-    "@tile-kit/react": "workspace:*",
-    "@tile-kit/themes": "workspace:*"
+    "@tiles-kit/components": "workspace:*",
+    "@tiles-kit/core": "workspace:*",
+    "@tiles-kit/react": "workspace:*",
+    "@tiles-kit/themes": "workspace:*"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "11.1.0",

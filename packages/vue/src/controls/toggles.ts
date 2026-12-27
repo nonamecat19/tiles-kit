@@ -1,14 +1,14 @@
 import { defineComponent, h, inject, mergeProps, nextTick, shallowRef } from 'vue';
 import type { InjectionKey, InputHTMLAttributes, Ref, VNode } from 'vue';
-import { same } from '@tile-kit/binding';
-import type { Scale } from '@tile-kit/components';
+import { same } from '@tiles-kit/binding';
+import type { Scale } from '@tiles-kit/components';
 import { elementOf, follow, useDrawn, useTurn } from '../binding/control';
 import { box, content, list } from '../binding/nodes';
 import type { Content } from '../binding/nodes';
 import type { Control, Part, Props, Slot } from '../binding/part';
 import { event, flag, given, text, words } from '../binding/props';
 
-export const INVALID: InjectionKey<Readonly<Ref<boolean>> | null> = Symbol('tile-kit invalid');
+export const INVALID: InjectionKey<Readonly<Ref<boolean>> | null> = Symbol('tiles-kit invalid');
 
 const base = { defaultChecked: flag, scale: text<Scale>(), hint: words };
 const toggle = { ...base, modelValue: given<boolean | readonly unknown[]>([Boolean, Array]) };

@@ -1,7 +1,7 @@
 import { createContext, use, useLayoutEffect } from 'react';
 import type { ComponentProps, MouseEvent, ReactElement } from 'react';
-import { tileMarks, tileOptions } from '@tile-kit/binding';
-import type { TileLook, TileRegistry } from '@tile-kit/binding';
+import { tileMarks, tileOptions } from '@tiles-kit/binding';
+import type { TileLook, TileRegistry } from '@tiles-kit/binding';
 
 export interface TileProps extends Omit<ComponentProps<'div'>, keyof TileLook>, TileLook {
   onPress?: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined;

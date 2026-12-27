@@ -1,5 +1,5 @@
 import { Component, Directive, computed, input } from '@angular/core';
-import type { NotificationKind, Scale, Tone } from '@tile-kit/components';
+import type { NotificationKind, Scale, Tone } from '@tiles-kit/components';
 import { flag, given } from '../binding/attributes';
 
 @Component({

@@ -2,7 +2,7 @@ import { createContext, useContext, useImperativeHandle, useLayoutEffect, useMem
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { View, useColorScheme } from 'react-native';
 import type { GestureResponderEvent, HostInstance, ViewProps } from 'react-native';
-import type { ThemeDefinition, Tone } from '@tile-kit/themes';
+import type { ThemeDefinition, Tone } from '@tiles-kit/themes';
 import { LayerHost, hideShown, useLayer } from '../overlays/layer';
 import { forgetPress } from '../overlays/source';
 import { isRtl, onWeb, webOnly } from '../web';
@@ -57,7 +57,7 @@ export const innerRadius = (r: number, pad: number): number => Math.max(0, r - p
 export function useTheme(tone?: Tone, kind?: TileKind): ThemeState {
   const shared = useContext(SharedContext);
   const place = useContext(PlaceContext);
-  if (!shared || !place) throw new Error('tile-kit: put this component into <Theme theme={…}>');
+  if (!shared || !place) throw new Error('tiles-kit: put this component into <Theme theme={…}>');
   return useMemo(() => {
     const { values, ...rest } = shared;
     const { plain: _plain, tile: _tile, guest: _guest, guests: _guests, ...open } = values;

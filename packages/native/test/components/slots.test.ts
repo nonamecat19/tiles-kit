@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Page } from 'playwright-core';
-import { presets } from '@tile-kit/themes';
+import { presets } from '@tiles-kit/themes';
 import { themeValues } from '../../src/components/theme/skin';
 import { BROWSERS, settle, useStage } from './harness';
 

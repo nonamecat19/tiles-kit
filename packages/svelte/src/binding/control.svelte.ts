@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
-import { createWidgetControl, snapshot } from '@tile-kit/binding';
-import type { Handle, WidgetControl, WidgetInput } from '@tile-kit/binding';
+import { createWidgetControl, snapshot } from '@tiles-kit/binding';
+import type { Handle, WidgetControl, WidgetInput } from '@tiles-kit/binding';
 
 export interface Turn {
   readonly now: number;

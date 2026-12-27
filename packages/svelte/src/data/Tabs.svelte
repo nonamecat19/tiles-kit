@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface TabItem<Id extends string = string> {
@@ -24,7 +24,7 @@
 </script>
 
 <script lang="ts" generics="Id extends string = string">
-  import { createTabsControl } from '@tile-kit/binding';
+  import { createTabsControl } from '@tiles-kit/binding';
   import { merge } from '../binding/attributes.js';
   import { follow } from '../binding/control.svelte.js';
   import Show from '../binding/Show.svelte';

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
-import { masonry } from '@tile-kit/themes';
-import type { Sizes, WallApi } from '@tile-kit/vue';
+import { masonry } from '@tiles-kit/themes';
+import type { Sizes, WallApi } from '@tiles-kit/vue';
 import {
   Checkbox,
   Dialog,
@@ -23,7 +23,7 @@ import {
   Tile,
   Wall,
   Button,
-} from '@tile-kit/vue';
+} from '@tiles-kit/vue';
 
 const wall = ref<WallApi | null>(null);
 const order = ref<string[]>(['clock', 'mail', 'map']);

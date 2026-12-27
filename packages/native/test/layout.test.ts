@@ -76,13 +76,13 @@ test('areas rejects impossible plans with a clear message', () => {
     );
   expect(() => run(['aba', 'aaa'])).toThrow(/area "a" must be a rectangle/);
   expect(() => run(['ab', 'ba'])).toThrow(/area "a" must be a rectangle/);
-  expect(() => run(['aab', 'aa'])).toThrow('tile-kit: areas row 2 has 2 cells, expected 3');
+  expect(() => run(['aab', 'aa'])).toThrow('tiles-kit: areas row 2 has 2 cells, expected 3');
   expect(() => run(['aab'], ['a', 'a2'])).toThrow(/both claim the area "a"/);
   expect(() => run([])).toThrow(
-    'tile-kit: layout "areas" needs a grid, for example { 4: [["clock", "clock", "mail", null]] }',
+    'tiles-kit: layout "areas" needs a grid, for example { 4: [["clock", "clock", "mail", null]] }',
   );
   expect(run(['aa'], ['a', 'b']).missing).toEqual(['b']);
-  const row = 'tile-kit: areas row 1 must be an array of names, for example { 4: [["clock", "clock", "mail", null]] }';
+  const row = 'tiles-kit: areas row 1 must be an array of names, for example { 4: [["clock", "clock", "mail", null]] }';
   expect(() => runGrid(['aab'] as unknown as AreaGrid, ['a', 'b'])).toThrow(row);
   expect(() => runGrid('aab' as unknown as AreaGrid, ['a', 'b'])).toThrow(/needs a grid/);
 });

@@ -30,8 +30,8 @@ One place, several panels, one visible at a time. The marker of the selected tab
 ```
 
 ```ts
-import { tabs } from 'tile-kit/components';
-import 'tile-kit/components/css';
+import { tabs } from 'tiles-kit/components';
+import 'tiles-kit/components/css';
 
 const settings = tabs('#settings', {
   onChange: ({ id, from }) => console.log(`${from} → ${id}`),
@@ -89,7 +89,7 @@ A list that does not fit scrolls sideways. The selected tab is always brought in
 `tk-change` comes before the change and bubbles. `event.detail` holds `id` and `from`, the ids of the next and the current panel. `preventDefault()` stops the change. `onChange` gets the same object and runs after the change. `select()` sends no event, so a framework can stop the event, update its own state and call `select()`.
 
 ```ts
-import { tabs } from 'tile-kit/components';
+import { tabs } from 'tiles-kit/components';
 
 const settings = tabs('#settings');
 let isSaved = false;

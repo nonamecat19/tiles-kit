@@ -1,8 +1,8 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { WallApi as Api, WallSettings, WallState } from '@tile-kit/binding';
-  import type { WallOptions } from '@tile-kit/core';
+  import type { WallApi as Api, WallSettings, WallState } from '@tiles-kit/binding';
+  import type { WallOptions } from '@tiles-kit/core';
 
   export interface WallApi<Id extends string = string> extends Omit<Api<Id>, 'opened'> {
     opened(): Id | null;
@@ -17,8 +17,8 @@
 
 <script lang="ts" generics="Id extends string = string">
   import { untrack } from 'svelte';
-  import type { Sizes } from '@tile-kit/core';
-  import { createWallControl, splitWall } from '@tile-kit/binding';
+  import type { Sizes } from '@tiles-kit/core';
+  import { createWallControl, splitWall } from '@tiles-kit/binding';
   import { merge } from '../binding/attributes.js';
   import { createTurn, follow, touch } from '../binding/control.svelte.js';
   import { followStyle } from '../binding/style.svelte.js';
@@ -118,7 +118,7 @@
   );
 
   const live = () => {
-    if (!control.api) throw new Error('tile-kit: the wall is not on the page');
+    if (!control.api) throw new Error('tiles-kit: the wall is not on the page');
     return control.api as Api<Id>;
   };
   const readOpened = (): Id | null => live().opened;

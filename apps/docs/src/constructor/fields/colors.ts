@@ -1,5 +1,5 @@
-import { TONES } from '@tile-kit/themes';
-import type { Mode, StatusKind, ThemePlace, Tone } from '@tile-kit/themes';
+import { TONES } from '@tiles-kit/themes';
+import type { Mode, StatusKind, ThemePlace, Tone } from '@tiles-kit/themes';
 import { h } from '../../ui/index.ts';
 import type { Probes } from '../probes.ts';
 import { bodyToken, current, isChanged, safeVar } from '../state.ts';

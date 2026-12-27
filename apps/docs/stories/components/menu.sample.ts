@@ -1,4 +1,4 @@
-import { mount } from '@tile-kit/components';
+import { mount } from '@tiles-kit/components';
 import { icon, unique } from '../../src/showcase/markup.ts';
 
 export const PEN = icon('M5 19l1-4L16 5l3 3L9 18ZM14 7l3 3');

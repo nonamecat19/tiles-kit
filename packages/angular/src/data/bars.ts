@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, computed, input, untracked } from '@angular/core';
-import { barShares } from '@tile-kit/binding';
-import { bars } from '@tile-kit/components';
-import type { Bars as BarsWidget, BarsItem, BarsOptions, Scale } from '@tile-kit/components';
+import { barShares } from '@tiles-kit/binding';
+import { bars } from '@tiles-kit/components';
+import type { Bars as BarsWidget, BarsItem, BarsOptions, Scale } from '@tiles-kit/components';
 import { flag, num } from '../binding/attributes';
 import { useWidget } from '../binding/control';
 import { Show } from '../binding/content';

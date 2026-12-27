@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { dialog, mount } from '@tile-kit/components';
-import type { Mounted } from '@tile-kit/components';
+import { dialog, mount } from '@tiles-kit/components';
+import type { Mounted } from '@tiles-kit/components';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag } from '../../src/argtypes.ts';
 import { live } from '../../src/story/index.ts';

@@ -1,4 +1,4 @@
-import type { ThemeName } from '@tile-kit/themes';
+import type { ThemeName } from '@tiles-kit/themes';
 
 export interface ThemeNotes {
   about: string;

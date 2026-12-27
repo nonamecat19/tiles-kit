@@ -1,4 +1,4 @@
-import type { WallEvents } from '@tile-kit/core';
+import type { WallEvents } from '@tiles-kit/core';
 import { button, h } from '../../../src/ui/index.ts';
 
 export type EventName = keyof WallEvents;

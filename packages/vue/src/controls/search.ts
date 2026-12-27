@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, shallowRef } from 'vue';
 import type { InputHTMLAttributes } from 'vue';
-import { search } from '@tile-kit/components';
-import type { Scale, SearchOptions } from '@tile-kit/components';
+import { search } from '@tiles-kit/components';
+import type { Scale, SearchOptions } from '@tiles-kit/components';
 import { elementOf, useWidget } from '../binding/control';
 import type { Control, Part, Props, Slot } from '../binding/part';
 import { event, given, text, words } from '../binding/props';

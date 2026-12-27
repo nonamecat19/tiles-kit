@@ -30,8 +30,8 @@ const SHARED =
 
 test('ESM entries import without window', async () => {
   assert.equal(typeof globalThis.window, 'undefined');
-  const core = await import('@tile-kit/core');
-  const engine = await import('@tile-kit/core/engine');
+  const core = await import('@tiles-kit/core');
+  const engine = await import('@tiles-kit/core/engine');
   assert.deepEqual(Object.keys(core).sort(), NAMES);
   assert.equal(engine.pack(items, 4).rows, 1);
   assert.deepEqual(Object.keys(engine).sort(), [...ENGINE, ...SHARED].sort());
@@ -47,9 +47,9 @@ test('the ESM build is exactly two files', () => {
   );
 });
 
-test('IIFE exposes a global TileKit', () => {
+test('IIFE exposes a global TilesKit', () => {
   const context = {};
-  vm.runInNewContext(readFileSync(new URL('tile-kit.iife.js', dist), 'utf8') + ';this.K = TileKit', context);
+  vm.runInNewContext(readFileSync(new URL('tiles-kit.iife.js', dist), 'utf8') + ';this.K = TilesKit', context);
   assert.deepEqual(Object.keys(context.K).sort(), NAMES);
   assert.equal(context.K.columnsFor(600), 6);
 });

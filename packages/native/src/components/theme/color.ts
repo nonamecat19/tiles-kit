@@ -1,5 +1,5 @@
-import { evalColor, evalNum } from '@tile-kit/themes';
-import type { Inputs, ResolvedBox, ResolvedColor, ResolvedDrop, Rgba } from '@tile-kit/themes';
+import { evalColor, evalNum } from '@tiles-kit/themes';
+import type { Inputs, ResolvedBox, ResolvedColor, ResolvedDrop, Rgba } from '@tiles-kit/themes';
 
 const NUMBERS = /^rgba\(([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\)$/;
 
@@ -8,7 +8,7 @@ export const toText = ([r, g, b, a]: Rgba): string =>
 
 export function toRgba(color: string): Rgba {
   const found = NUMBERS.exec(color)?.slice(1).map(Number);
-  if (!found) throw new Error(`tile-kit: "${color}" is not a color of the theme`);
+  if (!found) throw new Error(`tiles-kit: "${color}" is not a color of the theme`);
   const [r, g, b, a] = found as Rgba;
   return [r / 255, g / 255, b / 255, a];
 }

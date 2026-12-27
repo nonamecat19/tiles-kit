@@ -1,5 +1,5 @@
 {
-  "name": "@tile-kit/react",
+  "name": "@tiles-kit/react",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -26,10 +26,10 @@
     "test:dist": "node --test test/dist.test.mjs"
   },
   "dependencies": {
-    "@tile-kit/binding": "workspace:*",
-    "@tile-kit/components": "workspace:*",
-    "@tile-kit/core": "workspace:*",
-    "@tile-kit/themes": "workspace:*"
+    "@tiles-kit/binding": "workspace:*",
+    "@tiles-kit/components": "workspace:*",
+    "@tiles-kit/core": "workspace:*",
+    "@tiles-kit/themes": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.0.0",

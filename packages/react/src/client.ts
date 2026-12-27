@@ -14,7 +14,7 @@ export type {
   StatusKind,
   TagsWords,
   Tone,
-} from '@tile-kit/components';
+} from '@tiles-kit/components';
 export type {
   Areas,
   Breaks,
@@ -28,7 +28,7 @@ export type {
   WallError,
   WallInfo,
   WallOptions,
-} from '@tile-kit/core';
+} from '@tiles-kit/core';
 export { Wall } from './wall/wall';
 export type { WallApi, WallBaseProps, WallProps } from './wall/wall';
 export { Tile } from './wall/tile';

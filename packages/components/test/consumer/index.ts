@@ -1,6 +1,6 @@
-import '@tile-kit/components/css';
-import { dialog, field, mount, notifications } from '@tile-kit/components';
-import type { Dialog, NotificationMessage } from '@tile-kit/components';
+import '@tiles-kit/components/css';
+import { dialog, field, mount, notifications } from '@tiles-kit/components';
+import type { Dialog, NotificationMessage } from '@tiles-kit/components';
 
 export const box: Dialog = dialog('#box', { dismiss: false });
 export const answer: Promise<string> = box.ask();

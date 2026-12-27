@@ -8,8 +8,8 @@ export default defineConfig(({ mode }) => {
   return {
     resolve: {
       alias: [
-        { find: /^@tile-kit\/core\/engine$/, replacement: source('core/src/engine.ts') },
-        { find: /^@tile-kit\/themes$/, replacement: source('themes/src/index.ts') },
+        { find: /^@tiles-kit\/core\/engine$/, replacement: source('core/src/engine.ts') },
+        { find: /^@tiles-kit\/themes$/, replacement: source('themes/src/index.ts') },
       ].filter(() => iife || mode === 'test'),
     },
     test: { include: ['test/*.test.ts'], maxWorkers: 8, maxConcurrency: 1, testTimeout: 30000 },
@@ -19,12 +19,12 @@ export default defineConfig(({ mode }) => {
       lib: iife
         ? {
             entry: 'src/index.ts',
-            name: 'TileKitComponents',
+            name: 'TilesKitComponents',
             formats: ['iife' as const],
-            fileName: () => 'tile-kit-components.iife.js',
+            fileName: () => 'tiles-kit-components.iife.js',
           }
         : { entry: 'src/index.ts', formats: ['es' as const], fileName: () => 'index.js' },
-      rolldownOptions: iife ? {} : { external: [/^@tile-kit\//] },
+      rolldownOptions: iife ? {} : { external: [/^@tiles-kit\//] },
     },
   };
 });

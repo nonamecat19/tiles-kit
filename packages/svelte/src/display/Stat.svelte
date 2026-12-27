@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { NotificationKind, Scale } from '@tile-kit/components';
+  import type { NotificationKind, Scale } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface StatProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {

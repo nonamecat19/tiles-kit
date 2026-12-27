@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLInputAttributes } from 'svelte/elements';
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
 
   export interface StepperProps extends Omit<
     HTMLInputAttributes,
@@ -18,7 +18,7 @@
 </script>
 
 <script lang="ts">
-  import { stepper } from '@tile-kit/components';
+  import { stepper } from '@tiles-kit/components';
   import { merge } from '../binding/attributes.js';
   import { useWidget } from '../binding/control.svelte.js';
   import Button from './Button.svelte';

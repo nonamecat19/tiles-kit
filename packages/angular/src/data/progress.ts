@@ -1,7 +1,7 @@
 import { Component, Directive, computed, input } from '@angular/core';
-import { createWidgetControl, progressLook } from '@tile-kit/binding';
-import { progress } from '@tile-kit/components';
-import type { Progress as ProgressWidget, ProgressOptions, Scale, StatusKind } from '@tile-kit/components';
+import { createWidgetControl, progressLook } from '@tiles-kit/binding';
+import { progress } from '@tiles-kit/components';
+import type { Progress as ProgressWidget, ProgressOptions, Scale, StatusKind } from '@tiles-kit/components';
 import { num } from '../binding/attributes';
 import { hostElement, useSync } from '../binding/control';
 import { Show } from '../binding/content';

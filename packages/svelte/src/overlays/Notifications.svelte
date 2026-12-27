@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
-  import type { NotifyInput } from '@tile-kit/binding';
+  import type { NotifyInput } from '@tiles-kit/binding';
 
   export interface NotificationsProps extends NotifyInput {
     children?: Snippet | undefined;
@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-  import { createNotifyControl } from '@tile-kit/binding';
+  import { createNotifyControl } from '@tiles-kit/binding';
   import { follow, touch } from '../binding/control.svelte.js';
   import { giveNotify } from './notifications.js';
 

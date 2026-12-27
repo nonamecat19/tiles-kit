@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { ReactElement } from 'react';
 import Svg, { Defs, G, Mask, Path } from 'react-native-svg';
-import type { StatusKind } from '@tile-kit/themes';
+import type { StatusKind } from '@tiles-kit/themes';
 import { Icon } from '../text/icon';
 import { useTheme } from '../theme/theme';
 

@@ -1,4 +1,4 @@
-import type { NotificationKind, Scale, StatusKind, Tone } from '@tile-kit/components';
+import type { NotificationKind, Scale, StatusKind, Tone } from '@tiles-kit/components';
 
 export const GLYPHS = {
   less: 'M5 12h14',

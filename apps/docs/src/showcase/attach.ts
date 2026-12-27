@@ -1,4 +1,4 @@
-import { mount, notifications } from '@tile-kit/components';
+import { mount, notifications } from '@tiles-kit/components';
 import { CHARTS } from './cards.ts';
 
 export function attach(element: HTMLElement): { destroy(): void } {

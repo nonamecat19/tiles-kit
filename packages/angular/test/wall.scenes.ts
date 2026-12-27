@@ -10,8 +10,8 @@ import {
   viewChild,
 } from '@angular/core';
 import type { Signal, Type } from '@angular/core';
-import { extendTheme, flaps, masonry } from '@tile-kit/themes';
-import type { ThemeDefinition } from '@tile-kit/themes';
+import { extendTheme, flaps, masonry } from '@tiles-kit/themes';
+import type { ThemeDefinition } from '@tiles-kit/themes';
 import { Theme, Tile, Wall } from '../src/index';
 import type { Cuts, Sizes, TileSize, WallError, WallInfo } from '../src/index';
 import { log, useScene } from './scene';

@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
-import { Choice, Field, Slider, Switch, Tile, Wall } from '@tile-kit/angular';
-import type { Sizes } from '@tile-kit/angular';
+import { Choice, Field, Slider, Switch, Tile, Wall } from '@tiles-kit/angular';
+import type { Sizes } from '@tiles-kit/angular';
 
 const TILES = {
   clock: { size: { w: 3, h: 2 }, tone: 'a', text: '14:05' },

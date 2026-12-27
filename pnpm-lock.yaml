@@ -80,16 +80,16 @@ importers:
       '@fontsource/unbounded':
         specifier: ^5.3.1
         version: 5.3.1
-      '@tile-kit/components':
+      '@tiles-kit/components':
         specifier: workspace:*
         version: link:../../packages/components
-      '@tile-kit/core':
+      '@tiles-kit/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@tile-kit/react':
+      '@tiles-kit/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@tile-kit/themes':
+      '@tiles-kit/themes':
         specifier: workspace:*
         version: link:../../packages/themes
     devDependencies:
@@ -126,16 +126,16 @@ importers:
 
   packages/angular:
     dependencies:
-      '@tile-kit/binding':
+      '@tiles-kit/binding':
         specifier: workspace:*
         version: link:../binding
-      '@tile-kit/components':
+      '@tiles-kit/components':
         specifier: workspace:*
         version: link:../components
-      '@tile-kit/core':
+      '@tiles-kit/core':
         specifier: workspace:*
         version: link:../core
-      '@tile-kit/themes':
+      '@tiles-kit/themes':
         specifier: workspace:*
         version: link:../themes
     devDependencies:
@@ -172,14 +172,14 @@ importers:
 
   packages/binding:
     dependencies:
-      '@tile-kit/components':
+      '@tiles-kit/components':
         specifier: workspace:*
         version: link:../components
-      '@tile-kit/core':
+      '@tiles-kit/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@tile-kit/themes':
+      '@tiles-kit/themes':
         specifier: workspace:*
         version: link:../themes
       playwright-core:
@@ -188,11 +188,11 @@ importers:
 
   packages/components:
     dependencies:
-      '@tile-kit/core':
+      '@tiles-kit/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@tile-kit/themes':
+      '@tiles-kit/themes':
         specifier: workspace:*
         version: link:../themes
       playwright-core:
@@ -207,7 +207,7 @@ importers:
 
   packages/native:
     dependencies:
-      '@tile-kit/themes':
+      '@tiles-kit/themes':
         specifier: workspace:*
         version: link:../themes
     devDependencies:
@@ -238,16 +238,16 @@ importers:
 
   packages/react:
     dependencies:
-      '@tile-kit/binding':
+      '@tiles-kit/binding':
         specifier: workspace:*
         version: link:../binding
-      '@tile-kit/components':
+      '@tiles-kit/components':
         specifier: workspace:*
         version: link:../components
-      '@tile-kit/core':
+      '@tiles-kit/core':
         specifier: workspace:*
         version: link:../core
-      '@tile-kit/themes':
+      '@tiles-kit/themes':
         specifier: workspace:*
         version: link:../themes
     devDependencies:
@@ -269,16 +269,16 @@ importers:
 
   packages/svelte:
     dependencies:
-      '@tile-kit/binding':
+      '@tiles-kit/binding':
         specifier: workspace:*
         version: link:../binding
-      '@tile-kit/components':
+      '@tiles-kit/components':
         specifier: workspace:*
         version: link:../components
-      '@tile-kit/core':
+      '@tiles-kit/core':
         specifier: workspace:*
         version: link:../core
-      '@tile-kit/themes':
+      '@tiles-kit/themes':
         specifier: workspace:*
         version: link:../themes
     devDependencies:
@@ -309,16 +309,16 @@ importers:
 
   packages/vue:
     dependencies:
-      '@tile-kit/binding':
+      '@tiles-kit/binding':
         specifier: workspace:*
         version: link:../binding
-      '@tile-kit/components':
+      '@tiles-kit/components':
         specifier: workspace:*
         version: link:../components
-      '@tile-kit/core':
+      '@tiles-kit/core':
         specifier: workspace:*
         version: link:../core
-      '@tile-kit/themes':
+      '@tiles-kit/themes':
         specifier: workspace:*
         version: link:../themes
     devDependencies:

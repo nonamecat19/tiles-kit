@@ -10,7 +10,7 @@ export function angular(entry: string | readonly string[], config: string): Plug
   const types = new Map<string, string>();
   const rootNames = [entry].flat().map((one) => resolve(root, one));
   return {
-    name: 'tile-kit-angular',
+    name: 'tiles-kit-angular',
     enforce: 'pre',
     buildStart() {
       if (scripts.size) return;

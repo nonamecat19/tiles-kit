@@ -41,14 +41,14 @@
       <div data-tile="mail" data-label="Mail" data-w="2" data-tone="c"><div data-in>7 messages</div></div>
       <div data-tile="map" data-label="Map" data-w="2" data-tone="d"><div data-in>Map</div></div>
     </main>
-    <script src="./tile-kit.iife.js"></script>
-    <script src="./tile-kit-components.iife.js"></script>
+    <script src="./tiles-kit.iife.js"></script>
+    <script src="./tiles-kit-components.iife.js"></script>
     <script>
-      const stage = TileKit.wall('[data-wall]', { gap: 12 });
+      const stage = TilesKit.wall('[data-wall]', { gap: 12 });
       const edit = document.querySelector('#edit');
       const gap = document.querySelector('#gap');
 
-      TileKitComponents.mount(document, { slider: { format: (value) => `${value} px` } });
+      TilesKitComponents.mount(document, { slider: { format: (value) => `${value} px` } });
 
       edit.addEventListener('click', () => {
         stage.edit();

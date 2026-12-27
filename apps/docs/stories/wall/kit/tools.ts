@@ -1,4 +1,4 @@
-import type { Wall, WallInfo } from '@tile-kit/core';
+import type { Wall, WallInfo } from '@tiles-kit/core';
 import { h } from '../../../src/ui/index.ts';
 
 export function shuffle(api: Wall): void {

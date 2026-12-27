@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { ClipPath, Defs, G, LinearGradient, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
-import type { Inputs, ResolvedLayer } from '@tile-kit/themes';
+import type { Inputs, ResolvedLayer } from '@tiles-kit/themes';
 import { brushOf, regionOf } from './brush';
 import type { Brush } from './brush';
 import { toRgba, toText } from '../theme/color';

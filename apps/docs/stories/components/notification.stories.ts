@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { dialog, notifications } from '@tile-kit/components';
+import { dialog, notifications } from '@tiles-kit/components';
 import type {
   Dialog,
   NotificationKind,
   NotificationMessage,
   NotificationPlace,
   Notifications,
-} from '@tile-kit/components';
+} from '@tiles-kit/components';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag, range } from '../../src/argtypes.ts';
 import { live } from '../../src/story/index.ts';
@@ -63,7 +63,7 @@ const messageOf = (a: Args): NotificationMessage => ({
   duration: a.duration * 1000,
 });
 const quote = (value: string) => `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
-const code = (a: Args) => `import { notifications } from 'tile-kit/components';
+const code = (a: Args) => `import { notifications } from 'tiles-kit/components';
 
 const stack = notifications({ place: '${a.place}', max: ${a.max} });
 

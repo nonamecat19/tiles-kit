@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { GLYPHS } from '@tile-kit/binding';
-  import type { GlyphName } from '@tile-kit/binding';
+  import { GLYPHS } from '@tiles-kit/binding';
+  import type { GlyphName } from '@tiles-kit/binding';
 
   let { name }: { name: GlyphName } = $props();
 </script>

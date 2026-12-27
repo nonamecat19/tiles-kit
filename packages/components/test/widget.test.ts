@@ -23,7 +23,7 @@ const CASES: { name: string; option: string; use: string; look: string; wrong?: 
     option: `{ max: 1 }`,
     use: `h.refresh()`,
     look: `document.querySelector('[data-part=count]').textContent`,
-    wrong: [`<div id="w"></div>`, 'tile-kit: textarea() on <div id="w">: needs <textarea>'],
+    wrong: [`<div id="w"></div>`, 'tiles-kit: textarea() on <div id="w">: needs <textarea>'],
   },
   {
     name: 'slider',
@@ -32,7 +32,7 @@ const CASES: { name: string; option: string; use: string; look: string; wrong?: 
     look: `h.output.textContent + h.element.getAttribute('aria-valuetext')`,
     wrong: [
       `<input type="text" id="w">`,
-      'tile-kit: slider() on <input type="text" id="w">: needs <input type="range">',
+      'tiles-kit: slider() on <input type="text" id="w">: needs <input type="range">',
     ],
   },
   {
@@ -54,7 +54,7 @@ const CASES: { name: string; option: string; use: string; look: string; wrong?: 
     look: `[h.value, h.element.getAttribute('aria-valuetext')].join()`,
     wrong: [
       `<div id="w"></div>`,
-      'tile-kit: progress() on <div id="w">: needs <progress> or an element with role="progressbar"',
+      'tiles-kit: progress() on <div id="w">: needs <progress> or an element with role="progressbar"',
     ],
   },
   {
@@ -68,7 +68,7 @@ const CASES: { name: string; option: string; use: string; look: string; wrong?: 
     option: `{ dismiss: false }`,
     use: `h.open()`,
     look: `(() => { h.open(); const at = { bubbles: true, clientX: 1, clientY: 1 }; h.element.dispatchEvent(new PointerEvent('pointerdown', at)); h.element.dispatchEvent(new PointerEvent('pointerup', at)); return h.isOpen; })()`,
-    wrong: [`<div id="w"></div>`, 'tile-kit: dialog() on <div id="w">: needs <dialog>'],
+    wrong: [`<div id="w"></div>`, 'tiles-kit: dialog() on <div id="w">: needs <dialog>'],
   },
 ];
 
@@ -85,10 +85,10 @@ describe.each(BROWSERS)('widgets in %s', (name) => {
       `window.box = document.getElementById('all'); window.before = box.outerHTML; window.el = document.getElementById('${make}'); window.message = (target) => { try { UI.${make}(target); return 'made'; } catch (e) { return e.constructor.name + ' ' + e.message; } }`,
     );
     expect(await page.evaluate(`message('#nowhere')`)).toBe(
-      `TypeError tile-kit: ${make}() found no element for "#nowhere"`,
+      `TypeError tiles-kit: ${make}() found no element for "#nowhere"`,
     );
     expect(await page.evaluate(`message(null)`)).toBe(
-      `TypeError tile-kit: ${make}() needs an element, got null. Check the selector and that the script runs after the markup.`,
+      `TypeError tiles-kit: ${make}() needs an element, got null. Check the selector and that the script runs after the markup.`,
     );
     if (wrong)
       expect(

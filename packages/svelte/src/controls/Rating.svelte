@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
 
   export interface RatingProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
     value?: number | undefined;
@@ -19,7 +19,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { ratingWords } from '@tile-kit/binding';
+  import { ratingWords } from '@tiles-kit/binding';
   import { joinStyle, merge } from '../binding/attributes.js';
   import { createTurn, follow } from '../binding/control.svelte.js';
   import { onReset } from '../binding/reset.svelte.js';

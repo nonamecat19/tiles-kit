@@ -30,9 +30,9 @@ import {
   WallError,
   useNotifications,
   useTheme,
-} from '@tile-kit/native/components';
-import type { ButtonProps, ThemeState, WallApi } from '@tile-kit/native/components';
-import { masonry } from '@tile-kit/themes';
+} from '@tiles-kit/native/components';
+import type { ButtonProps, ThemeState, WallApi } from '@tiles-kit/native/components';
+import { masonry } from '@tiles-kit/themes';
 
 export const read = (state: ThemeState): string => state.skin.ink;
 export const own: ButtonProps = { look: 'hot', onPress: () => {}, testID: 'pay' };

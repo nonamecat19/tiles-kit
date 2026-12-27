@@ -1,8 +1,8 @@
 import { defineComponent, mergeProps } from 'vue';
 import type { ButtonHTMLAttributes } from 'vue';
-import { buttonMarks } from '@tile-kit/binding';
-import type { ButtonLook } from '@tile-kit/binding';
-import type { Scale, StatusKind, Tone } from '@tile-kit/components';
+import { buttonMarks } from '@tiles-kit/binding';
+import type { ButtonLook } from '@tiles-kit/binding';
+import type { Scale, StatusKind, Tone } from '@tiles-kit/components';
 import { element } from '../binding/nodes';
 import type { AnyTag, As, Part, Props, Slot } from '../binding/part';
 import { flag, given, text } from '../binding/props';

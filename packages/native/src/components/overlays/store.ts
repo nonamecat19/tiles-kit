@@ -1,4 +1,4 @@
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { WORDS } from '../display/signs';
 import type { Kind } from '../display/signs';
 

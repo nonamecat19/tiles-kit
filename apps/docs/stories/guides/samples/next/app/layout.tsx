@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Theme } from '@tile-kit/react';
-import '@tile-kit/react/css';
-import { masonry } from '@tile-kit/themes';
+import { Theme } from '@tiles-kit/react';
+import '@tiles-kit/react/css';
+import { masonry } from '@tiles-kit/themes';
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

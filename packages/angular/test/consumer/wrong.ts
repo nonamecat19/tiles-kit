@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Button, Dialog, Theme, Tile, Wall } from '@tile-kit/angular';
+import { Button, Dialog, Theme, Tile, Wall } from '@tiles-kit/angular';
 
 @Component({
   selector: 'app-wrong',

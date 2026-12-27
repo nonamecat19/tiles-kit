@@ -4,17 +4,17 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Expo and React Native
 
-`tile-kit/native` has two levels:
+`tiles-kit/native` has two levels:
 
-- `tile-kit/native/components` has a ready `Wall` and `Tile` and the other components. Start there: [React Native components](?path=/docs/guides-native-components--docs).
-- `tile-kit/native` only calculates the layout, the outlines and the motion of a wall, and your code draws the tiles. This page describes it.
+- `tiles-kit/native/components` has a ready `Wall` and `Tile` and the other components. Start there: [React Native components](?path=/docs/guides-native-components--docs).
+- `tiles-kit/native` only calculates the layout, the outlines and the motion of a wall, and your code draws the tiles. This page describes it.
 
-| Part                                                    | Status                         |
-| ------------------------------------------------------- | ------------------------------ |
-| Layout, outlines, springs, drag: `tile-kit/native`      | available, tested in Node only |
-| Motion for worklets: `tile-kit/native/worklet`          | available, tested in Node only |
-| Themes as data: `resolveTheme()` from `tile-kit/themes` | available                      |
-| Wall and components: `tile-kit/native/components`       | tested in browsers only        |
+| Part                                                     | Status                         |
+| -------------------------------------------------------- | ------------------------------ |
+| Layout, outlines, springs, drag: `tiles-kit/native`      | available, tested in Node only |
+| Motion for worklets: `tiles-kit/native/worklet`          | available, tested in Node only |
+| Themes as data: `resolveTheme()` from `tiles-kit/themes` | available                      |
+| Wall and components: `tiles-kit/native/components`       | tested in browsers only        |
 
 ## What has not been tested
 
@@ -25,7 +25,7 @@ The package has never been run on a device, in a simulator or in Hermes. The com
 The engine does not touch the DOM. It takes the tiles and the width, and returns a rectangle in pixels for each tile. Sizes and cuts are the same objects as on the web.
 
 ```ts
-import { createModel, plan, resolveSettings } from 'tile-kit/native';
+import { createModel, plan, resolveSettings } from 'tiles-kit/native';
 
 const settings = resolveSettings({ gap: 10 });
 const result = plan({
@@ -52,7 +52,7 @@ Tile ids must be unique. `plan()` does not check this: a repeated id gets an ent
 The model holds the order, the changed sizes, the expanded tile and the edit mode. It is plain data. Each function returns a new model, and you call `plan()` again with it.
 
 ```ts
-import { createModel, load, openTile, plan, reorder, resolveSettings, save, setEditing } from 'tile-kit/native';
+import { createModel, load, openTile, plan, reorder, resolveSettings, save, setEditing } from 'tiles-kit/native';
 
 const specs = [{ id: 'clock' }, { id: 'mail' }, { id: 'map' }];
 const ids = specs.map((spec) => spec.id);
@@ -75,8 +75,8 @@ console.log(plan({ specs, width: 360, settings, model: restored }).order);
 `retarget()` gives the springs new goals, `step()` moves them by the elapsed time in seconds, `frames()` returns what to draw: the place, the size, the scale and the outline as an SVG path. `changed` lists the tiles that were drawn again since the previous call. After `retarget()` that is every tile, even if nothing moved.
 
 ```ts
-import { createMotion, frames, resolveSettings, retarget, step } from 'tile-kit/native';
-import type { FrameSet, Plan } from 'tile-kit/native';
+import { createMotion, frames, resolveSettings, retarget, step } from 'tiles-kit/native';
+import type { FrameSet, Plan } from 'tiles-kit/native';
 
 const settings = resolveSettings();
 const motion = createMotion();
@@ -96,8 +96,8 @@ export function tick(seconds: number): FrameSet {
 A drag gives an action, and `applyDrag()` puts it into the model. `hitTile()` finds the tile under a point:
 
 ```ts
-import { applyDrag, dragTo, drop, hitTile, pickUp } from 'tile-kit/native';
-import type { Model, MotionState, Plan, Settings } from 'tile-kit/native';
+import { applyDrag, dragTo, drop, hitTile, pickUp } from 'tiles-kit/native';
+import type { Model, MotionState, Plan, Settings } from 'tiles-kit/native';
 
 export function start(motion: MotionState, x: number, y: number) {
   const id = hitTile(motion, x, y);
@@ -116,15 +116,15 @@ If `move()` returns another model, make a new plan and pass it to `retarget()`.
 
 ## The worklet file
 
-`tile-kit/native/worklet` has the motion and outline functions in one file marked with `'worklet'`, for frames calculated on the UI thread. It has no `plan()` and no model: calculate the plan on the JavaScript thread and send it over. The state is plain data, so it can be copied between threads.
+`tiles-kit/native/worklet` has the motion and outline functions in one file marked with `'worklet'`, for frames calculated on the UI thread. It has no `plan()` and no model: calculate the plan on the JavaScript thread and send it over. The state is plain data, so it can be copied between threads.
 
 ## Themes
 
 React Native has no CSS variables. `resolveTheme()` turns a theme into values: numbers in pixels, colors, gradients and shadows as objects.
 
 ```ts
-import { resolveSettings } from 'tile-kit/native';
-import { masonry, resolveTheme } from 'tile-kit/themes';
+import { resolveSettings } from 'tiles-kit/native';
+import { masonry, resolveTheme } from 'tiles-kit/themes';
 
 const theme = resolveTheme(masonry, 'dark');
 
@@ -140,13 +140,13 @@ console.log(body, rim, shadow, ink, muted, moving.shadow, press.tile, controls.b
 - `moving` is the cheaper look while a tile moves. `null` means that the usual look stays.
 - A color is a string or an object, and a number can depend on the pointer. `evalColor()` and `evalNum()` give the final values.
 
-The same data is ready in `tile-kit/themes/json/masonry.json`, as `{ theme, light, dark }`.
+The same data is ready in `tiles-kit/themes/json/masonry.json`, as `{ theme, light, dark }`.
 
 These parts of a theme are only for the web and are missing in the result: `light`, `controls.tint`, `controls.plate`, `controls.field`, `controls.button.onInk`, `controls.button.onHot` and everything in `vars` that no other part uses. A font as `var(--name)` and colors such as `hsl()` or `tomato` cannot be read either. `checkTheme()` lists what native cannot use.
 
 ## Differences from the web
 
-The web engine in `tile-kit/core/engine` and this one are separate packages and do not import each other. Each is tested against its own copy of the same saved layouts.
+The web engine in `tiles-kit/core/engine` and this one are separate packages and do not import each other. Each is tested against its own copy of the same saved layouts.
 
 - `pressKey()` is missing: it reads the key names of a browser. Use `nudge()`. The ready `Wall` handles the keys itself.
 - `wall()`, `scene()` and the CSS from this documentation work only in a browser.

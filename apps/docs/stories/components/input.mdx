@@ -15,8 +15,8 @@ A native `<input>` with `data-tk="input"` inside a `data-tk="field"` that holds 
 The styles work without JavaScript. `field()` adds the behavior:
 
 ```ts
-import { field } from 'tile-kit/components';
-import 'tile-kit/components/css';
+import { field } from 'tiles-kit/components';
+import 'tiles-kit/components/css';
 
 const email = field('#email-field', {
   message: (control) => (control.validity.valueMissing ? 'Enter your email' : ''),

@@ -2,9 +2,9 @@ import type { Snippet } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { createAttachmentKey } from 'svelte/attachments';
 import type { HTMLAttributes } from 'svelte/elements';
-import { createFloatControl } from '@tile-kit/binding';
-import type { FloatApi as Api } from '@tile-kit/binding';
-import type { Tone } from '@tile-kit/components';
+import { createFloatControl } from '@tiles-kit/binding';
+import type { FloatApi as Api } from '@tiles-kit/binding';
+import type { Tone } from '@tiles-kit/components';
 import { createTurn, follow } from '../binding/control.svelte.js';
 
 export interface FloatApi extends Omit<Api, 'isOpen'> {

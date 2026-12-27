@@ -23,7 +23,7 @@ echo "$(basename "$PWD") $*" >> "$PNPM_LOG"
 case "$(basename "$PWD") $*" in *"$PNPM_FAIL"*) exit 1;; esac
 `;
 const pack = (name, uses = {}, scripts = { 'test:dist': 'x' }) =>
-  JSON.stringify({ name: `@tile-kit/${name}`, scripts, dependencies: uses });
+  JSON.stringify({ name: `@tiles-kit/${name}`, scripts, dependencies: uses });
 
 const FILES = {
   'README.md': 'hello',
@@ -44,14 +44,14 @@ const FILES = {
   'packages/core/test/saved.test.ts': 'const read = (name) => new URL(`./saved/${name}.json`, import.meta.url);',
   'packages/core/test/saved/one.json': '{}',
   'packages/core/test/dist.test.mjs': '',
-  'packages/ui/package.json': pack('ui', { '@tile-kit/core': 'workspace:*' }),
+  'packages/ui/package.json': pack('ui', { '@tiles-kit/core': 'workspace:*' }),
   'packages/ui/css/all.css': `@import './base.css';\n@import './menu.css';\n@import './tabs.css';\n@import './part.css';\n`,
   'packages/ui/css/base.css': `p { margin: 0 }`,
   'packages/ui/css/part.css': `[dir='rtl'] { [data-part='box'] { margin: 0 } }`,
   'packages/ui/css/menu.css': `[data-tk='menu'] { margin: 0 }`,
   'packages/ui/css/tabs.css': `[data-tk='tabs'] { margin: 0 }`,
   'packages/ui/src/index.ts': `export { menu } from './menu';\nexport { tabs } from './tabs';\n`,
-  'packages/ui/src/menu.ts': `import { wall } from '@tile-kit/core';\nexport const menu = wall;`,
+  'packages/ui/src/menu.ts': `import { wall } from '@tiles-kit/core';\nexport const menu = wall;`,
   'packages/ui/src/tabs.ts': 'export const tabs = 1;',
   'packages/ui/test/helpers.ts': `const path = (p) => new URL(p, import.meta.url);
 export const library = { entry: path('../src/index.ts'), name: 'UI' };
@@ -63,7 +63,7 @@ export const bundle = (entry) => path(entry);`,
   'packages/ui/test/deep/scene.test.ts': `import { bundle } from '../helpers';\nbundle('./scene.client.tsx');`,
   'packages/ui/test/scene.client.tsx': `import './scene';`,
   'packages/ui/test/scene.tsx': '',
-  'apps/docs/package.json': pack('docs', { '@tile-kit/ui': 'workspace:*' }, {}),
+  'apps/docs/package.json': pack('docs', { '@tiles-kit/ui': 'workspace:*' }, {}),
   'apps/docs/stories/intro.mdx': 'hi',
   'apps/docs/src/page.ts': 'export const page = 1;',
   'apps/docs/src/page.test.ts': `import { page } from './page.ts';`,
@@ -71,7 +71,7 @@ export const bundle = (entry) => path(entry);`,
 };
 
 function fixture(t) {
-  const home = mkdtempSync(join(tmpdir(), 'tile-kit-changed-'));
+  const home = mkdtempSync(join(tmpdir(), 'tiles-kit-changed-'));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const root = join(home, 'repo');
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
@@ -181,7 +181,7 @@ test('a source file that acts on load reaches every test that loads it', (t) => 
     write(tabs, `${FILES[tabs]}\n${loud}`);
     assert.deepEqual(chosen(), [...UI, SITE], loud);
   }
-  write(tabs, `import { wall } from '@tile-kit/core';\nwall();\n${FILES[tabs]}`);
+  write(tabs, `import { wall } from '@tiles-kit/core';\nwall();\n${FILES[tabs]}`);
   git('commit', '-qam', 'loud');
   write('packages/core/src/wall.ts', 'changed');
   assert.deepEqual(chosen(), ['core/test/wall.test.ts', ...UI, SITE]);
@@ -192,9 +192,9 @@ test('a source file that acts on load reaches every test that loads it', (t) => 
 
 test('components of Vue and Svelte are followed like any other source', (t) => {
   const { write, git, chosen } = fixture(t);
-  const box = `<script lang="ts">\n  import { wall } from '@tile-kit/core';\n  wall();\n</script>\n<i data-tk="menu"></i>`;
+  const box = `<script lang="ts">\n  import { wall } from '@tiles-kit/core';\n  wall();\n</script>\n<i data-tk="menu"></i>`;
   const plain = `<script setup>\nconst a = run();\n</script>\n<template><b data-tk="tabs" /></template>`;
-  write('packages/kit/package.json', pack('kit', { '@tile-kit/ui': 'workspace:*' }));
+  write('packages/kit/package.json', pack('kit', { '@tiles-kit/ui': 'workspace:*' }));
   write(
     'packages/kit/src/index.ts',
     `export { default as Box } from './box.svelte';\nexport { default as Row } from './row.vue';`,
@@ -243,7 +243,7 @@ test('files taken from a package that is not a dependency count', (t) => {
     ['packages/ui/package.json', [named, parity]],
     ['packages/core/tsconfig.json', [named]],
   ]) {
-    write(file, file.endsWith('package.json') ? pack('ui', { '@tile-kit/core': 'workspace:*', other: '1' }) : '{ }');
+    write(file, file.endsWith('package.json') ? pack('ui', { '@tiles-kit/core': 'workspace:*', other: '1' }) : '{ }');
     assert.deepEqual(
       chosen().filter((one) => one.startsWith('kit/')),
       expected,

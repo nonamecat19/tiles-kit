@@ -7,7 +7,7 @@ const ENTRIES = {
   components: { entry: 'src/components/index.ts', file: 'components.js', banner: "'use client';" },
 };
 
-const BROWSERS = (process.env['TILE_KIT_BROWSERS'] ?? 'chromium,firefox').split(',');
+const BROWSERS = (process.env['TILES_KIT_BROWSERS'] ?? 'chromium,firefox').split(',');
 const SCENES = 'test/components/*.test.ts';
 const PLAIN = ['dates', 'flight', 'scale', 'slices', 'theme'].map((name) => `test/components/${name}.test.ts`);
 const DEVICES = 'test/components/wall.device.test.ts';
@@ -20,7 +20,7 @@ const projects = [
       name,
       include: [SCENES],
       exclude: name === 'chromium' ? PLAIN : [...PLAIN, DEVICES],
-      env: { TILE_KIT_BROWSERS: name },
+      env: { TILES_KIT_BROWSERS: name },
     },
   })),
 ];
@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: [
         {
-          find: /^@tile-kit\/themes$/,
+          find: /^@tiles-kit\/themes$/,
           replacement: fileURLToPath(new URL('../themes/src/index.ts', import.meta.url)),
         },
       ].filter(() => mode === 'test'),
@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: engine,
       lib: { entry, formats: ['es' as const], fileName: () => file },
       rolldownOptions: {
-        external: [/^@tile-kit\/themes$/, /^react($|\/)/, /^react-native($|\/)/, /^react-native-svg$/],
+        external: [/^@tiles-kit\/themes$/, /^react($|\/)/, /^react-native($|\/)/, /^react-native-svg$/],
         output: banner ? { banner } : {},
       },
     },

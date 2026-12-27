@@ -2,7 +2,7 @@ import { createContext, useContext, useId, useRef } from 'react';
 import type { ComponentRef, ReactElement, ReactNode, Ref } from 'react';
 import { Animated, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { Button } from '../controls/button';
 import type { ButtonProps } from '../controls/button';
 import { Glyph } from '../controls/glyph';

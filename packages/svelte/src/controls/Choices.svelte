@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLFieldsetAttributes } from 'svelte/elements';
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface ChoicesProps extends HTMLFieldsetAttributes {

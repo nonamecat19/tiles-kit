@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { Scale, Tone } from '@tile-kit/components';
+  import type { Scale, Tone } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
@@ -15,7 +15,7 @@
 </script>
 
 <script lang="ts">
-  import { initialsOf } from '@tile-kit/binding';
+  import { initialsOf } from '@tiles-kit/binding';
   import { merge } from '../binding/attributes.js';
   import Show from '../binding/Show.svelte';
   import Photo from './Photo.svelte';

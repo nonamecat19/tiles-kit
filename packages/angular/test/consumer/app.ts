@@ -20,9 +20,9 @@ import {
   Tile,
   Wall,
   injectNotifications,
-} from '@tile-kit/angular';
-import type { RangeValue } from '@tile-kit/angular';
-import { masonry } from '@tile-kit/themes';
+} from '@tiles-kit/angular';
+import type { RangeValue } from '@tiles-kit/angular';
+import { masonry } from '@tiles-kit/themes';
 
 @Component({
   selector: 'app-send',

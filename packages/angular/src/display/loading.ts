@@ -1,5 +1,5 @@
 import { Component, Directive, computed, input } from '@angular/core';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { flag, num } from '../binding/attributes';
 import { Show } from '../binding/content';
 import type { Content } from '../binding/content';

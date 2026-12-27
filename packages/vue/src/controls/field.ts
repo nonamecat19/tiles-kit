@@ -1,8 +1,8 @@
 import { defineComponent, h, mergeProps, provide, ref, shallowRef, useId } from 'vue';
 import type { HTMLAttributes } from 'vue';
-import { createFieldBinding, hintId } from '@tile-kit/binding';
-import type { FieldApi } from '@tile-kit/binding';
-import type { FieldControl } from '@tile-kit/components';
+import { createFieldBinding, hintId } from '@tiles-kit/binding';
+import type { FieldApi } from '@tiles-kit/binding';
+import type { FieldControl } from '@tiles-kit/components';
 import { handle, useControl, useExpose } from '../binding/control';
 import { box, content, list } from '../binding/nodes';
 import type { Part, Props, Slot } from '../binding/part';

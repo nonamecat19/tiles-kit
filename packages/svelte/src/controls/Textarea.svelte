@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLTextareaAttributes } from 'svelte/elements';
-  import type { Scale, Tone } from '@tile-kit/components';
+  import type { Scale, Tone } from '@tiles-kit/components';
 
   export interface TextareaProps extends Omit<HTMLTextareaAttributes, 'children'> {
     tone?: Tone | undefined;
@@ -12,7 +12,7 @@
 
 <script lang="ts">
   import { tick, untrack } from 'svelte';
-  import { textarea } from '@tile-kit/components';
+  import { textarea } from '@tiles-kit/components';
   import { merge } from '../binding/attributes.js';
   import { useWidget } from '../binding/control.svelte.js';
   import { followStyle } from '../binding/style.svelte.js';

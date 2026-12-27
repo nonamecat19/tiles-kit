@@ -1,8 +1,8 @@
 import { defineComponent, h, mergeProps, useId } from 'vue';
 import type { HTMLAttributes } from 'vue';
-import { describedBy } from '@tile-kit/binding';
-import { tooltip } from '@tile-kit/components';
-import type { Tone, Tooltip as TooltipWidget, TooltipOptions } from '@tile-kit/components';
+import { describedBy } from '@tiles-kit/binding';
+import { tooltip } from '@tiles-kit/components';
+import type { Tone, Tooltip as TooltipWidget, TooltipOptions } from '@tiles-kit/components';
 import { useWidget } from '../binding/control';
 import { content, dressFirst, list, roots, useStyle } from '../binding/nodes';
 import type { Part, Props, Slot } from '../binding/part';

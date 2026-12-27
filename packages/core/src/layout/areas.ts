@@ -21,12 +21,12 @@ function gridFor(areas: Areas | undefined, cols: number): AreaGrid {
     .sort((a, b) => a - b);
   const grid = areas?.[steps.filter((step) => step <= cols).at(-1) ?? steps[0] ?? NaN];
   const width = Array.isArray(grid) ? (grid[0]?.length ?? 0) : 0;
-  if (!grid || !width) throw new LayoutError(`tile-kit: layout "areas" needs a grid, for example ${EXAMPLE}`);
+  if (!grid || !width) throw new LayoutError(`tiles-kit: layout "areas" needs a grid, for example ${EXAMPLE}`);
   grid.forEach((row, y) => {
     if (!Array.isArray(row))
-      throw new LayoutError(`tile-kit: areas row ${y + 1} must be an array of names, for example ${EXAMPLE}`);
+      throw new LayoutError(`tiles-kit: areas row ${y + 1} must be an array of names, for example ${EXAMPLE}`);
     if (row.length !== width)
-      throw new LayoutError(`tile-kit: areas row ${y + 1} has ${row.length} cells, expected ${width}`);
+      throw new LayoutError(`tiles-kit: areas row ${y + 1} has ${row.length} cells, expected ${width}`);
   });
   return grid;
 }
@@ -67,9 +67,10 @@ function shapeBlock(block: Block, area: string, plan: AreaGrid, found: [number, 
   block.cut = cleanCuts(cut, block.w, block.h);
   const shape = cells(block);
   if (shape.length !== found.length || !shape.every(([x, y]) => has(x, y)))
-    throw new LayoutError(`tile-kit: area "${area}" must be a rectangle, optionally with rectangular corners cut out`, [
-      block.id,
-    ]);
+    throw new LayoutError(
+      `tiles-kit: area "${area}" must be a rectangle, optionally with rectangular corners cut out`,
+      [block.id],
+    );
   return [x0, y0];
 }
 
@@ -84,7 +85,7 @@ export function placeAreas(blocks: Block[], cols: number, areas: Areas | undefin
     if (!own) continue;
     const owner = owners.get(area);
     if (owner !== undefined)
-      throw new LayoutError(`tile-kit: tiles "${owner}" and "${block.id}" both claim the area "${area}"`, [
+      throw new LayoutError(`tiles-kit: tiles "${owner}" and "${block.id}" both claim the area "${area}"`, [
         owner,
         block.id,
       ]);

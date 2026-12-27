@@ -1,9 +1,9 @@
 import { createContext, use, useId, useLayoutEffect } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode, Ref } from 'react';
-import { createFieldBinding, describedBy, hintId } from '@tile-kit/binding';
-import type { FieldApi } from '@tile-kit/binding';
-import { slider, sliderView, textarea } from '@tile-kit/components';
-import type { FieldControl, Scale, SliderOptions, TextareaOptions, Tone } from '@tile-kit/components';
+import { createFieldBinding, describedBy, hintId } from '@tiles-kit/binding';
+import type { FieldApi } from '@tiles-kit/binding';
+import { slider, sliderView, textarea } from '@tiles-kit/components';
+import type { FieldControl, Scale, SliderOptions, TextareaOptions, Tone } from '@tiles-kit/components';
 import { useControl, useExpose, useWidget } from '../binding/control';
 import { useLatest } from '../binding/ref';
 import { Button } from './button';

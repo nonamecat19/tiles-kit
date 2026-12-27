@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, expect, test } from 'vitest';
-import { masonry } from '@tile-kit/themes';
+import { masonry } from '@tiles-kit/themes';
 import * as kit from '../src/index';
 import { printBoth } from './parity.helpers';
 import type { Piece } from './parity.helpers';

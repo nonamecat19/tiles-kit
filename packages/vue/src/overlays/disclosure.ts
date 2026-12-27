@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, shallowRef } from 'vue';
 import type { DetailsHTMLAttributes } from 'vue';
-import { createDisclosureControl } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { createDisclosureControl } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { useDrawn, useTurn } from '../binding/control';
 import { box, content, list } from '../binding/nodes';
 import type { Part, Props, Slot } from '../binding/part';

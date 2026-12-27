@@ -1,4 +1,4 @@
-import type { ResolvedWall } from '@tile-kit/themes';
+import type { ResolvedWall } from '@tiles-kit/themes';
 import { adopt, createModel, load, openTile, save, setEditing } from '../../arrangement/index';
 import type { Model, Saved, SavedInput } from '../../arrangement/index';
 import type { Sizes } from '../../layout/types';
@@ -313,7 +313,7 @@ export function createStage(read: () => WallInput, recheck: () => void): Stage {
     if (why !== 'resize') {
       collect();
       for (const id of members.repeated)
-        faults.push(new WallError('duplicate-id', `tile-kit: two tiles share the id "${id}"`, [id]));
+        faults.push(new WallError('duplicate-id', `tiles-kit: two tiles share the id "${id}"`, [id]));
       specs = readSpecs(faults);
     }
     if (!width) return;
@@ -386,7 +386,7 @@ export function createStage(read: () => WallInput, recheck: () => void): Stage {
     const isUnknown = id !== null && !members.tiles.has(id);
     report(
       'open',
-      isUnknown ? [new WallError('unknown-tile', `tile-kit: open("${id}"): the wall has no such tile`, [id])] : [],
+      isUnknown ? [new WallError('unknown-tile', `tiles-kit: open("${id}"): the wall has no such tile`, [id])] : [],
     );
     if (isUnknown || id === model.opened) return;
     gestures.release();

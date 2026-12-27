@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Bars, Button, Card, Tabs, Tile, Wall } from '@tile-kit/vue';
-import type { WallApi } from '@tile-kit/vue';
+import { Bars, Button, Card, Tabs, Tile, Wall } from '@tiles-kit/vue';
+import type { WallApi } from '@tiles-kit/vue';
 
 const wall = ref<WallApi | null>(null);
 const opened = ref<string | null>(null);

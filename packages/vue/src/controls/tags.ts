@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, shallowRef } from 'vue';
 import type { InputHTMLAttributes } from 'vue';
-import { createTagsControl } from '@tile-kit/binding';
-import type { Scale, TagsWords } from '@tile-kit/components';
+import { createTagsControl } from '@tiles-kit/binding';
+import type { Scale, TagsWords } from '@tiles-kit/components';
 import { elementOf, follow, useControl } from '../binding/control';
 import type { Control, Part, Props } from '../binding/part';
 import { event, flag, given, text } from '../binding/props';

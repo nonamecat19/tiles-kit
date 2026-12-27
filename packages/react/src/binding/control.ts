@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useReducer, useState } from 'react';
 import type { Ref } from 'react';
-import { createWidgetControl } from '@tile-kit/binding';
-import type { Expose, Handle, WidgetInput } from '@tile-kit/binding';
+import { createWidgetControl } from '@tiles-kit/binding';
+import type { Expose, Handle, WidgetInput } from '@tiles-kit/binding';
 import { give, useLatest, useNode } from './ref';
 
 interface Control<E> {

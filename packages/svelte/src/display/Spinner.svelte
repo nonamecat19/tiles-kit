@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface SpinnerProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {

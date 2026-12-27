@@ -1,6 +1,6 @@
 import { defineComponent, nextTick, reactive, ref } from 'vue';
 import type { Component } from 'vue';
-import { masonry } from '@tile-kit/themes';
+import { masonry } from '@tiles-kit/themes';
 import * as kit from '../src/index';
 import { count, give, log } from './page';
 

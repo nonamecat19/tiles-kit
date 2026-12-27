@@ -1,5 +1,5 @@
 import { StrictMode, useState } from 'react';
-import { masonry } from '@tile-kit/themes';
+import { masonry } from '@tiles-kit/themes';
 import { Donut, Theme } from '../src/index';
 
 const log = (text: string) => ((globalThis as { log?: string[] }).log ??= []).push(text);

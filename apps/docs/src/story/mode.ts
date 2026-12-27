@@ -1,4 +1,4 @@
-import type { Mode } from '@tile-kit/themes';
+import type { Mode } from '@tiles-kit/themes';
 import { addons } from 'storybook/preview-api';
 
 const listeners = new Set<() => void>();

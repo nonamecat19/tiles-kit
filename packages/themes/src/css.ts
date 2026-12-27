@@ -249,12 +249,12 @@ export function assertName(theme: ThemeDefinition): void {
   const isObject = typeof theme === 'object' && theme !== null;
   if (typeof name !== 'string' || !/^[a-z0-9_-]+$/i.test(name))
     throw new Error(
-      `tile-kit: theme name "${String(name)}" must use letters, digits, "-" or "_"${isObject ? '' : `. Got ${shown(theme)} instead of a theme object`}`,
+      `tiles-kit: theme name "${String(name)}" must use letters, digits, "-" or "_"${isObject ? '' : `. Got ${shown(theme)} instead of a theme object`}`,
     );
 }
 export function themeError(theme: ThemeDefinition, place: ThemePlace, message: string): Error {
   const where = 'tone' in place ? `${place.kind}.${place.tone}` : place.kind;
-  return new Error(`tile-kit: theme "${theme.name}", ${place.mode}, ${where}: ${message}`);
+  return new Error(`tiles-kit: theme "${theme.name}", ${place.mode}, ${where}: ${message}`);
 }
 export function themeRules(theme: ThemeDefinition): ThemeRule[] {
   assertName(theme);
@@ -348,10 +348,10 @@ export function compileTheme(theme: ThemeDefinition): CompiledTheme {
   const rules = themeRules(theme);
   if (!base) {
     const css = baseCss();
-    base = { id: `tile-kit-base-${digest(css)}`, css };
+    base = { id: `tiles-kit-base-${digest(css)}`, css };
   }
   const scope = `${theme.name}-${digest(rulesToCss(rules, theme.name))}`;
-  const made: CompiledTheme = { scope, styles: [base, { id: `tile-kit-${scope}`, css: rulesToCss(rules, scope) }] };
+  const made: CompiledTheme = { scope, styles: [base, { id: `tiles-kit-${scope}`, css: rulesToCss(rules, scope) }] };
   compiled.set(theme, made);
   return made;
 }

@@ -1,4 +1,4 @@
-import type { Inputs, ResolvedDrop } from '@tile-kit/themes';
+import type { Inputs, ResolvedDrop } from '@tiles-kit/themes';
 import { dropShadow, toRgba, toText } from '../theme/color';
 
 export interface ShadowRing {

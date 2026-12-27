@@ -189,7 +189,7 @@ describe.each(BROWSERS)('%s', (name) => {
 
   test.concurrent('destroy leaves the markup as it was', async () => {
     const page = await open(browser, {
-      start: `window.el = document.querySelector('[data-wall]'); for (const e of document.querySelectorAll('[style]')) e.style.cssText = e.style.cssText; window.before = document.body.innerHTML; window.wall = TileKit.wall(el, { tiles: demoTiles }); window.stage = TileKit.scene(root)`,
+      start: `window.el = document.querySelector('[data-wall]'); for (const e of document.querySelectorAll('[style]')) e.style.cssText = e.style.cssText; window.before = document.body.innerHTML; window.wall = TilesKit.wall(el, { tiles: demoTiles }); window.stage = TilesKit.scene(root)`,
     });
     await page.mouse.move(400, 300);
     await page.mouse.move(420, 320);
@@ -217,7 +217,7 @@ describe.each(BROWSERS)('%s', (name) => {
     const page = await open(browser, {
       html: FIVE,
       css: '[data-theme="t"]{--tk-gap:7px}[data-theme="u"]{--tk-gap:19px}',
-      start: `window.el = document.querySelector('[data-wall]'); el.remove(); window.wall = TileKit.wall(el); root.append(el)`,
+      start: `window.el = document.querySelector('[data-wall]'); el.remove(); window.wall = TilesKit.wall(el); root.append(el)`,
     });
     await page.waitForFunction('wall.info()?.gap === 7');
     await page.evaluate(`root.dataset.theme = 'u'`);
@@ -226,8 +226,8 @@ describe.each(BROWSERS)('%s', (name) => {
   });
 
   test.concurrent.each([
-    ['before it is attached', `el.remove(); window.wall = TileKit.wall(el, options); box.append(el)`],
-    ['and moved to another container', `window.wall = TileKit.wall(el, options); box.append(el)`],
+    ['before it is attached', `el.remove(); window.wall = TilesKit.wall(el, options); box.append(el)`],
+    ['and moved to another container', `window.wall = TilesKit.wall(el, options); box.append(el)`],
   ])('a rail made %s follows the width of its container', async (_, make) => {
     const page = await open(browser, {
       html: `${FIVE.replace('data-wall', 'data-wall data-layout="rail"')}<div id="box" style="overflow:auto;width:500px"></div>`,
@@ -249,7 +249,7 @@ describe.each(BROWSERS)('%s', (name) => {
       window.el = document.querySelector('[data-wall]'); window.frames = 0;
       const raf = requestAnimationFrame.bind(window);
       window.requestAnimationFrame = (f) => raf((t) => { frames++; f(t); });
-      window.wall = TileKit.wall(el);`,
+      window.wall = TilesKit.wall(el);`,
     });
     const got = await page.evaluate(`new Promise((done) => {
       const touched = new Set();
@@ -401,7 +401,7 @@ describe.each(BROWSERS)('%s', (name) => {
       'WallError',
       'unknown-tile',
       ['ghost'],
-      'tile-kit: open("ghost"): the wall has no such tile',
+      'tiles-kit: open("ghost"): the wall has no such tile',
     ]);
     await page.close();
   });
@@ -561,7 +561,7 @@ describe.each(BROWSERS)('%s', (name) => {
       out.push(errors().at(-1));
       return out;
     })()`);
-    const text = (value: string) => `tile-kit: tile "b" has data-w="${value}". Expected a whole number of at least 1.`;
+    const text = (value: string) => `tiles-kit: tile "b" has data-w="${value}". Expected a whole number of at least 1.`;
     expect(got).toEqual([[text('3x')], ['invalid-value', ['b']], 1, 2, text('-1')]);
     expect(warned).toEqual([text('3x'), text('3x')]);
     await page.close();
@@ -580,8 +580,8 @@ describe.each(BROWSERS)('%s', (name) => {
     })()`);
     expect(got).toEqual([
       [
-        'tile-kit: the wall has data-gap="wide". Expected a number.',
-        'tile-kit: the wall has data-joint="tight". Expected equal, gap or a number.',
+        'tiles-kit: the wall has data-gap="wide". Expected a number.',
+        'tiles-kit: the wall has data-joint="tight". Expected equal, gap or a number.',
       ],
       5,
       [
@@ -616,7 +616,7 @@ describe.each(BROWSERS)('%s', (name) => {
       wall.set({ cols: undefined });
       return { said, kept, resized, second, fine: [...fine, wall.info().cols] };
     })()`);
-    const text = (rest: string) => `tile-kit: the wall has the option ${rest}.`;
+    const text = (rest: string) => `tiles-kit: the wall has the option ${rest}.`;
     expect(got).toEqual({
       said: [
         text('gap: "12px". Expected a number'),
@@ -676,11 +676,11 @@ describe.each(BROWSERS)('%s', (name) => {
       css: ':root{--tk-corner:bevl}',
       start: `window.el = document.querySelector('[data-wall]'); window.got = [];
         el.addEventListener('tk-error', (e) => { e.preventDefault(); got.push([e.detail.error.code, e.detail.error.message, e.detail.error.tiles]); });
-        window.wall = TileKit.wall(el)`,
+        window.wall = TilesKit.wall(el)`,
     });
     expect(await page.evaluate('got')).toEqual([
-      ['invalid-value', 'tile-kit: the wall has --tk-corner="bevl". Expected round, squircle or bevel.', []],
-      ['duplicate-id', 'tile-kit: two tiles share the id "a"', ['a']],
+      ['invalid-value', 'tiles-kit: the wall has --tk-corner="bevl". Expected round, squircle or bevel.', []],
+      ['duplicate-id', 'tiles-kit: two tiles share the id "a"', ['a']],
     ]);
     await page.close();
   });
@@ -793,7 +793,7 @@ describe.each(BROWSERS)('%s', (name) => {
   test.concurrent('load() in the creating task does not move the tiles, a later one does', async () => {
     const page = await open(browser, {
       html: FIVE,
-      start: `window.el = document.querySelector('[data-wall]'); window.wall = TileKit.wall(el).load({ order: ['b', 'a', 'c', 'd', 'e'] }); window.x = new DOMMatrix(el.querySelector('[data-tile="b"]').style.transform).e; window.moved = el.hasAttribute('data-moving')`,
+      start: `window.el = document.querySelector('[data-wall]'); window.wall = TilesKit.wall(el).load({ order: ['b', 'a', 'c', 'd', 'e'] }); window.x = new DOMMatrix(el.querySelector('[data-tile="b"]').style.transform).e; window.moved = el.hasAttribute('data-moving')`,
     });
     expect(await page.evaluate('[x, moved]')).toEqual([0, false]);
     await page.evaluate(`wall.load(null)`);
@@ -851,7 +851,7 @@ describe.each(BROWSERS)('%s', (name) => {
     const page = await listened();
     const got = await page.evaluate(`(() => {
       const fault = (run) => { try { run(); return 'none'; } catch (e) { return e.name + ': ' + e.message; } };
-      const { wall: make, scene } = TileKit;
+      const { wall: make, scene } = TilesKit;
       const stage = scene('#root');
       const before = names('layout').length;
       const same = make('[data-wall]') === wall && make(el) === wall;
@@ -869,9 +869,9 @@ describe.each(BROWSERS)('%s', (name) => {
       2,
       true,
       true,
-      `TypeError: tile-kit: wall() needs an element, got null. ${late}`,
-      'TypeError: tile-kit: wall() found no element for "#none"',
-      `TypeError: tile-kit: scene() needs an element, got undefined. ${late}`,
+      `TypeError: tiles-kit: wall() needs an element, got null. ${late}`,
+      'TypeError: tiles-kit: wall() found no element for "#none"',
+      `TypeError: tiles-kit: scene() needs an element, got undefined. ${late}`,
     ]);
     await page.close();
   });
@@ -882,7 +882,7 @@ describe.each(BROWSERS)('%s', (name) => {
       const frame = document.createElement('iframe');
       document.body.append(frame);
       frame.contentDocument.body.innerHTML = el.outerHTML;
-      const inner = TileKit.wall(frame.contentDocument.querySelector('[data-wall]'));
+      const inner = TilesKit.wall(frame.contentDocument.querySelector('[data-wall]'));
       inner.element.insertAdjacentHTML('beforeend', '<div data-tile="f" data-w="2"></div>');
       await wait(0);
       return inner.info().items.f?.w;

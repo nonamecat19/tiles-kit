@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, shallowRef, useId } from 'vue';
 import type { HTMLAttributes } from 'vue';
-import { ratingWords } from '@tile-kit/binding';
-import type { Scale } from '@tile-kit/components';
+import { ratingWords } from '@tiles-kit/binding';
+import type { Scale } from '@tiles-kit/components';
 import { useDrawn, useTurn } from '../binding/control';
 import type { Part, Props } from '../binding/part';
 import { count, event, flag, given, text } from '../binding/props';

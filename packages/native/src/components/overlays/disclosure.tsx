@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Animated, View } from 'react-native';
 import type { ViewProps } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { HEIGHTS, controlRadius } from '../controls/button';
 import { Glyph } from '../controls/glyph';
 import { Pressable } from '../controls/pressable';

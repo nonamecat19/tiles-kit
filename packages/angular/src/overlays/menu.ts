@@ -1,5 +1,5 @@
 import { Component, Directive, HOST_TAG_NAME, inject, input, output } from '@angular/core';
-import { menu } from '@tile-kit/components';
+import { menu } from '@tiles-kit/components';
 import { flag, given } from '../binding/attributes';
 import { listenLast } from '../binding/control';
 import { Show } from '../binding/content';

@@ -1,8 +1,8 @@
 import { createContext, use, useId } from 'react';
 import type { ComponentProps, ReactElement, ReactNode, Ref } from 'react';
-import { createDialogControl } from '@tile-kit/binding';
-import type { DialogApi, DialogSubmitEvent } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { createDialogControl } from '@tiles-kit/binding';
+import type { DialogApi, DialogSubmitEvent } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { useControl, useExpose, useTurn } from '../binding/control';
 import { useLatest } from '../binding/ref';
 import { Button } from '../controls/button';

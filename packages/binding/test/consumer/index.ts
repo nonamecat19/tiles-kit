@@ -1,5 +1,5 @@
-import { createTabsControl, createWallControl } from '@tile-kit/binding';
-import type { WallApi } from '@tile-kit/binding';
+import { createTabsControl, createWallControl } from '@tiles-kit/binding';
+import type { WallApi } from '@tiles-kit/binding';
 
 const control = createWallControl(
   () => ({ settings: { gap: 1 }, order: ['a'] }),

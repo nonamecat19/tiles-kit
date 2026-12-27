@@ -98,7 +98,7 @@ describe('compileTheme', () => {
     expect(one.scope).toMatch(/^masonry-[a-z0-9]+$/);
     expect(one.styles[0].css).toBe(baseCss());
     expect(one.styles[1]).toEqual({
-      id: `tile-kit-${one.scope}`,
+      id: `tiles-kit-${one.scope}`,
       css: themeToCss(masonry).replaceAll('"masonry"', `"${one.scope}"`),
     });
     expect(compileTheme({ ...masonry }).scope).toBe(one.scope);
@@ -109,7 +109,7 @@ describe('compileTheme', () => {
 
   test('refuses what is not a theme', () => {
     for (const wrong of [undefined, null, 'masonry', {}])
-      expect(() => compileTheme(wrong as never)).toThrow(/tile-kit: theme name "undefined" must use letters/);
+      expect(() => compileTheme(wrong as never)).toThrow(/tiles-kit: theme name "undefined" must use letters/);
   });
 });
 

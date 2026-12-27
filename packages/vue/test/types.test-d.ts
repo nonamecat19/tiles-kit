@@ -1,7 +1,7 @@
 import { expectTypeOf } from 'vitest';
 import { h } from 'vue';
 import type { Component } from 'vue';
-import { extendTheme, masonry } from '@tile-kit/themes';
+import { extendTheme, masonry } from '@tiles-kit/themes';
 import { Bars, Button, Dialog, Donut, Tabs, Theme, Tile, Wall } from '../src/index';
 import type {
   BadgeProps,

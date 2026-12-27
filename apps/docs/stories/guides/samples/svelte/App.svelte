@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { masonry } from '@tile-kit/themes';
-  import { Notifications, Theme } from '@tile-kit/svelte';
+  import { masonry } from '@tiles-kit/themes';
+  import { Notifications, Theme } from '@tiles-kit/svelte';
   import Board from './Board.svelte';
   import Order from './Order.svelte';
   import Rename from './Rename.svelte';

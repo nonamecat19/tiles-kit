@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps } from 'vue';
 import type { HTMLAttributes } from 'vue';
-import type { NotificationKind, Scale, Tone } from '@tile-kit/components';
+import type { NotificationKind, Scale, Tone } from '@tiles-kit/components';
 import type { Part, Props, Slot } from '../binding/part';
 import { flag, needed, text } from '../binding/props';
 

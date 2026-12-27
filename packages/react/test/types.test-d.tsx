@@ -1,6 +1,6 @@
 import { expectTypeOf } from 'vitest';
 import type { ReactNode } from 'react';
-import { extendTheme, masonry } from '@tile-kit/themes';
+import { extendTheme, masonry } from '@tiles-kit/themes';
 import { Bars, Button, Dialog, ListRow, Tabs, Theme, Tile, Wall } from '../src/index';
 import type {
   ButtonProps,

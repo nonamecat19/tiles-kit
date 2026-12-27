@@ -1,6 +1,6 @@
-import { wall } from '@tile-kit/core';
-import type { Saved, SavedInput, Sizes, Wall, WallError, WallInfo } from '@tile-kit/core';
-import { createModel, load } from '@tile-kit/core/engine';
+import { wall } from '@tiles-kit/core';
+import type { Saved, SavedInput, Sizes, Wall, WallError, WallInfo } from '@tiles-kit/core';
+import { createModel, load } from '@tiles-kit/core/engine';
 import { forward, outline, same, snapshot } from '../same';
 import type { WallSettings } from './options';
 import { createTileRegistry } from './registry';

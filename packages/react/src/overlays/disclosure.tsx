@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode, ToggleEvent } from 'react';
-import { createDisclosureControl } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { createDisclosureControl } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { useTurn } from '../binding/control';
 import { useLatest, useNode } from '../binding/ref';
 

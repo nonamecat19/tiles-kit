@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { BarsItem, BarsOptions, Scale } from '@tile-kit/components';
+  import type { BarsItem, BarsOptions, Scale } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface BarsProps<T extends BarsItem = BarsItem>
@@ -13,8 +13,8 @@
 
 <script lang="ts" generics="T extends BarsItem = BarsItem">
   import { untrack } from 'svelte';
-  import { barShares } from '@tile-kit/binding';
-  import { bars } from '@tile-kit/components';
+  import { barShares } from '@tiles-kit/binding';
+  import { bars } from '@tiles-kit/components';
   import { joinStyle, merge } from '../binding/attributes.js';
   import { useWidget } from '../binding/control.svelte.js';
   import Show from '../binding/Show.svelte';

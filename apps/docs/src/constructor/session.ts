@@ -1,4 +1,4 @@
-import type { ThemePlace } from '@tile-kit/themes';
+import type { ThemePlace } from '@tiles-kit/themes';
 import { history } from './history.ts';
 import { change, current, decode, encode } from './state.ts';
 import type { Design } from './state.ts';

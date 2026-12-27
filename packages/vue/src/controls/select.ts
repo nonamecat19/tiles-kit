@@ -1,7 +1,7 @@
 import { cloneVNode, defineComponent, h, mergeProps, shallowRef } from 'vue';
 import type { SelectHTMLAttributes, VNode } from 'vue';
-import { same } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { same } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { elementOf, follow, useDrawn, useTurn } from '../binding/control';
 import { flatten } from '../binding/nodes';
 import type { Control, Part, Props, Slot } from '../binding/part';

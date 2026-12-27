@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLDetailsAttributes } from 'svelte/elements';
-  import type { Scale, Tone } from '@tile-kit/components';
+  import type { Scale, Tone } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface DisclosureProps extends Omit<HTMLDetailsAttributes, 'title' | 'open' | 'bind:open'> {
@@ -18,7 +18,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { createDisclosureControl } from '@tile-kit/binding';
+  import { createDisclosureControl } from '@tiles-kit/binding';
   import { merge } from '../binding/attributes.js';
   import { createTurn, follow } from '../binding/control.svelte.js';
   import Show from '../binding/Show.svelte';

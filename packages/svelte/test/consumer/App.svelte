@@ -1,5 +1,5 @@
 <script lang="ts">
-  import '@tile-kit/svelte/css';
+  import '@tiles-kit/svelte/css';
   import {
     Bars,
     Button,
@@ -18,9 +18,9 @@
     Tile,
     Tooltip,
     Wall,
-  } from '@tile-kit/svelte';
-  import type { RangeValue, Sizes, WallApi } from '@tile-kit/svelte';
-  import { extendTheme, masonry } from '@tile-kit/themes';
+  } from '@tiles-kit/svelte';
+  import type { RangeValue, Sizes, WallApi } from '@tiles-kit/svelte';
+  import { extendTheme, masonry } from '@tiles-kit/themes';
 
   type Room = 'hall' | 'study';
   const mine = extendTheme(masonry, { name: 'mine', wall: { gap: 6 } });

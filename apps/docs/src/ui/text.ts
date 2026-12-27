@@ -1,4 +1,4 @@
-import type { Mode } from '@tile-kit/themes';
+import type { Mode } from '@tiles-kit/themes';
 import { h } from './dom.ts';
 import type { Child } from './dom.ts';
 

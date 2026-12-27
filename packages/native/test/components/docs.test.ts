@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 
 test('the guide shows the example that is tested here', () => {
   const guide = read('../../../../apps/docs/stories/guides/native-components.mdx');
-  expect(guide).toContain(`\`\`\`tsx\n${read('./docs.example.tsx').replaceAll('@tile-kit/', 'tile-kit/')}\`\`\``);
+  expect(guide).toContain(`\`\`\`tsx\n${read('./docs.example.tsx').replaceAll('@tiles-kit/', 'tiles-kit/')}\`\`\``);
 });
 
 describe.each(BROWSERS)('%s', (name) => {

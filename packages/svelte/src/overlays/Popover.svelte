@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { Scale } from '@tile-kit/components';
+  import type { Scale } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
   import type { FloatApi, FloatProps } from './float.svelte.js';
 
@@ -13,8 +13,8 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { popover } from '@tile-kit/components';
-  import type { PopoverOptions } from '@tile-kit/components';
+  import { popover } from '@tiles-kit/components';
+  import type { PopoverOptions } from '@tiles-kit/components';
   import { merge } from '../binding/attributes.js';
   import Show from '../binding/Show.svelte';
   import { followStyle } from '../binding/style.svelte.js';

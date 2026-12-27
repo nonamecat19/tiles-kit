@@ -1,6 +1,6 @@
 import { inject } from 'vue';
 import type { InjectionKey } from 'vue';
-import { describedBy } from '@tile-kit/binding';
+import { describedBy } from '@tiles-kit/binding';
 import { useDrawn } from '../binding/control';
 
 export interface FieldIds {
@@ -10,7 +10,7 @@ export interface FieldIds {
   refresh(): void;
 }
 
-export const FIELD: InjectionKey<FieldIds | null> = Symbol('tile-kit field');
+export const FIELD: InjectionKey<FieldIds | null> = Symbol('tiles-kit field');
 
 export interface Ids {
   id: string | undefined;

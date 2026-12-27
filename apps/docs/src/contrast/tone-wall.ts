@@ -1,7 +1,7 @@
-import { scene, wall } from '@tile-kit/core';
-import type { Tiles } from '@tile-kit/core';
-import { TONES } from '@tile-kit/themes';
-import type { Mode, Tone } from '@tile-kit/themes';
+import { scene, wall } from '@tiles-kit/core';
+import type { Tiles } from '@tiles-kit/core';
+import { TONES } from '@tiles-kit/themes';
+import type { Mode, Tone } from '@tiles-kit/themes';
 import '../demo/demo.css';
 import { track } from '../story/index.ts';
 import { h } from '../ui/index.ts';

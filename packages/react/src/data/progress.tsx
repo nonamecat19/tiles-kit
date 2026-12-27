@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode, Ref } from 'react';
-import { progressLook } from '@tile-kit/binding';
-import { progress } from '@tile-kit/components';
-import type { ProgressOptions, Scale, StatusKind } from '@tile-kit/components';
+import { progressLook } from '@tiles-kit/binding';
+import { progress } from '@tiles-kit/components';
+import type { ProgressOptions, Scale, StatusKind } from '@tiles-kit/components';
 import { useWidget } from '../binding/control';
 
 function useProgress<T extends HTMLElement>(ref: Ref<T> | undefined, options: ProgressOptions) {

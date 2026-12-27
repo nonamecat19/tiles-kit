@@ -1,6 +1,6 @@
 import type { ComponentProps, ElementType, ReactElement } from 'react';
-import { buttonMarks } from '@tile-kit/binding';
-import type { ButtonLook } from '@tile-kit/binding';
+import { buttonMarks } from '@tiles-kit/binding';
+import type { ButtonLook } from '@tiles-kit/binding';
 
 export type { ButtonLook };
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Image, View, useWindowDimensions } from 'react-native';
 import type { ImageSourcePropType, ImageStyle, ViewProps } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import type { CornerStyle } from '../../settings';
 import { controlRadius } from '../controls/button';
 import { HAIRLINE } from '../layout/divider';

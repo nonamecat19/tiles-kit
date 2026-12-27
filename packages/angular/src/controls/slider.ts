@@ -11,8 +11,8 @@ import {
   output,
 } from '@angular/core';
 import type { AfterContentInit, ComponentRef } from '@angular/core';
-import { slider, sliderView } from '@tile-kit/components';
-import type { Scale, SliderOptions } from '@tile-kit/components';
+import { slider, sliderView } from '@tiles-kit/components';
+import type { Scale, SliderOptions } from '@tiles-kit/components';
 import { given, num } from '../binding/attributes';
 import { hostElement, useReset, useSync, useTurn, useWidget } from '../binding/control';
 import { FormLink, useForm, useStart } from '../binding/form';

@@ -1,9 +1,9 @@
 import { defineComponent, h, inject, mergeProps, onBeforeUnmount } from 'vue';
 import type { HTMLAttributes, InjectionKey } from 'vue';
-import { snapshot, tileMarks, tileOptions } from '@tile-kit/binding';
-import type { TileLook, TileRegistry } from '@tile-kit/binding';
-import type { Tone } from '@tile-kit/components';
-import type { Cuts, Material, TileOptions, TileSize } from '@tile-kit/core';
+import { snapshot, tileMarks, tileOptions } from '@tiles-kit/binding';
+import type { TileLook, TileRegistry } from '@tiles-kit/binding';
+import type { Tone } from '@tiles-kit/components';
+import type { Cuts, Material, TileOptions, TileSize } from '@tiles-kit/core';
 import { useDrawn } from '../binding/control';
 import { useStyle } from '../binding/nodes';
 import type { Part, Props, Slot } from '../binding/part';
@@ -28,7 +28,7 @@ export interface TileSlots {
   default?: Slot;
 }
 
-export const TILES: InjectionKey<TileRegistry | null> = Symbol('tile-kit tiles');
+export const TILES: InjectionKey<TileRegistry | null> = Symbol('tiles-kit tiles');
 
 const ALLOW = 'data-allow-mismatch';
 

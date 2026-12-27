@@ -1,7 +1,7 @@
 import { KeepAlive, Suspense, defineComponent, h, onMounted, ref, shallowRef, watch } from 'vue';
 import type { Component } from 'vue';
-import { extendTheme, flaps, masonry } from '@tile-kit/themes';
-import type { ThemeDefinition } from '@tile-kit/themes';
+import { extendTheme, flaps, masonry } from '@tiles-kit/themes';
+import type { ThemeDefinition } from '@tiles-kit/themes';
 import {
   Bars,
   Button,

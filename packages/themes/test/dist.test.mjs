@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
-import * as themes from '@tile-kit/themes';
+import * as themes from '@tiles-kit/themes';
 
 const { baseCss, presets, resolveTheme, themeToCss } = themes;
 const path = (name) => fileURLToPath(new URL(name, import.meta.url));
@@ -34,7 +34,7 @@ test('dist holds two scripts and no shared chunk', () => {
 
 test('both entries import without window and keep internals private', async () => {
   assert.equal(typeof globalThis.window, 'undefined');
-  assert.deepEqual(Object.keys(await import('@tile-kit/themes/dom')), ['applyTheme']);
+  assert.deepEqual(Object.keys(await import('@tiles-kit/themes/dom')), ['applyTheme']);
   assert.deepEqual(
     Object.keys(themes).sort(),
     [
@@ -74,7 +74,7 @@ test('json files hold the theme and both resolved modes', () => {
 });
 
 test('a bundle with one preset contains no other', async () => {
-  const code = await bundle(`export { masonry, compileTheme } from '@tile-kit/themes';`);
+  const code = await bundle(`export { masonry, compileTheme } from '@tiles-kit/themes';`);
   assert.match(code, /["'`]Masonry["'`]/);
   for (const { name, label } of Object.values(presets))
     if (name !== 'masonry') assert.doesNotMatch(code, new RegExp(`["'\`]${label}["'\`]`), name);

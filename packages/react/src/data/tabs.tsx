@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { createTabsControl } from '@tile-kit/binding';
-import type { TabsInput } from '@tile-kit/binding';
-import type { Scale } from '@tile-kit/components';
+import { createTabsControl } from '@tiles-kit/binding';
+import type { TabsInput } from '@tiles-kit/binding';
+import type { Scale } from '@tiles-kit/components';
 import { useControl } from '../binding/control';
 import { useLatest } from '../binding/ref';
 

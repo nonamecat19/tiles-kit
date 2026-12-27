@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState, useSyncE
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, Animated, AppState, Text as Plain, View, useWindowDimensions } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { Button } from '../controls/button';
 import { Glyph } from '../controls/glyph';
 import { Mark } from '../display/signs';

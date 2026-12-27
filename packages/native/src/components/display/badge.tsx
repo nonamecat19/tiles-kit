@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewProps } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { controlRadius } from '../controls/button';
 import { InRow } from '../layout/axis';
 import { HAIRLINE } from '../layout/divider';

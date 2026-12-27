@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { donut } from '@tile-kit/components';
-import type { Donut, DonutItem, DonutOptions } from '@tile-kit/components';
-import { wall } from '@tile-kit/core';
-import type { Wall } from '@tile-kit/core';
+import { donut } from '@tiles-kit/components';
+import type { Donut, DonutItem, DonutOptions } from '@tiles-kit/components';
+import { wall } from '@tiles-kit/core';
+import type { Wall } from '@tiles-kit/core';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag, object } from '../../src/argtypes.ts';
 import { live } from '../../src/story/index.ts';
@@ -42,7 +42,7 @@ const code = (a: Args) => {
 </figure>
 
 <script type="module">
-import { donut } from 'tile-kit/components';
+import { donut } from 'tiles-kit/components';
 
 donut('#spending', {
   ${lines.join(',\n  ')},

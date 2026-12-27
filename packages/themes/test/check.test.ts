@@ -59,12 +59,12 @@ test('parts of a wrong kind are listed, not thrown', () => {
 });
 
 test('an invalid name throws', () => {
-  expect(() => checkTheme({ ...masonry, name: 'a b' })).toThrow(/tile-kit: theme name "a b" must use letters/);
+  expect(() => checkTheme({ ...masonry, name: 'a b' })).toThrow(/tiles-kit: theme name "a b" must use letters/);
 });
 
 test('resolveTheme throws the first problem and ignores unknown fields', () => {
   const theme = { ...masonry, wall: { gpa: 4 }, common: { ...masonry.common, hot: 'tomato' } } as ThemeDefinition;
-  expect(() => resolveTheme(theme)).toThrow('tile-kit: theme "masonry", light, root: hot cannot read color "tomato"');
+  expect(() => resolveTheme(theme)).toThrow('tiles-kit: theme "masonry", light, root: hot cannot read color "tomato"');
   expect(resolveTheme({ ...masonry, wall: { gpa: 4 } } as ThemeDefinition).wall.gap).toBe(12);
 });
 

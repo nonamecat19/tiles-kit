@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { NotificationKind, Tone } from '@tile-kit/components';
+  import type { NotificationKind, Tone } from '@tiles-kit/components';
   import type { Content } from '../binding/content.js';
 
   export interface NoticeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -13,7 +13,7 @@
 </script>
 
 <script lang="ts">
-  import { KIND_WORDS } from '@tile-kit/binding';
+  import { KIND_WORDS } from '@tiles-kit/binding';
   import { merge } from '../binding/attributes.js';
   import Show from '../binding/Show.svelte';
 

@@ -82,8 +82,8 @@ describe.each(BROWSERS)('mount in %s', (name) => {
       true,
       false,
       '50%',
-      'tile-kit: mount() found no element for "#nowhere"',
-      'tile-kit: mount() needs an element, got null. Check the selector and that the script runs after the markup.',
+      'tiles-kit: mount() found no element for "#nowhere"',
+      'tiles-kit: mount() needs an element, got null. Check the selector and that the script runs after the markup.',
     ]);
     await page.close();
   });
@@ -95,7 +95,7 @@ describe.each(BROWSERS)('mount in %s', (name) => {
         `(() => { const page = document.getElementById('page'), before = page.outerHTML; try { UI.mount(); } catch (e) { return [e.message, page.outerHTML === before]; } })()`,
       ),
     ).toEqual([
-      'tile-kit: tooltip() on <span id="tip">: needs a trigger with aria-describedby or aria-labelledby that names it, or the trigger option',
+      'tiles-kit: tooltip() on <span id="tip">: needs a trigger with aria-describedby or aria-labelledby that names it, or the trigger option',
       true,
     ]);
     await page.close();

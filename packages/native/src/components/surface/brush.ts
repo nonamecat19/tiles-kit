@@ -1,5 +1,5 @@
-import { evalColor, evalNum } from '@tile-kit/themes';
-import type { Inputs, ResolvedFill, ResolvedLayer, ResolvedStop, Rgba } from '@tile-kit/themes';
+import { evalColor, evalNum } from '@tiles-kit/themes';
+import type { Inputs, ResolvedFill, ResolvedLayer, ResolvedStop, Rgba } from '@tiles-kit/themes';
 import { toRgba, toText } from '../theme/color';
 
 export interface BrushStop {

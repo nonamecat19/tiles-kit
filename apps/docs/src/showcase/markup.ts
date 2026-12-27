@@ -1,4 +1,4 @@
-import type { NotificationKind } from '@tile-kit/components';
+import type { NotificationKind } from '@tiles-kit/components';
 
 let count = 0;
 export const unique = (name: string): string => `${name}-${++count}`;

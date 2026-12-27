@@ -1,5 +1,5 @@
-import { field } from '@tile-kit/components';
-import type { Field, FieldControl as Control, FieldOptions } from '@tile-kit/components';
+import { field } from '@tiles-kit/components';
+import type { Field, FieldControl as Control, FieldOptions } from '@tiles-kit/components';
 import { createWidgetControl } from '../widget';
 import type { WidgetShared } from '../widget';
 
@@ -31,7 +31,7 @@ function nameControl(el: HTMLElement) {
   const controls = [...el.querySelectorAll<HTMLElement>(`${CONTROL},[data-tk="slider"]`)];
   const known = new Set<string>();
   for (const { id } of controls) {
-    if (id && known.has(id)) throw new Error('tile-kit: a Field holds one control; give the second one its own id');
+    if (id && known.has(id)) throw new Error('tiles-kit: a Field holds one control; give the second one its own id');
     known.add(id);
   }
   const target = findControl(el) ?? controls[0];

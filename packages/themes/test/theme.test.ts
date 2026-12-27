@@ -50,7 +50,7 @@ const own: ThemeDefinition = {
 const mine = (overrides: Omit<ThemeOverrides, 'name'>) => extendTheme(own, { name: 'own', ...overrides });
 
 test('a theme from scratch needs only a few fields', () => {
-  expect(() => resolveTheme(own)).toThrow('tile-kit: theme "own", light, root: hot cannot read color "red"');
+  expect(() => resolveTheme(own)).toThrow('tiles-kit: theme "own", light, root: hot cannot read color "red"');
   const t = resolveTheme(mine({ common: { hot: '#f00' } }), 'dark');
   expect(t.tones.d.guest.body).toEqual([{ paint: { type: 'solid', color: '#eeeeee' } }]);
   expect(t.wall.gap).toBe(12);

@@ -1,4 +1,4 @@
-import type { AreaGrid, LayoutName, WallOptions } from '@tile-kit/core';
+import type { AreaGrid, LayoutName, WallOptions } from '@tiles-kit/core';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { pickArgTypes } from '../../src/argtypes.ts';
@@ -14,7 +14,7 @@ const meta: Meta = {
   title: 'Wall/Layouts',
   id: 'wall-layouts',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'lab' } },
+  parameters: { tilesKit: { surface: 'lab' } },
 };
 
 export default meta;

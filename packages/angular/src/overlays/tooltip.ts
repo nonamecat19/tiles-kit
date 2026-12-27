@@ -1,8 +1,8 @@
 import { Component, Directive, afterRenderEffect, computed, input, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
-import { createWidgetControl, describedBy } from '@tile-kit/binding';
-import { tooltip } from '@tile-kit/components';
-import type { Tone, Tooltip as TooltipWidget, TooltipOptions } from '@tile-kit/components';
+import { createWidgetControl, describedBy } from '@tiles-kit/binding';
+import { tooltip } from '@tiles-kit/components';
+import type { Tone, Tooltip as TooltipWidget, TooltipOptions } from '@tiles-kit/components';
 import { flag, given, num } from '../binding/attributes';
 import { hostElement, useSync } from '../binding/control';
 import { makeId } from '../binding/ids';

@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { mount } from '@tile-kit/components';
-import type { Mounted } from '@tile-kit/components';
-import { wall } from '@tile-kit/core';
-import type { Wall } from '@tile-kit/core';
+import { mount } from '@tiles-kit/components';
+import type { Mounted } from '@tiles-kit/components';
+import { wall } from '@tiles-kit/core';
+import type { Wall } from '@tiles-kit/core';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { choice, flag, range } from '../../src/argtypes.ts';
 import { live } from '../../src/story/index.ts';

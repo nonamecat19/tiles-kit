@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { mount } from '@tile-kit/components';
-import { wall } from '@tile-kit/core';
-import type { Wall } from '@tile-kit/core';
-import { presets } from '@tile-kit/themes';
+import { mount } from '@tiles-kit/components';
+import { wall } from '@tiles-kit/core';
+import type { Wall } from '@tiles-kit/core';
+import { presets } from '@tiles-kit/themes';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { live } from '../../src/story/index.ts';
 import { NAME_FIELD, PLUS, SEARCH, dialogHtml, openButton, unique } from '../../src/showcase/markup.ts';
@@ -12,7 +12,7 @@ const meta: Meta = {
   title: 'Components/Three themes',
   id: 'components-trial',
   tags: ['!autodocs'],
-  parameters: { tileKit: { surface: 'none', pad: false } },
+  parameters: { tilesKit: { surface: 'none', pad: false } },
 };
 
 export default meta;

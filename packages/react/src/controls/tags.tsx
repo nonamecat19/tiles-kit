@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement } from 'react';
-import { createTagsControl } from '@tile-kit/binding';
-import type { TagsControl } from '@tile-kit/binding';
-import type { Scale, TagsWords } from '@tile-kit/components';
+import { createTagsControl } from '@tiles-kit/binding';
+import type { TagsControl } from '@tiles-kit/binding';
+import type { Scale, TagsWords } from '@tiles-kit/components';
 import { useControl } from '../binding/control';
 import { useLatest } from '../binding/ref';
 import { useIds } from './fields';

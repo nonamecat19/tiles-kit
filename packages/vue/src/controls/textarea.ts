@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps } from 'vue';
 import type { TextareaHTMLAttributes } from 'vue';
-import { textarea } from '@tile-kit/components';
-import type { Scale, Textarea as TextareaWidget, TextareaOptions, Tone } from '@tile-kit/components';
+import { textarea } from '@tiles-kit/components';
+import type { Scale, Textarea as TextareaWidget, TextareaOptions, Tone } from '@tiles-kit/components';
 import { elementOf, useDrawn, useWidget } from '../binding/control';
 import { roots } from '../binding/nodes';
 import type { Control, Part, Props } from '../binding/part';

@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { HostInstance, StyleProp, ViewStyle } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import { Button, HEIGHTS, controlRadius } from '../controls/button';
 import { useControl } from '../controls/field';
 import type { ControlProps } from '../controls/field';

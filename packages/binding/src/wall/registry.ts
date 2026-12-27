@@ -1,4 +1,4 @@
-import type { TileOptions } from '@tile-kit/core';
+import type { TileOptions } from '@tiles-kit/core';
 
 export interface TileRegistry {
   readonly tiles: Readonly<Record<string, TileOptions>>;

@@ -148,11 +148,11 @@ describe.each(BROWSERS)('notifications in %s', (name) => {
     const fails = (code: string) =>
       page.evaluate(`(() => { try { ${code}; } catch (e) { return e.message; } })()`) as Promise<string>;
     expect(await fails(`n.set({ place: 'top' })`)).toBe(
-      'tile-kit: notifications() on <section data-tk="notifications">: the place is fixed at "bottom-end"; call notifications() with the new place instead',
+      'tiles-kit: notifications() on <section data-tk="notifications">: the place is fixed at "bottom-end"; call notifications() with the new place instead',
     );
     expect(await fails(`n.set({ root: document.body })`)).toContain('the root is fixed');
     expect(await fails(`UI.notifications({ root: '#nowhere' })`)).toBe(
-      'tile-kit: notifications() found no element for "#nowhere"',
+      'tiles-kit: notifications() found no element for "#nowhere"',
     );
     await page.close();
   });

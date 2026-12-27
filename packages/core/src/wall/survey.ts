@@ -17,7 +17,7 @@ function expected(name: keyof Settings): string {
 }
 
 const wrongOption = (name: string, value: unknown, wanted: string) =>
-  `tile-kit: the wall has the option ${name}: ${show(value)}. Expected ${wanted}.`;
+  `tiles-kit: the wall has the option ${name}: ${show(value)}. Expected ${wanted}.`;
 
 function readCols(cols: unknown, told: Told | undefined): number | undefined {
   if (cols === undefined || cols === null || isCount(cols)) return cols ?? undefined;
@@ -40,7 +40,7 @@ function readSettings(el: HTMLElement, css: CSSStyleDeclaration, own: WallOption
   const read = (name: keyof Settings, prefix: string, raw: string | undefined) => {
     if (raw === undefined || (raw.trim() === '' && name !== 'fill')) return undefined;
     const value = parseSetting(name, raw);
-    if (value === undefined) told?.(`tile-kit: the wall has ${prefix}${name}="${raw}". Expected ${expected(name)}.`);
+    if (value === undefined) told?.(`tiles-kit: the wall has ${prefix}${name}="${raw}". Expected ${expected(name)}.`);
     return value;
   };
   const option = (name: keyof Settings) => {

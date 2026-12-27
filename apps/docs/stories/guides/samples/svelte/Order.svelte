@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Button, Checkbox, Choices, Field, Input, Range, Select, Stepper, Tags } from '@tile-kit/svelte';
-  import type { FieldControl, RangeValue } from '@tile-kit/svelte';
+  import { Button, Checkbox, Choices, Field, Input, Range, Select, Stepper, Tags } from '@tiles-kit/svelte';
+  import type { FieldControl, RangeValue } from '@tiles-kit/svelte';
 
   const TAKEN = ['Ann'];
 

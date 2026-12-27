@@ -1,8 +1,8 @@
 import { defineComponent, h, mergeProps, useId } from 'vue';
 import type { HTMLAttributes, ProgressHTMLAttributes } from 'vue';
-import { progressLook } from '@tile-kit/binding';
-import { progress } from '@tile-kit/components';
-import type { Progress as ProgressWidget, ProgressOptions, Scale, StatusKind } from '@tile-kit/components';
+import { progressLook } from '@tiles-kit/binding';
+import { progress } from '@tiles-kit/components';
+import type { Progress as ProgressWidget, ProgressOptions, Scale, StatusKind } from '@tiles-kit/components';
 import { elementOf, follow, useWidget } from '../binding/control';
 import { content, list, useStyle } from '../binding/nodes';
 import type { Control, Part, Props, Slot } from '../binding/part';

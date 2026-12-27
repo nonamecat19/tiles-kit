@@ -1,7 +1,7 @@
 import { cloneElement, useId } from 'react';
 import type { ComponentProps, HTMLAttributes, ReactElement, ReactNode } from 'react';
-import { tooltip } from '@tile-kit/components';
-import type { Tone, TooltipOptions } from '@tile-kit/components';
+import { tooltip } from '@tiles-kit/components';
+import type { Tone, TooltipOptions } from '@tiles-kit/components';
 import { useWidget } from '../binding/control';
 
 export interface TooltipProps extends Omit<ComponentProps<'span'>, 'children' | 'id'> {

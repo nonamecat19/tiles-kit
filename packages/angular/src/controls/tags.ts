@@ -1,8 +1,8 @@
 import { Component, Renderer2, computed, contentChild, inject, input, output, forwardRef } from '@angular/core';
 import type { AfterContentInit } from '@angular/core';
-import { createTagsControl } from '@tile-kit/binding';
-import type { TagsControl } from '@tile-kit/binding';
-import type { Scale, TagsWords } from '@tile-kit/components';
+import { createTagsControl } from '@tiles-kit/binding';
+import type { TagsControl } from '@tiles-kit/binding';
+import type { Scale, TagsWords } from '@tiles-kit/components';
 import { flag } from '../binding/attributes';
 import { hostElement, useSync } from '../binding/control';
 import { FormLink, useForm, useStart } from '../binding/form';

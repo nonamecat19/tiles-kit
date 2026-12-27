@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps, shallowRef } from 'vue';
 import type { ButtonHTMLAttributes, HTMLAttributes, Slots, VNode } from 'vue';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { elementOf, handle } from '../binding/control';
 import { box, content, element, roots } from '../binding/nodes';
 import type { AnyTag, As, Control, Part, Props, Slot } from '../binding/part';

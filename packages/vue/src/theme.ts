@@ -11,10 +11,10 @@ import {
   watch,
 } from 'vue';
 import type { HTMLAttributes, VNode } from 'vue';
-import { compileTheme } from '@tile-kit/themes';
-import type { ThemeDefinition } from '@tile-kit/themes';
-import { applyTheme } from '@tile-kit/themes/dom';
-import type { AppliedTheme } from '@tile-kit/themes/dom';
+import { compileTheme } from '@tiles-kit/themes';
+import type { ThemeDefinition } from '@tiles-kit/themes';
+import { applyTheme } from '@tiles-kit/themes/dom';
+import type { AppliedTheme } from '@tiles-kit/themes/dom';
 import type { Part, Props, Slot } from './binding/part';
 import { flag, needed, text } from './binding/props';
 import { useServerNode } from './binding/server';

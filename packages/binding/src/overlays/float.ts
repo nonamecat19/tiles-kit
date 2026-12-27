@@ -1,4 +1,4 @@
-import type { FloatPoint } from '@tile-kit/components';
+import type { FloatPoint } from '@tiles-kit/components';
 import { createGate } from '../gate';
 import { createWidgetControl } from '../widget';
 import type { WidgetShared } from '../widget';

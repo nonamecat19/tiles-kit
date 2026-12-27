@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactElement } from 'react';
-import { file } from '@tile-kit/components';
-import type { FileOptions, Scale } from '@tile-kit/components';
+import { file } from '@tiles-kit/components';
+import type { FileOptions, Scale } from '@tiles-kit/components';
 import { useWidget } from '../binding/control';
 import { useIds } from './fields';
 

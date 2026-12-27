@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, shallowRef } from 'vue';
 import type { InputHTMLAttributes } from 'vue';
-import { stepper } from '@tile-kit/components';
-import type { Scale } from '@tile-kit/components';
+import { stepper } from '@tiles-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { elementOf, useWidget } from '../binding/control';
 import type { Control, Part, Props } from '../binding/part';
 import { count, event, given, text } from '../binding/props';

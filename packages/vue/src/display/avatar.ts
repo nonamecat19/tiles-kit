@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
-import { initialsOf } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { initialsOf } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import type { Part, Props, Slot } from '../binding/part';
 import { flag, needed, text } from '../binding/props';
 

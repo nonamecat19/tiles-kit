@@ -2,7 +2,7 @@ import { Profiler, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { ScrollView, Text, View } from 'react-native';
-import { TONES, extendTheme, presets } from '@tile-kit/themes';
+import { TONES, extendTheme, presets } from '@tiles-kit/themes';
 import { Button, Theme, Tile, Wall } from '../../src/components/index';
 import type { ScrollLock, TileProps, WallApi, WallInfo, WallSettings } from '../../src/components/index';
 import type { Sizes, TileSpec } from '../../src/index';

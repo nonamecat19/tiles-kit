@@ -1,8 +1,8 @@
 import { defineComponent, h, mergeProps, shallowRef, useId } from 'vue';
 import type { HTMLAttributes, PublicProps } from 'vue';
-import { createTabsControl } from '@tile-kit/binding';
-import type { TabsInput } from '@tile-kit/binding';
-import type { Scale } from '@tile-kit/components';
+import { createTabsControl } from '@tiles-kit/binding';
+import type { TabsInput } from '@tiles-kit/binding';
+import type { Scale } from '@tiles-kit/components';
 import { follow, useControl } from '../binding/control';
 import { content, list } from '../binding/nodes';
 import type { PartInstance, Slot } from '../binding/part';

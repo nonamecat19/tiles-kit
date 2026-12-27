@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Field, Slider, Switch, Tile, Wall } from '@tile-kit/vue';
-import type { Sizes } from '@tile-kit/vue';
+import { Field, Slider, Switch, Tile, Wall } from '@tiles-kit/vue';
+import type { Sizes } from '@tiles-kit/vue';
 
 const TILES = {
   clock: { size: { w: 3, h: 2 }, tone: 'a', text: '14:05' },

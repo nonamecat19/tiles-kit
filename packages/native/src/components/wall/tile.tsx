@@ -20,7 +20,7 @@ import type {
   ViewProps,
   ViewStyle,
 } from 'react-native';
-import type { Tone } from '@tile-kit/themes';
+import type { Tone } from '@tiles-kit/themes';
 import type { Frame } from '../../motion/index';
 import type { TileSpec } from '../../plan/types';
 import { isKeyboardFocus } from '../controls/pressable';
@@ -77,7 +77,7 @@ export function Tile({
   ...rest
 }: TileProps): ReactElement {
   const context = useContext(StageContext);
-  if (!context) throw new Error('tile-kit: put <Tile> into <Wall>');
+  if (!context) throw new Error('tiles-kit: put <Tile> into <Wall>');
   const { stage, hint } = context;
   const entry = useContext(EntryContext);
   const kind = slot === undefined ? 'tile' : 'guest';

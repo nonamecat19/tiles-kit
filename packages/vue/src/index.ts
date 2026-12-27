@@ -14,7 +14,7 @@ export type {
   StatusKind,
   TagsWords,
   Tone,
-} from '@tile-kit/components';
+} from '@tiles-kit/components';
 export type {
   Areas,
   Breaks,
@@ -28,7 +28,7 @@ export type {
   WallError,
   WallInfo,
   WallOptions,
-} from '@tile-kit/core';
+} from '@tiles-kit/core';
 export { Theme } from './theme';
 export type { ThemeProps, ThemeSlots } from './theme';
 export { Wall } from './wall/wall';

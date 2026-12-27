@@ -1,5 +1,5 @@
-import { DEFAULTS } from '@tile-kit/core';
-import type { Settings } from '@tile-kit/core';
+import { DEFAULTS } from '@tiles-kit/core';
+import type { Settings } from '@tiles-kit/core';
 import { literal } from '../../../src/ui/index.ts';
 
 type Args = Record<string, unknown>;
@@ -23,9 +23,9 @@ const withOptions = (args: Args) => {
 };
 
 export const scriptCode = (args: Args, more = ''): string =>
-  `import { wall } from 'tile-kit/core';\nimport 'tile-kit/core/css';\n\nconst stage = wall('[data-wall]'${withOptions(args)});${more && `\n${more}`}`;
+  `import { wall } from 'tiles-kit/core';\nimport 'tiles-kit/core/css';\n\nconst stage = wall('[data-wall]'${withOptions(args)});${more && `\n${more}`}`;
 
-export const globalCode = (args: Args): string => `TileKit.wall('[data-wall]'${withOptions(args)});`;
+export const globalCode = (args: Args): string => `TilesKit.wall('[data-wall]'${withOptions(args)});`;
 
 const JS_ONLY = ['cols', 'breaks', 'areas', 'tiles', 'labels'];
 

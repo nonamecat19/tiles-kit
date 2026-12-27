@@ -1,6 +1,6 @@
 import { Component, Directive, Injectable, Renderer2, computed, inject, input, output, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
-import type { Scale } from '@tile-kit/components';
+import type { Scale } from '@tiles-kit/components';
 import { flag, given } from '../binding/attributes';
 import { hostElement, useReset, useSync, useTurn } from '../binding/control';
 import { Show } from '../binding/content';
@@ -27,7 +27,7 @@ export abstract class TogglePart implements OnInit {
   private readonly picked = inject(Picked);
 
   constructor(kind: 'checkbox' | 'radio') {
-    if (given('type') !== kind) throw new Error(`tile-kit: write type="${kind}" on this input, so that forms know it`);
+    if (given('type') !== kind) throw new Error(`tiles-kit: write type="${kind}" on this input, so that forms know it`);
     useSync(() => {
       this.turn[0]();
       if (kind === 'radio') this.picked.turn();

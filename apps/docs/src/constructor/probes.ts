@@ -1,5 +1,5 @@
-import { TONES } from '@tile-kit/themes';
-import type { Mode, StatusKind, Tone } from '@tile-kit/themes';
+import { TONES } from '@tiles-kit/themes';
+import type { Mode, StatusKind, Tone } from '@tiles-kit/themes';
 import { contrast, groundColors, readTile, toHex, toRgba } from '../contrast/index.ts';
 import type { Range, Reading } from '../contrast/index.ts';
 import { h } from '../ui/index.ts';

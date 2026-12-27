@@ -1,8 +1,8 @@
 import { cloneElement, useId } from 'react';
 import type { ComponentProps, ReactElement, Ref } from 'react';
-import { createFloatControl } from '@tile-kit/binding';
-import type { FloatApi } from '@tile-kit/binding';
-import type { Tone } from '@tile-kit/components';
+import { createFloatControl } from '@tiles-kit/binding';
+import type { FloatApi } from '@tiles-kit/binding';
+import type { Tone } from '@tiles-kit/components';
 import { useControl, useExpose, useTurn } from '../binding/control';
 import { useLatest } from '../binding/ref';
 

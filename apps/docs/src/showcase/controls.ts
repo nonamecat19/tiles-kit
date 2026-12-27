@@ -1,5 +1,5 @@
-import { mount } from '@tile-kit/components';
-import type { Mounted, MountOptions } from '@tile-kit/components';
+import { mount } from '@tiles-kit/components';
+import type { Mounted, MountOptions } from '@tiles-kit/components';
 import { live } from '../story/index.ts';
 import { SEARCH, icon, unique } from './markup.ts';
 

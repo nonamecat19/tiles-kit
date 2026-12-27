@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Bars, Button, Card, Rating, Tabs, Tile, Wall } from '@tile-kit/svelte';
-  import type { WallApi } from '@tile-kit/svelte';
+  import { Bars, Button, Card, Rating, Tabs, Tile, Wall } from '@tiles-kit/svelte';
+  import type { WallApi } from '@tiles-kit/svelte';
 
   let wall = $state.raw<WallApi>();
   let opened = $state<string | null>(null);

@@ -1,5 +1,5 @@
-import type { BarsOptions } from '@tile-kit/components';
-import { TONES } from '@tile-kit/themes';
+import type { BarsOptions } from '@tiles-kit/components';
+import { TONES } from '@tiles-kit/themes';
 import {
   PLUS,
   SEARCH,

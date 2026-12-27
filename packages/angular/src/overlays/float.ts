@@ -1,7 +1,7 @@
 import { Directive, afterRenderEffect, computed, input, output, signal } from '@angular/core';
-import { createFloatControl } from '@tile-kit/binding';
-import type { FloatApi } from '@tile-kit/binding';
-import type { Scale, Tone } from '@tile-kit/components';
+import { createFloatControl } from '@tiles-kit/binding';
+import type { FloatApi } from '@tiles-kit/binding';
+import type { Scale, Tone } from '@tiles-kit/components';
 import { flag } from '../binding/attributes';
 import { hostElement, useApi, useSync, useTurn } from '../binding/control';
 import { makeId } from '../binding/ids';
