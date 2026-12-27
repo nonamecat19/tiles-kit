@@ -2,6 +2,8 @@
 
 tiles-kit places tiles of different sizes in a grid, draws their outlines and animates reordering. A user can reorder and resize the tiles with a mouse, by touch or from the keyboard. It works with plain HTML, React, Vue, Svelte, Angular and React Native.
 
+[Documentation and live examples](https://nonamecat19.github.io/tiles-kit/) · [npm](https://www.npmjs.com/package/tiles-kit)
+
 ```sh
 npm install tiles-kit
 ```
